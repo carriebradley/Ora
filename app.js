@@ -608,9 +608,9 @@
     const kind = feast && fast ? 'both' : feast ? 'feast' : fast ? 'fast' : seasonalFast ? 'season' : 'plain';
     const title = String(r.title || '');
     // A red color does not, by itself, establish martyrdom: e.g. Pentecost.
-    const holySpirit = /pentecost|descent of the holy spirit|holy spirit|holy ghost/i.test(title) && /pentecost|descent|holy spirit|holy ghost/i.test(title);
+    const holySpirit = /^(?:the )?(?:Pentecost(?: Sunday)?\b|Whitsun(?:day| Sunday)\b|Descent of the Holy Spirit\b|Holy Spirit\b|Holy Ghost\b)/i.test(title);
     const martyr = /\b(?:martyr|martyrs|hieromartyr|protomartyr|great.martyr)\b/i.test(title);
-    const roseSunday = r.color === 'rose' && /Sunday/i.test(rk + ' ' + title);
+    const roseSunday = /\b(?:Gaudete|Laetare) Sunday\b/i.test(title);
     const rankLabel = /Solemnity/i.test(rk) ? 'Solemnity' : /Great Feast|Principal/i.test(rk) ? 'Major Feast' : feast ? 'Feast' : '';
     const melkiteCommemoration = rite === 'byz' && S.byzChurch === 'melkite' && rk === 'Diocesan calendar' && title !== 'Weekday' && !feast;
     const badge = holySpirit ? 'Holy Spirit' : martyr ? 'Martyr' : roseSunday ? (/Gaudete/i.test(title) ? 'Gaudete' : /Laetare/i.test(title) ? 'Laetare' : 'Sunday') :
@@ -628,21 +628,7 @@
     return {kind, badge, detail:[...new Set(summary)].join(' · '), martyr, holySpirit, roseSunday, feast, minor, fast, melkiteCommemoration};
   }
   function observanceColor(r, rite) {
-    const x = status(r, rite);
-    // Observance identity takes priority; fasting is a separate purple indicator.
-    if (LiturgicalColors.marian(r)) return 'blue';
-    if (x.holySpirit || x.martyr) return 'r';
-    if (x.roseSunday) return 'rose';
-    if (x.feast) return 'gold';
-    if (x.melkiteCommemoration) return 'w';
-    // Easter weekdays and Sundays are paschal, never ordinary green days.
-    if (LiturgicalColors.easterSeason(r) || r.season === 'Pentecostarion') return 'w';
-    if (x.minor) return 'w';
-    if ((rite==='sarum' && r.historicalObservance?.name==="St. Martin's Lent") ||
-      r.fastSeason || /Advent|Lent|Penitential|Passiontide/i.test(r.season || '')) return 'v';
-    if (LiturgicalColors.fasting(r,rite,x.fast)) return 'v';
-    if (r.color === 'v' || r.color === 'rose') return r.color;
-    return x.badge === 'Ordinary Day' || x.badge === 'Weekday' || x.badge === 'Sunday' ? 'g' : 'w';
+    return LiturgicalColors.observance(r,rite,status(r,rite));
   }
   function calendarDisplayColor(r,rite){
     return observanceColor(r,rite);
@@ -659,13 +645,13 @@
     return day.colorIsDefault ? `Ora’s default vestment color ${name}` : `Vestment color ${name}`;
   }
   function calendarPair(r,rite){
-    return LiturgicalColors.pair(r,LiturgicalColors.season(r,rite).color);
+    return LiturgicalColors.devotionalPair(r,rite,status(r,rite));
   }
   function calendarSwatch(r,rite,cls='dot'){
     const p=calendarPair(r,rite);
     const season=LiturgicalColors.season(r,rite);
-    const label=`${vestmentLabel(r,p.vestment)}; liturgical season ${season.label} (${COLOR_NAMES[p.category]||p.category})`;
-    return `<span class="${cls}${p.dual?' dual':''}" style="--c:${col(p.vestment)}${p.dual?';--ring:'+(CALENDAR_CATEGORY_COLORS[p.category]||col(p.category)):''}" data-vestment="${esc(p.vestment)}" data-category="${esc(p.category)}" data-season="${esc(season.label)}" title="${esc(label)}"></span>`;
+    const label=`${vestmentLabel(r,r.color||'w')}; daily observance color ${COLOR_NAMES[p.observance]}; liturgical season ${season.label} (${COLOR_NAMES[p.category]||p.category})`;
+    return `<span class="${cls}${p.dual?' dual':''}" style="--c:${col(p.observance)}${p.dual?';--ring:'+(CALENDAR_CATEGORY_COLORS[p.category]||col(p.category)):''}" data-vestment="${esc(r.color||'w')}" data-observance="${esc(p.observance)}" data-category="${esc(p.category)}" data-season="${esc(season.label)}" title="${esc(label)}"></span>`;
   }
   // Today shows the liturgical prayer season at left, not a fasting status.
   function todaySeasonDot(info){
@@ -734,11 +720,12 @@
       const detailHTML = esc(displayTitle(shown));
       const season = LiturgicalColors.season(r,k);
       const vestment = r.color || 'w';
-      const badgeFill = col(vestment);
-      const ink = ['w','gold','y','rose'].includes(vestment) ? '#000' : '#fff';
-      const colors = `${vestmentLabel(r,vestment)}; liturgical season ${season.label} (${COLOR_NAMES[season.color]||season.color})`;
+      const observance = observanceColor(r,k);
+      const badgeFill = col(observance);
+      const ink = ['w','gold','rose'].includes(observance) ? '#000' : '#fff';
+      const colors = `${vestmentLabel(r,vestment)}; daily observance color ${COLOR_NAMES[observance]}; liturgical season ${season.label} (${COLOR_NAMES[season.color]||season.color})`;
       const discipline = LiturgicalColors.discipline(r,k);
-      return `<div class="gl ${x.kind}${S.rite === k ? ' selected' : ''}" style="--today-category:${CALENDAR_CATEGORY_COLORS[season.color]||col(season.color)}" data-category="${esc(season.color)}" data-vestment="${esc(vestment)}" data-season="${esc(season.label)}" data-discipline="${esc(discipline?.kind||'')}" role="button" tabindex="0" data-act="rite" data-v="${k}" aria-pressed="${S.rite === k}" aria-label="Use ${n} for prayers and readings. ${esc(colors)}${discipline ? '; '+esc(discipline.label) : ''}"><span class="today-rite">${todaySeasonDot(season)}<span class="gn">${n}</span></span><span class="today-badges"><span class="gb" style="--badge-fill:${badgeFill};background:${badgeFill};color:${ink}">${esc(x.badge)}</span></span>${detail ? `<div class="gd">${detailHTML}</div>` : ''}</div>`;
+      return `<div class="gl ${x.kind}${S.rite === k ? ' selected' : ''}" style="--today-category:${CALENDAR_CATEGORY_COLORS[season.color]||col(season.color)}" data-category="${esc(season.color)}" data-vestment="${esc(vestment)}" data-observance="${esc(observance)}" data-season="${esc(season.label)}" data-discipline="${esc(discipline?.kind||'')}" role="button" tabindex="0" data-act="rite" data-v="${k}" aria-pressed="${S.rite === k}" aria-label="Use ${n} for prayers and readings. ${esc(colors)}${discipline ? '; '+esc(discipline.label) : ''}"><span class="today-rite">${todaySeasonDot(season)}<span class="gn">${n}</span></span><span class="today-badges"><span class="gb" style="--badge-fill:${badgeFill};background:${badgeFill};color:${ink}">${esc(x.badge)}</span></span>${detail ? `<div class="gd">${detailHTML}</div>` : ''}</div>`;
     }).join('') + '</section>';
   }
 
@@ -2217,16 +2204,16 @@
       const dots = ['roman', 'byz', 'sarum'].filter(k => st.layers[k]).map(k => calendarSwatch(v[k],k)).join('');
       const disciplineGuidance = ['roman','byz','sarum'].filter(k=>st.layers[k]).map(k=>({rite:k,info:LiturgicalColors.discipline(v[k],k)})).filter(x=>x.info);
       const f = disciplineGuidance.length>0;
-      const label = fmtLong(iso) + '. ' + ['roman', 'byz', 'sarum'].filter(k => st.layers[k]).map(k => {const p=calendarPair(v[k],k);return RITES[k]+': '+v[k].title+(v[k].fast?'. '+v[k].fast:'')+'. '+vestmentLabel(v[k],p.vestment)+'; liturgical season '+LiturgicalColors.season(v[k],k).label+' ('+(COLOR_NAMES[p.category]||p.category)+')';}).join('. ');
+      const label = fmtLong(iso) + '. ' + ['roman', 'byz', 'sarum'].filter(k => st.layers[k]).map(k => {const p=calendarPair(v[k],k);return RITES[k]+': '+v[k].title+(v[k].fast?'. '+v[k].fast:'')+'. '+vestmentLabel(v[k],v[k].color||'w')+'; daily observance color '+COLOR_NAMES[p.observance]+'; liturgical season '+LiturgicalColors.season(v[k],k).label+' ('+(COLOR_NAMES[p.category]||p.category)+')';}).join('. ');
       h += `<button class="cell ${out ? 'out' : ''} ${iso === today ? 'today' : ''} ${iso === st.date ? 'sel' : ''}" data-act="pick" data-d="${iso}" aria-label="${esc(label)}" aria-pressed="${iso === st.date}"${iso === today ? ' aria-current="date"' : ''}><span>${d.getUTCDate()}</span>${f ? '<span class="f" aria-hidden="true" title="'+esc(disciplineGuidance.map(x=>RITES[x.rite]+': '+x.info.label).join('; '))+'">ƒ</span>' : ''}<span class="dots" aria-hidden="true">${dots}</span></button>`;
     }
-    const keys=[['g','Green · Ordinary Time / After Pentecost'],['v','Violet · Advent, Lent and fasting seasons'],['r','Red · Whitsuntide and martyr vestments'],['w','Off-white · Christmas season and white vestments'],['gold','Gold · Easter/Pascha season and gold vestments'],['rose','Rose · Gaudete (Advent III) and Laetare (Lent IV)'],['blue','Blue · Marian observance accent']];
-    if (st.layers.byz && S.byzChurch === 'melkite') keys.push(['dark','Dark · Melkite vestments']);
+    const keys=[['g','Green · Ordinary Time / After Pentecost'],['v','Violet · Advent, Lent, fasts, Ember and Rogation Days'],['r','Red · Whitsuntide, Pentecost, martyrs and the Cross'],['w','Off-white · Christmas and other saints / feasts'],['gold','Gold · Easter/Pascha season and major feasts'],['rose','Rose · Gaudete (Advent III) and Laetare (Lent IV)'],['blue','Blue · Marian observance accent']];
+    keys.push(['k','Black · Good Friday and remembrance of the dead']);
     const visibleRites = ['roman', 'byz', 'sarum'].filter(k => st.layers[k]).map(k => k === 'roman' ? 'Roman' : k === 'byz' ? 'Byzantine' : 'Traditional').join(' · ') || 'None selected';
-    h += '</div><div class="calendar-quick-key"><div>Dots, left to right: <b>'+visibleRites+'</b></div><div class="calendar-symbols"><span class="dot dual" style="--c:#a8232a;--ring:#8a6ba4" aria-hidden="true"></span><span><b>Inner</b> vestment · <b>Ring</b> season</span><span class="calendar-fast-symbol" aria-hidden="true">ƒ</span><span>fast/abstinence</span></div></div>';
+    h += '</div><div class="calendar-quick-key"><div>Dots, left to right: <b>'+visibleRites+'</b></div><div class="calendar-symbols"><span class="dot dual" style="--c:#a8232a;--ring:#8a6ba4" aria-hidden="true"></span><span><b>Inner</b> observance · <b>Ring</b> season</span><span class="calendar-fast-symbol" aria-hidden="true">ƒ</span><span>fast/abstinence</span></div></div>';
     h += '<details class="calendar-guide"><summary>Color guide</summary>';
-    h += '<div class="calendar-key" aria-label="Season and vestment color legend">'+keys.map(([key,label])=>`<span><i class="key-dot" style="--key:${CALENDAR_CATEGORY_COLORS[key] || col(key)}"></i> ${label}</span>`).join('')+'</div>';
-    h += '<p class="calendar-guide-note">The ring appears only when the colors differ. The ƒ marks separate fasting or abstinence guidance, which may not be obligatory. Sundays are not fasting days.</p></details>';
+    h += '<div class="calendar-key" aria-label="Season and observance color legend">'+keys.map(([key,label])=>`<span><i class="key-dot" style="--key:${CALENDAR_CATEGORY_COLORS[key] || col(key)}"></i> ${label}</span>`).join('')+'</div>';
+    h += '<p class="calendar-guide-note">Ora’s devotional colors reflect the season and daily observance, not the vestment rubrics. The ring appears only when the colors differ. The ƒ marks separate fasting or abstinence guidance, which may not be obligatory. Sundays are not fasting days.</p></details>';
     h += '</section>';
     const v = dayInfo(st.date);
     h += `<h3 class="calendar-selected-heading">${esc(fmtLong(st.date))}</h3>${st.layers.roman ? cardRoman(v) : ''}${st.layers.byz ? cardByz(v) : ''}${st.layers.sarum ? cardSarum(v) : ''}`;
@@ -2840,7 +2827,7 @@
   setInterval(retryMissingDoAudio, 5 * 60 * 1000);
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v478';
+  const APP_BUILD = 'ora-v479';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
