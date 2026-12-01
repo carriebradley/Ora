@@ -201,7 +201,15 @@ module.exports=async(page,base)=>{
  const pentecost=page.locator('.cell[data-d="2026-05-24"] .dot').first();
  assert.equal(await pentecost.getAttribute('data-vestment'),'r');
  assert.equal(await pentecost.getAttribute('data-category'),'gold');
- assert.equal(await pentecost.evaluate(el=>el.classList.contains('dual')),true,'red Pentecost vestments within gold Easter season');
+ assert.equal(await pentecost.evaluate(el=>el.classList.contains('dual')),true,'red Pentecost observance within gold Easter season');
+ for(const church of ['ukrainian','melkite']){
+  await page.evaluate(church=>{const s=JSON.parse(localStorage.getItem('ora.settings')||'{}');s.byzChurch=church;localStorage.setItem('ora.settings',JSON.stringify(s));},church);
+  await page.goto(`${base}index.html?tab=today&rite=byz&date=2026-05-24`);
+  const row=page.locator('.gl[data-v="byz"]');
+  assert.equal(await row.getAttribute('data-observance'),'r',church+' Pentecost is red');
+  assert.equal(await row.locator('.gb').innerText(),'Holy Spirit');
+  assert.equal(await row.getAttribute('data-category'),'gold');
+ }
  for(const width of [320,390]){
   await page.setViewportSize({width,height:844});
   for(const theme of ['light','dark']){

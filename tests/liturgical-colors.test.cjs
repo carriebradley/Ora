@@ -178,3 +178,38 @@ test('devotional colors follow observance, not source vestments',()=>{
   assert.equal(JSON.stringify(day),before);
  }
 });
+
+test('actual 2026 penitential and festive dates retain devotional colors across calendars',()=>{
+ const cases=[
+  ['sarum','2026-12-06','v','v'],
+  ['sarum','2026-12-13','rose','v'],
+  ['sarum','2026-12-16','v','v'],
+  ['sarum','2026-02-25','v','v'],
+  ['sarum','2026-05-11','v','gold'],
+  ['sarum','2026-05-13','v','gold'],
+  ['sarum','2026-05-27','v','r'],
+  ['sarum','2026-09-16','v','g'],
+  ['sarum','2026-11-02','k','g'],
+  ['sarum','2026-11-11','gold','v'],
+  ['roman','2026-04-03','k','v'],
+  ['roman','2026-04-05','gold','gold'],
+  ['roman','2026-11-02','k','g'],
+  ['roman','2026-12-08','blue','v'],
+  ['roman','2026-12-25','w','w'],
+  ['roman','2026-05-24','r','gold']
+ ];
+ for(const [rite,s,inner,outer] of cases){
+  const day=rite==='roman'?L.roman(date(s)):S.sarum(date(s)),before=JSON.stringify(day);
+  assert.deepEqual(C.devotionalPair(day,rite),{observance:inner,category:outer,dual:inner!==outer},rite+' '+s+' '+day.title);
+  assert.equal(JSON.stringify(day),before);
+ }
+ for(const church of ['ukrainian','melkite']){
+  const day=L.byzantine(date('2026-05-24'),{byzChurch:church});
+  assert.equal(C.pentecost(day),true,church+' '+day.title);
+  assert.equal(C.observance(day,'byz'),'r',church+' Pentecost');
+  assert.equal(C.season(day,'byz').color,'gold',church+' Paschal season');
+ }
+ assert.equal(C.pentecost({title:'Monday after Pentecost'}),false);
+ assert.equal(C.pentecost({title:'2nd Sunday after Pentecost'}),false);
+ assert.equal(C.observance({title:'Weekday',rank:'Diocesan calendar',season:'After Pentecost'},'byz'),'g');
+});

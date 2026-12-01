@@ -76,6 +76,8 @@
       return {color:'w',label:'Nativity and Theophany'};
     return {color:'g',label:name||'Ordinary season'};
   }
+  // Match the appointed Pentecost feast rather than every weekday after Pentecost.
+  const pentecost=day=>/^(?:the )?(?:Pentecost(?: Sunday)?\b|Sunday of (?:Holy )?Pentecost\b|Whitsun(?:day| Sunday)\b|Descent of the Holy Spirit\b|Holy Spirit\b|Holy Ghost\b)/i.test(String(day?.title||''));
   // Devotional observance colors are independent of the vestment rubrics.
   function observance(day,rite,info={}){
     const title=String(day?.title||''),rank=String(day?.rank||'');
@@ -83,7 +85,7 @@
     if(/\bGood Friday\b|^All Souls\b|^Commemoration of All the Faithful Departed\b|^Saturday of the Dead\b|^Saturday of Souls\b|^Soul Saturday\b/i.test(title))return 'k';
     if(rite!=='byz'&&/\b(?:Gaudete|Laetare) Sunday\b/i.test(title))return 'rose';
     if(marian(day))return 'blue';
-    if(/^(?:the )?(?:Pentecost(?: Sunday)?\b|Whitsun(?:day| Sunday)\b|Descent of the Holy Spirit\b)|\b(?:martyr|martyrs|hieromartyr|protomartyr|great[- ]martyr)\b/i.test(title))return 'r';
+    if(pentecost(day)||/\b(?:martyr|martyrs|hieromartyr|protomartyr|great[- ]martyr)\b/i.test(title))return 'r';
     if(/\b(?:Ember (?:Day|Wednesday|Friday|Saturday)|Rogation (?:Day|Monday|Tuesday|Wednesday))\b/i.test(title)||/^(?:Ember Day|Rogation Day)$/i.test(rank))return 'v';
     if(/\b(?:Palm Sunday|Passion Sunday|Exaltation of the (?:Holy )?Cross|Holy Cross Day|Finding of the (?:Holy )?Cross)\b/i.test(title))return 'r';
     if(/\b(?:Christmas Day|Nativity of (?:our Lord|Christ|the Lord|Jesus Christ)|Christmas —)\b/i.test(title))return 'w';
@@ -91,7 +93,7 @@
     if(info.feast||day?.isFeast||/\b(?:Feast|Double|Nine Lessons)\b/i.test(rank))return 'w';
     const fast=String(info.fast??day?.fast??'').trim();
     if(!sunday(day)&&(day?.ember|| (fast&&!fastFree(fast))))return 'v';
-    if(info.minor||info.melkiteCommemoration||/Memorial|Saint|Commemoration|Memory|lessons|Diocesan calendar/i.test(rank))return 'w';
+    if(info.minor||info.melkiteCommemoration||/Memorial|Saint|Commemoration|Memory|lessons/i.test(rank)||(/Diocesan calendar/i.test(rank)&&!/^Weekday$/i.test(title)))return 'w';
     return seasonal;
   }
   function devotionalPair(day,rite,info={}){
@@ -105,5 +107,5 @@
     const vestment=day?.color||'w', outer=category||vestment;
     return {vestment,category:outer,dual:vestment!==outer};
   }
-  return {blue,marian,display,fasting,fastFree,sunday,discipline,easterSeason,season,pair,observance,devotionalPair};
+  return {blue,marian,display,fasting,fastFree,sunday,discipline,easterSeason,season,pair,pentecost,observance,devotionalPair};
 });

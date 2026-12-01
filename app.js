@@ -608,7 +608,7 @@
     const kind = feast && fast ? 'both' : feast ? 'feast' : fast ? 'fast' : seasonalFast ? 'season' : 'plain';
     const title = String(r.title || '');
     // A red color does not, by itself, establish martyrdom: e.g. Pentecost.
-    const holySpirit = /^(?:the )?(?:Pentecost(?: Sunday)?\b|Whitsun(?:day| Sunday)\b|Descent of the Holy Spirit\b|Holy Spirit\b|Holy Ghost\b)/i.test(title);
+    const holySpirit = LiturgicalColors.pentecost(r);
     const martyr = /\b(?:martyr|martyrs|hieromartyr|protomartyr|great.martyr)\b/i.test(title);
     const roseSunday = /\b(?:Gaudete|Laetare) Sunday\b/i.test(title);
     const rankLabel = /Solemnity/i.test(rk) ? 'Solemnity' : /Great Feast|Principal/i.test(rk) ? 'Major Feast' : feast ? 'Feast' : '';
@@ -2827,7 +2827,7 @@
   setInterval(retryMissingDoAudio, 5 * 60 * 1000);
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v479';
+  const APP_BUILD = 'ora-v480';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
