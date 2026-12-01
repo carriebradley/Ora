@@ -130,7 +130,7 @@ test('season color reflects prayer calendar, not feast or fasting-day status',()
   [{date:'2026-04-13',color:'w',season:'Easter Time'},'roman','gold'],
   [{date:'2026-04-13',color:'w',season:'Pentecostarion'},'byz','gold'],
   [{date:'2026-12-06',color:'r',season:'Advent'},'sarum','v'],
-  [{date:'2026-12-13',color:'r',season:'Advent',title:'Gaudete Sunday'},'sarum','rose'],
+  [{date:'2026-12-13',color:'r',season:'Advent',title:'Gaudete Sunday'},'sarum','v'],
   [{date:'2026-12-25',color:'w',season:'After Pentecost'},'byz','w'],
   [{date:'2026-05-25',color:'r',season:'Whitsuntide'},'sarum','r']
  ]){
@@ -150,4 +150,66 @@ test('Easter gold is a separate seasonal shade from yellow vestments and Christm
  }
  assert.equal(C.season({date:'2026-12-25',color:'w',season:'Christmas'},'roman').color,'w');
  assert.deepEqual(C.pair({color:'y'},'gold'),{vestment:'y',category:'gold',dual:true});
+});
+
+
+test('devotional colors follow observance, not source vestments',()=>{
+ for(const [day,rite,inner,outer] of [
+  [{title:'Immaculate Conception',rank:'Solemnity',season:'Advent',color:'w'},'roman','blue','v'],
+  [{title:'Gaudete Sunday — Third Sunday of Advent',rank:'Sunday',season:'Advent',color:'r'},'sarum','rose','v'],
+  [{title:'Rogation Monday',rank:'Rogation Day',season:'Eastertide',color:'v'},'sarum','v','gold'],
+  [{title:'Wednesday — Summer Ember Day (Whitsun Week)',rank:'Ember Day',season:'Whitsuntide',color:'r'},'sarum','v','r'],
+  [{title:'Friday — Autumn Ember Day (Holy Cross)',rank:'Ember Day',season:'After Trinity',color:'g'},'sarum','v','g'],
+  [{title:'Good Friday of the Passion of the Lord',rank:'Triduum',season:'Paschal Triduum',color:'r'},'roman','k','v'],
+  [{title:'Commemoration of All the Faithful Departed (All Souls)',season:'Ordinary Time',color:'v'},'roman','k','g'],
+  [{title:'Martinmas / Saint Martin\'s Lent',season:'After Trinity',color:'y',historicalObservance:{name:"St. Martin's Lent"}},'sarum','gold','v'],
+  [{title:'Pentecost Sunday',rank:'Solemnity',season:'Easter Time',color:'r'},'roman','r','gold'],
+  [{title:'Monday after Pentecost',rank:'Weekday',season:'After Pentecost',color:'g'},'byz','g','g'],
+  [{title:'Martyr James the Persian',rank:'Diocesan calendar',season:'After Pentecost',fastSeason:'Nativity Fast',color:'dark'},'byz','r','v'],
+  [{title:'Ordinary weekday',rank:'Weekday',season:'Ordinary Time',color:'w',fast:'No fast'},'roman','g','g'],
+  [{title:'Monday of Easter',rank:'Weekday',season:'Easter Time',color:'w'},'roman','gold','gold'],
+  [{title:'Weekday',rank:'Weekday',season:'Ordinary Time',color:'g',fast:'Abstinence from meat'},'roman','v','g'],
+  [{title:'Sunday of Advent',rank:'Sunday',season:'Advent',date:'2026-12-06',color:'r'},'sarum','v','v'],
+  [{title:'Saint Example',rank:'Memorial',season:'Ordinary Time',color:'r'},'roman','w','g'],
+  [{title:'Christmas Day',rank:'Solemnity',season:'Christmas',color:'w'},'roman','w','w']
+ ]){
+  const before=JSON.stringify(day);
+  assert.deepEqual(C.devotionalPair(day,rite),{observance:inner,category:outer,dual:inner!==outer},day.title);
+  assert.equal(JSON.stringify(day),before);
+ }
+});
+
+test('actual 2026 penitential and festive dates retain devotional colors across calendars',()=>{
+ const cases=[
+  ['sarum','2026-12-06','v','v'],
+  ['sarum','2026-12-13','rose','v'],
+  ['sarum','2026-12-16','v','v'],
+  ['sarum','2026-02-25','v','v'],
+  ['sarum','2026-05-11','v','gold'],
+  ['sarum','2026-05-13','v','gold'],
+  ['sarum','2026-05-27','v','r'],
+  ['sarum','2026-09-16','v','g'],
+  ['sarum','2026-11-02','k','g'],
+  ['sarum','2026-11-11','gold','v'],
+  ['roman','2026-04-03','k','v'],
+  ['roman','2026-04-05','gold','gold'],
+  ['roman','2026-11-02','k','g'],
+  ['roman','2026-12-08','blue','v'],
+  ['roman','2026-12-25','w','w'],
+  ['roman','2026-05-24','r','gold']
+ ];
+ for(const [rite,s,inner,outer] of cases){
+  const day=rite==='roman'?L.roman(date(s)):S.sarum(date(s)),before=JSON.stringify(day);
+  assert.deepEqual(C.devotionalPair(day,rite),{observance:inner,category:outer,dual:inner!==outer},rite+' '+s+' '+day.title);
+  assert.equal(JSON.stringify(day),before);
+ }
+ for(const church of ['ukrainian','melkite']){
+  const day=L.byzantine(date('2026-05-24'),{byzChurch:church});
+  assert.equal(C.pentecost(day),true,church+' '+day.title);
+  assert.equal(C.observance(day,'byz'),'r',church+' Pentecost');
+  assert.equal(C.season(day,'byz').color,'gold',church+' Paschal season');
+ }
+ assert.equal(C.pentecost({title:'Monday after Pentecost'}),false);
+ assert.equal(C.pentecost({title:'2nd Sunday after Pentecost'}),false);
+ assert.equal(C.observance({title:'Weekday',rank:'Diocesan calendar',season:'After Pentecost'},'byz'),'g');
 });

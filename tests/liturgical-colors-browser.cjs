@@ -25,8 +25,8 @@ module.exports=async(page,base)=>{
   assert.ok(labelContrast>=4.5,theme+' white feast label contrast');
  }
  await page.goto(`${base}index.html?tab=today&rite=roman&date=2026-12-08`);
- assert.equal(await page.locator('.gl[data-v="roman"] .gb').evaluate(el=>el.style.getPropertyValue('--badge-fill')),'#f0e8da','Roman Marian badge is white');
- assert.equal(await page.locator('.gl[data-v="sarum"] .gb').evaluate(el=>el.style.getPropertyValue('--badge-fill')),'#f0e8da','Traditional Marian badge is white despite St. Martin’s Lent');
+ assert.equal(await page.locator('.gl[data-v="roman"] .gb').evaluate(el=>el.style.getPropertyValue('--badge-fill')),'#3b729f','Roman Marian badge is blue');
+ assert.equal(await page.locator('.gl[data-v="sarum"] .gb').evaluate(el=>el.style.getPropertyValue('--badge-fill')),'#3b729f','Traditional Marian badge is blue during St. Martin’s Lent');
  await page.goto(`${base}index.html?tab=calendar&rite=roman&date=2026-12-08`);
  assert.equal(await page.locator('.calendar-guide').evaluate(el=>el.open),false,'full color guide begins collapsed');
  assert.match(await page.locator('.calendar-quick-key').innerText(),/Roman · Byzantine · Traditional/,'visible dots are explained in left-to-right order');
@@ -104,8 +104,8 @@ module.exports=async(page,base)=>{
  try{
   await page.locator('[data-act="next"]').first().click();
   const card=page.locator('.gl[data-v="roman"]');
-  assert.equal(await card.locator('.gb').evaluate(el=>el.style.getPropertyValue('--badge-fill')),'#f0e8da',
-   'negative fasting label must not alter original white vestments');
+  assert.equal(await card.locator('.gb').evaluate(el=>el.style.getPropertyValue('--badge-fill')),'#3d7a4a',
+   'negative fasting label leaves an ordinary green day');
   assert.notEqual((await card.locator('.gb').innerText()).trim(),'Fast Day',
    'negative fast label must not become a positive fasting badge');
   await page.locator('#nav [data-tab="calendar"]').click();
@@ -159,7 +159,7 @@ module.exports=async(page,base)=>{
  assert.equal(await martinBadge.evaluate(el=>el.style.getPropertyValue('--badge-color')),'','Martinmas badge has no extra outline');
  assert.equal(await martinRow.locator('.today-season-dot').getAttribute('data-season-color'),'v');
  assert.equal(await martinBadge.evaluate(el=>el.classList.contains('dual')),false,'Martinmas Today badge has no redundant gold outline');
- assert.equal(await martinBadge.evaluate(el=>el.style.getPropertyValue('--badge-fill')),'#d4a017','Martinmas badge retains original gold vestment');
+ assert.equal(await martinBadge.evaluate(el=>el.style.getPropertyValue('--badge-fill')),'#c9a227','Martinmas badge uses devotional gold');
  await page.goto(`${base}index.html?tab=calendar&rite=sarum&date=2026-11-11`);
  const martinLayers=await page.locator('.legend button.on').evaluateAll(els=>els.map(el=>el.dataset.v));
  const martinDot=page.locator('.cell[data-d="2026-11-11"] .dot').nth(martinLayers.indexOf('sarum'));
@@ -167,7 +167,7 @@ module.exports=async(page,base)=>{
  assert.equal(await martinDot.getAttribute('data-category'),'v');
  assert.equal(await martinDot.evaluate(el=>el.classList.contains('dual')),true,'Martinmas calendar shows gold vestment and violet season');
  assert.equal(await martinDot.evaluate(el=>el.style.getPropertyValue('--ring')),legendViolet,'Outer ring is the St Martin prayer season');
- assert.equal(await martinDot.evaluate(el=>el.style.getPropertyValue('--c')),'#d4a017','Single dot uses gold vestment shade');
+ assert.equal(await martinDot.evaluate(el=>el.style.getPropertyValue('--c')),'#c9a227','Inner dot uses devotional gold');
  // Traditional Advent Sundays keep the red Sarum vestment color with a
  // violet category ring; Sundays must not acquire any fasting marker.
  await page.goto(`${base}index.html?tab=calendar&rite=sarum&date=2026-12-06`);
@@ -177,16 +177,17 @@ module.exports=async(page,base)=>{
  const advent=page.locator('.cell[data-d="2026-12-06"] .dot').nth(sarumIndex);
  assert.equal(await advent.getAttribute('data-vestment'),'r','Sarum Sunday source rubric is red');
  assert.equal(await advent.getAttribute('data-category'),'v','Advent category is violet');
- assert.equal(await advent.evaluate(el=>el.style.getPropertyValue('--c')),'#a8232a');
- assert.equal(await advent.evaluate(el=>el.style.getPropertyValue('--ring')),'#8a6ba4');
- assert.equal(await advent.evaluate(el=>el.classList.contains('dual')),true);
+ assert.equal(await advent.evaluate(el=>el.style.getPropertyValue('--c')),'#6a3f9a');
+ assert.equal(await advent.evaluate(el=>el.style.getPropertyValue('--ring')),'');
+ assert.equal(await advent.evaluate(el=>el.classList.contains('dual')),false);
  assert.equal(await page.locator('.cell[data-d="2026-12-06"] .f').count(),0,'no Sunday fast marker');
- assert.match(await page.locator('.cell[data-d="2026-12-06"]').getAttribute('aria-label'),/Vestment color red; liturgical season .*\(violet\)/);
+ assert.match(await page.locator('.cell[data-d="2026-12-06"]').getAttribute('aria-label'),/daily observance color violet; liturgical season .*\(violet\)/);
  // Gaudete is a rose calendar category even when Sarum rubrics retain red
  // as the actual Sunday vestment color.
  const gaudete=page.locator('.cell[data-d="2026-12-13"] .dot').nth(sarumIndex);
  assert.equal(await gaudete.getAttribute('data-vestment'),'r');
- assert.equal(await gaudete.getAttribute('data-category'),'rose');
+ assert.equal(await gaudete.getAttribute('data-category'),'v');
+ assert.equal(await gaudete.getAttribute('data-observance'),'rose');
  assert.equal(await gaudete.evaluate(el=>el.classList.contains('dual')),true);
  const ordinaryAdvent=page.locator('.cell[data-d="2026-12-02"] .dot').nth(sarumIndex);
  assert.equal(await ordinaryAdvent.getAttribute('data-vestment'),'v');
@@ -200,7 +201,15 @@ module.exports=async(page,base)=>{
  const pentecost=page.locator('.cell[data-d="2026-05-24"] .dot').first();
  assert.equal(await pentecost.getAttribute('data-vestment'),'r');
  assert.equal(await pentecost.getAttribute('data-category'),'gold');
- assert.equal(await pentecost.evaluate(el=>el.classList.contains('dual')),true,'red Pentecost vestments within gold Easter season');
+ assert.equal(await pentecost.evaluate(el=>el.classList.contains('dual')),true,'red Pentecost observance within gold Easter season');
+ for(const church of ['ukrainian','melkite']){
+  await page.evaluate(church=>{const s=JSON.parse(localStorage.getItem('ora.settings')||'{}');s.byzChurch=church;localStorage.setItem('ora.settings',JSON.stringify(s));},church);
+  await page.goto(`${base}index.html?tab=today&rite=byz&date=2026-05-24`);
+  const row=page.locator('.gl[data-v="byz"]');
+  assert.equal(await row.getAttribute('data-observance'),'r',church+' Pentecost is red');
+  assert.equal(await row.locator('.gb').innerText(),'Holy Spirit');
+  assert.equal(await row.getAttribute('data-category'),'gold');
+ }
  for(const width of [320,390]){
   await page.setViewportSize({width,height:844});
   for(const theme of ['light','dark']){
@@ -217,16 +226,16 @@ module.exports=async(page,base)=>{
  assert.equal(await martyrRow.getAttribute('data-vestment'),'g','Byzantine November 10 vestment is green');
  assert.equal(await martyrRow.getAttribute('data-category'),'g','Byzantine November 10 after Pentecost season is green');
  assert.equal(await martyrRow.locator('.today-season-dot').getAttribute('data-season-color'),'g','Season dot remains green on martyr day');
- assert.equal(await martyrBadge.evaluate(el=>el.style.getPropertyValue('--badge-fill')),'#3d7a4a','Byzantine martyr badge has green fill');
+ assert.equal(await martyrBadge.evaluate(el=>el.style.getPropertyValue('--badge-fill')),'#a8232a','Byzantine martyr badge is red');
  assert.equal(await martyrBadge.evaluate(el=>el.style.getPropertyValue('--badge-color')),'','Byzantine martyr badge has no red ring');
  assert.equal(await martyrBadge.evaluate(el=>el.classList.contains('dual')),false,'Byzantine martyr badge is single-color');
- assert.equal(await martyrBadge.evaluate(el=>el.style.getPropertyValue('--badge-fill')),'#3d7a4a','Martyr badge matches green vestment');
+ assert.equal(await martyrBadge.evaluate(el=>el.style.getPropertyValue('--badge-fill')),'#a8232a','Martyr badge is independent of vestment');
  await page.goto(`${base}index.html?tab=today&rite=byz&date=2026-11-11`);
  const wednesday=page.locator('.gl[data-v="byz"]');
  assert.match(await wednesday.locator('.gb').innerText(),/Martyr/);
  assert.equal(await wednesday.getAttribute('data-category'),'g','Wednesday after Pentecost prayer season remains green');
  assert.match(await wednesday.locator('.gb').innerText(),/Martyr/,'Martyr is still labeled');
- assert.equal(await wednesday.locator('.gb').evaluate(el=>el.style.getPropertyValue('--badge-fill')),'#3d7a4a','Wednesday vestment stays green');
+ assert.equal(await wednesday.locator('.gb').evaluate(el=>el.style.getPropertyValue('--badge-fill')),'#a8232a','Martyr takes priority over abstinence');
  assert.equal(await wednesday.locator('.gb').evaluate(el=>el.style.getPropertyValue('--badge-color')),'','No extra martyr ring on badge');
  assert.equal(await wednesday.locator('.today-season-dot').getAttribute('data-season-color'),'g','Abstinence cannot change seasonal green');
  assert.equal(await wednesday.getAttribute('data-discipline'),'traditional','Traditional abstinence remains as guidance');
@@ -250,7 +259,7 @@ module.exports=async(page,base)=>{
  assert.equal(await traditionalFriday.locator('.today-season-dot').getAttribute('data-season-color'),'v');
  assert.match(await traditionalFriday.getAttribute('aria-label'),/Ora’s default vestment color green/);
  const darkBadgeFill=await jamesRow.locator('.gb').evaluate(el=>el.style.getPropertyValue('--badge-fill'));
- assert.equal(darkBadgeFill,'#6b5871');
+ assert.equal(darkBadgeFill,'#a8232a');
  await page.goto(`${base}index.html?tab=calendar&rite=byz&date=2026-11-27`);
  const jamesDot=page.locator('.cell[data-d="2026-11-27"] .dot[data-vestment="dark"]');
  assert.equal(await jamesDot.getAttribute('data-category'),'v');
@@ -267,6 +276,7 @@ module.exports=async(page,base)=>{
  await page.goto(`${base}index.html?tab=today&rite=roman&date=2026-04-03`);
  const goodFriday=page.locator('.gl[data-v="roman"] .today-season-dot');
  assert.equal(await goodFriday.getAttribute('data-season-color'),'v','Good Friday follows the penitential season');
+ assert.equal(await page.locator('.gl[data-v="roman"]').getAttribute('data-observance'),'k','Good Friday is black for mourning');
  assert.equal(await page.locator('.gl[data-v="roman"]').getAttribute('data-discipline'),'fast','Fasting guidance is retained separately');
  await page.goto(`${base}index.html?tab=calendar&rite=byz&date=2026-11-11`);
  const byzLayers=await page.locator('.legend button.on').evaluateAll(els=>els.map(el=>el.dataset.v));
@@ -280,7 +290,7 @@ module.exports=async(page,base)=>{
  assert.equal(await easterRoman.getAttribute('data-category'),'gold','Easter season is gold');
  assert.equal(await easterRoman.locator('.today-season-dot').getAttribute('data-season-color'),'gold','Easter season gold, not yellow');
  assert.equal(await easterRoman.locator('.today-season-dot').evaluate(el=>el.style.getPropertyValue('--season-dot')),'#c9a227');
- assert.equal(await easterRoman.locator('.gb').evaluate(el=>el.style.getPropertyValue('--badge-fill')),'#f0e8da','Easter vestments remain white');
+ assert.equal(await easterRoman.locator('.gb').evaluate(el=>el.style.getPropertyValue('--badge-fill')),'#c9a227','Easter weekday is devotional gold');
  await page.goto(`${base}index.html?tab=today&rite=roman&date=2026-04-19`);
  assert.equal(await page.locator('.gl[data-v="roman"]').getAttribute('data-category'),'gold','Easter Sunday seasonal gold');
  await page.goto(`${base}index.html?tab=today&rite=sarum&date=2026-04-13`);
@@ -292,7 +302,8 @@ module.exports=async(page,base)=>{
  const easterDot=page.locator('.cell[data-d="2026-04-13"] .dot').nth(easterLayers.indexOf('roman'));
  assert.equal(await easterDot.getAttribute('data-vestment'),'w','Easter Calendar center is white vestment');
  assert.equal(await easterDot.getAttribute('data-category'),'gold','Easter Calendar outer ring is gold');
- assert.equal(await easterDot.evaluate(el=>el.style.getPropertyValue('--ring')),'#c9a227');
+ assert.equal(await easterDot.getAttribute('data-observance'),'gold');
+ assert.equal(await easterDot.evaluate(el=>el.classList.contains('dual')),false);
  await page.goto(`${base}index.html?tab=today&rite=byz&date=2026-04-13`);
  assert.equal(await page.locator('.gl[data-v="byz"] .today-season-dot').getAttribute('data-season-color'),'gold','Pascha season uses gold');
  for(const [rite,date] of [
@@ -304,14 +315,15 @@ module.exports=async(page,base)=>{
   const row=page.locator(`.gl[data-v="${rite}"]`),badge=row.locator('.gb');
   const seasonColor=await row.getAttribute('data-category');
   const vestment=await row.getAttribute('data-vestment');
+  const observance=await row.getAttribute('data-observance');
   const seasonShade={g:'#59805d',v:'#8a6ba4',r:'#b23e3e',w:'#eee8d9',gold:'#c9a227',rose:'#c9899e',blue:'#3b729f'}[seasonColor];
   assert.equal(await page.evaluate(()=>document.documentElement.style.getPropertyValue('--lit')),seasonShade,rite+' page highlight matches prayer season '+date);
   assert.equal(await row.evaluate(el=>el.style.getPropertyValue('--today-category')),seasonShade,rite+' selected-row highlight matches season '+date);
   assert.equal(await row.locator('.today-season-dot').getAttribute('data-season-color'),seasonColor,rite+' Today dot matches prayer season '+date);
-  assert.equal(await badge.evaluate(el=>el.style.getPropertyValue('--badge-fill')),({r:'#a8232a',w:'#f0e8da',v:'#6a3f9a',g:'#3d7a4a',y:'#d4a017',gold:'#c9a227',blue:'#3b729f',rose:'#d9899e',k:'#1c1c1c'})[vestment],rite+' badge shows vestments '+date);
+  assert.equal(await badge.evaluate(el=>el.style.getPropertyValue('--badge-fill')),({r:'#a8232a',w:'#f0e8da',v:'#6a3f9a',g:'#3d7a4a',y:'#d4a017',gold:'#c9a227',blue:'#3b729f',rose:'#d9899e',k:'#1c1c1c'})[observance],rite+' badge shows observance '+date);
   assert.equal(await badge.evaluate(el=>el.classList.contains('dual')),false,rite+' badge is always single-color');
   assert.equal(await badge.evaluate(el=>el.style.getPropertyValue('--badge-color')),'',rite+' badge has no additional category ring');
-  assert.match(await row.getAttribute('aria-label'),/Vestment color .*; liturgical season /);
+  assert.match(await row.getAttribute('aria-label'),/daily observance color .*; liturgical season /);
   if(rite==='sarum'&&date==='2026-12-06'){
    assert.equal(seasonColor,'v','Sarum Advent season is violet');
    assert.equal(vestment,'r','Sarum Sunday vestments stay red');
@@ -323,8 +335,9 @@ module.exports=async(page,base)=>{
   assert.ok(index>=0,rite+' layer visible');
   const calendarDot=page.locator(`.cell[data-d="${date}"] .dot`).nth(index);
   assert.equal(await calendarDot.getAttribute('data-vestment'),vestment,rite+' Calendar inner dot retains liturgical vestment '+date);
+  assert.equal(await calendarDot.getAttribute('data-observance'),observance,rite+' Today and Calendar observance match');
   assert.equal(await calendarDot.getAttribute('data-category'),seasonColor,rite+' Calendar ring follows same season as Today '+date);
-  assert.equal(await calendarDot.evaluate(el=>el.classList.contains('dual')),vestment!==seasonColor,rite+' Calendar ring only when season and vestment differ '+date);
+  assert.equal(await calendarDot.evaluate(el=>el.classList.contains('dual')),observance!==seasonColor,rite+' Calendar ring only when season and observance differ '+date);
  }
  await page.goto(`${base}index.html?tab=today&rite=sarum&date=2026-12-06`);
  for(const width of [320,390]){
@@ -341,7 +354,7 @@ module.exports=async(page,base)=>{
  assert.equal(await page.evaluate(()=>document.documentElement.style.getPropertyValue('--lit')),'#59805d','Christ the King header highlight is Ordinary Time green');
  assert.equal(await kingRow.evaluate(el=>el.style.getPropertyValue('--today-category')),'#59805d','Roman selected-row highlight is Ordinary Time green');
  assert.equal(await kingRow.locator('.today-season-dot').getAttribute('data-season-color'),'g');
- assert.equal(await kingRow.locator('.gb').evaluate(el=>el.style.getPropertyValue('--badge-fill')),'#f0e8da','solemnity badge remains white');
+ assert.equal(await kingRow.locator('.gb').evaluate(el=>el.style.getPropertyValue('--badge-fill')),'#c9a227','solemnity badge is gold');
  // November 23: three distinct daily prayer seasons independent of badge colors.
  await page.goto(`${base}index.html?tab=today&rite=byz&date=2026-11-23`);
  for(const [rite,want] of [['roman','g'],['byz','v'],['sarum','v']]){
