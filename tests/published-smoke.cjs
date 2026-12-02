@@ -126,22 +126,30 @@ module.exports=async function(browser,artifacts){
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'published art caption fits');
       }
     }
-    // Both joyful Sundays are rose. Laetare remains in Lent, but Sundays
-    // are never fast days, so fasting-day purple must not override rose.
-    for(const [date,badge,title,colour]of [
-      ['2026-12-13','Gaudete',/Gaudete Sunday.*Third Sunday of Advent/,'#c9899e'],
-      ['2027-03-07','Laetare',/Laetare Sunday.*Fourth Sunday of Lent/,'#c9899e']
+    // Both joyful Sundays have a rose observance within a violet season.
+    for(const [date,badge,title]of [
+      ['2026-12-13','Gaudete',/Gaudete Sunday.*Third Sunday of Advent/],
+      ['2027-03-07','Laetare',/Laetare Sunday.*Fourth Sunday of Lent/]
     ]){
       await visit(`${base}index.html?tab=today&rite=roman&date=${date}`,`Rose Sunday ${date}`);
       const card=page.locator('.gl[data-v="roman"]');
-      assert.equal(await card.locator('.gb').innerText(),badge,date+' rose Sunday badge');
+      const badgeElement=card.locator('.gb');
+      assert.equal(await badgeElement.innerText(),badge,date+' rose Sunday badge');
+      assert.equal(await badgeElement.evaluate(el=>el.style.getPropertyValue('--badge-fill')),'#d9899e',date+' rose badge fill');
       assert.match((await card.innerText()).replace(/\s+/g,' '),title,date+' correct joy Sunday');
-      assert.equal(await page.evaluate(()=>document.documentElement.style.getPropertyValue('--lit')),colour,date+' Roman accent');
+      assert.equal(await card.locator('.today-season-dot').getAttribute('data-season-color'),'v',date+' violet season dot');
+      assert.equal(await page.evaluate(()=>document.documentElement.style.getPropertyValue('--lit')),'#8a6ba4',date+' violet seasonal accent');
       for(const width of [320,390]){
         await page.setViewportSize({width,height:844});
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,date+' rose day has no horizontal overflow');
       }
       await page.setViewportSize({width:390,height:844});
+      await visit(`${base}index.html?tab=calendar&rite=roman&date=${date}`,`Rose Sunday calendar ${date}`);
+      const cell=page.locator(`.cell[data-d="${date}"]`);
+      const romanDot=cell.locator('.dot').first();
+      assert.equal(await romanDot.getAttribute('data-observance'),'rose',date+' rose Calendar center');
+      assert.equal(await romanDot.evaluate(el=>el.style.getPropertyValue('--ring')),'#8a6ba4',date+' violet Calendar ring');
+      assert.equal(await cell.locator('.f').count(),0,date+' Sunday has no fast marker');
     }
     await visit(`${base}index.html?tab=calendar&rite=roman&date=2026-12-08`,'Marian calendar accent');
     assert.equal(await page.evaluate(()=>document.documentElement.style.getPropertyValue('--lit')),'#8a6ba4','published Advent season accent is violet despite Marian feast');
