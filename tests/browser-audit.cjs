@@ -2,6 +2,19 @@ const {chromium}=require('playwright');
 const fs=require('node:fs');const path=require('node:path');const os=require('node:os');const assert=require('node:assert/strict');
 const artifacts=process.env.ORA_ARTIFACT_DIR || path.join(os.tmpdir(),'ora-browser-audit');fs.mkdirSync(artifacts,{recursive:true});
 
+async function triggerRecordingRefresh(page, context, trigger) {
+ if (trigger === 'foreground') {
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+ } else if (trigger === 'reconnect') {
+  await context.setOffline(true);
+  await page.waitForFunction(() => !navigator.onLine);
+  await context.setOffline(false);
+  await page.waitForFunction(() => navigator.onLine);
+ } else {
+  await page.clock.fastForward(5 * 60 * 1000);
+ }
+}
+
 async function checkLateOfficeRecording(browser, base, trigger) {
  const context = await browser.newContext({viewport: {width: 390, height: 844}, serviceWorkers: 'block'});
  try {
@@ -25,13 +38,13 @@ async function checkLateOfficeRecording(browser, base, trigger) {
   await slot.getByText('No Divine Office recording for this day yet', {exact: false}).waitFor();
   assert.equal(requests, 1);
   feed = {...feed, [iso]: {MorningPrayer: recording}};
-  if (trigger === 'foreground') await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  else await page.clock.fastForward(5 * 60 * 1000);
+  await triggerRecordingRefresh(page, context, trigger);
   const player = slot.locator('audio');
   await player.waitFor({state: 'attached'});
   assert.equal(await player.getAttribute('src'), recording.u);
   assert.equal(requests, 2);
   await player.evaluate(el => { el.dataset.playbackCheck = 'current'; });
+  if (trigger === 'reconnect') await triggerRecordingRefresh(page, context, trigger);
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await page.clock.fastForward(5 * 60 * 1000);
   assert.equal(await player.getAttribute('data-playback-check'), 'current');
@@ -55,9 +68,7 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
   const withRecording = {...previousDay, [iso]: {sections: [], audio: track}};
   const recordingInitially = arrival === 'initial-recording';
   const {promise:lookup, resolve:releaseCitations} = Promise.withResolvers();
-  const refresh = () => trigger === 'foreground'
-   ? page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
-   : page.clock.fastForward(5 * 60 * 1000);
+  const refresh = () => triggerRecordingRefresh(page, context, trigger);
   let requests = 0;
   let feed = recordingInitially ? withRecording : previousDay;
   await context.route('**/*', route => {
@@ -128,6 +139,7 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
   assert.equal(await reading.count(), 1, 'the readings stay on screen');
 
   await player.evaluate(iframe => { iframe.dataset.playbackCheck = 'current'; });
+  if (trigger === 'reconnect') await refresh();
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await page.clock.fastForward(5 * 60 * 1000);
   assert.equal(await player.getAttribute('data-playback-check'), 'current', 'later refresh triggers retain the same player');
@@ -262,8 +274,10 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  await checkLateDailyRecording(browser, base, 'timer');
  await checkLateDailyRecording(browser, base, 'timer', 'recording-first');
  await checkLateDailyRecording(browser, base, 'foreground', 'initial-recording');
+ await checkLateDailyRecording(browser, base, 'reconnect', 'recording-first');
  await checkLateOfficeRecording(browser, base, 'foreground');
  await checkLateOfficeRecording(browser, base, 'timer');
+ await checkLateOfficeRecording(browser, base, 'reconnect');
  const feastContext = await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
  try {
   const feastPage = await feastContext.newPage();
