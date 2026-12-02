@@ -2825,9 +2825,13 @@
   setInterval(refreshReadingsFeed, 5 * 60 * 1000);
   document.addEventListener('visibilitychange', retryMissingDoAudio);
   setInterval(retryMissingDoAudio, 5 * 60 * 1000);
+  window.addEventListener('online', () => {
+    refreshReadingsFeed();
+    retryMissingDoAudio();
+  });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v480';
+  const APP_BUILD = 'ora-v481';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
