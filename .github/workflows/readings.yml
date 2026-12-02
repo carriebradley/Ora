@@ -19,7 +19,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 fetch_readings.py
+      - name: Import Mass readings and podcasts
+        id: mass
+        run: python3 fetch_readings.py
         continue-on-error: true
       # Fail closed for citation-only distribution even when the RSS request
       # failed and the old file is all that remains in this checkout.
@@ -28,10 +30,25 @@ jobs:
         run: |
           python3 publication_readings.py --input readings.json --output /tmp/ora-public-references.json
           mv /tmp/ora-public-references.json readings.json
-      - run: python3 fetch_divineoffice.py
+      - name: Import Divine Office audio
+        id: office
+        run: python3 fetch_divineoffice.py
         continue-on-error: true
-      - run: python3 fetch_angelus.py
+      - name: Import Angelus
+        id: angelus
+        run: python3 fetch_angelus.py
         continue-on-error: true
-      - run: |
+      - name: Save successful updates
+        id: save
+        run: |
           git config user.name "ora-bot"; git config user.email "ora-bot@users.noreply.github.com"
           git add readings.json office_audio.json angelus.json; git diff --cached --quiet || (git commit -m "Update readings, office audio and Angelus" && git push)
+      - name: Report import results
+        if: ${{ !cancelled() }}
+        env:
+          MASS: ${{ steps.mass.outcome }}
+          READINGS_FEED: ${{ steps.mass.outputs.readings_feed }}
+          OFFICE: ${{ steps.office.outcome }}
+          ANGELUS: ${{ steps.angelus.outcome }}
+          SAVE: ${{ steps.save.outcome }}
+        run: python3 tools/report_readings_import.py

@@ -1,0 +1,79 @@
+"""Summarize the daily import and the reading and podcast data it saved."""
+
+import datetime
+import json
+import os
+import re
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+
+STEPS = (
+    ('Mass readings and podcasts', 'MASS'),
+    ('Divine Office audio', 'OFFICE'),
+    ('Angelus', 'ANGELUS'),
+    ('Save updates', 'SAVE'),
+)
+
+
+def available_content(record, date, missing):
+    if not isinstance(record, dict):
+        return missing, missing
+    sections = record.get('sections')
+    sections = [part for part in sections if isinstance(part, dict)] if isinstance(sections, list) else []
+    fields = {key for part in sections for key, value in part.items()
+              if isinstance(value, str) and value.strip()}
+    readings = missing
+    if 'text' in fields:
+        readings = 'Text available'
+    elif 'cite' in fields:
+        readings = 'References only'
+    audio = bool(re.fullmatch(r'[0-9]+', str(record.get('audio', ''))))
+    christmas_day = (date.month, date.day) == (12, 25)
+    has_recording = audio and (not christmas_day or record.get('audio_suffix') == 'day')
+    return readings, 'Available' if has_recording else missing
+
+
+def main(today=None):
+    today = today or datetime.datetime.now(ZoneInfo('America/New_York')).date()
+    lines = ['## Ora daily import', '', '| Step | Outcome |', '| --- | --- |']
+    failed = False
+    for label, key in STEPS:
+        outcome = os.environ.get(key) or 'skipped'
+        lines.append(f'| {label} | {outcome} |')
+        failed |= outcome != 'success'
+
+    source = os.environ.get('READINGS_FEED')
+    if source == 'fallback':
+        print('::warning::The USCCB readings feed was unavailable. Ora checked for podcasts using the saved archive.')
+    feed_status = {'available': 'Readings received', 'fallback': 'Used saved readings'}.get(source, 'No result')
+    lines += ['', f'**USCCB feed** · {feed_status}', '']
+
+    try:
+        data = json.loads(Path('readings.json').read_text(encoding='utf-8'))
+        if not isinstance(data, dict):
+            raise ValueError('Archive must be a JSON object')
+    except (OSError, ValueError):
+        print('::error::Unable to read the saved readings archive.')
+        data = {}
+        failed = True
+
+    lines += ['| Eastern date | Readings | Podcast ID |', '| --- | --- | --- |']
+    for offset in range(3):
+        date = today + datetime.timedelta(days=offset)
+        missing = 'Pending' if offset else 'Missing'
+        readings, podcast = available_content(data.get(date.isoformat()), date, missing)
+        lines.append(f'| {date} | {readings} | {podcast} |')
+        if offset == 0 and missing in (readings, podcast):
+            print('::warning::Today is missing Mass readings or the podcast ID. The next import will retry.')
+
+    lines += ['', 'Availability describes the saved archive. Future dates may be pending.']
+    with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
+        summary.write('\n'.join(lines) + '\n')
+    if failed:
+        print('::error::One or more import or save steps failed. See the job summary.')
+    return int(failed)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

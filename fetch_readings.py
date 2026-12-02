@@ -75,6 +75,8 @@ def parse(xml_bytes):
         if not m: continue
         date = f'20{m.group(3)}-{m.group(1)}-{m.group(2)}'
         p = Sections(); p.feed(it.findtext('description') or ''); p.close()
+        if not any(section['text'] or section['cite'] for section in p.sections):
+            continue
         out[date] = {'title': (it.findtext('title') or '').strip(), 'link': link, 'sections': p.sections}
     return out, copyright_
 
@@ -285,6 +287,8 @@ def main():
         try:
             with urllib.request.urlopen(req, timeout=30) as response:
                 new, copyright_ = parse(response.read())
+            if not new:
+                raise ET.ParseError('RSS feed has no usable readings')
         except (OSError, HTTPException, ET.ParseError) as error:
             if '--no-audio' in a or not os.path.isfile(out_path):
                 raise
@@ -322,6 +326,9 @@ def main():
         old.pop('_publication_mode', None)
     with open(out_path, 'w', encoding='utf-8') as archive:
         json.dump(old, archive, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+    if output := os.environ.get('GITHUB_OUTPUT'):
+        with open(output, 'a', encoding='utf-8') as workflow_output:
+            workflow_output.write(f"readings_feed={'fallback' if rss_failed else 'available'}\n")
     print(f'{len(new)} days from feed; {len(days)} total in {out_path}')
 
 

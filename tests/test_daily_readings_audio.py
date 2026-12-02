@@ -3,11 +3,13 @@ import io
 import json
 import tempfile
 import unittest
+from contextlib import chdir, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 from fetch_readings import FEED, MONTHS, PODCAST, add_audio, main, track_id
+from tools.report_readings_import import main as report_import
 
 class DailyReadingsAudioTests(unittest.TestCase):
     def test_track_id_escaped(self):
@@ -65,9 +67,12 @@ class DailyReadingsAudioTests(unittest.TestCase):
         slug = f'daily-mass-reading-podcast-{MONTHS[today.month - 1]}-{today.day}-{today.year}{suffix}'
         saved = {'sections': [{'label': 'Gospel', 'cite': 'John 1:1', 'text': 'Test fixture'}]}
 
-        for failure in (TimeoutError('test timeout'), b'<html>Unavailable</html>'):
+        link = f'https://bible.usccb.org/bible/readings/{today:%m%d%y}.cfm'
+        empty_item = f'<rss><channel><item><link>{link}</link></item></channel></rss>'.encode()
+        for failure in (TimeoutError('test timeout'), b'<html>Unavailable</html>', empty_item):
             with self.subTest(failure=failure), tempfile.TemporaryDirectory() as directory:
                 archive = Path(directory, 'readings.json')
+                outputs = Path(directory, 'outputs')
                 archive.write_text(json.dumps({date: saved, '_copyright': 'Test source credit'}))
 
                 def open_url(request, timeout):
@@ -83,7 +88,7 @@ class DailyReadingsAudioTests(unittest.TestCase):
                 with (
                     patch('sys.argv', ['fetch_readings.py', '--out', str(archive), '--no-justice']),
                     patch('fetch_readings.urllib.request.urlopen', side_effect=open_url),
-                    patch.dict('os.environ', {'ORA_READINGS_PUBLICATION_MODE': 'full'}),
+                    patch.dict('os.environ', {'ORA_READINGS_PUBLICATION_MODE': 'full', 'GITHUB_OUTPUT': str(outputs)}),
                 ):
                     main()
 
@@ -91,6 +96,24 @@ class DailyReadingsAudioTests(unittest.TestCase):
                 self.assertEqual(updated[date]['sections'], saved['sections'])
                 self.assertEqual(updated[date]['audio'], '456')
                 self.assertEqual(updated['_copyright'], 'Test source credit')
+                self.assertEqual(outputs.read_text(), 'readings_feed=fallback\n')
+
+    def test_import_reports_a_feed_with_usable_readings(self):
+        xml = b'''<rss><channel><item>
+          <link>https://bible.usccb.org/bible/readings/010127.cfm</link>
+          <description><![CDATA[<h4>Reading 1 <a>Test 1:1</a></h4><p>Reading fixture.</p>]]></description>
+        </item></channel></rss>'''
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory, 'readings.json')
+            outputs = Path(directory, 'outputs')
+            with (
+                patch('sys.argv', ['fetch_readings.py', '--out', str(archive), '--no-justice', '--no-audio']),
+                patch('fetch_readings.urllib.request.urlopen', return_value=io.BytesIO(xml)),
+                patch.dict('os.environ', {'ORA_READINGS_PUBLICATION_MODE': 'full', 'GITHUB_OUTPUT': str(outputs)}),
+            ):
+                main()
+            self.assertEqual(outputs.read_text(), 'readings_feed=available\n')
+            self.assertEqual(json.loads(archive.read_text())['2027-01-01']['sections'][0]['text'], 'Reading fixture.')
 
     def test_christmas_replaces_legacy_track_with_the_daytime_recording(self):
         date = '2026-12-25'
@@ -138,6 +161,53 @@ class DailyReadingsAudioTests(unittest.TestCase):
         urls[f'{base}-thanksgiving'] = 'https://api.soundcloud.com/tracks/789'
         self.assertEqual(add_audio(days, urls.__getitem__), [date])
         self.assertEqual(days[date], {})
+
+
+class DailyImportReportTests(unittest.TestCase):
+    def report(self, archive, **outcomes):
+        with tempfile.TemporaryDirectory() as directory, chdir(directory):
+            Path('readings.json').write_text(archive, encoding='utf-8')
+            env = dict.fromkeys(('MASS', 'OFFICE', 'ANGELUS', 'SAVE'), 'success')
+            env.update(GITHUB_STEP_SUMMARY='report.md', READINGS_FEED='available')
+            with patch.dict('os.environ', {**env, **outcomes}), redirect_stdout(io.StringIO()) as log:
+                status = report_import(datetime.date(2026, 12, 24))
+            return status, log.getvalue(), Path('report.md').read_text(encoding='utf-8')
+
+    def test_reports_text_references_and_christmas_daytime_podcast(self):
+        records = {
+            '2026-12-24': {'sections': [{'text': 'Reading fixture'}], 'audio': '123'},
+            '2026-12-25': {'sections': [{'cite': 'Test 1:1'}], 'audio': '234', 'audio_suffix': 'night'},
+        }
+        status, log, report = self.report(json.dumps(records))
+        self.assertEqual((status, log), (0, ''))
+        self.assertIn('| 2026-12-24 | Text available | Available |', report)
+        self.assertIn('| 2026-12-25 | References only | Pending |', report)
+        self.assertIn('| 2026-12-26 | Pending | Pending |', report)
+
+        records['2026-12-25']['audio_suffix'] = 'day'
+        _, _, report = self.report(json.dumps(records))
+        self.assertIn('| 2026-12-25 | References only | Available |', report)
+
+    def test_reports_fallback_and_missing_today_as_warnings(self):
+        status, log, report = self.report('{}', READINGS_FEED='fallback')
+        self.assertEqual(status, 0)
+        self.assertIn('::warning::The USCCB readings feed was unavailable.', log)
+        self.assertIn('::warning::Today is missing Mass readings or the podcast ID.', log)
+        self.assertIn('**USCCB feed** · Used saved readings', report)
+        self.assertIn('| 2026-12-24 | Missing | Missing |', report)
+
+    def test_reports_failed_steps_and_unreadable_archives(self):
+        for archive, outcomes in [('{}', {'OFFICE': 'failure', 'SAVE': 'skipped'}), ('[]', {})]:
+            with self.subTest(archive=archive, outcomes=outcomes):
+                status, log, report = self.report(archive, **outcomes)
+                self.assertEqual(status, 1)
+                self.assertIn('::error::One or more import or save steps failed.', log)
+                if outcomes:
+                    self.assertIn('| Divine Office audio | failure |', report)
+                    self.assertIn('| Save updates | skipped |', report)
+                else:
+                    self.assertIn('::error::Unable to read the saved readings archive.', log)
+
 
 if __name__ == '__main__':
     unittest.main()
