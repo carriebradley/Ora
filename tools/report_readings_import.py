@@ -21,12 +21,22 @@ def available_content(record, date, missing):
         return missing, missing
     sections = record.get('sections')
     sections = [part for part in sections if isinstance(part, dict)] if isinstance(sections, list) else []
-    fields = {key for part in sections for key, value in part.items()
-              if isinstance(value, str) and value.strip()}
+    def populated(part, key):
+        value = part.get(key)
+        return isinstance(value, str) and bool(value.strip())
+
+    # Only judge sections that have a label, citation, or text; ignore empty
+    # placeholders. This does not prove the feed supplied every appointed part.
+    meaningful = [part for part in sections
+                  if any(populated(part, key) for key in ('label', 'cite', 'text'))]
+    with_text = [part for part in meaningful if populated(part, 'text')]
+    with_citation = [part for part in meaningful if populated(part, 'cite')]
     readings = missing
-    if 'text' in fields:
+    if with_text and len(with_text) < len(meaningful):
+        readings = 'Partial text'
+    elif with_text:
         readings = 'Text available'
-    elif 'cite' in fields:
+    elif with_citation:
         readings = 'References only'
     audio = bool(re.fullmatch(r'[0-9]+', str(record.get('audio', ''))))
     christmas_day = (date.month, date.day) == (12, 25)
@@ -64,10 +74,10 @@ def main(today=None):
         missing = 'Pending' if offset else 'Missing'
         readings, podcast = available_content(data.get(date.isoformat()), date, missing)
         lines.append(f'| {date} | {readings} | {podcast} |')
-        if offset == 0 and missing in (readings, podcast):
-            print('::warning::Today is missing Mass readings or the podcast ID. The next import will retry.')
+        if offset == 0 and (missing in (readings, podcast) or readings == 'Partial text'):
+            print('::warning::Today has missing or incomplete Mass readings, or a missing podcast ID. The next import will retry.')
 
-    lines += ['', 'Availability describes the saved archive. Future dates may be pending.']
+    lines += ['', 'Availability describes the saved archive; it does not verify completeness or playback. Future dates may be pending.']
     with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
         summary.write('\n'.join(lines) + '\n')
     if failed:
