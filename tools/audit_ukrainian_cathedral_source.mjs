@@ -19,6 +19,34 @@ const headings=[
  ['only-begotten-son',/^(?:Only[-\s]?Begotten Son|Hymn to Christ)\b/i],
  ['entrance',/^(?:The\s+)?(?:Small Entrance|Entrance of Christ|Little Entrance)\b/i]
 ];
+// Report row coordinates and semantic categories, not the prayer bodies.
+const fixedPrayerPages=[11,12,26,27,28,29,30];
+const fixedMarkers=[
+ ['trisagion',/^(?:The\s+)?Trisagion\b/i],
+ ['baptismal-hymn',/^(?:The\s+)?Baptismal Hymn\b|instead of (?:the )?trisagion|all you who have been baptized/i],
+ ['cross-hymn',/before your cross|before thy cross|venerate your cross/i],
+ ['communion-preparation',/prayer(?:s)? before (?:holy )?communion|i believe,? o lord/i],
+ ['communion-invitation',/approach with fear|with fear of god|with the fear of god/i],
+ ['communion-of-clergy',/communion of (?:the )?clergy/i],
+ ['communion-of-faithful',/communion of (?:the )?faithful/i],
+ ['thanksgiving',/thanksgiving|having received/i],
+ ['ambo-prayer',/prayer (?:behind|before|at) the ambo|ambo prayer/i],
+ ['blessed-name',/blessed be the name of the lord/i],
+ ['dismissal',/^(?:The\s+)?Dismissal\b/i],
+ ['blessing-request',/give the blessing|give your blessing|give us your blessing/i],
+ ['mercy',/lord,? have mercy/i]
+];
+function fixedPrayerMarkers(rows){
+ return rows.flatMap((row,i)=>{
+  const text=String(row.text).trim();
+  const role=F.role(text)||F.speakerInstruction(text);
+  const markers=fixedMarkers.filter(([,re])=>re.test(text)||re.test(role?.words||'')).map(([name])=>name);
+  const repeats=[...text.matchAll(/\(\s*([23])\s*\)|\b(twice|thrice|three times|two times)\b/gi)].map(m=>m[1]?Number(m[1]):/twice|two times/i.test(m[2])?2:3);
+  const bareCue=!!role&&!role.words;
+  return markers.length||repeats.length||role?[{row:i+1,markers,repeats,
+   ...(role?{speaker:role.kind,bareCue}: {})}]:[];
+ });
+}
 async function inspect(){
  const reply=await fetch(source,{headers:{'User-Agent':'Ora-source-audit/1.0'},signal:AbortSignal.timeout(30000)});
  if(!reply.ok)throw Error('Source fetch returned HTTP '+reply.status);
@@ -35,7 +63,7 @@ async function inspect(){
  const book=await task.promise;
  const rowPages={};
  const result={status:'ok',source,sha256:digest,pageCount:book.numPages,pages:[],warnings:[],
-  note:'Diagnostic only: heading locations and row counts; no copyrighted prayer text stored.'};
+  note:'Diagnostic only: heading locations, speaker categories, repetition markers and row counts; no prayer bodies stored. Fixed-prayer markers are candidates, not certified liturgical boundaries.'};
  if(book.numPages!==31)result.warnings.push('Page count changed (expected 31)');
  for(const number of [4,5,6,7,8,9,10]){
   if(number>book.numPages)break;
@@ -53,6 +81,22 @@ async function inspect(){
    extractedRows:rows.length,cyrillicRows:rows.filter(r=>/[\u0400-\u052f]/u.test(r.text)).length,
    markers:matches});
  }
+ // These pages are separate from the existing antiphon row map. A report
+ // locates candidate boundaries but does not appoint or expand a prayer.
+ result.fixedPrayerPages=[];
+ for(const number of fixedPrayerPages){
+  if(number>book.numPages)break;
+  const page=await book.getPage(number);
+  const items=(await page.getTextContent()).items;
+  const rows=F.pdfRows(F.englishPdfItems(items),number);
+  result.fixedPrayerPages.push({pdfPage:number,extractedRows:rows.length,
+   cyrillicRows:rows.filter(r=>/[\u0400-\u052f]/u.test(r.text)).length,
+   markers:fixedPrayerMarkers(rows)});
+ }
+ if(result.fixedPrayerPages.length!==fixedPrayerPages.length)
+  result.warnings.push('Missing fixed-prayer audit pages');
+ if(result.fixedPrayerPages.some(p=>p.cyrillicRows))
+  result.warnings.push('Fixed-prayer English extraction retained Cyrillic rows');
  await book.destroy();
  const classified=F.cathedralAntiphonRows(rowPages);
  if(!classified)result.warnings.push('Source-specific alternative grouping rejected verified PDF.js rows');
