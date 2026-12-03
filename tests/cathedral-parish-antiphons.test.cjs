@@ -105,10 +105,14 @@ test('cathedral threefold opening stanzas do not repeat doxologies or final stan
  const baptism='All you who have been baptized into Christ, have put on Christ. Alleluia.';
  const cross='To Your cross, O Master, we bow in veneration, and we glorify Your holy resurrection.';
  for(const [index,text] of [[13,ordinary],[29,baptism],[36,cross]])rows[index].text=text+' (3)';
- rows[14].text='(3)';
- rows[15].text='(3)'; // ambiguous third count must fail closed if part of candidate
- rows[14].text='Fixture next row.';
+ rows[13].text='† Holy God, Holy and Mighty, Holy and Immortal, (3)';
+ rows[14].text='have mercy on us. (3)';
  rows[15].text='Fixture doxology.';
+ rows[29].text='†All you who have been baptized into Christ, (3)';
+ rows[30].text='have put on Christ. Alleluia.';
+ rows[36].text='To Your cross, O Master, we bow in veneration, (3)';
+ rows[37].text='and we glorify Your holy resurrec-';
+ rows[38].text='tion. (3).';
  rows[22].text=ordinary;
  rows[32].text=baptism;
  rows[43].text=cross;

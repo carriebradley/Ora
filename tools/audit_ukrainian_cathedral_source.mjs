@@ -103,7 +103,21 @@ async function inspect(){
    baptismalRows:seasonal.filter(r=>r.alternative==='baptismal').length,
    crossRows:seasonal.filter(r=>r.alternative==='cross').length
   }:undefined;
-  result.fixedPrayerPages.push({pdfPage:number,closingDiagnostic,seasonalDiagnostic,extractedRows:rows.length,
+  const repeated=F.cathedralTrisagionRepeats(seasonal,number,digest===fingerprint);
+  const trisagionDiagnostic=number===11?{
+   matched:repeated!==seasonal,
+   extractedRows:rows.slice(12).map((r,i)=>({
+    row:i+13,alternative:seasonal[i+12]?.alternative||null,
+    letters:r.text.replace(/[^A-Za-z]/g,'').length,
+    counts:(r.text.match(/\(\s*3\s*\)/g)||[]).length,
+    start:/Holy God|All you who have been baptized|To Your cross/i.test(r.text),
+    ending:/mercy on us|Alleluia|resurrec|tion\./i.test(r.text),
+    doxology:/Glory be to the Father/i.test(r.text),
+    finalDot:/\.\s*$/.test(r.text),
+    signCount:(r.text.match(/†/g)||[]).length
+   }))
+  }:undefined;
+  result.fixedPrayerPages.push({pdfPage:number,closingDiagnostic,seasonalDiagnostic,trisagionDiagnostic,extractedRows:rows.length,
    cyrillicRows:rows.filter(r=>/[\u0400-\u052f]/u.test(r.text)).length,
    markers:fixedPrayerMarkers(rows)});
  }

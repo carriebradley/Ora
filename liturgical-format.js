@@ -1068,35 +1068,42 @@
  // source-matched words, after the alternative boundaries are verified.
  function cathedralTrisagionRepeats(rows,page,verified=false){
   if(!verified||page!==11||!Array.isArray(rows)||rows.length!==44||
+     rows.some(r=>r.page!==11||typeof r.text!=='string')||
      rows.filter(r=>r.alternative==='baptismal').length!==7||
      rows.filter(r=>r.alternative==='cross').length!==11)return rows;
   const ranges=[
-   [12,16,null,/^†?\s*Holy God,\s*Holy and Mighty,\s*Holy and Immortal,\s*have mercy on us\.$/i],
-   [27,32,'baptismal',/^†?\s*All you who have been baptized into Christ,\s*have put on Christ\.\s*Alleluia\.$/i],
-   [34,39,'cross',/^†?\s*To Your cross,\s*O Master,\s*we bow in veneration,\s*and we glorify Your holy resurrection\.$/i]
+   [12,16,null,'Holy God, Holy and Mighty, Holy and Immortal, have mercy on us.'],
+   [27,32,'baptismal','All you who have been baptized into Christ, have put on Christ. Alleluia.'],
+   [34,39,'cross','To Your cross, O Master, we bow in veneration, and we glorify Your holy resurrection.']
   ];
   const matches=[];
-  for(const [first,last,alt,pattern] of ranges){
+  for(const [first,last,alt,expected] of ranges){
    const candidates=[];
    for(let i=first;i<last;i++)for(let j=i+1;j<=last;j++){
     const selected=rows.slice(i,j);
     if(selected.some(row=>(row.alternative||null)!==alt))continue;
     const text=selected.map(row=>row.text).join(' ');
     const counts=text.match(/\(\s*3\s*\)/g)||[];
-    if(counts.length<1||counts.length>2||
-       !/\(\s*3\s*\)\s*\.?\s*$/.test(text))continue;
-    const words=normalize(text.replace(/\(\s*3\s*\)/g,' ').replace(/\bresurrec[-\u2010]?\s+tion\b/gi,'resurrection').replace(/\s+([,.])/g,'$1').replace(/\.\s*\.+$/,'.'));
-    if(pattern.test(words))candidates.push({i,j,words});
+    // Facing-language count glyphs can be interleaved with the English
+    // words, not just at the end. Validate every letter of the complete
+    // stanza, not a loose prefix or a guessed row count.
+    if(counts.length<1||counts.length>2||/\d/.test(text.replace(/\(\s*3\s*\)/g,'')))continue;
+    const words=normalize(text.replace(/\(\s*3\s*\)\s*\.?/g,' ')
+      .replace(/\bresurrec(?:[-\u2010\u00ad\u0002])?\s+tion\b/gi,'resurrection')
+      .replace(/\s+([,.])/g,'$1').replace(/\.\s*\.+$/,'.')
+      .replace(/^(?:†\s*)+/,'†'));
+    const stanza=words.replace(/^†\s*/,'');
+    if(stanza.includes('†')||compact(stanza)!==compact(expected)||
+       !/^[A-Za-z]/.test(stanza)||!/\.$/.test(stanza))continue;
+    // Reject spans which include a separate non-count punctuation row.
+    if(selected.some(row=>!/[A-Za-z]/.test(row.text)&&!/\(\s*3\s*\)/.test(row.text)&&!/^\s*†+\s*$/.test(row.text)))continue;
+    candidates.push({i,j,words,stanza});
    }
-   // When the facing-language count is on its own row, both spans can
-   // match. Keep the longest only if they share an identical start and
-   // identical spoken words; otherwise leave the whole page unchanged.
    if(!candidates.length||candidates.some(c=>c.i!==candidates[0].i||c.words!==candidates[0].words))return rows;
    matches.push(candidates.reduce((a,b)=>a.j>b.j?a:b));
   }
   const out=rows.map(row=>({...row}));
-  for(const {i,j,words} of matches.reverse()){
-   const stanza=words.replace(/^†\s*/,'');
+  for(const {i,j,words,stanza} of matches.reverse()){
    out.splice(i,j-i,{...out[i],text:[words,stanza,stanza].join(' ')});
   }
   return out;
