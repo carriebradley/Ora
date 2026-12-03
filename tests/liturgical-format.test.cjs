@@ -800,7 +800,7 @@ test('Newton reference-table suppression requires verified 2009 PDF identity',()
 test('PDF page boundary preserves pending speaker without crossing a heading',()=>{
  const fs=require('node:fs');
  const reader=fs.readFileSync(require.resolve('../liturgy-reader-ui.js'),'utf8');
- assert.match(reader,/if\(section\.heading\|\|section\.alternative\)pendingRole=null/);
+ assert.match(reader,/if\(section\.heading\|\|section\.alternative\|\|shownSections\[sectionIndex-1\]\?\.alternative\)pendingRole=null/);
  assert.ok(reader.includes('if(!role&&pendingRole&&!/^(?:Arabic|Greek)\\s*:/i.test(text))role={...pendingRole,words:text};'),
   'a split-page speaker must not swallow a printed Greek or Arabic chant label');
 });
