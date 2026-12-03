@@ -152,7 +152,15 @@ module.exports=async(page,base,artifacts)=>{
  const finalResponses=card.locator('.step').filter({has:page.getByText('Glory and now · final prayers',{exact:true})}).locator('.tx');
  assert.equal(((await finalResponses.innerText()).match(/Lord, have mercy\./g)||[]).length,3);
  assert.doesNotMatch(await card.innerText(),/Luke 24:36–53|First appointed psalter reading|Resurrection Canon/);
- await page.goto(`${base}index.html?tab=pray&rite=byz&date=2026-12-07&kind=morning`);
+ for(const [date,saint,weekday] of [['2026-12-07','Ambrose','Monday'],['2026-12-08','Patapius','Tuesday']]){
+  await page.goto(`${base}index.html?tab=pray&rite=byz&date=${date}&kind=morning`);
+  assert.match(await card.innerText(),/Daily Matins · Reader’s selections/);
+  assert.equal(await card.getByText(new RegExp(`^Troparion of St\\. ${saint} · Tone`)).isVisible(),true);
+  assert.equal(await card.getByText(`Hymn of Light · ${weekday}`,{exact:true}).isVisible(),true);
+  assert.equal(await card.locator('.byz-fixed-psalms > summary').count(),0);
+  assert.ok(await card.locator('.byz-matins-gap').count()>0);
+ }
+ await page.goto(`${base}index.html?tab=pray&rite=byz&date=2026-12-09&kind=morning`);
  assert.doesNotMatch(await card.innerText(),/Great Matins|Matins Gospel · Luke|Hymn of Light · Thursday/);
  await page.evaluate(()=>{
   const s=JSON.parse(localStorage.getItem('ora.settings')||'{}');

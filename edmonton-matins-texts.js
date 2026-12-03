@@ -229,11 +229,21 @@
    ], "Royal Doors · December 6 Great Matins"]
   ],
   // Daily Matins PDF p. 24, before the separate "Also" verses.
-  // Ordinary Thursday, Daily Matins pp. 39–41, rendered from the Ukrainian column.
-  weekdayThursdayHymnOfLight:[
-   "Apostles of the Savior, you went throughout the world, proclaiming Christ’s true and holy incarnation from the Virgin. You turned the nations away from deceit, enlightened them and taught all to worship the Holy Trinity.",
-   "All-pure Virgin, with the wise apostles, the many martyrs and wise Nicholas, pray without ceasing to Christ for us. May he deliver us from every affliction, for in you, O Virgin, we have placed our hope."
-  ],
+  // Daily Matins, printed pp. 37–41, rendered from the Ukrainian column.
+  weekdayHymnOfLight:{
+   Monday:[
+    "Archangels and angels, principalities and dominions, powers and thrones, many-eyed cherubim and six-winged seraphim, pray for us. May we be delivered from calamity and from the fire that never goes out.",
+    "Pure Virgin, you are my intercessor, the world's strong defense and guide. I bow before you and call out: deliver me from bitter troubles and free me from eternal fire, for I place my hope in you."
+   ],
+   Tuesday:[
+    "Glorious prophet and forerunner of grace, you preached repentance for salvation to all and pointed out, blessed one, the Lamb who takes away the sins of the world. Pray to him now, that he may have mercy on the world.",
+    "The prophets all foretold you, O Virgin. David named you mountain and ark, lampstand and ladder, bridge and vessel bearing manna, and a rod in flower. We honour you as the Mother of God."
+   ],
+   Thursday:[
+    "Apostles of the Savior, you went throughout the world, proclaiming Christ’s true and holy incarnation from the Virgin. You turned the nations away from deceit, enlightened them and taught all to worship the Holy Trinity.",
+    "All-pure Virgin, with the wise apostles, the many martyrs and wise Nicholas, pray without ceasing to Christ for us. May he deliver us from every affliction, for in you, O Virgin, we have placed our hope."
+   ]
+  },
   weekdaySmallDoxology:[
    "Glory be to God in the highest, and to His people on earth, His peace and good will.",
    "We praise You, we bless You, we worship You, we glorify You, we thank You for Your great glory.",

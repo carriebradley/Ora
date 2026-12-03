@@ -243,9 +243,16 @@
   142:[...Array(2).fill('Hear, O Lord, my prayer; and enter not into judgment with thy servant.'),
    'Thy good spirit shall lead me into the right land.']
  };
+ // Ordinary single-saint weekdays checked against the Edmonton calendar and archive.
+ const dailyMatinsDays={
+  '2026-12-03':{saint:'Prophet Zephaniah',tone:2,weekday:'Thursday',troparion:"As we celebrate the memory of Your prophet, Zephaniah, O Lord, we beseech You through him: “Save our souls!”"},
+  '2026-12-07':{saint:'St. Ambrose',tone:4,weekday:'Monday',troparion:"The truth of your deeds made you for your flock a rule of faith and an image of meekness, a teacher of continence. And so you gained the heights through humility, riches through poverty, father and bishop, Ambrose. Intercede with Christ, our God, for the salvation of our souls."},
+  '2026-12-08':{saint:'St. Patapius',tone:8,weekday:'Tuesday',troparion:"The divine image was faithfully preserved in you, O father, for taking up the Cross you followed Christ. By your deeds you have taught us to see beyond flesh, which passes, and care for the soul, a thing immortal. and so, O Venerable Patapius, your spirit rejoices with the angels."}
+ };
  const gap=(title,notice)=>({type:'matinsgap',title,notice});
  function edmontonMatins(kind,church,iso,texts){
-  if(kind!=='morning'||church!=='ukrainian'||!['2026-12-03','2026-12-06'].includes(iso))return null;
+  const day=dailyMatinsDays[iso];
+  if(kind!=='morning'||church!=='ukrainian'||(!day&&iso!=='2026-12-06'))return null;
   // Both cathedral booklets use the shorter reader formula at opening and dismissal.
   const readerFormula=texts.dismissal.replace('have mercy on us and save us.','have mercy on us.');
   const sixPsalmsDoxology=fixed.glory+'\n\n'+Array(3).fill('Alleluia, alleluia, alleluia, glory to Thee, O God.').join('\n');
@@ -272,20 +279,17 @@
    prayer('Glory and now · final prayers',fixed.glory+'\n\n'+Array(3).fill('Lord, have mercy.').join(' '),'Reader’s service · cathedral dismissal order'),
    prayer('Reader’s dismissal',readerFormula,'Ora · traditional English · cathedral reader’s conclusion')
   ];
-  if(iso==='2026-12-03')return {
+  if(day)return {
    title:'Daily Matins',
    source:dailyMatinsSource,sourceName:'St. Josaphat Cathedral · Daily Matins',
    steps:[
     ...opening,
     prayer('God the Lord',matinsTexts.opening[0][1].join('\n\n'),'St. Josaphat Cathedral · Daily Matins · Psalm 117'),
-    // Edmonton's archived December 3 Divine Liturgy troparion is the
-    // saint's hymn; Daily Matins booklet PDF p. 13 gives two repetitions
-    // for an ordinary weekday with one saint. The appointed Theotokion
-    // still needs a separate source (Tone 2, Thursday).
-    prayer('Troparion of Prophet Zephaniah · Tone 2',Array(2).fill("As we celebrate the memory of Your prophet, Zephaniah, O Lord, we beseech You through him: “Save our souls!”").join('\n\n'),
-      'Edmonton · December 3 Divine Liturgy text · Daily Matins order'),
+    // The cathedral order repeats the sole saint’s Edmonton troparion twice.
+    prayer('Troparion of '+day.saint+' · Tone '+day.tone,Array(2).fill(day.troparion).join('\n\n'),
+      'Edmonton · '+iso+' Divine Liturgy text · Daily Matins order'),
     prayer('Glory and now',fixed.glory,'Traditional English · cathedral order'),
-    gap('Appointed Theotokion · Tone 2','The Thursday Theotokion is not yet verified.'),
+    gap('Appointed Theotokion · Tone '+day.tone,'The '+day.weekday+' Theotokion is not yet verified.'),
     gap('First psalter reading and sessional hymn','The appointed psalter selection and sessional hymn are not yet verified. The booklet allows the psalter reading to be omitted by custom.'),
     gap('Second psalter reading and sessional hymn','The appointed psalter selection and sessional hymn are not yet verified. A third reading and hymn may also be prescribed.'),
     repentance,
@@ -298,7 +302,7 @@
     prayer('It is Truly Right',fixed.worthy,'G. V. Shann (1891) · cathedral order'),
     prayer('Small Litany · reader’s responses',Array(3).fill('Lord, have mercy.').join(' ')+'\n\n'+fixed.glory,
       'Reader’s service · St. Josaphat Cathedral'),
-    prayer('Hymn of Light · Thursday',matinsTexts.weekdayThursdayHymnOfLight.join('\n\n'+fixed.glory+'\n\n'),
+    prayer('Hymn of Light · '+day.weekday,matinsTexts.weekdayHymnOfLight[day.weekday].join('\n\n'+fixed.glory+'\n\n'),
       'Ora English rendering · St. Josaphat Cathedral · Daily Matins'),
     praises,
     prayer('Small Doxology',matinsTexts.weekdaySmallDoxology.join('\n\n'),'St. Josaphat Cathedral · Daily Matins'),
