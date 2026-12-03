@@ -29,11 +29,12 @@ const hymns=[
 ];
 const report={status:'error',source:SOURCE,identity:'candidate: fingerprint requires review',downloadAttempts:[]};
 async function download(){
- for(let i=1;i<=3;i++){
+ const retryDelays=[3000,12000,30000];
+ for(let i=0;i<=retryDelays.length;i++){
   let response,reader,size=0;
   try{
    response=await fetch(SOURCE,{headers:{Accept:'application/pdf','Cache-Control':'no-cache'},cache:'no-store',signal:AbortSignal.timeout(90000)});
-   if(!response.ok)throw Error('HTTP '+response.status);
+   if(response.status!==200)throw Error('HTTP '+response.status);
    if(Number(response.headers.get('content-length'))>MAX_BYTES)throw Error('PDF exceeds size limit');
    if(!response.body)throw Error('Missing response body');
    reader=response.body.getReader();
@@ -45,17 +46,24 @@ async function download(){
    }
    const bytes=Buffer.concat(chunks,size),sha256=digest(bytes);
    if(size<10000||bytes.subarray(0,5).toString('ascii')!=='%PDF-')throw Error('Not a complete PDF response');
-   report.downloadAttempts.push({attempt:i,status:'ok',bytes:size,sha256,contentType:response.headers.get('content-type')});
+   report.downloadAttempts.push({attempt:i+1,status:'ok',bytes:size,sha256,contentType:response.headers.get('content-type')});
    return bytes;
   }catch(e){
-   report.downloadAttempts.push({attempt:i,status:'error',httpStatus:response?.status??null,bytes:size,declaredBytes:Number(response?.headers.get('content-length'))||null,error:String(e.message)});
-   if(i===3)throw Error('Unable to obtain source PDF');
-   await sleep(i*1000);
+   report.downloadAttempts.push({attempt:i+1,status:'error',httpStatus:response?.status??null,bytes:size,declaredBytes:Number(response?.headers.get('content-length'))||null,error:String(e.message)});
+   if(i===retryDelays.length)throw Error('Unable to obtain source PDF: '+e.message);
   }finally{
    if(reader){await reader.cancel().catch(()=>{});reader.releaseLock();}
    else if(response?.body)await response.body.cancel().catch(()=>{});
   }
+  await sleep(retryDelays[i]);
  }
+}
+
+function localPdf(filePath){
+ const {size}=fs.statSync(filePath);
+ if(size>MAX_BYTES)throw Error('PDF exceeds size limit');
+ report.sourceInput='local copy';
+ return fs.readFileSync(filePath);
 }
 async function inspect(buffer){
  const canvas=require('@napi-rs/canvas');
@@ -240,7 +248,7 @@ async function browser(filePath){
 (async()=>{
  let tempDir;
  try{
-  const bytes=await download();
+   const bytes=process.env.ORA_NEWTON_PDF?localPdf(process.env.ORA_NEWTON_PDF):await download();
   report.sha256=digest(bytes);
   assert.equal(report.sha256,EXPECTED_SHA,'Candidate Newton PDF changed; review source before continuing');
   tempDir=fs.mkdtempSync(path.join(os.tmpdir(),'ora-newton-'));
