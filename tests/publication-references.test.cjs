@@ -70,17 +70,16 @@ test('Roman readings renderer safely shows citations and official links without 
    title:'Fixture feast',sections:[{label:'Reading 1',cite:'Romans 12:1-2'},
      {label:'Gospel',cite:'John 1:1-2'}]}}}};
  const esc=s=>String(s??'').replace(/</g,'&lt;').replace(/>/g,'&gt;');
- const usccb=()=> 'https://bible.usccb.org/bible/readings/112126.cfm';
- const render=new Function('st','esc','displayTitle','speakBtn','usccb','fathersBlock',
+ const render=new Function('st','esc','displayTitle','speakBtn','fathersBlock',
    audioHelpers+app.slice(start,end)+'\nreturn {romanReadingsHTML,readingsSpeech};')(
-    st,esc,s=>s,s=>'<button>'+esc(s)+'</button>',usccb,()=>'<p>Related patristic citation</p>');
+    st,esc,s=>s,s=>'<button>'+esc(s)+'</button>',()=>'<p>Related patristic citation</p>');
  const compact=render.romanReadingsHTML('2026-11-21',false,true);
  const regular=render.romanReadingsHTML('2026-11-21',false,false);
  assert.match(compact,/Romans 12:1-2/);
- assert.match(compact,/official USCCB page/);
+ assert.match(compact,/bible\.usccb\.org\/bible\/readings\/112126\.cfm/);
  assert.doesNotMatch(compact,/class="tx"/,'no empty excerpt container');
  assert.match(regular,/John 1:1-2/);
- assert.match(regular,/official USCCB page/);
+ assert.match(regular,/USCCB page/);
  assert.match(render.readingsSpeech(st.readings['2026-11-21']),/Romans 12:1-2/);
  st.readings['2026-11-21'].full.sections[0].text='Printed verified example.';
  assert.match(render.romanReadingsHTML('2026-11-21',false,false),/Printed verified example/,

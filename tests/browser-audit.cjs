@@ -332,6 +332,10 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
     {label:'Reading I',cite:'Isaiah 9:1-6',text:'Night Mass fixture.'},
     {label:'Gospel',cite:'Luke 2:1-14'}
    ],audio:'987654321',audio_suffix:'day'},
+   '2027-01-03': {sections:[{label:'Reading I',cite:'Isaiah 60:1-6'},
+    {label:'Gospel',cite:'Matthew 2:1-12',text:'Sunday Epiphany fixture.'}],audio:'111103'},
+   '2027-01-06': {sections:[{label:'Reading I',cite:'1 John 4:11-18'},
+    {label:'Gospel',cite:'Mark 6:45-52',text:'Wednesday after Epiphany fixture.'}],audio:'111106'},
    '2027-05-06': {sections:[{label:'Reading I',cite:'Acts 18:1-8',text:'Thursday fixture.'},
     {label:'Gospel',cite:'John 16:16-20'}], audio:'111001'},
    '2027-05-09': {sections:[{label:'Reading I',cite:'Acts 1:1-11',text:'Ascension fixture.'},
@@ -342,6 +346,13 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
    if (url === `${base}readings.json`) return route.fulfill({json:feastFeed});
    return url.startsWith(base) ? route.continue() : route.abort();
   });
+  const chooseCalendarSetting = async (selector, value) => {
+   await feastPage.locator('#nav [data-tab="more"]').click();
+   await feastPage.getByRole('button',{name:'Open settings'}).click();
+   await feastPage.locator(selector).selectOption(value);
+   await feastPage.getByRole('button',{name:'Save',exact:true}).click();
+   await feastPage.locator('#nav [data-tab="readings"]').click();
+  };
   await feastPage.goto(`${base}index.html?tab=readings&date=2026-11-26&rite=roman`);
   await feastPage.getByText('Luke 21:20-28', {exact:true}).waitFor();
   assert.match(await feastPage.locator('.readings-audio-player').getAttribute('src'), /tracks%2F123456789/);
@@ -369,11 +380,7 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
   const source = feastPage.getByRole('link',{name:'USCCB page'});
   assert.match(await source.getAttribute('href'),/050627-Thursday\.cfm$/);
   assert.match(await dayPlayer.getAttribute('src'),/tracks%2F111001/);
-  await feastPage.locator('#nav [data-tab="more"]').click();
-  await feastPage.getByRole('button',{name:'Open settings'}).click();
-  await feastPage.locator('#s_asc').selectOption('thursday');
-  await feastPage.getByRole('button',{name:'Save',exact:true}).click();
-  await feastPage.locator('#nav [data-tab="readings"]').click();
+  await chooseCalendarSetting('#s_asc','thursday');
   await feastPage.getByText('Mark 16:15-20',{exact:true}).waitFor();
   assert.match(await source.getAttribute('href'),/050627-Ascension$/);
   assert.equal(await dayPlayer.count(),0,'changing the Ascension setting clears the former Mass and its player');
@@ -386,6 +393,25 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
   await feastPage.getByText('John 17:11b-19',{exact:true}).waitFor();
   assert.match(await source.getAttribute('href'),/050927-Sunday\.cfm$/);
   assert.equal(await dayPlayer.count(),0,'an Ascension track cannot accompany the Seventh Sunday of Easter');
+
+  await feastPage.goto(`${base}index.html?tab=readings&date=2027-01-06&rite=roman`);
+  await feastPage.getByText('Wednesday after Epiphany fixture.',{exact:true}).waitFor();
+  assert.match(await dayPlayer.getAttribute('src'),/tracks%2F111106/);
+  await chooseCalendarSetting('#s_epi','jan6');
+  await feastPage.getByText('Matthew 2:1-12',{exact:true}).waitFor();
+  const vaticanSource = feastPage.getByRole('link',{name:'Vatican News (Italian)',exact:true});
+  assert.match(await vaticanSource.getAttribute('href'),/\/2027\/01\/06\.html$/);
+  assert.equal(await dayPlayer.count(),0,'the Wednesday US podcast cannot accompany January 6 Epiphany');
+  assert.equal(await source.count(),0);
+
+  await feastPage.goto(`${base}index.html?tab=readings&date=2027-01-03&rite=roman`);
+  await feastPage.getByText('John 1:1-18',{exact:true}).waitFor();
+  assert.match(await vaticanSource.getAttribute('href'),/\/2027\/01\/03\.html$/);
+  assert.equal(await dayPlayer.count(),0,'the US Epiphany podcast cannot accompany the Second Sunday after Christmas');
+  await chooseCalendarSetting('#s_epi','sunday');
+  await feastPage.getByText('Sunday Epiphany fixture.',{exact:true}).waitFor();
+  assert.match(await source.getAttribute('href'),/010327\.cfm$/);
+  assert.match(await dayPlayer.getAttribute('src'),/tracks%2F111103/);
  } finally {
   await feastContext.close();
  }

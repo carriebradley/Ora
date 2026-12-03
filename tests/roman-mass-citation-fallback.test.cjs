@@ -7,7 +7,6 @@ const source=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
 const start=source.indexOf('  const hasReadingCitations =');
 const end=source.indexOf('  const readingsSpeech =',start);
 const audioHelpers=source.slice(source.indexOf('  const MONTHS ='),source.indexOf('  let feed = null;'));
-const officialPage=new Function('S',audioHelpers+source.slice(source.indexOf('  const usccb ='),source.indexOf('  const MONTHS ='))+'\nreturn usccb;');
 assert.ok(start>=0&&end>start,'Mass citation loader is present');
 const loader=new Function('feedP','fetch','store','st','updateRomanReadingsView','READINGS_API','S',
  audioHelpers+source.slice(start,end)+'\nreturn {loadReadings,hasReadingCitations};');
@@ -16,12 +15,12 @@ const htmlEnd=source.indexOf('  /* OCA lists',htmlStart);
 assert.ok(htmlStart>=0&&htmlEnd>htmlStart,'Roman readings renderer is present');
 const citationValidator=new Function(source.slice(start,source.indexOf('  function loadReadings(',start))+
  '\nreturn hasReadingCitations;')();
-const htmlFactory=new Function('st','esc','displayTitle','usccb','speakBtn','fathersBlock','readingsSpeech','hasReadingCitations','S',
+const htmlFactory=new Function('st','esc','displayTitle','speakBtn','fathersBlock','readingsSpeech','hasReadingCitations','S',
  audioHelpers+source.slice(htmlStart,htmlEnd)+'\nreturn romanReadingsHTML;');
 const iso='2027-01-12';
 const verifiedIso='2027-01-11';
 
-async function exercise(payload,{cached=null,feed={},reject=false,date=iso,ascension='sunday'}={}){
+async function exercise(payload,{cached=null,feed={},reject=false,date=iso,ascension='sunday',epiphany='sunday'}={}){
  const st={date,readings:{}},writes=[];
  let requests=0;
  const fetch=async url=>{requests++;
@@ -32,16 +31,16 @@ async function exercise(payload,{cached=null,feed={},reject=false,date=iso,ascen
  const store={get:(key)=>key==='ora.readings.'+date?cached:null,
   set:(key,value)=>writes.push({key,value})};
  const {loadReadings}=loader(Promise.resolve(feed),fetch,store,st,()=>{},
-  'https://cpbjr.github.io/catholic-readings-api/readings',{ascension});
+  'https://cpbjr.github.io/catholic-readings-api/readings',{ascension,epiphany});
  const done=loadReadings(date);
  assert.equal(st.readings[date],'loading');
  await done;
  return {reading:st.readings[date],writes,requests};
 }
-const render=(reading,date=iso,showAudio=true,simple=false,ascension='sunday')=>{
+const render=(reading,date=iso,showAudio=true,simple=false,ascension='sunday',epiphany='sunday')=>{
  const st={readings:{[date]:reading}};
- return htmlFactory(st,s=>String(s),s=>s,officialPage({ascension}),
-  ()=>'',()=>'',()=>' ',citationValidator,{ascension})(date,showAudio,simple);
+ const settings={ascension,epiphany};
+ return htmlFactory(st,s=>String(s),s=>s,()=>'',()=>'',()=>' ',citationValidator,settings)(date,showAudio,simple);
 };
 
 test('invalid or missing third-party Mass citations never produce an empty truthy reading',async()=>{
@@ -141,6 +140,50 @@ test('the 2027 Ascension setting selects the correct Mass on Thursday and Sunday
  }
 });
 
+test('all seven affected January 2027 dates follow the chosen Epiphany calendar',async()=>{
+ for(const [day,usGospel,fixedGospel] of [
+  ['03','Matthew 2:1-12','John 1:1-18'],
+  ['04','Matthew 4:12-17, 23-25','John 1:35-42'],
+  ['05','Mark 6:34-44','John 1:43-51'],
+  ['06','Mark 6:45-52','Matthew 2:1-12'],
+  ['07','Luke 4:14-22','Matthew 4:12-17, 23-25'],
+  ['08','Luke 5:12-16','Mark 6:34-44'],
+  ['09','John 3:22-30','Mark 6:45-52']
+ ]){
+  const date=`2027-01-${day}`;
+  const audioOnly={sections:[],audio:'654321'};
+  const feed={[date]:audioOnly};
+  const sunday=await exercise(null,{date,feed});
+  assert.equal(sunday.reading.gospel,usGospel,date);
+  assert.equal(sunday.reading.recording,audioOnly,date);
+  assert.equal(sunday.requests,0,date);
+  const fixed=await exercise(null,{date,feed,epiphany:'jan6'});
+  assert.equal(fixed.reading.gospel,fixedGospel,date);
+  assert.equal(fixed.reading.recording,undefined,date);
+  assert.equal(fixed.requests,0,date);
+  const html=render(fixed.reading,date,true,false,'sunday','jan6');
+  assert.ok(html.includes(`/2027/01/${day}.html`),date);
+  assert.match(html,/Vatican News \(Italian\)/);
+  assert.doesNotMatch(html,/bible\.usccb\.org|<iframe/);
+ }
+});
+
+test('Epiphany accepts dated US readings with equivalent citation punctuation and rejects the wrong Mass',async()=>{
+ const date='2027-01-04';
+ const full={audio:'1234',sections:[{label:'Reading I',cite:'1 John 3:22–4:6'},
+  {label:'Gospel',cite:'Matthew 4:12–17, 23–25.'}]};
+ const sunday=await exercise(null,{date,feed:{[date]:full}});
+ assert.equal(sunday.reading.full,full);
+ assert.match(render(sunday.reading,date),/tracks%2F1234/);
+ const fixed=await exercise(null,{date,feed:{[date]:full},epiphany:'jan6'});
+ assert.equal(fixed.reading.full,undefined);
+ assert.equal(fixed.reading.gospel,'John 1:35-42');
+ const wrong={...full,sections:[{label:'Reading I',cite:'1 John 3:7-10'},{label:'Gospel',cite:'John 1:35-42'}]};
+ const switchedBack=await exercise(null,{date,feed:{[date]:wrong}});
+ assert.equal(switchedBack.reading.full,undefined);
+ assert.equal(switchedBack.reading.recording,undefined);
+ assert.equal(switchedBack.reading.gospel,'Matthew 4:12-17, 23-25');
+});
 
 test('January 11 official citations display offline with all four dated references and source note',async()=>{
  const stale={first:'Unrelated',gospel:'Wrong reference'};

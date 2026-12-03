@@ -136,11 +136,6 @@
   /* Roman readings come from readings.json, built daily from the official USCCB RSS feed by tools/fetch_readings.py.
      Fallbacks: the public citations API, then plain links. */
   const READINGS_API = 'https://cpbjr.github.io/catholic-readings-api/readings';
-  const usccb = iso => {
-    const date = iso.slice(5, 7) + iso.slice(8, 10) + iso.slice(2, 4);
-    const page = ascensionMass(iso)?.page || `${date}${christmasMass(iso) ? '-Day' : ''}.cfm`;
-    return `https://bible.usccb.org/bible/readings/${page}`;
-  };
   const MONTHS = ['january','february','march','april','may','june','july','august','september','october','november','december'];
   const christmasMass = iso => iso.slice(5) === '12-25';
   // The USCCB publishes two different Masses on each of these dates.
@@ -172,6 +167,74 @@
     }
   };
   const ascensionMass = iso => ASCENSION_READINGS_2027[iso]?.[S.ascension === 'thursday' ? 'thursday' : 'sunday'];
+  const EPIPHANY_MASS = {
+    first: 'Isaiah 60:1-6', psalm: 'Psalm 72:1-2, 7-8, 10-11, 12-13', second: 'Ephesians 3:2-3a, 5-6',
+    acclamation: 'Matthew 2:2', gospel: 'Matthew 2:1-12', sourceNote: 'Epiphany of the Lord · Roman Lectionary 20.'
+  };
+  // Roman Lectionary 212–214 begin on Jan 7 where Epiphany is kept on Jan 6.
+  // Compare USCCB's 2027 calendar and Vatican News's Italian readings for Jan 3–9.
+  const AFTER_EPIPHANY_212 = {
+    first: '1 John 3:22-4:6', psalm: 'Psalm 2:7bc-8, 10-12a', acclamation: 'See Matthew 4:23',
+    gospel: 'Matthew 4:12-17, 23-25', sourceNote: 'After Epiphany · Roman Lectionary 212.'
+  };
+  const AFTER_EPIPHANY_213 = {
+    first: '1 John 4:7-10', psalm: 'Psalm 72:1-2, 3-4, 7-8', acclamation: 'Luke 4:18',
+    gospel: 'Mark 6:34-44', sourceNote: 'After Epiphany · Roman Lectionary 213.'
+  };
+  const AFTER_EPIPHANY_214 = {
+    first: '1 John 4:11-18', psalm: 'Psalm 72:1-2, 10, 12-13', acclamation: 'See 1 Timothy 3:16',
+    gospel: 'Mark 6:45-52', sourceNote: 'After Epiphany · Roman Lectionary 214.'
+  };
+  const EPIPHANY_READINGS_2027 = {
+    '2027-01-03': {
+      sunday: EPIPHANY_MASS,
+      jan6: {
+        first: 'Sirach 24:1-2, 8-12', psalm: 'Psalm 147:12-13, 14-15, 19-20', second: 'Ephesians 1:3-6, 15-18',
+        acclamation: 'See 1 Timothy 3:16', gospel: 'John 1:1-18', sourceNote: 'Second Sunday after Christmas · Roman Lectionary 19.'
+      }
+    },
+    '2027-01-04': {
+      sunday: AFTER_EPIPHANY_212,
+      jan6: {first: '1 John 3:7-10', psalm: 'Psalm 98:1, 7-8, 9', gospel: 'John 1:35-42', sourceNote: 'Before Epiphany · Roman Lectionary 207.'}
+    },
+    '2027-01-05': {
+      sunday: AFTER_EPIPHANY_213,
+      jan6: {first: '1 John 3:11-21', psalm: 'Psalm 100:1b-2, 3, 4, 5', gospel: 'John 1:43-51', sourceNote: 'Before Epiphany · Roman Lectionary 208.'}
+    },
+    '2027-01-06': {sunday: AFTER_EPIPHANY_214, jan6: EPIPHANY_MASS},
+    '2027-01-07': {
+      sunday: {
+        first: '1 John 4:19-5:4', psalm: 'Psalm 72:1-2, 14 and 15bc, 17', acclamation: 'Luke 4:18',
+        gospel: 'Luke 4:14-22', sourceNote: 'After Epiphany · Roman Lectionary 215.'
+      },
+      jan6: AFTER_EPIPHANY_212
+    },
+    '2027-01-08': {
+      sunday: {
+        first: '1 John 5:5-13', psalm: 'Psalm 147:12-13, 14-15, 19-20', acclamation: 'See Matthew 4:23',
+        gospel: 'Luke 5:12-16', sourceNote: 'After Epiphany · Roman Lectionary 216.'
+      },
+      jan6: AFTER_EPIPHANY_213
+    },
+    '2027-01-09': {
+      sunday: {
+        first: '1 John 5:14-21', psalm: 'Psalm 149:1-2, 3-4, 5-6a and 9b', acclamation: 'Matthew 4:16',
+        gospel: 'John 3:22-30', sourceNote: 'After Epiphany · Roman Lectionary 217.'
+      },
+      jan6: AFTER_EPIPHANY_214
+    }
+  };
+  const usesFixedEpiphany = iso => EPIPHANY_READINGS_2027[iso] && S.epiphany === 'jan6';
+  const selectedMass = iso => ascensionMass(iso) || EPIPHANY_READINGS_2027[iso]?.[usesFixedEpiphany(iso) ? 'jan6' : 'sunday'];
+  const romanReadingSource = iso => {
+    if (usesFixedEpiphany(iso)) return {
+      url: `https://www.vaticannews.va/it/vangelo-del-giorno-e-parola-del-giorno/${iso.replace(/-/g, '/')}.html`,
+      label: 'Vatican News (Italian)'
+    };
+    const date = iso.slice(5, 7) + iso.slice(8, 10) + iso.slice(2, 4);
+    const page = ascensionMass(iso)?.page || `${date}${christmasMass(iso) ? '-Day' : ''}.cfm`;
+    return {url: `https://bible.usccb.org/bible/readings/${page}`, label: 'USCCB page'};
+  };
   const usccbAudio = (iso, suffix) => {
     const [year, month, day] = iso.split('-');
     const variant = christmasMass(iso) ? 'day' : suffix;
@@ -182,6 +245,12 @@
     const track = String(record?.audio || '');
     if (!/^\d+$/.test(track)) return '';
     if (christmasMass(iso)) return record.audio_suffix === 'day' ? track : '';
+    if (usesFixedEpiphany(iso)) return '';
+    if (EPIPHANY_READINGS_2027[iso]) {
+      // The USCCB's dated podcast follows the US Sunday calendar. Reject an
+      // archive entry if its accompanying reading sections disagree with it.
+      return !record.audio_suffix && (!record.sections?.length || hasReadingSections(record, iso)) ? track : '';
+    }
     const mass = ascensionMass(iso);
     if (!mass) return track;
     if (mass.solemnity) return record.audio_suffix === 'ascension' ? track : '';
@@ -192,7 +261,7 @@
   function hasReadingSections(record, iso) {
     const sections = record?.sections;
     if (!Array.isArray(sections) || !sections.length) return false;
-    const mass = ascensionMass(iso);
+    const mass = selectedMass(iso);
     if (!mass && !christmasMass(iso)) return true;
     const gospels = sections.filter(s => /^Gospel\s*$/i.test(s?.label || ''));
     if (mass) {
@@ -263,7 +332,7 @@
         st.readings[iso] = {full, copyright: f._copyright};
       } else {
         const recording = officialTrack(iso, full) ? full : null;
-        const saved = christmasMass(iso) ? CHRISTMAS_DAY_CITATIONS : ascensionMass(iso) || VERIFIED_MASS_CITATIONS[iso] || store.get('ora.readings.' + iso, null);
+        const saved = christmasMass(iso) ? CHRISTMAS_DAY_CITATIONS : selectedMass(iso) || VERIFIED_MASS_CITATIONS[iso] || store.get('ora.readings.' + iso, null);
         if (hasReadingCitations(saved)) {
           st.readings[iso] = recording ? {...saved, recording} : saved;
         } else {
@@ -326,7 +395,7 @@
   // has not supplied a SoundCloud track, or the third-party iframe is blocked.
   function romanReadingsAudioHTML(iso, recording) {
     const track = officialTrack(iso, recording);
-    if (ascensionMass(iso) && !track) return '';
+    if (usesFixedEpiphany(iso) || (ascensionMass(iso) && !track)) return '';
     const label = christmasMass(iso) ? 'Christmas Mass during the Day recording' : track ? 'Open official recording' : '▶ Listen to daily Mass readings';
     const link = `<div class="row"><a class="btn" target="_blank" rel="noopener" href="${usccbAudio(iso, recording?.audio_suffix)}">${label}</a></div>`;
     const player = track ? `<iframe class="readings-audio-player" title="USCCB audio of the readings" width="100%" height="88" scrolling="no" frameborder="0" loading="lazy" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F${track}&visual=false&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_reposts=false"></iframe>` : '';
@@ -344,6 +413,7 @@
   function romanReadingsContentHTML(iso, r, showAudio = true, simple = false) {
     let h = '';
     const recording = readingRecording(r);
+    const source = romanReadingSource(iso);
     if (r === 'loading' || r?.citationsPending) h += '<p class="muted">Loading readings…</p>';
     else if (r && r.full) {
       const referencesOnly = r.full.sections.every(s => !String(s.text || '').trim());
@@ -351,14 +421,14 @@
         const passage = String(s.text || '');
         h += `<div class="step reading-group" style="margin-top:10px"><div class="reading-heading"><div class="reading-label">${esc(s.label)}</div>${s.cite ? `<div class="reading-reference">${esc(s.cite)}</div>` : ''}</div>${passage ? `<div class="tx">${esc(passage)}</div>` : ''}${simple ? '' : speakBtn(`${s.label}. ${s.cite}.${passage ? ' ' + passage.replace(/\bR\.\s*/g, '') : ''}`)}</div>`;
       }
-      if (referencesOnly) h += `<p class="muted">The full readings are available on the <a href="${usccb(iso)}" target="_blank" rel="noopener">official USCCB page</a>.</p>`;
+      if (referencesOnly) h += `<p class="muted">The full readings are available on the <a href="${source.url}" target="_blank" rel="noopener">${source.label}</a>.</p>`;
       if (!simple) h += `<div class="row">${speakBtn(readingsSpeech(r))}</div>`;
       const gs = r.full.sections.find(s => /gospel/i.test(s.label) && s.cite); if (gs && !simple) h += fathersBlock(gs.cite);
     } else if (r && hasReadingCitations(r)) {
       for (const [k, n] of [['first', 'First Reading'], ['psalm', 'Psalm'], ['second', 'Second Reading'], ['acclamation', 'Gospel Acclamation'], ['gospel', 'Gospel']]) if (typeof r[k] === 'string' && r[k].trim()) h += `<div class="cite"><span>${n}</span><span>${esc(r[k])}</span></div>`;
       if (r.sourceNote) h += `<p class="muted mass-citation-provenance" style="font-size:.8rem">${esc(r.sourceNote)}</p>`;
     } else h += '<p class="muted">Readings aren’t available offline or for this date yet — use the links below.</p>';
-    if (!simple) h += `<div class="row"><a class="btn fill" target="_blank" rel="noopener" href="${usccb(iso)}">USCCB page</a>${!showAudio && (!ascensionMass(iso) || officialTrack(iso, recording)) ? `<a class="btn" target="_blank" rel="noopener" href="${usccbAudio(iso, recording?.audio_suffix)}">USCCB audio</a>` : ''}<a class="btn" target="_blank" rel="noopener" href="https://universalis.com/">Universalis</a></div>`;
+    if (!simple) h += `<div class="row"><a class="btn fill" target="_blank" rel="noopener" href="${source.url}">${source.label}</a>${!showAudio && !usesFixedEpiphany(iso) && (!ascensionMass(iso) || officialTrack(iso, recording)) ? `<a class="btn" target="_blank" rel="noopener" href="${usccbAudio(iso, recording?.audio_suffix)}">USCCB audio</a>` : ''}<a class="btn" target="_blank" rel="noopener" href="https://universalis.com/">Universalis</a></div>`;
     if (r && r.full && !simple) h += `<p class="muted" style="font-size:.75rem">${esc(r.copyright || '')} Lectionary for Mass for Use in the Dioceses of the United States, second typical edition, © 2001, 1998, 1997, 1986, 1970 Confraternity of Christian Doctrine, Inc., Washington, DC. All rights reserved. Ora has not verified separate digital-application reproduction permission; see the official USCCB page for the approved readings.</p>`;
     return h;
   }
@@ -2754,9 +2824,13 @@
   function saveSettings() {
     const g = id => { const e = $('#' + id); return e ? e.value : null; };
     const previousAscension = S.ascension;
+    const previousEpiphany = S.epiphany;
     Object.assign(S, { rite: g('s_rite'), ascension: g('s_asc'), corpus: g('s_corp'), epiphany: g('s_epi'), byzChurch: g('s_byzchurch') || S.byzChurch, byzLiturgyChurch: g('s_byzchurch') || S.byzChurch, byzAnna: 'default', readingSize: g('s_reading'), byzPascha: 'gregorian', byzOldCal: false, ladyDayTransfer: $('#s_lady').checked });
     if (S.ascension !== previousAscension) {
       for (const date of Object.keys(ASCENSION_READINGS_2027)) delete st.readings[date];
+    }
+    if (S.epiphany !== previousEpiphany) {
+      for (const date of Object.keys(EPIPHANY_READINGS_2027)) delete st.readings[date];
     }
     if ($('#s_voice')) { S.voice = g('s_voice'); S.rate = +g('s_rate'); }
     applyReadingSize(); save(); infoCache.clear(); $('#dlg').close(); render();
@@ -2924,7 +2998,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v485';
+  const APP_BUILD = 'ora-v486';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
