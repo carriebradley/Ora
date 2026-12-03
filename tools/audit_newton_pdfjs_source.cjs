@@ -15,6 +15,9 @@ const {chromium}=require('playwright');
 const SOURCE='https://melkite.org/wp-content/uploads/2012/02/LITURGY2009.pdf';
 // Match Ora's existing saved-book limit. Never bypass it for this audit.
 const MAX_BYTES=100*1024*1024;
+// Candidate fingerprint recorded from the first successful download and
+// imprint check. Pin the audit input for reproducibility, not runtime trust.
+const EXPECTED_SHA='1b1378688df94b28eb22b8095fbbe4d73c2c10422f6b9b51d972bd6600689a51';
 const compact=s=>String(s||'').replace(/[^a-z]/gi,'').toLowerCase();
 const digest=s=>createHash('sha256').update(s).digest('hex');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -121,6 +124,11 @@ async function browser(filePath){
   assert.ok(online,'Local reader server unavailable');
   instance=await chromium.launch({headless:true,...(process.env.ORA_CHROMIUM?{executablePath:process.env.ORA_CHROMIUM}:{}),args:['--no-sandbox']});
   const context=await instance.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+  // A fresh browser defaults to Ukrainian. Choose Melkite in the
+  // isolated context before the application's real settings load.
+  await context.addInitScript(()=>{
+   localStorage.setItem('ora.settings',JSON.stringify({rite:'byz',byzChurch:'melkite'}));
+  });
   const page=await context.newPage();
   await page.goto(base+'index.html?tab=liturgy&rite=byz&date=2026-11-15');
   await page.locator('[data-act="liturgyview"][data-v="byz"]').click();
@@ -171,6 +179,7 @@ async function browser(filePath){
  try{
   const bytes=await download();
   report.sha256=digest(bytes);
+  assert.equal(report.sha256,EXPECTED_SHA,'Candidate Newton PDF changed; review source before continuing');
   tempDir=fs.mkdtempSync(path.join(os.tmpdir(),'ora-newton-'));
   const filePath=path.join(tempDir,'newton-source.pdf');
   fs.writeFileSync(filePath,bytes,{mode:0o600});
