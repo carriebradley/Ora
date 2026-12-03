@@ -149,6 +149,33 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
    });
   }
   if(process.env.ORA_CATHEDRAL_PDF||fs.existsSync(sourceReportPath)){
+   const t=report.thanksgivingAmbo?.find(g=>g.name==='thanksgiving');
+   assert.ok(t,'Missing authenticated Thanksgiving Litany comparison');
+   assert.ok(t.sourceHeadingMatches&&t.displayHeadingCount===1&&t.semanticHeading,'Thanksgiving Litany heading must remain semantic and unique');
+   assert.equal(t.spans.length,6,'Six Thanksgiving petitions and responses');
+   assert.equal(t.displayLineCount,6);
+   const expectedThanksgiving=[['deacon',132],['all',13],['deacon',47],['all',13],['deacon',124],['all',10]];
+   for(const [i,[role,letters]] of expectedThanksgiving.entries()){
+    const part=t.spans[i];
+    assert.equal(part.sourceRole,role,'Thanksgiving source role '+(i+1));
+    assert.equal(part.sourceLetters,letters,'Thanksgiving source length '+(i+1));
+    assert.equal(part.nestedRoles,0,'Unexpected nested source role '+(i+1));
+    assert.equal(part.roleMatches,true,'Thanksgiving display role '+(i+1));
+    assert.equal(part.lettersMatch,true,'Thanksgiving text parity '+(i+1));
+   }
+   const ambo=report.thanksgivingAmbo?.find(g=>g.name==='ambo');
+   assert.ok(ambo,'Missing authenticated Ambo Prayer comparison');
+   assert.ok(ambo.sourceHeadingMatches&&ambo.displayHeadingCount===1&&ambo.semanticHeading,'Ambo Prayer heading must remain semantic and unique');
+   assert.equal(ambo.spans.length,5,'Five Ambo Prayer passages');
+   assert.equal(ambo.displayLineCount,5);
+   for(const [i,[role,letters]] of [['deacon',19],['all',18],['deacon',18],['all',58],['priest',478]].entries()){
+    const part=ambo.spans[i];
+    assert.equal(part.sourceRole,role,'Ambo source role '+(i+1));
+    assert.equal(part.sourceLetters,letters,'Ambo source length '+(i+1));
+    assert.equal(part.nestedRoles,0,'Unexpected nested Ambo source role '+(i+1));
+    assert.equal(part.roleMatches,true,'Ambo display role '+(i+1));
+    assert.equal(part.lettersMatch,true,'Ambo text parity '+(i+1));
+   }
    const c=report.communion;
    assert.ok(c,'Missing authenticated Communion source comparison');
    assert.ok(c.preparationHeading&&c.preparationSemanticHeading&&c.faithfulHeading&&c.faithfulSemanticHeading,'Communion headings must remain semantic and present');

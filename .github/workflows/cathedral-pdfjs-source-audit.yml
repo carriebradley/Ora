@@ -53,12 +53,21 @@ jobs:
             if(fs.existsSync('cathedral-browser-audit.json')){
               try{report.browser=JSON.parse(fs.readFileSync('cathedral-browser-audit.json','utf8'));}catch(e){report.browser={status:'error'};}
             }
+            // Never slice serialized JSON: that hides the final comparisons
+            // and produces an invalid report. Preserve the full artifacts.
+            let summary=JSON.stringify(report);
+            if(summary.length>35000){
+              const compact={status:report.status,note:'Detailed source rows are in the audit artifact',warnings:report.warnings,download:report.download,browser:report.browser,
+                fixedPrayerPages:report.fixedPrayerPages?.map(p=>({pdfPage:p.pdfPage,communionDiagnostic:p.communionDiagnostic,thanksgivingAmboDiagnostic:p.thanksgivingAmboDiagnostic}))};
+              summary=JSON.stringify(compact);
+              if(summary.length>35000)summary=JSON.stringify({status:report.status,note:'Full results are in the audit artifact; detailed report exceeds check summary limit',warnings:report.warnings,browserStatus:report.browser?.status});
+            }
             await github.rest.checks.create({
               owner:context.repo.owner,repo:context.repo.repo,head_sha:context.sha,
               name:'Cathedral PDF.js extraction diagnostics',status:'completed',
               conclusion:report.status==='ok'&&report.browser?.status==='ok'?'success':'neutral',
               output:{title:'Read-only source headings and page boundaries',
-                summary:JSON.stringify(report,null,2).slice(0,35000)}
+                summary}
             });
       - name: Save read-only source report
         if: always()
