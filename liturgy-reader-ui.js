@@ -191,7 +191,8 @@
       const page=await book.getPage(number),items=(await page.getTextContent()).items;
       const extracted=cathedral?.[number]||LiturgicalFormat.pdfRows(id==='chrysostom'?LiturgicalFormat.englishPdfItems(items):items,number);
       const closing=LiturgicalFormat.cathedralClosingRows(extracted,number,!!cathedral);
-      const lines=LiturgicalFormat.cathedralSeasonalRows(closing,number,!!cathedral);
+      const seasonal=LiturgicalFormat.cathedralSeasonalRows(closing,number,!!cathedral);
+      const lines=LiturgicalFormat.cathedralTrisagionRepeats(seasonal,number,!!cathedral);
       if(!lines.length)continue;
       const full=lines.map(row=>row.text).join(' ');
       if(!foundLiturgy){

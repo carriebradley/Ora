@@ -98,3 +98,32 @@ test('fingerprinted cathedral seasonal alternatives are separated without editin
  const shortened=rows.slice(0,-1);
  assert.equal(F.cathedralSeasonalRows(shortened,11,true),shortened);
 });
+
+test('cathedral threefold opening stanzas follow the exact audited PDF row boundaries',()=>{
+ const rows=Array.from({length:44},(_,i)=>({page:11,text:'Fixture row '+(i+1),...(i>=26?{alternative:i<33?'baptismal':'cross'}:{})}));
+ const ordinary='Holy God, Holy and Mighty, Holy and Immortal, have mercy on us.';
+ const baptism='All you who have been baptized into Christ, have put on Christ. Alleluia.';
+ const cross='To Your cross, O Master, we bow in veneration, and we glorify Your holy resurrection.';
+ const source={
+  13:'†Holy God, Holy and Mighty, Holy and Immortal, have',14:'†',15:'mercy on us. (3)',16:'(3)',
+  17:'Fixture doxology.',21:'†Holy God, Holy and Mighty, Holy and Immortal, have',22:'mercy on us.',
+  30:'†'+baptism+' (3)',31:'Fixture baptismal doxology.',33:'†'+baptism,
+  36:'To Your cross, O Master, we bow in veneration, and we glorify Your holy resurrec-',37:'tion.(3)',
+  38:'Fixture cross doxology.',40:'To Your cross, O Master, we bow in veneration, and we glorify Your holy resurrec-',41:'',42:'tion.'
+ };
+ for(const [row,text] of Object.entries(source))rows[Number(row)-1].text=text;
+ const snapshot=JSON.stringify(rows),out=F.cathedralTrisagionRepeats(rows,11,true);
+ assert.notEqual(out,rows);
+ assert.equal(JSON.stringify(rows),snapshot);
+ assert.equal(out.length,40);
+ const joined=out.map(r=>r.text).join(' ');
+ for(const stanza of [ordinary,baptism,cross])assert.ok(joined.includes([stanza,stanza,stanza].join(' ')));
+ for(const words of ['Fixture doxology.','Fixture baptismal doxology.','Fixture cross doxology.'])assert.equal(out.filter(r=>r.text===words).length,1);
+ for(const index of [20,21,32,39,40,41])assert.ok(out.some(r=>r.text===rows[index].text&&r.alternative===rows[index].alternative));
+ assert.equal(F.cathedralTrisagionRepeats(rows,11),rows);
+ for(const index of [14,29,41]){
+  const changed=rows.map((r,i)=>i===index?{...r,text:'Unmatched prayer. (3)'}:r);
+  assert.equal(F.cathedralTrisagionRepeats(changed,11,true),changed);
+ }
+ assert.equal(F.cathedralTrisagionRepeats(out,11,true),out);
+});

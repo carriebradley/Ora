@@ -5,19 +5,14 @@
 const assert=require('node:assert/strict');
 const {spawn}=require('node:child_process');
 const fs=require('node:fs');
-const {createHash}=require('node:crypto');
+const {readVerifiedSource}=require('../tools/cathedral-source.cjs');
 const {chromium}=require('playwright');
-const url='https://stjosaphat.ab.ca/wp-content/uploads/2020/05/PDF-Divine-Liturgy-Ukr-Eng.pdf';
-const fingerprint='74cf0db74f1df45d74959969406b039102e5b11dff854a52942e6dea6be38c17';
 const base='http://127.0.0.1:8765/';
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 (async()=>{
  let server,instance;
  try{
-  const response=await fetch(url,{signal:AbortSignal.timeout(30000)});
-  assert.ok(response.ok,'Cathedral PDF download failed: '+response.status);
-  const buffer=Buffer.from(await response.arrayBuffer());
-  assert.equal(createHash('sha256').update(buffer).digest('hex'),fingerprint);
+  const buffer=await readVerifiedSource();
   server=spawn('python3',['-m','http.server','8765'],{stdio:'ignore'});
   let online=false;
   for(let i=0;i<40;i++){
@@ -50,6 +45,12 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
     status:'ok',
     choiceCount:choices.filter(el=>!/(?:Baptismal Hymn|Exaltation of the Cross)/i.test(el.querySelector('summary')?.textContent||'')).length,
     seasonalChoices:choices.filter(el=>/(?:Baptismal Hymn|Exaltation of the Cross)/i.test(el.querySelector('summary')?.textContent||'')).map(el=>({label:el.querySelector('summary').textContent,closed:!el.open,hasPrayer:/(?:all you who have been baptized|to your cross)/i.test(el.textContent||'')})),
+    hymnCounts:(()=>{
+     const ordinary=shared.match(/Holy God,\s*Holy and Mighty,\s*Holy and Immortal/gi)||[];
+     const baptism=choices.find(el=>/Baptismal Hymn/i.test(el.querySelector('summary')?.textContent||''));
+     const cross=choices.find(el=>/Exaltation of the Cross/i.test(el.querySelector('summary')?.textContent||''));
+     return {ordinary:ordinary.length,baptismal:(baptism?.textContent.match(/All you who have been baptized/gi)||[]).length,cross:(cross?.textContent.match(/To Your cross,\s*O Master/gi)||[]).length};
+    })(),
     seasonalLeaks:/(?:all you who have been baptized|to your cross)/i.test(shared),
     choicesClosed:choices.every(el=>!el.open),
     sharedSmallLitany:shared.includes('Small Litany'),
@@ -75,6 +76,7 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   assert.equal(report.choicesClosed,true,'Do not appoint parish alternatives automatically');
   assert.deepEqual(report.seasonalChoices,[{label:'Baptismal Hymn (appointed feasts only)',closed:true,hasPrayer:true},{label:'Exaltation of the Cross (appointed feasts only)',closed:true,hasPrayer:true}]);
   assert.equal(report.seasonalLeaks,false,'Feast-only hymns must not appear in the ordinary prayer flow');
+  assert.deepEqual(report.hymnCounts,{ordinary:4,baptismal:4,cross:4},'Each opening stanza is sung three times; the final stanza occurs once');
   assert.equal(report.sharedSmallLitany,true,'The shared Small Litany must remain available');
   assert.equal(report.sharedHymn,true,'Only-Begotten Son must stay outside optional choices');
   assert.equal(report.sharedEntrance,true,'Entrance must follow the optional Beatitudes');
