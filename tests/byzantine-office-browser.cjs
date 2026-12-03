@@ -51,9 +51,10 @@ module.exports=async(page,base,artifacts)=>{
  await page.goto(matinsUrl);
  const card=page.locator('.divine-office-card');
  assert.match(await card.innerText(),/Great Matins · Reader’s selections/);
- assert.equal(await card.locator('.byz-fixed-psalms').count(),5);
+ assert.equal(await card.locator('.byz-fixed-psalms').count(),6);
  assert.equal(await card.locator('.byz-fixed-psalms > summary').count(),0);
- assert.equal(await card.locator('.byz-repeated-verses').count(),0);
+ assert.equal(await card.locator('.byz-repeated-verses').count(),6);
+ assert.equal(await card.locator('.byz-repeated-verses').last().isVisible(),true);
  const gospel=card.locator('.step').filter({hasText:'Matins Gospel · Luke 24:36–53'});
  assert.equal(await gospel.locator('.tx').isVisible(),true);
  assert.match(await gospel.innerText(),/1582/);
@@ -61,6 +62,9 @@ module.exports=async(page,base,artifacts)=>{
  assert.equal(await card.locator('.byz-propers-source').count(),0);
  assert.match(await card.locator('.byz-office-guide a').getAttribute('href'),/royaldoors\.net/);
  const titles=await card.locator('.step > .t').allTextContents();
+ assert.deepEqual(titles.slice(titles.indexOf('Opening verses')+1,titles.indexOf('God the Lord · Tone 3')),
+  ['The Six Psalms · First group','Between the two groups of psalms','The Six Psalms · Second group',
+   'Conclusion of the Six Psalms','Great Litany · reader’s responses']);
  assert.deepEqual(titles.slice(titles.indexOf('Ode 8'),titles.indexOf('The Praises')+1),
   ['Ode 8','Magnificat','Ode 9','Holy is the Lord','Hymn of Light','The Praises']);
  assert.deepEqual(titles.slice(-5),['Great Doxology','Trisagion Hymn','Closing troparion · Tone 2','Lord, have mercy · 40 times','Reader’s dismissal']);
