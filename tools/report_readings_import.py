@@ -74,8 +74,10 @@ def main(today=None):
         missing = 'Pending' if offset else 'Missing'
         readings, podcast = available_content(data.get(date.isoformat()), date, missing)
         lines.append(f'| {date} | {readings} | {podcast} |')
-        if offset == 0 and (missing in (readings, podcast) or readings == 'Partial text'):
-            print('::warning::Today has missing or incomplete Mass readings, or a missing podcast ID. The next import will retry.')
+        if offset == 0 and missing in (readings, podcast):
+            print('::warning::Today is missing Mass readings or the podcast ID. The next import will retry.')
+        if offset == 0 and readings == 'Partial text':
+            print('::warning::Today has incomplete Mass reading text. The next import will retry.')
 
     lines += ['', 'Availability describes the saved archive; it does not verify completeness or playback. Future dates may be pending.']
     with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
