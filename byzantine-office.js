@@ -252,7 +252,14 @@
     prayer('Great Litany · reader’s responses',Array(12).fill('Lord, have mercy.').join(' ')+'\n\n'+fixed.glory,
       'Reader’s service · St. Josaphat Cathedral'),
     prayer('God the Lord',matinsTexts.opening[0][1].join('\n\n'),'St. Josaphat Cathedral · Daily Matins · Psalm 117'),
-    gap('Appointed opening troparia','The dated troparia and Theotokion are not yet verified.'),
+    // Edmonton's archived December 3 Divine Liturgy troparion is the
+    // saint's hymn; Daily Matins booklet PDF p. 13 gives two repetitions
+    // for an ordinary weekday with one saint. The appointed Theotokion
+    // still needs a separate source (Tone 2, Thursday).
+    prayer('Troparion of Prophet Zephaniah · Tone 2',Array(2).fill("As we celebrate the memory of Your prophet, Zephaniah, O Lord, we beseech You through him: “Save our souls!”").join('\n\n'),
+      'Edmonton · December 3 Divine Liturgy text · Daily Matins order'),
+    prayer('Glory and now',fixed.glory,'Traditional English · cathedral order'),
+    gap('Appointed Theotokion · Tone 2','The Thursday Theotokion is not yet verified.'),
     gap('First psalter reading and sessional hymn','The appointed psalter selection and sessional hymn are not yet verified. The booklet allows the psalter reading to be omitted by custom.'),
     gap('Second psalter reading and sessional hymn','The appointed psalter selection and sessional hymn are not yet verified. A third reading and hymn may also be prescribed.'),
     repentance,
