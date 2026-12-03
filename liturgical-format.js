@@ -721,6 +721,33 @@
  // Thanksgiving Litany invitation before the congregation's response.
  // Edmonton 2012 English pp. 99-101 continue the congregation's
  // Communion preparation prayer across the page boundary.
+ // Cathedral PDF pp. 29–30: expand only the explicitly counted response.
+ // Caller authenticates the exact PDF bytes and antiphon extraction map.
+ function cathedralClosingResponses(lines,page,verified=false){
+  if(!verified||!Array.isArray(lines)||![29,30].includes(page))return lines;
+  const start=page===29?/^Ambo Prayer$/i:/^Dismissal$/i;
+  const heads=lines.flatMap((line,i)=>start.test(String(line).trim())?[i]:[]);
+  if(heads.length!==1)return lines;
+  const end=page===29?lines.findIndex((line,i)=>i>heads[0]&&/^Final Blessing$/i.test(String(line).trim())):lines.length;
+  if(end<=heads[0])return lines;
+  const pattern=page===29
+   ?/^(all\s*:\s*Amen\.\s*)(Blessed be the name of the Lord,\s*now and for ever\.)\s*(?:\(\s*3\s*\)\.?\s*){1,2}$/i
+   :/^(all\s*:\s*[\s\S]*?\bAmen\.\s*)(Lord,\s*have mercy\.)\s*(?:\(\s*3\s*\)\.?\s*){1,2}(Give the blessing\.)$/i;
+  const matched=[];
+  for(let i=heads[0]+1;i<end;i++){
+   const line=String(lines[i]).trim();
+   const direct=line.match(pattern);
+   if(direct){matched.push({i,count:1,match:direct});continue;}
+   if(i+1<end&&!role(lines[i+1])&&!heading(lines[i+1])){
+    const joined=(line+' '+String(lines[i+1]).trim()).match(pattern);
+    if(joined)matched.push({i,count:2,match:joined});
+   }
+  }
+  if(matched.length!==1)return lines;
+  const {i,count,match}=matched[0];
+  const words=match[2];
+  return [...lines.slice(0,i),match[1]+[words,words,words].join(' ')+(match[3]?' '+match[3]:''),...lines.slice(i+count)];
+ }
  function joinEdmontonCommunionPrayerPageBreak(sections){
   if(!Array.isArray(sections)||sections.edmonton2012!==true)return sections;
   const start=/^ALL\s*:\s*I believe,\s*O Lord,\s*and confess,\s*that You are\b/i;
@@ -1110,6 +1137,6 @@
       (id==='melkite-chrysostom'&&sections.newton2009===true)
     ));
   }
-  return {verifiedPrayerEdition,normalize,displayPrayer,displayTitle,heading,role,speakerInstruction,properPrayerLines,pdfRows,cathedralAntiphonRows,edmontonFirstAntiphonRows,edmontonAdditionalAntiphonRows,edmontonTrisagionRows,pdfFolioLine,instruction,combine,englishPdfItems,melkiteReferenceBoundary,newtonOptionalPetitions,newtonTrisagionHymns,expandNewtonOpeningPrayers,expandNewtonTrisagionHymns,expandNewtonConcludingThreefold,expandNewtonCherubicThreefold,expandNewtonProthesisPrayer,expandNewtonPeaceLitany,expandNewtonEktene,expandNewtonGiftLitany,expandNewtonCommunionPreparation,expandNewtonAitesis,joinEdmontonGreatLitanyPageBreak,joinEdmontonCreedPageBreak,joinEdmontonChurchPrayerPageBreak,joinEdmontonLordsPrayerPageBreak,joinEdmontonThanksgivingPageBreak,joinEdmontonCommunionPrayerPageBreak,expandEdmontonCherubicThreefold,expandEdmontonThreefoldResponses,expandEdmontonRemainingThreefold,repairEdmontonWrappedWords,edmontonBaptismalAlternative,expandEdmontonTrisagionTwofold,startAtOpeningBlessing,epubPrayerSections};
+  return {cathedralClosingResponses,verifiedPrayerEdition,normalize,displayPrayer,displayTitle,heading,role,speakerInstruction,properPrayerLines,pdfRows,cathedralAntiphonRows,edmontonFirstAntiphonRows,edmontonAdditionalAntiphonRows,edmontonTrisagionRows,pdfFolioLine,instruction,combine,englishPdfItems,melkiteReferenceBoundary,newtonOptionalPetitions,newtonTrisagionHymns,expandNewtonOpeningPrayers,expandNewtonTrisagionHymns,expandNewtonConcludingThreefold,expandNewtonCherubicThreefold,expandNewtonProthesisPrayer,expandNewtonPeaceLitany,expandNewtonEktene,expandNewtonGiftLitany,expandNewtonCommunionPreparation,expandNewtonAitesis,joinEdmontonGreatLitanyPageBreak,joinEdmontonCreedPageBreak,joinEdmontonChurchPrayerPageBreak,joinEdmontonLordsPrayerPageBreak,joinEdmontonThanksgivingPageBreak,joinEdmontonCommunionPrayerPageBreak,expandEdmontonCherubicThreefold,expandEdmontonThreefoldResponses,expandEdmontonRemainingThreefold,repairEdmontonWrappedWords,edmontonBaptismalAlternative,expandEdmontonTrisagionTwofold,startAtOpeningBlessing,epubPrayerSections};
 });
 

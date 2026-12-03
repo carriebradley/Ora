@@ -57,3 +57,25 @@ test('cathedral edition identity survives the source trim and daily hymn composi
  const composed=D.compose(trimmed,null,{church:'ukrainian',iso:'2026-11-21',id:'chrysostom'});
  assert.equal(composed.sections.cathedral2020,true);
 });
+
+test('cathedral closing repetitions expand only the indicated phrase in the verified page',()=>{
+ const ambo=['Ambo Prayer','Priest: Fixture petition.','All: Amen. Blessed be the name of the Lord, now and for ever. (3)','Final Blessing','All: Amen.'];
+ const dismissal=['Dismissal','Priest: Fixture opening.','All: Fixture doxology. Amen. Lord, have mercy. (3) (3). Give the blessing.','Priest: Fixture final prayer.','All: Amen.'];
+ for(const [page,lines,phrase] of [[29,ambo,'Blessed be the name of the Lord, now and for ever.'],[30,dismissal,'Lord, have mercy.']]){
+  const before=JSON.stringify(lines);
+  assert.equal(F.cathedralClosingResponses(lines,page),lines);
+  assert.equal(F.cathedralClosingResponses(lines,page===29?30:29,true),lines);
+  const expanded=F.cathedralClosingResponses(lines,page,true);
+  assert.equal(JSON.stringify(lines),before);
+  assert.equal(expanded[2].split(phrase).length-1,3);
+  assert.equal(expanded[2].split('Amen.').length-1,1);
+  assert.equal(expanded[2].includes('(3)'),false);
+  assert.equal(expanded[2].split('Give the blessing.').length-1,page===30?1:0);
+  assert.deepEqual(expanded.slice(3),lines.slice(3));
+  assert.equal(F.cathedralClosingResponses(expanded,page,true),expanded);
+  const ambiguous=[...lines.slice(0,3),lines[2],...lines.slice(3)];
+  assert.equal(F.cathedralClosingResponses(ambiguous,page,true),ambiguous);
+ }
+ const split=[...ambo.slice(0,2),'All: Amen. Blessed be the name of the Lord, now and for','ever. (3)',...ambo.slice(3)];
+ assert.deepEqual(F.cathedralClosingResponses(split,29,true),F.cathedralClosingResponses(ambo,29,true));
+});
