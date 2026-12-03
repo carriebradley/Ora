@@ -34,7 +34,11 @@ test('the Edmonton Matins readers preserve the dated psalter, Gospel and prayer 
   assert.equal(H.modernPsalm(step.psalms).length,step.psalms.split(';').length);
  }
  const gospel=sunday.steps.find(s=>s.title==='Matins Gospel · Luke 24:36–53');
- assert.equal(gospel.text.split('\n\n').length,18);
+ const gospelParagraphs=gospel.text.split('\n\n');
+ assert.equal(gospelParagraphs[0],'A reading of the holy Gospel according to Luke.');
+ assert.equal(gospelParagraphs[1],'Glory be to You, O Lord, glory be to You!');
+ assert.equal(gospelParagraphs.at(-1),gospelParagraphs[1]);
+ assert.equal(gospelParagraphs.slice(2,-1).length,18);
  assert.match(gospel.credit,/1582/);
  const order=sunday.steps.map(s=>s.title);
  assert.ok(order.indexOf('Second appointed psalter reading')<order.indexOf(gospel.title));
