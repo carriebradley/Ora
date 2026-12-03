@@ -8,10 +8,39 @@ from pathlib import Path
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
-from fetch_readings import FEED, MONTHS, PODCAST, add_audio, main, parse, track_id, preserve_matching_reading_text
+from fetch_readings import FEED, MONTHS, PODCAST, add_audio, main, parse, track_id, write_archive, preserve_matching_reading_text
 from tools.report_readings_import import main as report_import
 
 class DailyReadingsAudioTests(unittest.TestCase):
+    def test_archive_replaces_existing_json(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory, 'readings.json')
+            archive.write_text('{"old":true}', encoding='utf-8')
+            write_archive(archive, {'new': 'café'})
+            self.assertEqual(json.loads(archive.read_text(encoding='utf-8')), {'new': 'café'})
+            self.assertEqual(list(Path(directory).iterdir()), [archive])
+
+    def test_archive_survives_failed_serialization(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory, 'readings.json')
+            original = b'{"saved":true}'
+            archive.write_bytes(original)
+            with self.assertRaises(TypeError):
+                write_archive(archive, {'a': 'partially written', 'z': object()})
+            self.assertEqual(archive.read_bytes(), original)
+            self.assertEqual(list(Path(directory).iterdir()), [archive])
+
+    def test_archive_survives_failed_replace(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory, 'readings.json')
+            original = b'{"saved":true}'
+            archive.write_bytes(original)
+            with patch('os.replace', side_effect=OSError('simulated replace failure')):
+                with self.assertRaises(OSError):
+                    write_archive(archive, {'new': True})
+            self.assertEqual(archive.read_bytes(), original)
+            self.assertEqual(list(Path(directory).iterdir()), [archive])
+
     def test_track_id_escaped(self):
         for url in [
             'https://api.soundcloud.com/tracks/2418304374',

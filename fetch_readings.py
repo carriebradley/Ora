@@ -12,6 +12,7 @@ the text (the app does this). Run daily (see .github/workflows/readings.yml) —
 usage: python3 tools/fetch_readings.py [--file sample.xml] [--out readings.json]
 """
 import json, re, sys, os, datetime, urllib.request, urllib.error
+import tempfile
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from html import unescape
@@ -293,6 +294,20 @@ def update_justice(old, fetch=None):
     if items: old['_justice'] = {'fetched': datetime.date.today().isoformat(), 'urls': [u for _, _, u in JUSTICE_SOURCES], 'items': items}; print(f'justice: {len(items)} readings')
 
 
+def write_archive(out_path, data):
+    """Replace the archive only after the new JSON is fully written."""
+    directory = os.path.dirname(os.path.abspath(out_path))
+    fd, temporary = tempfile.mkstemp(prefix='.ora-readings-', suffix='.tmp', dir=directory)
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as archive:
+            json.dump(data, archive, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+            archive.flush()
+            os.fsync(archive.fileno())
+        os.replace(temporary, out_path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
 
 def preserve_matching_reading_text(previous, incoming):
     """Retain saved text only for an unchanged source and identical ordered sections."""
@@ -360,8 +375,7 @@ def main():
         old = references_only(old)
     else:
         old.pop('_publication_mode', None)
-    with open(out_path, 'w', encoding='utf-8') as archive:
-        json.dump(old, archive, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+    write_archive(out_path, old)
     if output := os.environ.get('GITHUB_OUTPUT'):
         with open(output, 'a', encoding='utf-8') as workflow_output:
             workflow_output.write(f"readings_feed={'fallback' if rss_failed else 'available'}\n")
