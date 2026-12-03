@@ -139,6 +139,7 @@
   if(/^\(\s*(?:said quietly by (?:the\s+)?priest|ecumenic petitions)\s*\)\s*:?$/i.test(s))return true;
   if(/^(?:the deacon, standing before the holy doors, takes the censer|the priest hands the deacon the holy gospel|the epistle reader, turning again to the altar, chants|then, turning to the people, the deacon proclaims)\b/i.test(s))return true;
   if(/^on the feasts of the nativity of our lord and the theophany, their octaves\b/i.test(s))return true;
+  if(/^For the sake of liturgical enhancement, it is allowed to extend this hymn to the whole octave of the feast\b/i.test(s))return true;
   // The saved Melkite ordinary contains prose about which optional antiphons
   // to select. These are editorial explanations, not words to pray.
   if(/^For pastoral reasons, if only one Antiphon is done\b/i.test(s))return true;
@@ -416,7 +417,8 @@
   const find=pattern=>rows.map((row,index)=>pattern.test(row.text)?index:-1).filter(index=>index>=0);
   const ordinary=/^(?:all\s*:\s*)?holy\s+god,\s*holy\s+mighty\s+one,\s*holy\s+immortal\s+one,\s*have\s+mercy\s+on\s+us\.\s*\(\s*three\s+times\s*\)\s*$/i;
   const baptismal=/^(?:all\s*:\s*)?all\s+of\s+you\s+who\s+have\s+been\s+baptized\s+into\s+christ,\s*have\s+put\s+on\s+christ\.\s*alleluia\.\s*\(\s*three\s+times\s*\)\s*$/i;
-  const cross=/^(?:all\s*:\s*)?we\s+bow\s+in\s+worship\s+before\s+your\s+cross,\s*o\s+master,\s*and\s+we\s+give\s+praise\s+to\s+your\s+holy\s+resurrection\.\s*\(\s*three\s+times\s*\)\s*$/i;
+  // PDF.js places a space before the final period in both Cross stanzas.
+  const cross=/^(?:all\s*:\s*)?we\s+bow\s+in\s+worship\s+before\s+your\s+cross,\s*o\s+master,\s*and\s+we\s+give\s+praise\s+to\s+your\s+holy\s+resurrection\s*\.\s*\(\s*three\s+times\s*\)\s*$/i;
   const [a,b,c]=[ordinary,baptismal,cross].map(find);
   if([a,b,c].some(hits=>hits.length!==1)||!(a[0]<b[0]&&b[0]<c[0]))return result;
   const heading=find(/^the\s+trisagion\s+hymn$/i);
@@ -424,7 +426,7 @@
   const baptismalIntro=/^on\s+the\s+feasts\s+of\s+the\s+nativity\s+of\s+our\s+lord\s+and\s+the\s+theophany\b/i,crossIntro=/^on\s+the\s+feast\s+of\s+the\s+exaltation\s+of\s+the\s+holy\s+cross\b/i;
   const intro=(at,pattern)=>rows.findIndex((row,index)=>index>=at-4&&index<at&&pattern.test(row.text));
   const bs=intro(b[0],baptismalIntro),cs=intro(c[0],crossIntro);
-  const baptismalFinal=/^(?:all\s*:\s*)?all\s+of\s+you\s+who\s+have\s+been\s+baptized\s+into\s+christ,\s*have\s+put\s+on\s+christ\.\s*alleluia\.\s*$/i,crossFinal=/^(?:all\s*:\s*)?we\s+bow\s+in\s+worship\s+before\s+your\s+cross,\s*o\s+master,\s*and\s+we\s+give\s+praise\s+to\s+your\s+holy\s+resurrection\.\s*$/i;
+  const baptismalFinal=/^(?:all\s*:\s*)?all\s+of\s+you\s+who\s+have\s+been\s+baptized\s+into\s+christ,\s*have\s+put\s+on\s+christ\.\s*alleluia\.\s*$/i,crossFinal=/^(?:all\s*:\s*)?we\s+bow\s+in\s+worship\s+before\s+your\s+cross,\s*o\s+master,\s*and\s+we\s+give\s+praise\s+to\s+your\s+holy\s+resurrection\s*\.\s*$/i;
   const be=rows.findIndex((row,index)=>index>b[0]&&index<c[0]&&baptismalFinal.test(row.text)),ce=rows.findIndex((row,index)=>index>c[0]&&crossFinal.test(row.text));
   if(bs<0||cs<0||be<0||ce<0||be-b[0]>18||ce-c[0]>18)return result;
   starts.add(key(rows[bs]));labels.set(key(rows[bs]),'Baptismal Hymn (only on appointed feasts)');
@@ -465,7 +467,12 @@
  function expandNewtonTrisagionHymns(sections){
   const hymns=newtonTrisagionHymns(sections);if(hymns.triples.size!==3)return sections;
   const out=sections.map((part,section)=>({...part,lines:(part.lines||[]).map((raw,index)=>{
-   if(!hymns.triples.has(section+':'+index))return raw;const words=String(raw).replace(/\s*\(\s*three\s+times\s*\)\s*$/i,'').trim();return [words,words,words].join(' ');
+   if(!hymns.triples.has(section+':'+index))return raw;
+   const text=String(raw).replace(/\s*\(\s*three\s+times\s*\)\s*$/i,'').trim();
+   const speaker=role(text);
+   const words=speaker?.words??text;
+   const label=text.slice(0,text.length-words.length);
+   return label+[words,words,words].join(' ');
   })}));out.newton2009=true;return out;
  }
 
