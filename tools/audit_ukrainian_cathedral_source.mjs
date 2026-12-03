@@ -2,6 +2,7 @@
 // Read-only audit: use Ora's own PDF.js and English prayer-row extraction.
 // No source PDF or prayer bodies are copied to the public repository.
 import {createRequire} from 'node:module';
+import {createHash} from 'node:crypto';
 import {writeFile} from 'node:fs/promises';
 const require=createRequire(import.meta.url);
 const F=require('../liturgical-format.js');
@@ -117,7 +118,22 @@ async function inspect(){
     signCount:(r.text.match(/†/g)||[]).length
    }))
   }:undefined;
-  result.fixedPrayerPages.push({pdfPage:number,closingDiagnostic,seasonalDiagnostic,trisagionDiagnostic,extractedRows:rows.length,
+  // Source-only candidate boundaries; compare the original spoken letters
+  // and first explicit English role without publishing the prayer words.
+  let communionDiagnostic;
+  if(number===27&&rows.length===37){
+   const span=(first,last)=>{
+    const selected=rows.slice(first-1,last);
+    const firstRole=F.role(selected[0]?.text||'');
+    const letters=selected.filter(r=>!F.pdfFolioLine(r.text))
+     .map(r=>F.role(r.text)?.words??r.text).join(' ').replace(/[^a-z]/gi,'').toLowerCase();
+    return {first,last,role:firstRole?.kind||null,letters:letters.length,
+     sha256:createHash('sha256').update(letters).digest('hex')};
+   };
+   communionDiagnostic={preparationHeadingRow:11,faithfulHeadingRow:33,
+    preparation:span(12,32),invitation:span(34,34),response:span(35,37)};
+  }
+  result.fixedPrayerPages.push({pdfPage:number,closingDiagnostic,seasonalDiagnostic,trisagionDiagnostic,communionDiagnostic,extractedRows:rows.length,
    cyrillicRows:rows.filter(r=>/[\u0400-\u052f]/u.test(r.text)).length,
    markers:fixedPrayerMarkers(rows)});
  }

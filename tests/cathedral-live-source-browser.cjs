@@ -5,6 +5,7 @@
 const assert=require('node:assert/strict');
 const {spawn}=require('node:child_process');
 const fs=require('node:fs');
+const {createHash}=require('node:crypto');
 const {readVerifiedSource}=require('../tools/cathedral-source.cjs');
 const {chromium}=require('playwright');
 const base='http://127.0.0.1:8765/';
@@ -72,6 +73,40 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
     pageOverflow:document.documentElement.scrollWidth>innerWidth
    };
   });
+  // Report a focused comparison separately from the already-established
+  // release assertions. Uncertain boundaries/roles remain review targets.
+  const sourceReportPath='cathedral-pdfjs-audit.json';
+  if(fs.existsSync(sourceReportPath)){
+   const sourceReport=JSON.parse(fs.readFileSync(sourceReportPath,'utf8'));
+   const expected=sourceReport.fixedPrayerPages?.find(p=>p.pdfPage===27)?.communionDiagnostic;
+   if(expected){
+    const actual=await page.evaluate(()=>{
+     const root=document.querySelector('.reader-inline-text');
+     const nodes=[...root.children];
+     const plain=el=>el?.querySelector('.byz-prayer-words')?.textContent??el?.textContent??'';
+     const role=el=>['all','deacon','priest','clergy','other'].find(r=>el?.classList.contains('byz-role-'+r))||null;
+     const compact=text=>text.replace(/[^a-z]/gi,'').toLowerCase();
+     const prep=nodes.findIndex(el=>/^(?:prayers?before(?:holy)?communion|preparationfor(?:holy)?communion)$/.test(compact(plain(el))));
+     const faithful=nodes.findIndex((el,i)=>i>prep&&compact(plain(el))==='communionofthefaithful');
+     const prayers=(start,end)=>nodes.slice(start,end).filter(el=>el.matches('.byz-prayer-line'));
+     const pack=lines=>({role:role(lines[0]),lineCount:lines.length,words:lines.map(plain).join(' ')});
+     const between=prep>=0&&faithful>prep?prayers(prep+1,faithful):[];
+     const following=faithful>=0?prayers(faithful+1,nodes.length):[];
+     return {preparationHeading:prep>=0,preparationSemanticHeading:prep>=0&&nodes[prep].matches('h3,h4'),
+      faithfulHeading:faithful>=0,faithfulSemanticHeading:faithful>=0&&nodes[faithful].matches('h3,h4'),
+      preparation:pack(between),invitation:pack(following.slice(0,1)),response:pack(following.slice(1,2))};
+    });
+    const compare=(name)=>{
+     const {words,role,lineCount}=actual[name],letters=words.replace(/[^a-z]/gi,'').toLowerCase();
+     return {sourceRole:expected[name].role,displayRole:role,roleMatches:role===expected[name].role,
+      sourceLetters:expected[name].letters,displayLetters:letters.length,lineCount,
+      lettersMatch:createHash('sha256').update(letters).digest('hex')===expected[name].sha256};
+    };
+    report.communion={preparationHeading:actual.preparationHeading,preparationSemanticHeading:actual.preparationSemanticHeading,
+     faithfulHeading:actual.faithfulHeading,faithfulSemanticHeading:actual.faithfulSemanticHeading,
+     preparation:compare('preparation'),invitation:compare('invitation'),response:compare('response')};
+   }
+  }
   assert.equal(report.choiceCount,9,'Three independent antiphon sets must yield nine choices');
   assert.equal(report.choicesClosed,true,'Do not appoint parish alternatives automatically');
   assert.deepEqual(report.seasonalChoices,[{label:'Baptismal Hymn (appointed feasts only)',closed:true,hasPrayer:true},{label:'Exaltation of the Cross (appointed feasts only)',closed:true,hasPrayer:true}]);
