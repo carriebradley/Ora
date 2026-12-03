@@ -62,6 +62,13 @@ class Sections(HTMLParser):
         super().close(); self.flush()
 
 
+def is_christmas_day_readings(sections):
+    if not sections or not re.match(r'Isaiah 52:7\s*[-–—]\s*10\b', sections[0]['cite'], re.I):
+        return False
+    gospels = [s['cite'] for s in sections if s['label'].lower() == 'gospel']
+    return bool(gospels) and all(re.match(r'John 1:1\s*[-–—]\s*(?:18|5)\b', cite, re.I) for cite in gospels)
+
+
 def parse(xml_bytes):
     root = ET.fromstring(xml_bytes)
     ch = root.find('channel')
@@ -71,11 +78,17 @@ def parse(xml_bytes):
     out = {}
     for it in ch.findall('item'):
         link = (it.findtext('link') or '').strip()
-        m = re.search(r'/(\d{2})(\d{2})(\d{2})\.cfm', link)
+        m = re.search(r'/(\d{2})(\d{2})(\d{2})(-Day)?\.cfm', link, re.I)
         if not m: continue
+        christmas_day = (m.group(1), m.group(2)) == ('12', '25')
+        if m.group(4) and not christmas_day:
+            continue
         date = f'20{m.group(3)}-{m.group(1)}-{m.group(2)}'
         p = Sections(); p.feed(it.findtext('description') or ''); p.close()
         if not any(section['text'] or section['cite'] for section in p.sections):
+            continue
+        # The dated Christmas page also points to Vigil, Night and Dawn Masses.
+        if christmas_day and not is_christmas_day_readings(p.sections):
             continue
         out[date] = {'title': (it.findtext('title') or '').strip(), 'link': link, 'sections': p.sections}
     return out, copyright_

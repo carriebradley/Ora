@@ -136,7 +136,7 @@
   /* Roman readings come from readings.json, built daily from the official USCCB RSS feed by tools/fetch_readings.py.
      Fallbacks: the public citations API, then plain links. */
   const READINGS_API = 'https://cpbjr.github.io/catholic-readings-api/readings';
-  const usccb = iso => `https://bible.usccb.org/bible/readings/${iso.slice(5, 7)}${iso.slice(8, 10)}${iso.slice(2, 4)}.cfm`;
+  const usccb = iso => `https://bible.usccb.org/bible/readings/${iso.slice(5, 7)}${iso.slice(8, 10)}${iso.slice(2, 4)}${christmasMass(iso) ? '-Day' : ''}.cfm`;
   const MONTHS = ['january','february','march','april','may','june','july','august','september','october','november','december'];
   const christmasMass = iso => iso.slice(5) === '12-25';
   const usccbAudio = (iso, suffix) => {
@@ -150,7 +150,16 @@
     return /^\d+$/.test(track) && (!christmasMass(iso) || record.audio_suffix === 'day') ? track : '';
   };
   const readingRecording = reading => reading?.recording || reading?.full;
-  const hasReadingSections = record => Array.isArray(record?.sections) && record.sections.length > 0;
+  function hasReadingSections(record, iso) {
+    const sections = record?.sections;
+    if (!Array.isArray(sections) || !sections.length) return false;
+    if (!christmasMass(iso)) return true;
+    // Older archives can contain a generic December 25 entry. Verify the
+    // daytime citations before pairing any archived text with its podcast.
+    const gospels = sections.filter(s => /^Gospel\s*$/i.test(s?.label || ''));
+    return /^Isaiah 52:7\s*[-–—]\s*10\b/i.test(sections[0]?.cite || '') && gospels.length > 0 &&
+      gospels.every(s => /^John 1:1\s*[-–—]\s*(?:18|5)\b/i.test(s.cite || ''));
+  }
   let feed = null;
   // A successful HTTP response can still contain an empty or partial feed.
   // Never replace the last usable readings with one that has no dated text.
@@ -175,6 +184,13 @@
   feedP.then(() => { if (st.tab === 'justice') render(); });
   const hasReadingCitations = data => data && typeof data === 'object' && !Array.isArray(data) &&
     ['first', 'psalm', 'second', 'gospel'].some(key => typeof data[key] === 'string' && data[key].trim());
+  const CHRISTMAS_DAY_CITATIONS = Object.freeze({
+    first: 'Isaiah 52:7-10',
+    psalm: 'Psalm 98:1, 2-3, 3-4, 5-6',
+    second: 'Hebrews 1:1-6',
+    gospel: 'John 1:1-18 or John 1:1-5, 9-14',
+    sourceNote: 'Christmas Mass during the Day · U.S. Lectionary 16.'
+  });
   // Verified U.S. Lectionary references for dates that need a local fallback.
   const VERIFIED_MASS_CITATIONS = Object.freeze({
     // The dated USCCB page is a menu. Lectionary 506 is the ordinary weekday form.
@@ -184,14 +200,6 @@
       acclamation: 'Luke 21:28',
       gospel: 'Luke 21:20-28',
       sourceNote: 'Ordinary Time weekday · U.S. Lectionary 506.'
-    }),
-    // The publisher lists four Christmas Masses. These are for Mass during the Day.
-    '2026-12-25': Object.freeze({
-      first: 'Isaiah 52:7-10',
-      psalm: 'Psalm 98:1, 2-3, 3-4, 5-6',
-      second: 'Hebrews 1:1-6',
-      gospel: 'John 1:1-18 or John 1:1-5, 9-14',
-      sourceNote: 'Christmas Mass during the Day · U.S. Lectionary 16.'
     }),
     // USCCB 2027 calendar, printed p. 15, and U.S. Lectionary no. 305.
     '2027-01-11': Object.freeze({
@@ -207,11 +215,11 @@
     st.readings[iso] = 'loading';
     return feedP.then(async f => {
       const full = f[iso];
-      if (hasReadingSections(full)) {
+      if (hasReadingSections(full, iso)) {
         st.readings[iso] = {full, copyright: f._copyright};
       } else {
         const recording = officialTrack(iso, full) ? full : null;
-        const saved = VERIFIED_MASS_CITATIONS[iso] || store.get('ora.readings.' + iso, null);
+        const saved = christmasMass(iso) ? CHRISTMAS_DAY_CITATIONS : VERIFIED_MASS_CITATIONS[iso] || store.get('ora.readings.' + iso, null);
         if (hasReadingCitations(saved)) {
           st.readings[iso] = recording ? {...saved, recording} : saved;
         } else {
@@ -257,7 +265,7 @@
       const recording = readingRecording(current);
       const currentTrack = officialTrack(iso, recording);
       const incomingTrack = officialTrack(iso, full);
-      if (hasReadingSections(full) && (!current?.full || (!currentTrack && incomingTrack))) {
+      if (hasReadingSections(full, iso) && (!current?.full || (!currentTrack && incomingTrack))) {
         st.readings[iso] = {full, copyright: f._copyright};
         if (currentTrack && !incomingTrack) st.readings[iso].recording = recording;
       } else if (!currentTrack && incomingTrack) {
@@ -2867,7 +2875,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v483';
+  const APP_BUILD = 'ora-v484';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

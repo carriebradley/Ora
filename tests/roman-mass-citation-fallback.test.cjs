@@ -7,6 +7,7 @@ const source=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
 const start=source.indexOf('  const hasReadingCitations =');
 const end=source.indexOf('  const readingsSpeech =',start);
 const audioHelpers=source.slice(source.indexOf('  const MONTHS ='),source.indexOf('  let feed = null;'));
+const officialPage=new Function(audioHelpers+source.slice(source.indexOf('  const usccb ='),source.indexOf('  const MONTHS ='))+'\nreturn usccb;')();
 assert.ok(start>=0&&end>start,'Mass citation loader is present');
 const loader=new Function('feedP','fetch','store','st','updateRomanReadingsView','READINGS_API',
  audioHelpers+source.slice(start,end)+'\nreturn {loadReadings,hasReadingCitations};');
@@ -39,8 +40,7 @@ async function exercise(payload,{cached=null,feed={},reject=false,date=iso}={}){
 }
 const render=(reading,date=iso,showAudio=true,simple=false)=>{
  const st={readings:{[date]:reading}};
- return htmlFactory(st,s=>String(s),s=>s,
-  date=>'https://bible.usccb.org/bible/readings/'+date.slice(5,7)+date.slice(8,10)+date.slice(2,4)+'.cfm',
+ return htmlFactory(st,s=>String(s),s=>s,officialPage,
   ()=>'',()=>'',()=>' ',citationValidator)(date,showAudio,simple);
 };
 
@@ -103,6 +103,24 @@ test('November 26 shows the official ordinary weekday citations and recording fr
  assert.match(html,/tracks%2F2418304893/);
  assert.match(html,/november-26-2026"/);
  assert.match(html,/readings\/112626\.cfm/);
+});
+
+test('Christmas pairs the daytime recording and official page with daytime citations in either year',async()=>{
+ const night={sections:[{label:'Reading I',cite:'Isaiah 9:1-6',text:'Night fixture'},
+  {label:'Gospel',cite:'Luke 2:1-14'}],audio:'12345',audio_suffix:'day'};
+ for(const year of ['2026','2027']){
+  const date=year+'-12-25';
+  const {reading,requests}=await exercise(null,{feed:{[date]:night},date});
+  assert.equal(requests,0);
+  assert.equal(reading.recording,night);
+  assert.equal(reading.full,undefined);
+  const html=render(reading,date);
+  assert.match(html,/Isaiah 52:7-10/);
+  assert.match(html,/John 1:1-18/);
+  assert.match(html,/tracks%2F12345/);
+  assert.ok(html.includes('/1225'+year.slice(2)+'-Day.cfm'));
+  assert.doesNotMatch(html,/Night fixture|Luke 2:1-14/);
+ }
 });
 
 

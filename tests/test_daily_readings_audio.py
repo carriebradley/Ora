@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
-from fetch_readings import FEED, MONTHS, PODCAST, add_audio, main, track_id
+from fetch_readings import FEED, MONTHS, PODCAST, add_audio, main, parse, track_id
 from tools.report_readings_import import main as report_import
 
 class DailyReadingsAudioTests(unittest.TestCase):
@@ -143,6 +143,26 @@ class DailyReadingsAudioTests(unittest.TestCase):
 
         self.assertEqual(add_audio(days, missing_day), [date])
         self.assertEqual(days[date], {})
+
+    def test_christmas_feed_keeps_only_the_daytime_reading_set(self):
+        def item(suffix, first, gospel):
+            return f'''<item><title>Fixture Christmas Mass</title>
+                <link>https://bible.usccb.org/bible/readings/122526{suffix}.cfm</link>
+                <description><![CDATA[<h4>Reading I <a>{first}</a></h4><p>First reading fixture.</p>
+                <h4>Gospel <a>{gospel}</a></h4><p>Gospel fixture.</p>]]></description></item>'''
+
+        day = item('-Day', 'Isaiah 52:7-10', 'John 1:1-18')
+        night = item('-Night', 'Isaiah 9:1-6', 'Luke 2:1-14')
+        generic_wrong_mass = item('', 'Isaiah 9:1-6', 'Luke 2:1-14')
+        generic_day = item('', 'Isaiah 52:7–10', 'John 1:1-5, 9-14')
+        for xml in (day + night + generic_wrong_mass, generic_wrong_mass + generic_day):
+            with self.subTest(xml=xml):
+                records, _ = parse(f'<rss><channel>{xml}</channel></rss>'.encode())
+                record = records['2026-12-25']
+                self.assertTrue(record['sections'][0]['cite'].startswith('Isaiah 52'))
+                self.assertTrue(record['sections'][-1]['cite'].startswith('John 1'))
+        records, _ = parse(f'<rss><channel>{night}{generic_wrong_mass}</channel></rss>'.encode())
+        self.assertNotIn('2026-12-25', records)
 
     def test_an_indexed_alternate_keeps_its_suffix_with_its_track(self):
         date = '2026-11-26'
