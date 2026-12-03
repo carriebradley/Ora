@@ -163,6 +163,19 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
     assert.equal(part.roleMatches,true,'Thanksgiving display role '+(i+1));
     assert.equal(part.lettersMatch,true,'Thanksgiving text parity '+(i+1));
    }
+   const ambo=report.thanksgivingAmbo?.find(g=>g.name==='ambo');
+   assert.ok(ambo,'Missing authenticated Ambo Prayer comparison');
+   assert.ok(ambo.sourceHeadingMatches&&ambo.displayHeadingCount===1&&ambo.semanticHeading,'Ambo Prayer heading must remain semantic and unique');
+   assert.equal(ambo.spans.length,5,'Five Ambo Prayer passages');
+   assert.equal(ambo.displayLineCount,5);
+   for(const [i,[role,letters]] of [['deacon',19],['all',18],['deacon',18],['all',58],['priest',478]].entries()){
+    const part=ambo.spans[i];
+    assert.equal(part.sourceRole,role,'Ambo source role '+(i+1));
+    assert.equal(part.sourceLetters,letters,'Ambo source length '+(i+1));
+    assert.equal(part.nestedRoles,0,'Unexpected nested Ambo source role '+(i+1));
+    assert.equal(part.roleMatches,true,'Ambo display role '+(i+1));
+    assert.equal(part.lettersMatch,true,'Ambo text parity '+(i+1));
+   }
    const c=report.communion;
    assert.ok(c,'Missing authenticated Communion source comparison');
    assert.ok(c.preparationHeading&&c.preparationSemanticHeading&&c.faithfulHeading&&c.faithfulSemanticHeading,'Communion headings must remain semantic and present');
