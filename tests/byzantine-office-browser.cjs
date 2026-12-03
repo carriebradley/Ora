@@ -72,7 +72,13 @@ module.exports=async(page,base,artifacts)=>{
   assert.equal(await responses.isVisible(),true);
   assert.equal(((await responses.innerText()).match(/Lord, have mercy\./g)||[]).length,count);
  }
- assert.deepEqual(titles.slice(-5),['Great Doxology','Trisagion Hymn','Closing troparion · Tone 2','Lord, have mercy · 40 times','Reader’s dismissal']);
+ assert.deepEqual(titles.slice(-7),['Great Doxology','Trisagion Hymn','Closing troparion · Tone 2','Lord, have mercy · 40 times',
+  'More honourable than the Cherubim','Glory and now · final prayers','Reader’s dismissal']);
+ for(const title of ['Reader’s opening','Reader’s dismissal']){
+  const formula=card.locator('.step').filter({has:page.getByText(title,{exact:true})}).locator('.tx');
+  assert.equal(await formula.isVisible(),true);
+  assert.match(await formula.innerText(),/have mercy on us\. Amen\./);
+ }
  assert.equal(await card.locator('.byz-matins-gap').count(),0);
  const doxology=card.locator('.step').filter({has:page.getByText('Great Doxology',{exact:true})}).locator('.tx');
  assert.equal(await doxology.isVisible(),true);

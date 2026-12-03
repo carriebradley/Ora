@@ -88,7 +88,8 @@ test('December 6 interleaves the appointed Praises verses and preserves reader-s
  assert.deepEqual(praise.map(s=>s.text.split('\n\n').length),[8,6,2,2,2]);
  assert.match(split('Stichera of the Praises · Tone 1').at(-2),/^Precious in the eyes/);
  assert.match(split('Stichera of the Praises · Tone 5')[0],/^Your priests/);
- assert.deepEqual(order.slice(-5),['Great Doxology','Trisagion Hymn','Closing troparion · Tone 2','Lord, have mercy · 40 times','Reader’s dismissal']);
+ assert.deepEqual(order.slice(-7),['Great Doxology','Trisagion Hymn','Closing troparion · Tone 2','Lord, have mercy · 40 times',
+  'More honourable than the Cherubim','Glory and now · final prayers','Reader’s dismissal']);
  const trisagion=split('Trisagion Hymn');
  assert.equal(trisagion.length,5);
  assert.equal(trisagion.filter(line=>line===trisagion[0]).length,4);
@@ -127,7 +128,8 @@ test('December 6 interleaves the appointed Praises verses and preserves reader-s
  assert.equal(daily.at(-2).text,B.fixed.glory+'\n\n'+Array(3).fill('Lord, have mercy.').join(' '));
  assert.equal(daily.at(-1).text,finalFormula);
  assert.doesNotMatch(daily.at(-1).text,/and save us/);
- assert.equal(steps.at(-1).text,C.TEXTS.dismissal);
+ assert.deepEqual(steps.slice(-4),daily.slice(-4));
+ assert.equal(steps.find(s=>s.title==='Reader’s opening').text,finalFormula);
 });
 test('weekday Matins preserves the reader opening and the order from Magnificat to Praises',()=>{
  const {steps}=B.edmontonMatins('morning','ukrainian','2026-12-03',C.TEXTS);
