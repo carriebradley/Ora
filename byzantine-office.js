@@ -237,9 +237,9 @@
    prayer('Sign of the Cross',texts.cross),
    prayer('Reader’s opening',iso==='2026-12-03'?weekdayReaderFormula:texts.dismissal),
    prayer('Glory to God',Array(3).fill('Glory to God in the highest, and on earth peace, good will towards men.').join('\n')),
-   prayer('Opening verses',Array(2).fill('O Lord, thou wilt open my lips, and my mouth shall declare thy praise.').join('\n')),
-   psalms('The Six Psalms','3;37;62;87;102;142')
+   prayer('Opening verses',Array(2).fill('O Lord, thou wilt open my lips, and my mouth shall declare thy praise.').join('\n'))
   ];
+  const sixPsalmsDoxology=fixed.glory+'\n\n'+Array(3).fill('Alleluia, alleluia, alleluia, glory to Thee, O God.').join('\n');
   const repentance=psalms('Psalm of repentance','50');
   const praises=psalms('The Praises','148;149;150');
   const dismissal=prayer('Reader’s dismissal',texts.dismissal);
@@ -248,9 +248,15 @@
    source:dailyMatinsSource,sourceName:'St. Josaphat Cathedral · Daily Matins',
    steps:[
     ...opening,
+    // Daily Matins (PDF page 7): the first three psalms are followed by the
+    // doxology, three Alleluias, three mercy responses and the doxology.
+    psalms('The Six Psalms · First group','3;37;62'),
+    prayer('Between the two groups of psalms',sixPsalmsDoxology+'\n\n'+Array(3).fill('Lord, have mercy.').join(' ')+'\n\n'+fixed.glory,
+      'Traditional English · St. Josaphat Cathedral order'),
+    psalms('The Six Psalms · Second group','87;102;142'),
     // Daily Matins pp. 20–29: reader's Great Litany replacement,
     // Psalm 117 refrain, then the day's troparia and psalter/sessionals.
-    prayer('Conclusion of the Six Psalms',fixed.glory+'\n\n'+Array(3).fill('Alleluia, alleluia, alleluia, glory to Thee, O God.').join('\n'),
+    prayer('Conclusion of the Six Psalms',sixPsalmsDoxology,
       'Traditional English · cathedral order'),
     prayer('Great Litany · reader’s responses',Array(12).fill('Lord, have mercy.').join(' ')+'\n\n'+fixed.glory,
       'Reader’s service · St. Josaphat Cathedral'),
@@ -314,6 +320,7 @@
    source:greatMatinsSource,sourceName:'Royal Doors · December 6 Great Matins',
    steps:[
     ...opening,
+    psalms('The Six Psalms','3;37;62;87;102;142'),
     ...matinsPrayers(matinsTexts.opening),
     psalms('First appointed psalter reading','9;10;11;12;13;14;15;16'),
     ...matinsPrayers(matinsTexts.firstSessional),

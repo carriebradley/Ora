@@ -83,10 +83,14 @@ module.exports=async(page,base,artifacts)=>{
  assert.match(await card.innerText(),/Magnificat/);
  assert.match(await card.innerText(),/Small Doxology/);
  const weekdayTitles=await card.locator('.step > .t').allTextContents();
- assert.deepEqual(weekdayTitles.slice(weekdayTitles.indexOf('The Six Psalms')+1,weekdayTitles.indexOf('Psalm of repentance')),[
+ assert.deepEqual(weekdayTitles.slice(weekdayTitles.indexOf('Opening verses')+1,weekdayTitles.indexOf('Psalm of repentance')),[
+  'The Six Psalms · First group','Between the two groups of psalms','The Six Psalms · Second group',
   'Conclusion of the Six Psalms','Great Litany · reader’s responses','God the Lord','Troparion of Prophet Zephaniah · Tone 2','Glory and now','Appointed Theotokion · Tone 2',
   'First psalter reading and sessional hymn','Second psalter reading and sessional hymn'
  ]);
+ const midpoint=card.locator('.step').filter({has:page.getByText('Between the two groups of psalms',{exact:true})}).locator('.tx');
+ assert.equal(await midpoint.isVisible(),true);
+ assert.equal(((await midpoint.innerText()).match(/Lord, have mercy\./g)||[]).length,3);
  const zephaniah=card.locator('.step').filter({has:page.getByText('Troparion of Prophet Zephaniah · Tone 2',{exact:true})});
  assert.equal(await zephaniah.locator('.tx').isVisible(),true);
  assert.equal(((await zephaniah.locator('.tx').innerText()).match(/prophet, Zephaniah/g)||[]).length,2);
