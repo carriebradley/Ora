@@ -133,7 +133,30 @@ async function inspect(){
    communionDiagnostic={preparationHeadingRow:11,faithfulHeadingRow:33,
     preparation:span(12,32),invitation:span(34,34),response:span(35,37)};
   }
-  result.fixedPrayerPages.push({pdfPage:number,closingDiagnostic,seasonalDiagnostic,trisagionDiagnostic,communionDiagnostic,extractedRows:rows.length,
+  // Candidate spans from the authenticated extraction's speaker coordinates.
+  // Do not include the Thanksgiving priest prayer which continues on p. 29,
+  // or the separately tested counted Ambo acclamation.
+  const prayerSpecs=number===28&&rows.length===34?{
+   headingRow:15,heading:'Thanksgiving Litany',spans:[[16,19,'deacon'],[20,20,'all'],[21,22,'deacon'],[23,23,'all'],[24,26,'deacon'],[27,27,'all']]
+  }:number===29&&rows.length===31?{
+   headingRow:5,heading:'Ambo Prayer',spans:[[6,6,'deacon'],[7,7,'all'],[8,8,'deacon'],[9,10,'all'],[11,22,'priest']]
+  }:null;
+  let thanksgivingAmboDiagnostic;
+  if(prayerSpecs){
+   const compact=s=>String(s).replace(/[^a-z]/gi,'').toLowerCase();
+   thanksgivingAmboDiagnostic={
+    headingRow:prayerSpecs.headingRow,
+    headingMatches:compact(rows[prayerSpecs.headingRow-1].text)===compact(prayerSpecs.heading),
+    spans:prayerSpecs.spans.map(([first,last,expectedRole])=>{
+     const selected=rows.slice(first-1,last);
+     const role=F.role(selected[0].text)?.kind||null;
+     const nestedRoles=selected.slice(1).filter(r=>F.role(r.text)).length;
+     const letters=compact(selected.filter(r=>!F.pdfFolioLine(r.text)).map(r=>F.role(r.text)?.words??r.text).join(' '));
+     return {first,last,expectedRole,role,nestedRoles,letters:letters.length,sha256:createHash('sha256').update(letters).digest('hex')};
+    })
+   };
+  }
+  result.fixedPrayerPages.push({pdfPage:number,closingDiagnostic,seasonalDiagnostic,trisagionDiagnostic,communionDiagnostic,thanksgivingAmboDiagnostic,extractedRows:rows.length,
    cyrillicRows:rows.filter(r=>/[\u0400-\u052f]/u.test(r.text)).length,
    markers:fixedPrayerMarkers(rows)});
  }
