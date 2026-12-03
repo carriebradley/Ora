@@ -664,6 +664,16 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  const offlineClosing=page.locator('.step').filter({has:page.getByText('Great Doxology',{exact:true})}).locator('.tx');
  assert.equal(await offlineClosing.isVisible(),true);
  assert.match(await offlineClosing.innerText(),/in Your light we see light/);
+ for(const [date,saint,hymn] of [
+  ['2026-12-07','St. Ambrose','Monday'],['2026-12-08','St. Patapius','Tuesday'],
+  ['2026-12-11','St. Daniel the Stylite','Friday'],['2026-12-16','Prophet Haggai','Wednesday']
+ ]){
+  await page.goto(`${base}index.html?tab=pray&rite=byz&date=${date}&kind=morning`);
+  const card=page.locator('.divine-office-card');
+  assert.equal(await card.getByText(`Hymn of Light · ${hymn}`,{exact:true}).isVisible(),true);
+  assert.ok((await card.locator('.step > .t').allTextContents()).some(title=>title.startsWith(`Troparion of ${saint} · Tone `)));
+  assert.equal(await card.locator('.byz-fixed-psalms .tx').first().isVisible(),true);
+ }
  await page.evaluate(byzChurch=>{
   const settings=JSON.parse(localStorage.getItem('ora.settings')||'{}');
   localStorage.setItem('ora.settings',JSON.stringify({...settings,byzChurch}));

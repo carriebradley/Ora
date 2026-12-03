@@ -228,7 +228,6 @@
     "Today salvation has come to the world. Let us sing to Him who is risen from the tomb, the Author of Life who has crushed Death by his death and bestowed on us victory and great mercy."
    ], "Royal Doors · December 6 Great Matins"]
   ],
-  // Daily Matins PDF p. 24, before the separate "Also" verses.
   // Daily Matins, printed pp. 37–41, rendered from the Ukrainian column.
   weekdayHymnOfLight:{
    Monday:[
@@ -239,11 +238,20 @@
     "Glorious prophet and forerunner of grace, you preached repentance for salvation to all and pointed out, blessed one, the Lamb who takes away the sins of the world. Pray to him now, that he may have mercy on the world.",
     "The prophets all foretold you, O Virgin. David named you mountain and ark, lampstand and ladder, bridge and vessel bearing manna, and a rod in flower. We honour you as the Mother of God."
    ],
+   Wednesday:[
+    "In faith we sing of the divine Cross and bow before it, an unconquerable weapon and stronghold of faith. We fittingly magnify this great defense, the praise of Christians, the guardian of the faithful, and the glory of those who suffered for Christ.",
+    "Standing beside the Cross, all-pure Virgin, you saw your Son crucified and lifeless on the tree. You wept as a mother and cried out through your tears: What wonder is this, that the Creator of all creation gave himself to be lifted onto the Cross and crucified?"
+   ],
    Thursday:[
     "Apostles of the Savior, you went throughout the world, proclaiming Christ’s true and holy incarnation from the Virgin. You turned the nations away from deceit, enlightened them and taught all to worship the Holy Trinity.",
     "All-pure Virgin, with the wise apostles, the many martyrs and wise Nicholas, pray without ceasing to Christ for us. May he deliver us from every affliction, for in you, O Virgin, we have placed our hope."
+   ],
+   Friday:[
+    "Rejoice, most holy Cross, unconquerable defense of the world, refuge of the afflicted and guardian of those in need, victory of rulers, shield of soldiers and overthrow of invaders, crown of the apostles and salvation of the faithful!",
+    "When the all-pure Virgin saw you nailed to the Cross, she wept and mourned: How has the Sun of Glory, the most radiant light, gone down? How is it that for the salvation of humankind you were crucified and pierced in the side with a spear, my Son and my God?"
    ]
   },
+  // Daily Matins PDF p. 24, before the separate "Also" verses.
   weekdaySmallDoxology:[
    "Glory be to God in the highest, and to His people on earth, His peace and good will.",
    "We praise You, we bless You, we worship You, we glorify You, we thank You for Your great glory.",
