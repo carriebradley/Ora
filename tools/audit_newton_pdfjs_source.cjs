@@ -8,11 +8,13 @@ const {createHash}=require('node:crypto');
 const {spawn}=require('node:child_process');
 const {pathToFileURL}=require('node:url');
 const path=require('node:path');
+const os=require('node:os');
 const assert=require('node:assert/strict');
 const F=require('../liturgical-format.js');
 const {chromium}=require('playwright');
 const SOURCE='https://melkite.org/wp-content/uploads/2012/02/LITURGY2009.pdf';
-const MAX_BYTES=50*1024*1024;
+// Match Ora's existing saved-book limit. Never bypass it for this audit.
+const MAX_BYTES=100*1024*1024;
 const compact=s=>String(s||'').replace(/[^a-z]/gi,'').toLowerCase();
 const digest=s=>createHash('sha256').update(s).digest('hex');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -21,7 +23,7 @@ async function download(){
  for(let i=1;i<=3;i++){
   let response,reader,size=0;
   try{
-   response=await fetch(SOURCE,{headers:{Accept:'application/pdf','Cache-Control':'no-cache'},cache:'no-store',signal:AbortSignal.timeout(35000)});
+   response=await fetch(SOURCE,{headers:{Accept:'application/pdf','Cache-Control':'no-cache'},cache:'no-store',signal:AbortSignal.timeout(90000)});
    if(!response.ok)throw Error('HTTP '+response.status);
    if(Number(response.headers.get('content-length'))>MAX_BYTES)throw Error('PDF exceeds size limit');
    if(!response.body)throw Error('Missing response body');
@@ -37,7 +39,7 @@ async function download(){
    report.downloadAttempts.push({attempt:i,status:'ok',bytes:size,sha256,contentType:response.headers.get('content-type')});
    return bytes;
   }catch(e){
-   report.downloadAttempts.push({attempt:i,status:'error',httpStatus:response?.status??null,bytes:size,error:String(e.message)});
+   report.downloadAttempts.push({attempt:i,status:'error',httpStatus:response?.status??null,bytes:size,declaredBytes:Number(response?.headers.get('content-length'))||null,error:String(e.message)});
    if(i===3)throw Error('Unable to obtain source PDF');
    await sleep(i*1000);
   }finally{
@@ -106,7 +108,7 @@ async function inspect(buffer){
   report.openingSource=anchors;
  }finally{await book.destroy();}
 }
-async function browser(buffer){
+async function browser(filePath){
  let server,instance;
  const base='http://127.0.0.1:8765/';
  try{
@@ -124,7 +126,9 @@ async function browser(buffer){
   await page.locator('[data-act="liturgyview"][data-v="byz"]').click();
   assert.equal(await page.locator('.liturgical-text').getAttribute('data-text-id'),'melkite-chrysostom','Wrong church selected');
   await page.locator('.reader-offline > summary').click();
-  await page.locator('#liturgical-file').setInputFiles({name:'newton-source.pdf',mimeType:'application/pdf',buffer});
+  // Playwright's in-memory file payload limit is lower than Ora's limit.
+  // Use a temporary local path outside the served checkout instead.
+  await page.locator('#liturgical-file').setInputFiles(filePath);
   await page.waitForFunction(()=>{
    const r=document.querySelector('.reader-inline-text');
    return r&&r.querySelectorAll('.byz-prayer-line').length>30&&/Antidoron/i.test(r.textContent||'');
@@ -163,13 +167,18 @@ async function browser(buffer){
  }finally{if(instance)await instance.close();if(server)server.kill('SIGTERM');}
 }
 (async()=>{
+ let tempDir;
  try{
   const bytes=await download();
   report.sha256=digest(bytes);
+  tempDir=fs.mkdtempSync(path.join(os.tmpdir(),'ora-newton-'));
+  const filePath=path.join(tempDir,'newton-source.pdf');
+  fs.writeFileSync(filePath,bytes,{mode:0o600});
   await inspect(bytes);
-  await browser(bytes);
+  await browser(filePath);
   report.status='review';
  }catch(error){report.error=String(error.message).slice(0,500);process.exitCode=1;}
+ finally{if(tempDir)fs.rmSync(tempDir,{recursive:true,force:true});}
  fs.writeFileSync('newton-pdfjs-audit.json',JSON.stringify(report,null,2)+'\n');
  console.log(JSON.stringify({status:report.status,sha256:report.sha256,edition:report.edition,openingSource:report.openingSource,browser:report.browser,error:report.error}));
 })();
