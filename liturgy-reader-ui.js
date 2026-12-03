@@ -186,7 +186,8 @@
     }
     for(let number=startPage;number<=endPage;number++){
       const page=await book.getPage(number),items=(await page.getTextContent()).items;
-      const lines=cathedral?.[number]||LiturgicalFormat.pdfRows(id==='chrysostom'?LiturgicalFormat.englishPdfItems(items):items,number);
+      const extracted=cathedral?.[number]||LiturgicalFormat.pdfRows(id==='chrysostom'?LiturgicalFormat.englishPdfItems(items):items,number);
+      const lines=LiturgicalFormat.cathedralClosingRows(extracted,number,!!cathedral);
       if(!lines.length)continue;
       const full=lines.map(row=>row.text).join(' ');
       if(!foundLiturgy){
@@ -201,13 +202,8 @@
         if(LiturgicalFormat.pdfFolioLine(line)||/^(?:page \d+|table of contents|contents|notes|rubrics)$/i.test(line))return false;
         return true;
       });
-      const before=sections.length;
       addPrayerSections(sections,end<0?lines:lines.slice(0,end),
         number===startPage&&startPage===30?'Divine Liturgy of St. John Chrysostom':null);
-      if(cathedral&&[29,30].includes(number)){
-        for(const part of sections.slice(before))
-          if(!part.alternative)part.lines=LiturgicalFormat.cathedralClosingResponses(part.lines,number,true);
-      }
       if(end>=0)break;
     }
     if(recognizedNewtonEdition)sections.newton2009=true;
