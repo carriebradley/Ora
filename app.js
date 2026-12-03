@@ -465,6 +465,7 @@
     let h = `${showDay ? `<h3 class="reading-main-title">${esc(primaryCommemoration)}</h3>` : ''}${t.tone ? `<p class="muted">Tone ${t.tone}</p>` : ''}`, day = null;
     try { day = byzDay(v.iso, church); } catch (e) { day = null; }
     const hasReadings = day?.sets.length > 0;
+    if (day?.sourceWarning) h += `<p class="note byz-reading-note">${esc(day.sourceWarning)}</p>`;
     if (hasReadings) {
       for (const s of day.sets) {
         h += `<div class="step reading-group" style="margin-top:10px">${day.sets.length > 1 ? `<div class="reading-day-title">${esc(s.t)}</div>` : ''}`;
@@ -2033,7 +2034,7 @@
   function byzLiturgyDailyChanges(iso,church,day,service){
     const melkite=church==='melkite',dated=melkite?Melkite.entry(iso):Edmonton.entry(iso);
     const readingDay=dated?byzDay(iso,church):null;
-    const readingNote=melkite?Melkite.typicon(iso)?.readingNote:'';
+    const readingNote=melkite?Melkite.typicon(iso)?.readingNote:readingDay?.sourceWarning;
     const refs=(readingDay?.sets||[]).flatMap(group=>group.r||[]).filter(pair=>
       /^(?:Epistle|Gospel|Apostle)$/i.test(pair[0]));
     const source=melkite?'https://melkite.org/liturgical-resources':
@@ -2998,7 +2999,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v487';
+  const APP_BUILD = 'ora-v488';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
