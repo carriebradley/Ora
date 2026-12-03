@@ -54,7 +54,10 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
     sharedHymn:shared.includes('Only-Begotten Son'),
     sharedEntrance:/Entrance of Christ|Small Entrance/i.test(shared),
     closingResponses:(()=>{
-     const responses=[...root.querySelectorAll('.byz-prayer-line')].map(el=>el.textContent||'');
+     // The speaker and prayer are separate adjacent spans; textContent on
+     // their parent concatenates them (e.g. AllAmen.) without whitespace.
+     // Count spoken words, not the decorative speaker label.
+     const responses=[...root.querySelectorAll('.byz-prayer-line')].map(el=>el.querySelector('.byz-prayer-words')?.textContent||el.textContent||'');
      const ambo=responses.filter(t=>/Blessed be the name of the Lord,\s*now and for ever\./i.test(t));
      const dismissal=responses.filter(t=>/Give the blessing\./i.test(t)&&/Lord,\s*have mercy\./i.test(t));
      const count=(s,re)=>(s.match(re)||[]).length;
