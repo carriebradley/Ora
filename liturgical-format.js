@@ -721,6 +721,31 @@
  // Thanksgiving Litany invitation before the congregation's response.
  // Edmonton 2012 English pp. 99-101 continue the congregation's
  // Communion preparation prayer across the page boundary.
+ // Exact fingerprinted cathedral PDF, before paragraph combination.
+ // The facing-language extraction may leave two count glyphs on separate
+ // rows. Remove only these instructions after confirming the spoken words.
+ function cathedralClosingRows(rows,page,verified=false){
+  if(!verified||!Array.isArray(rows)||![29,30].includes(page))return rows;
+  const ambo=page===29;
+  const first=ambo?22:4,last=ambo?25:7;
+  if(rows.length!==(ambo?31:17)||
+     !new RegExp(ambo?'^Ambo Prayer$':'^Dismissal$','i').test(normalize(rows[ambo?4:0]?.text))||
+     !/^Priest\s*:/i.test(rows[ambo?26:8]?.text||''))return rows;
+  const selected=rows.slice(first,last);
+  if(selected.some(row=>row.alternative||row.page!==page)||
+     !/^all\s*:/i.test(selected[0]?.text||''))return rows;
+  const raw=selected.map(row=>row.text).join(' ');
+  const counts=raw.match(/\(\s*3\s*\)/g)||[];
+  if(counts.length<1||counts.length>2)return rows;
+  const spoken=normalize(raw.replace(/\(\s*3\s*\)\s*\.?/g,' ').replace(/\s+([,.;:!?])/g,'$1'));
+  const match=spoken.match(ambo
+   ?/^(all\s*:\s*Amen\.\s*)(Blessed be the name of the Lord,\s*now and for ever\.)$/i
+   :/^(all\s*:\s*†?\s*Glory be to the Father and to the Son and to the Holy Spirit,\s*now and for ever and ever\.\s*Amen\.\s*)(Lord,\s*have mercy\.)\s*(Give the blessing\.)$/i);
+  if(!match)return rows;
+  const words=match[2];
+  const response=match[1]+[words,words,words].join(' ')+(match[3]?' '+match[3]:'');
+  return [...rows.slice(0,first),{...rows[first],text:response},...rows.slice(last)];
+ }
  function joinEdmontonCommunionPrayerPageBreak(sections){
   if(!Array.isArray(sections)||sections.edmonton2012!==true)return sections;
   const start=/^ALL\s*:\s*I believe,\s*O Lord,\s*and confess,\s*that You are\b/i;
@@ -1110,6 +1135,6 @@
       (id==='melkite-chrysostom'&&sections.newton2009===true)
     ));
   }
-  return {verifiedPrayerEdition,normalize,displayPrayer,displayTitle,heading,role,speakerInstruction,properPrayerLines,pdfRows,cathedralAntiphonRows,edmontonFirstAntiphonRows,edmontonAdditionalAntiphonRows,edmontonTrisagionRows,pdfFolioLine,instruction,combine,englishPdfItems,melkiteReferenceBoundary,newtonOptionalPetitions,newtonTrisagionHymns,expandNewtonOpeningPrayers,expandNewtonTrisagionHymns,expandNewtonConcludingThreefold,expandNewtonCherubicThreefold,expandNewtonProthesisPrayer,expandNewtonPeaceLitany,expandNewtonEktene,expandNewtonGiftLitany,expandNewtonCommunionPreparation,expandNewtonAitesis,joinEdmontonGreatLitanyPageBreak,joinEdmontonCreedPageBreak,joinEdmontonChurchPrayerPageBreak,joinEdmontonLordsPrayerPageBreak,joinEdmontonThanksgivingPageBreak,joinEdmontonCommunionPrayerPageBreak,expandEdmontonCherubicThreefold,expandEdmontonThreefoldResponses,expandEdmontonRemainingThreefold,repairEdmontonWrappedWords,edmontonBaptismalAlternative,expandEdmontonTrisagionTwofold,startAtOpeningBlessing,epubPrayerSections};
+  return {cathedralClosingRows,verifiedPrayerEdition,normalize,displayPrayer,displayTitle,heading,role,speakerInstruction,properPrayerLines,pdfRows,cathedralAntiphonRows,edmontonFirstAntiphonRows,edmontonAdditionalAntiphonRows,edmontonTrisagionRows,pdfFolioLine,instruction,combine,englishPdfItems,melkiteReferenceBoundary,newtonOptionalPetitions,newtonTrisagionHymns,expandNewtonOpeningPrayers,expandNewtonTrisagionHymns,expandNewtonConcludingThreefold,expandNewtonCherubicThreefold,expandNewtonProthesisPrayer,expandNewtonPeaceLitany,expandNewtonEktene,expandNewtonGiftLitany,expandNewtonCommunionPreparation,expandNewtonAitesis,joinEdmontonGreatLitanyPageBreak,joinEdmontonCreedPageBreak,joinEdmontonChurchPrayerPageBreak,joinEdmontonLordsPrayerPageBreak,joinEdmontonThanksgivingPageBreak,joinEdmontonCommunionPrayerPageBreak,expandEdmontonCherubicThreefold,expandEdmontonThreefoldResponses,expandEdmontonRemainingThreefold,repairEdmontonWrappedWords,edmontonBaptismalAlternative,expandEdmontonTrisagionTwofold,startAtOpeningBlessing,epubPrayerSections};
 });
 

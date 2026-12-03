@@ -89,7 +89,19 @@ async function inspect(){
   const page=await book.getPage(number);
   const items=(await page.getTextContent()).items;
   const rows=F.pdfRows(F.englishPdfItems(items),number);
-  result.fixedPrayerPages.push({pdfPage:number,extractedRows:rows.length,
+  const corrected=F.cathedralClosingRows(rows,number,digest==='74cf0db74f1df45d74959969406b039102e5b11dff854a52942e6dea6be38c17');
+  const closingDiagnostic=[29,30].includes(number)?{
+   matched:corrected!==rows,
+   rows:rows.slice(number===29?22:4,number===29?25:7).map(r=>({
+    speaker:F.role(r.text)?.kind||null,
+    amen:/\bAmen\b/i.test(r.text),
+    mercy:/mercy/i.test(r.text),
+    blessedName:/Blessed be the name/i.test(r.text),
+    blessing:/Give the blessing/i.test(r.text),
+    counts:(r.text.match(/\(\s*3\s*\)/g)||[]).length
+   }))
+  }:undefined;
+  result.fixedPrayerPages.push({pdfPage:number,closingDiagnostic,extractedRows:rows.length,
    cyrillicRows:rows.filter(r=>/[\u0400-\u052f]/u.test(r.text)).length,
    markers:fixedPrayerMarkers(rows)});
  }

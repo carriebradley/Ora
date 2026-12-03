@@ -53,6 +53,19 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
     sharedSmallLitany:shared.includes('Small Litany'),
     sharedHymn:shared.includes('Only-Begotten Son'),
     sharedEntrance:/Entrance of Christ|Small Entrance/i.test(shared),
+    closingResponses:(()=>{
+     // The speaker and prayer are separate adjacent spans; textContent on
+     // their parent concatenates them (e.g. AllAmen.) without whitespace.
+     // Count spoken words, not the decorative speaker label.
+     const responses=[...root.querySelectorAll('.byz-prayer-line')].map(el=>el.querySelector('.byz-prayer-words')?.textContent||el.textContent||'');
+     const ambo=responses.filter(t=>/Blessed be the name of the Lord,\s*now and for ever\./i.test(t));
+     const dismissal=responses.filter(t=>/Give the blessing\./i.test(t)&&/Lord,\s*have mercy\./i.test(t));
+     const count=(s,re)=>(s.match(re)||[]).length;
+     return {ambo:ambo.length===1?count(ambo[0],/Blessed be the name of the Lord,\s*now and for ever\./gi):0,
+      amboAmen:ambo.length===1?count(ambo[0],/\bAmen\./gi):0,
+      dismissal:dismissal.length===1?count(dismissal[0],/Lord,\s*have mercy\./gi):0,
+      blessing:dismissal.length===1?count(dismissal[0],/Give the blessing\./gi):0};
+    })(),
     pageOverflow:document.documentElement.scrollWidth>innerWidth
    };
   });
@@ -62,6 +75,7 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   assert.equal(report.sharedHymn,true,'Only-Begotten Son must stay outside optional choices');
   assert.equal(report.sharedEntrance,true,'Entrance must follow the optional Beatitudes');
   assert.equal(report.pageOverflow,false,'The private prayer display must fit a phone');
+  assert.deepEqual(report.closingResponses,{ambo:3,amboAmen:1,dismissal:3,blessing:1},'Both closing responses must preserve the printed repetition boundaries');
   fs.writeFileSync('cathedral-browser-audit.json',JSON.stringify(report,null,2)+'\n');
   console.log(JSON.stringify(report));
  }catch(e){const report={status:'error',error:String(e?.message||e)};

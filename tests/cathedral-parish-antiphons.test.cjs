@@ -57,3 +57,26 @@ test('cathedral edition identity survives the source trim and daily hymn composi
  const composed=D.compose(trimmed,null,{church:'ukrainian',iso:'2026-11-21',id:'chrysostom'});
  assert.equal(composed.sections.cathedral2020,true);
 });
+
+test('cathedral closing row correction preserves the surrounding source and repeats only the acclamation',()=>{
+ const make=(page,count,values)=>Array.from({length:count},(_,i)=>({page,text:values[i+1]||'Fixture row '+(i+1)}));
+ const ambo=make(29,31,{5:'Ambo Prayer',23:'All: Amen. Blessed be the name of the Lord, now and for',24:'ever. (3)',25:'(3).',26:'Final Blessing',27:'Priest: Fixture blessing.'});
+ const dismissal=make(30,17,{1:'Dismissal',5:'All: †Glory be to the Father and to the Son and to the Holy',6:'Spirit, now and for ever and ever. Amen. Lord, have (3)',7:'mercy. (3). Give the blessing.',9:'Priest: Fixture final prayer.'});
+ for(const [page,rows,first,phrase] of [[29,ambo,22,'Blessed be the name of the Lord, now and for ever.'],[30,dismissal,4,'Lord, have mercy.']]){
+  const before=JSON.stringify(rows);
+  assert.equal(F.cathedralClosingRows(rows,page),rows);
+  assert.equal(F.cathedralClosingRows(rows,page===29?30:29,true),rows);
+  const out=F.cathedralClosingRows(rows,page,true);
+  assert.equal(JSON.stringify(rows),before);
+  assert.equal(out.length,rows.length-2);
+  assert.equal(out[first].text.split(phrase).length-1,3);
+  assert.equal(out[first].text.split('Amen.').length-1,1);
+  assert.equal(out[first].text.includes('(3)'),false);
+  assert.equal(out[first].text.split('Give the blessing.').length-1,page===30?1:0);
+  assert.deepEqual(out.slice(0,first),rows.slice(0,first));
+  assert.deepEqual(out.slice(first+1),rows.slice(first+3));
+  assert.equal(F.cathedralClosingRows(out,page,true),out);
+  const changed=rows.map((row,i)=>i===first?{...row,text:'All: Changed prayer.'}:row);
+  assert.equal(F.cathedralClosingRows(changed,page,true),changed);
+ }
+});
