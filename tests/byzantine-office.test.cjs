@@ -100,7 +100,7 @@ test('weekday Matins shows the fixed reader opening and six Magnificat refrains 
  const {steps}=B.edmontonMatins('morning','ukrainian','2026-12-03',C.TEXTS);
  const order=steps.map(s=>s.title);
  assert.deepEqual(order.slice(order.indexOf('The Six Psalms')+1,order.indexOf('Psalm of repentance')),[
-  'Conclusion of the Six Psalms','Great Litany · reader’s responses','God the Lord','Appointed opening troparia',
+  'Conclusion of the Six Psalms','Great Litany · reader’s responses','God the Lord','Troparion of Prophet Zephaniah · Tone 2','Glory and now','Appointed Theotokion · Tone 2',
   'First psalter reading and sessional hymn','Second psalter reading and sessional hymn'
  ]);
  const find=title=>steps.find(s=>s.title===title);
@@ -112,6 +112,13 @@ test('weekday Matins shows the fixed reader opening and six Magnificat refrains 
  const mag=find('Magnificat').text.split('\n\n');
  assert.equal(mag.length,12);
  assert.deepEqual(mag.filter((_,i)=>i%2===1),Array(6).fill(B.fixed.moreHonourable));
+ const troparion=find('Troparion of Prophet Zephaniah · Tone 2');
+ const dated=require('../ukrainian-propers.json').days['2026-12-03'];
+ assert.equal(dated.church,'ukrainian');
+ const sourceHymn=dated.groups.troparia.find(t=>t.startsWith('Troparion, Tone 2:')).replace(/^Troparion, Tone 2:\s*/,'').replace(/\*\s*/g,' ').trim();
+ assert.deepEqual(troparion.text.split('\n\n'),Array(2).fill(sourceHymn));
+ assert.match(troparion.credit,/Edmonton.*Divine Liturgy.*Daily Matins/);
+ assert.equal(find('Appointed Theotokion · Tone 2').type,'matinsgap');
  assert.equal(find('Ode 9 and appointed hymns').type,'matinsgap');
  assert.equal(order.includes('Resurrection troparion · Tone 3'),false);
  assert.equal(order.includes('Troparion of St. Nicholas · Tone 4'),false);
