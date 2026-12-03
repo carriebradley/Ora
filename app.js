@@ -1918,11 +1918,13 @@
 
   const SHOURS = [['M', 'Matins'], ['L', 'Lauds'], ['LH', 'Little Hrs'], ['V', 'Vespers'], ['C', 'Compline']];
   const kindOf = rite => rite === 'sarum' ? st.shour : rite === 'byz' && st.kind === 'readings' ? 'morning' : st.kind;
-  function stepsFor(rite, kind, v) {
+  const edmontonMatinsFor = (rite, kind, iso) => rite === 'byz'
+    ? ByzantineOffice.edmontonMatins(kind, S.byzChurch, iso, C.TEXTS) : null;
+  function stepsFor(rite, kind, v, matins = edmontonMatinsFor(rite, kind, v.iso)) {
     const r = v[rite === 'sarum' ? 'sarum' : rite === 'byz' ? 'byz' : 'roman'];
-    const tpl = rite==='byz'&&ByzantineOffice.plan(kind,S.byzChurch,v.iso,r.pascha).brightWeek
+    const tpl = matins?.steps ?? (rite==='byz'&&ByzantineOffice.plan(kind,S.byzChurch,v.iso,r.pascha).brightWeek
       ? C.FLOWS.byz[kind].filter(s=>['Sign of the Cross','Reader’s opening','O Heavenly King','Jesus Prayer','Prayer before sleep'].includes(s.title)||s.type==='hourlink')
-      : C.FLOWS[rite][kind];
+      : C.FLOWS[rite][kind]);
     const out = [];
     const sat = P(v.iso).getUTCDay() === 6;
     for (let s0 of tpl) {
@@ -2179,7 +2181,9 @@
   }
   function viewPray() {
     const v = dayInfo(st.date); loadReadings(st.date);
-    const rite = S.rite, steps = stepsFor(rite, kindOf(rite), v);
+    const rite = S.rite, kind = kindOf(rite), matins = edmontonMatinsFor(rite, kind, v.iso);
+    const steps = stepsFor(rite, kind, v, matins);
+    const inlinePsalms = rite === 'byz' && kind === 'morning' && S.byzChurch === 'ukrainian';
     let h = `<section class="card divine-office-card"><div class="office-card-eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21V11l2-5c.5-1.2 2-1 2 .4V14M16 21V11l-2-5c-.5-1.2-2-1-2 .4V14M8 15l-2-3c-.7-1.1-2.3-.4-1.8.8L8 21M16 15l2-3c.7-1.1 2.3-.4 1.8.8L16 21M12 14v7"/></svg><span>Today’s Prayers</span></div><div class="seg prayer-major" role="group" aria-label="Prayer tradition">${Object.keys(RITES).map(k => `<button data-act="rite" data-v="${k}" class="${rite === k ? 'on' : ''}">${k === 'roman' ? 'Roman' : k === 'byz' ? 'Byzantine' : 'Traditional'}</button>`).join('')}</div>
       ${rite === 'sarum' ? `<div class="seg hrs prayer-minor" role="group" aria-label="Prayer hour">${SHOURS.map(([k, n]) => `<button data-act="shour" data-v="${k}" class="${st.shour === k ? 'on' : ''}">${n}</button>`).join('')}</div>` : `<div class="seg prayer-minor" role="group" aria-label="Prayer hour"><button data-act="kind" data-v="morning" class="${st.kind === 'morning' ? 'on' : ''}">${rite === 'byz' ? 'Orthros' : 'Lauds'}</button> ${rite === 'roman' ? `<button data-act="kind" data-v="readings" class="${st.kind === 'readings' ? 'on' : ''}">Office of Readings</button>` : ''}<button data-act="kind" data-v="evening" class="${st.kind === 'evening' ? 'on' : ''}">${rite === 'byz' ? 'Vespers' : 'Vespers'}</button><button data-act="kind" data-v="night" class="${st.kind === 'night' ? 'on' : ''}">${rite === 'byz' ? 'Compline' : 'Compline'}</button></div>`}`;
     if (rite === 'roman') h += romanDaytimeLinksHTML(st.date);
@@ -2189,7 +2193,9 @@
       h += `<div class="roman-office-player"><h3>${esc(officeName)}</h3>${doSlot(st.date,audioName)}</div>`;
     }
     if (rite === 'byz') h += `<h3 class="prayer-rite-title">${{morning:'Orthros',evening:'Vespers',night:'Compline'}[kindOf(rite)]}</h3>`;
-    if(rite==='byz'){
+    if(matins){
+      h += `<div class="byz-office-guide"><p>Ukrainian Catholic · Edmonton</p><p>${esc(matins.title)} · Reader’s selections</p><p><a href="${esc(matins.source)}" target="_blank" rel="noopener noreferrer">${esc(matins.sourceName)}</a></p></div>`;
+    }else if(rite==='byz'){
       const plan=ByzantineOffice.plan(kindOf(rite),S.byzChurch,v.iso,v.byz.pascha);
       h+=`<div class="byz-office-guide"><p>${esc(plan.church)} · Prayer companion</p>${LiturgySchedule.paschalBasis(P(v.iso).getUTCFullYear(),S.byzChurch)?'':'<p class="muted byz-unverified-pascha">The seasonal prayer order uses a calculated Gregorian Pascha; this church’s calendar for the year has not yet been verified.</p>'}${kindOf(rite)==='morning'&&S.byzChurch==='melkite'&&Melkite.typicon(v.iso)?.orthrosGospel?`<p>Appointed Orthros Gospel${Melkite.typicon(v.iso).orthrosNumber?' '+Melkite.typicon(v.iso).orthrosNumber:''}: ${esc(Melkite.typicon(v.iso).orthrosGospel)} · November 2026 monthly typicon.</p>`:''}${plan.brightWeek?'<p>Bright Week: use the Paschal order in your church’s service book. The ordinary psalm selections and fixed Compline additions are omitted here.</p>':''}<details><summary>Order of the full office</summary><p>The prayers below are selections for personal prayer, with clergy litanies omitted. Historical fixed prayers and Resurrection troparia use Shann’s English translation (1891). The full office also includes the appointed hymns and daily propers.</p>${kindOf(rite)==='night'?'<p>The fixed additions use Shann’s public-domain English translation (1891), including the prayers to the Mother of God and before sleep. Follow your church’s service book for the canon, kontakion, seasonal variations, final petitions and forgiveness.</p>':''}<ol>${plan.outlines.map(line=>`<li>${esc(line)}</li>`).join('')}</ol><p>Psalm numbers follow the Septuagint. ${esc(plan.note)}</p>${plan.brightWeek?'<p>During Bright Week, use the Paschal order; this ordinary outline does not apply.</p>':''}<p>The liturgical day begins with Vespers. The full daily cycle also includes the Midnight Office and First, Third, Sixth and Ninth Hours (traditionally about 6 am, 9 am, noon and 3 pm). Parish service times vary.</p><div class="row">${linksHTML('byz','any')}</div></details></div>`;
     }
@@ -2202,8 +2208,13 @@
     if (hasTTS) h += '<div class="row" style="margin:0 0 14px"><button class="btn fill" data-act="play">▶ Play session aloud</button></div>';
     steps.forEach((s, i) => {
       h += `<div class="step ${st.active === i ? 'on' : ''}" id="st${i}">${["office","oor","matins"].includes(s.type) ? "" : `<div class="t">${esc(s.title)}</div>`}`;
-      if (s.type === 'prayer') h += `<div class="tx">${esc(s.body)}</div>${speakBtn(s.text)}`;
-      else if (s.type === 'byzpsalms') h += `<details class="byz-fixed-psalms"><summary>Read the psalms</summary><p class="muted roman-reading-credit">Douay–Rheims · Septuagint numbering · personal prayer</p>${Hours.modernPsalm(s.psalms).map(p=>`<p class="t">Psalm ${esc(p.n)}</p><div class="tx">${p.rows.map(row=>esc(row[2].replace(/\*/g,''))).join('<br>')}</div>`).join('')}</details>`;
+      if (s.type === 'prayer') h += `${s.credit ? `<p class="muted roman-reading-credit">${esc(s.credit)}</p>` : ''}<div class="tx">${esc(s.body)}</div>${speakBtn(s.text)}`;
+      else if (s.type === 'byzpsalms') {
+        const psalms = `<p class="muted roman-reading-credit">Douay–Rheims · Septuagint numbering · personal prayer</p>${Hours.modernPsalm(s.psalms).map(p=>`<p class="t">Psalm ${esc(p.n)}</p><div class="tx">${p.rows.map(row=>esc(row[2].replace(/\*/g,''))).join('<br>')}</div>`).join('')}`;
+        h += inlinePsalms ? `<div class="byz-fixed-psalms">${psalms}</div>`
+          : `<details class="byz-fixed-psalms"><summary>Read the psalms</summary>${psalms}</details>`;
+      }
+      else if (s.type === 'matinsgap') h += `<p class="muted byz-matins-gap">${esc(s.notice)}</p>`;
       else if (s.type === 'calendar') h += `<div class="tx">${esc(s.head)}</div><div class="muted">${esc(s.sub)}</div>`;
       else if (s.type === 'quote') h += `<div class="quote">“${esc(s.q.t)}”<small>${esc(s.q.s)} · ${esc(s.q.w)}</small></div>`;
       else if (s.type === 'art') h += artHTML(s.a);
@@ -2794,6 +2805,7 @@
     const steps = stepsFor(S.rite, kindOf(S.rite), dayInfo(st.date));
     $('#player').classList.add('show'); $('#ppbtn').textContent = '❚❚';
     for (let i = 0; i < steps.length && my === A.token; i++) {
+      if (steps[i].type === 'matinsgap') continue;
       st.active = i; $('#pname').textContent = steps[i].title;
       document.querySelectorAll('.step').forEach((e, j) => e.classList.toggle('on', j === i));
       const el = $('#st' + i); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -2999,7 +3011,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v496';
+  const APP_BUILD = 'ora-v497';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

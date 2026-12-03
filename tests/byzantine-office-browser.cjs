@@ -8,7 +8,10 @@ module.exports=async(page,base,artifacts)=>{
    assert.equal(await page.locator('.byz-unverified-pascha').count(),0,'verified 2026 basis should not be labeled unverified');
    assert.equal(await page.locator('.step .t').first().innerText(),'Sign of the Cross');
    assert.equal(await page.locator('.step .tx').first().innerText(),await page.evaluate(()=>CONTENT.TEXTS.cross));
-   await page.locator('.byz-fixed-psalms > summary').first().click();
+   const summary=page.locator('.byz-fixed-psalms > summary').first();
+   if(church==='ukrainian'&&kind==='morning')assert.equal(await summary.count(),0);
+   else await summary.click();
+   assert.equal(await page.locator('.byz-fixed-psalms .tx').first().isVisible(),true);
    assert.ok((await page.locator('.byz-fixed-psalms .tx').first().innerText()).length>100);
    if(kind==='night'){assert.match(await page.locator('.divine-office-card').innerText(),/Small Doxology/);assert.match(await page.locator('.divine-office-card').innerText(),/who proceedeth from the Father/);assert.match(await page.locator('.divine-office-card').innerText(),/Sanctify our souls/);}
    if(kind==='night')assert.doesNotMatch(await page.locator('.divine-office-card').innerText(),/Song of Simeon/);
@@ -39,6 +42,44 @@ module.exports=async(page,base,artifacts)=>{
   await page.goto(`${base}index.html?tab=calendar&rite=byz&date=2026-04-05`);
   assert.doesNotMatch(await page.locator('.calendar-byz-saints').locator('..').innerText(),/calculated; not yet verified for this church/);
  }
+ const matinsUrl=`${base}index.html?tab=pray&rite=byz&date=2026-12-06&kind=morning`;
+ const readingSize=await page.evaluate(()=>{
+  const s=JSON.parse(localStorage.getItem('ora.settings')||'{}');
+  localStorage.setItem('ora.settings',JSON.stringify({...s,readingSize:'large'}));
+  return s.readingSize;
+ });
+ await page.goto(matinsUrl);
+ const card=page.locator('.divine-office-card');
+ assert.match(await card.innerText(),/Great Matins · Reader’s selections/);
+ assert.equal(await card.locator('.byz-fixed-psalms').count(),5);
+ assert.equal(await card.locator('.byz-fixed-psalms > summary').count(),0);
+ const gospel=card.locator('.step').filter({hasText:'Matins Gospel · Luke 24:36–53'});
+ assert.equal(await gospel.locator('.tx').isVisible(),true);
+ assert.match(await gospel.innerText(),/1582/);
+ assert.match(await gospel.locator('.tx').innerText(),/praising and blessing God/);
+ assert.equal(await card.locator('.byz-propers-source').count(),0);
+ assert.match(await card.locator('.byz-office-guide a').getAttribute('href'),/royaldoors\.net/);
+ assert.equal(await page.evaluate(()=>document.documentElement.style.getPropertyValue('--reading-scale')),'1.18');
+ for(const width of [320,390]){
+  await page.setViewportSize({width,height:844});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ }
+ await page.goto(`${base}index.html?tab=pray&rite=byz&date=2026-12-03&kind=morning`);
+ assert.match(await card.innerText(),/Daily Matins · Reader’s selections/);
+ assert.match(await card.innerText(),/Magnificat/);
+ assert.doesNotMatch(await card.innerText(),/Luke 24:36–53|First appointed psalter reading/);
+ await page.goto(`${base}index.html?tab=pray&rite=byz&date=2026-12-07&kind=morning`);
+ assert.doesNotMatch(await card.innerText(),/Great Matins|Matins Gospel · Luke/);
+ await page.evaluate(()=>{
+  const s=JSON.parse(localStorage.getItem('ora.settings')||'{}');
+  localStorage.setItem('ora.settings',JSON.stringify({...s,byzChurch:'melkite'}));
+ });
+ await page.goto(matinsUrl);
+ assert.doesNotMatch(await card.innerText(),/Great Matins|Matins Gospel · Luke/);
+ await page.evaluate(readingSize=>{
+  const s=JSON.parse(localStorage.getItem('ora.settings')||'{}');
+  localStorage.setItem('ora.settings',JSON.stringify({...s,byzChurch:'ukrainian',readingSize}));
+ },readingSize);
  await page.goto(`${base}index.html?tab=pray&rite=byz&date=2026-11-15&kind=morning`);
  assert.match(await page.locator('.divine-office-card').innerText(),/Resurrection troparion · Tone 8/);
  assert.match(await page.locator('.divine-office-card').innerText(),/Thou didst descend from on high/);

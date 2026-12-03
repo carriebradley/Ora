@@ -650,6 +650,18 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  assert.doesNotMatch(await page.locator('#st0').innerText(),/Woe to the earth/);
  await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-05-16&kind=evening`);
  assert.match(await page.locator('#st0').innerText(),/marriage of the Lamb is come/);
+ const byzChurch=await page.evaluate(()=>{
+  const settings=JSON.parse(localStorage.getItem('ora.settings')||'{}');
+  localStorage.setItem('ora.settings',JSON.stringify({...settings,byzChurch:'ukrainian'}));
+  return settings.byzChurch;
+ });
+ await page.goto(`${base}index.html?tab=pray&rite=byz&date=2026-12-06&kind=morning`);
+ assert.match(await page.locator('.divine-office-card').innerText(),/Matins Gospel · Luke 24:36–53/);
+ assert.equal(await page.locator('.byz-fixed-psalms .tx').first().isVisible(),true);
+ await page.evaluate(byzChurch=>{
+  const settings=JSON.parse(localStorage.getItem('ora.settings')||'{}');
+  localStorage.setItem('ora.settings',JSON.stringify({...settings,byzChurch}));
+ },byzChurch);
  const offline=await page.evaluate(async()=>{const out={};for(const f of ['matins.json','fathers.json','oortext.json']){const r=await fetch(f);out[f]=[r.status,Object.keys(await r.json()).length]}return out});
  assert.equal(offline['oortext.json'][1],require('../docs/office-of-readings-availability.json').bundled);assert.equal(offline['matins.json'][0],200);
  assert.deepEqual(errors,[]);

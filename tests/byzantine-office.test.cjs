@@ -10,6 +10,35 @@ test('both church companions use their own sources and complete daily-cycle guid
  assert.match(C.HOURS.byz.find(h=>h.hour==='compline').d,/Great Compline has a different order/);
  assert.equal(C.HOURS.byz.length,8);
 });
+
+test('the Edmonton Matins readers preserve the dated psalter, Gospel and prayer order',()=>{
+ const daily=B.edmontonMatins('morning','ukrainian','2026-12-03',C.TEXTS);
+ const sunday=B.edmontonMatins('morning','ukrainian','2026-12-06',C.TEXTS);
+ assert.equal(daily.title,'Daily Matins');
+ assert.equal(sunday.title,'Great Matins');
+ assert.match(daily.source,/stjosaphat\.ab\.ca/);
+ assert.match(sunday.source,/liturgy\.royaldoors\.net/);
+ assert.deepEqual(daily.steps.filter(s=>s.type==='byzpsalms').map(s=>s.psalms),['3;37;62;87;102;142','50','148;149;150']);
+ assert.deepEqual(sunday.steps.filter(s=>s.type==='byzpsalms').map(s=>s.psalms),[
+  '3;37;62;87;102;142','9;10;11;12;13;14;15;16','17;18;19;20;21;22;23','50','148;149;150'
+ ]);
+ for(const step of sunday.steps.filter(s=>s.type==='byzpsalms')){
+  assert.equal(H.modernPsalm(step.psalms).length,step.psalms.split(';').length);
+ }
+ const gospel=sunday.steps.find(s=>s.title==='Matins Gospel · Luke 24:36–53');
+ assert.equal(gospel.text.split('\n\n').length,18);
+ assert.match(gospel.credit,/1582/);
+ const order=sunday.steps.map(s=>s.title);
+ assert.ok(order.indexOf('Second appointed psalter reading')<order.indexOf(gospel.title));
+ assert.ok(order.indexOf(gospel.title)<order.indexOf('Psalm of repentance'));
+ assert.ok(order.indexOf('Psalm of repentance')<order.indexOf('Canon and Hymn of Light'));
+ assert.ok(order.indexOf('Canon and Hymn of Light')<order.indexOf('The Praises'));
+ assert.equal(daily.steps.some(s=>s.title.startsWith('Matins Gospel')),false);
+ assert.equal(B.edmontonMatins('morning','melkite','2026-12-06',C.TEXTS),null);
+ assert.equal(B.edmontonMatins('evening','ukrainian','2026-12-06',C.TEXTS),null);
+ assert.equal(B.edmontonMatins('morning','ukrainian','2026-12-07',C.TEXTS),null);
+ assert.equal(B.edmontonMatins('morning','ukrainian','2027-12-06',C.TEXTS),null);
+});
 test('Paschal opening and Heavenly King follow the Pascha to Pentecost boundaries',()=>{
  const p=day=>B.plan('morning','melkite',day,'2026-04-05');
  assert.equal(p('2026-04-04').heavenlyKing,true);
