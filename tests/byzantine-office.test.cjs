@@ -39,13 +39,13 @@ test('the Edmonton Matins readers preserve the dated psalter, Gospel and prayer 
  const order=sunday.steps.map(s=>s.title);
  assert.ok(order.indexOf('Second appointed psalter reading')<order.indexOf(gospel.title));
  assert.ok(order.indexOf(gospel.title)<order.indexOf('Psalm of repentance'));
- const canon=sunday.steps.slice(order.indexOf('Verses at Psalm 50 · Tone 6')+1,order.indexOf('The Praises'));
+ const canon=sunday.steps.slice(order.indexOf('Lytia Litany · reader’s responses')+1,order.indexOf('The Praises'));
  assert.deepEqual(canon.map(s=>s.title),[
   'Resurrection Canon · Tone 3 · Ode 1','Ode 3','Ode 4','Ode 5','Ode 6','Kontakion','Ikos',
-  'Ode 7','Ode 8','Magnificat','Ode 9','Holy is the Lord','Hymn of Light'
+  'Ode 7','Ode 8','Magnificat','Ode 9','Small Litany · after Ode 9','Holy is the Lord','Hymn of Light'
  ]);
  assert.ok(canon.every(s=>s.type==='prayer'));
- assert.deepEqual(canon.map(s=>s.text.split('\n\n').length),[8,8,8,8,8,1,1,7,8,12,8,6,5]);
+ assert.deepEqual(canon.map(s=>s.text.split('\n\n').length),[8,8,8,8,8,1,1,7,8,12,8,2,6,5]);
  assert.match(canon[0].credit,/Royal Doors/);
  assert.match(canon[2].text,/conversed with death for the sake of/);
  const magnificat=canon.find(s=>s.title==='Magnificat');
@@ -70,8 +70,13 @@ test('December 6 interleaves the appointed Praises verses and preserves reader-s
  assert.ok(order.indexOf('Second Sessional Hymn · Tone 3')<order.indexOf('Polyeleos · Psalms 134 and 135'));
  assert.ok(order.indexOf('Let everything that lives · Tone 3')<order.indexOf('Matins Gospel · Luke 24:36–53'));
  assert.deepEqual(order.slice(order.indexOf('Matins Gospel · Luke 24:36–53')+1,order.indexOf('Resurrection Canon · Tone 3 · Ode 1')),
-  ['Hymn of Resurrection','Psalm of repentance','Verses at Psalm 50 · Tone 6']);
+  ['Hymn of Resurrection','Psalm of repentance','Verses at Psalm 50 · Tone 6','Lytia Litany · reader’s responses']);
  const split=title=>steps.find(step=>step.title===title).text.split('\n\n');
+ assert.deepEqual(order.slice(order.indexOf('Evlogitaria')+1,order.indexOf('Hypakoe · Tone 3')),
+  ['Small Litany · after the Evlogitaria']);
+ for(const [title,count] of [['Small Litany · after the Evlogitaria',3],['Lytia Litany · reader’s responses',12],['Small Litany · after Ode 9',3]]){
+  assert.deepEqual(split(title),[Array(count).fill('Lord, have mercy.').join(' '),B.fixed.glory]);
+ }
  const troparion=split('Resurrection troparion · Tone 3');
  assert.equal(troparion.length,2);
  assert.equal(troparion[0],troparion[1]);

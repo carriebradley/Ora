@@ -225,6 +225,8 @@
   "He hath received Israel his child, being mindful of his mercy, As he spake to our fathers, to Abraham and his seed for ever."
  ];
  const prayer=(title,text,credit)=>({type:'prayer',title,text,credit});
+ const readerLitany=(title,count)=>prayer(title,Array(count).fill('Lord, have mercy.').join(' ')+'\n\n'+fixed.glory,
+   'Reader’s service · St. Josaphat Cathedral');
  const matinsPrayers=sections=>sections.map(([title,paragraphs,credit])=>prayer(title,paragraphs.join('\n\n'),credit));
  const psalms=(title,selection,repeatedVerses)=>({type:'byzpsalms',title,psalms:selection,repeatedVerses});
  // Cathedral Daily Matins (PDF pp. 4–11) and Sunday Matins (PDF pp. 4–10).
@@ -259,8 +261,7 @@
    psalms('The Six Psalms · Second group','87;102;142',sixPsalmRepetitions),
    prayer('Conclusion of the Six Psalms',sixPsalmsDoxology,
      'Traditional English · cathedral order'),
-   prayer('Great Litany · reader’s responses',Array(12).fill('Lord, have mercy.').join(' ')+'\n\n'+fixed.glory,
-     'Reader’s service · St. Josaphat Cathedral')
+   readerLitany('Great Litany · reader’s responses',12)
   ];
   const repentance=psalms('Psalm of repentance','50');
   const praises=psalms('The Praises','148;149;150');
@@ -334,15 +335,20 @@
     psalms('First appointed psalter reading','9;10;11;12;13;14;15;16'),
     ...matinsPrayers(matinsTexts.firstSessional),
     psalms('Second appointed psalter reading','17;18;19;20;21;22;23'),
+    ...matinsPrayers(matinsTexts.throughEvlogitaria),
+    readerLitany('Small Litany · after the Evlogitaria',3),
     ...matinsPrayers(matinsTexts.beforeGospel),
     prayer('Matins Gospel · Luke 24:36–53',resurrectionGospel.join('\n\n'),'Douay–Rheims · original Rheims New Testament (1582)'),
     ...matinsPrayers(matinsTexts.resurrection),
     repentance,
     ...matinsPrayers(matinsTexts.repentance),
+    readerLitany('Lytia Litany · reader’s responses',12),
     ...matinsPrayers(canonBeforeMagnificat),
     prayer('Magnificat',magnificatStrophes.flatMap(strophe=>[strophe,fixed.moreHonourable]).join('\n\n'),
       'Luke 1:46–55 · original Rheims New Testament (1582) · refrain by G. V. Shann (1891)'),
-    ...matinsPrayers([odeNine,...matinsTexts.holy,hymnOfLight]),
+    ...matinsPrayers([odeNine]),
+    readerLitany('Small Litany · after Ode 9',3),
+    ...matinsPrayers([...matinsTexts.holy,hymnOfLight]),
     psalms('The Praises','148;149(1-8)'),
     ...matinsPrayers(matinsTexts.praiseStichera),
     ...matinsPrayers(matinsTexts.conclusion),
