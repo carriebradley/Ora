@@ -1,12 +1,11 @@
 #!/usr/bin/env node
 // Read-only audit: use Ora's own PDF.js and English prayer-row extraction.
 // No source PDF or prayer bodies are copied to the public repository.
-import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {writeFile} from 'node:fs/promises';
 const require=createRequire(import.meta.url);
 const F=require('../liturgical-format.js');
-const source='https://stjosaphat.ab.ca/wp-content/uploads/2020/05/PDF-Divine-Liturgy-Ukr-Eng.pdf';
+const {url:source,fingerprint,readVerifiedSource}=require('./cathedral-source.cjs');
 const headings=[
  ['first-antiphon',/^FIRST ANTIPHON\b/i],
  ['second-antiphon',/^SECOND ANTIPHON\b/i],
@@ -48,11 +47,8 @@ function fixedPrayerMarkers(rows){
  });
 }
 async function inspect(){
- const reply=await fetch(source,{headers:{'User-Agent':'Ora-source-audit/1.0'},signal:AbortSignal.timeout(30000)});
- if(!reply.ok)throw Error('Source fetch returned HTTP '+reply.status);
- const bytes=new Uint8Array(await reply.arrayBuffer());
- if(bytes.length<10000||bytes.length>20*1024*1024)throw Error('Unexpected PDF size');
- const digest=createHash('sha256').update(bytes).digest('hex');
+ const bytes=new Uint8Array(await readVerifiedSource());
+ const digest=fingerprint;
  const canvas=await import('@napi-rs/canvas');
  globalThis.DOMMatrix=canvas.DOMMatrix;
  globalThis.ImageData=canvas.ImageData;
@@ -152,4 +148,4 @@ try{result=await inspect();}catch(e){result={status:'error',error:String(e?.mess
  note:'Read-only source diagnostic failed; Ora and local books unchanged.'};}
 await writeFile('cathedral-pdfjs-audit.json',JSON.stringify(result,null,2)+'\n');
 console.log(JSON.stringify(result,null,2));
-if(result.status==='error')process.exitCode=1;
+if(result.status!=='ok')process.exitCode=1;

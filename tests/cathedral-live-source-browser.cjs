@@ -5,19 +5,14 @@
 const assert=require('node:assert/strict');
 const {spawn}=require('node:child_process');
 const fs=require('node:fs');
-const {createHash}=require('node:crypto');
+const {readVerifiedSource}=require('../tools/cathedral-source.cjs');
 const {chromium}=require('playwright');
-const url='https://stjosaphat.ab.ca/wp-content/uploads/2020/05/PDF-Divine-Liturgy-Ukr-Eng.pdf';
-const fingerprint='74cf0db74f1df45d74959969406b039102e5b11dff854a52942e6dea6be38c17';
 const base='http://127.0.0.1:8765/';
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 (async()=>{
  let server,instance;
  try{
-  const response=await fetch(url,{signal:AbortSignal.timeout(30000)});
-  assert.ok(response.ok,'Cathedral PDF download failed: '+response.status);
-  const buffer=Buffer.from(await response.arrayBuffer());
-  assert.equal(createHash('sha256').update(buffer).digest('hex'),fingerprint);
+  const buffer=await readVerifiedSource();
   server=spawn('python3',['-m','http.server','8765'],{stdio:'ignore'});
   let online=false;
   for(let i=0;i<40;i++){
