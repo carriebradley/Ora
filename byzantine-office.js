@@ -251,7 +251,20 @@
     prayer('Magnificat',texts.magnificat,'Luke 1:46–55 · Douay–Rheims'),
     praises,
     prayer('Small Doxology',matinsTexts.weekdaySmallDoxology.join('\n\n'),'St. Josaphat Cathedral · Daily Matins'),
-    gap('Appointed aposticha and troparia','These texts are unavailable for this date.'),
+    // Daily Matins booklet, printed pp. 47–49, 53–55: fixed morning
+    // continuation, reader's supplication replacement, then the aposticha,
+    // Psalm 91:2–3, Trisagion, Lord's Prayer and appointed troparia.
+    prayer('Vouchsafe, O Lord',fixed.doxology.split('\n\n').at(-1).replace('this evening','this day'),
+      'G. V. Shann (1891) · historical English adapted for the morning'),
+    prayer('Lord, have mercy · 12 times',Array(12).fill('Lord, have mercy.').join(' ')+'\n\n'+fixed.glory,
+      'Reader’s service · St. Josaphat Cathedral'),
+    gap('Appointed aposticha','The appointed hymns are unavailable for this date.'),
+    psalms('Psalm 91:2–3','91(2-3)'),
+    prayer('Trisagion Prayers',texts.trisagion,'Ora · traditional English'),
+    prayer('Our Father',texts.our.replace(/ Amen\.$/,'')+'\n\n'+texts.dismissal,'Ora · traditional English · reader’s conclusion'),
+    gap('Appointed closing troparia','The appointed troparia are unavailable for this date.'),
+    prayer('Lord, have mercy · 40 times',Array(4).fill(Array(10).fill('Lord, have mercy.').join(' ')).join('\n\n'),
+      'Reader’s service · St. Josaphat Cathedral'),
     dismissal
    ]
   };
