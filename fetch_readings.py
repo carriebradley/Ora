@@ -85,6 +85,11 @@ def parse(xml_bytes):
         if m.group(4) and not christmas_day:
             continue
         date = f'20{m.group(3)}-{m.group(1)}-{m.group(2)}'
+        try:
+            datetime.date.fromisoformat(date)
+        except ValueError:
+            print(f'::warning::Skipping readings feed item with invalid date: {date}')
+            continue
         p = Sections(); p.feed(it.findtext('description') or ''); p.close()
         if not any(section['text'] or section['cite'] for section in p.sections):
             continue
@@ -304,6 +309,22 @@ def write_archive(out_path, data):
             os.unlink(temporary)
 
 
+def preserve_matching_reading_text(previous, incoming):
+    """Retain saved text only for an unchanged source and identical ordered sections."""
+    if not isinstance(previous, dict) or previous.get('link') != incoming.get('link'):
+        return
+    old_parts, new_parts = previous.get('sections'), incoming.get('sections')
+    if not isinstance(old_parts, list) or not isinstance(new_parts, list) or len(old_parts) != len(new_parts):
+        return
+    if any(not isinstance(old, dict) or not isinstance(new, dict)
+           or old.get('label') != new.get('label')
+           or old.get('cite') != new.get('cite') for old, new in zip(old_parts, new_parts)):
+        return
+    for old, new in zip(old_parts, new_parts):
+        if old.get('cite') and not new.get('text') and isinstance(old.get('text'), str) and old['text'].strip():
+            new['text'] = old['text']
+
+
 def main():
     a = sys.argv[1:]
     out_path = a[a.index('--out') + 1] if '--out' in a else 'readings.json'
@@ -329,6 +350,7 @@ def main():
         with open(out_path, encoding='utf-8') as archive:
             old = json.load(archive)
     for k, v in new.items():
+        preserve_matching_reading_text(old.get(k), v)
         if old.get(k, {}).get('audio') and not v.get('audio'):
             v['audio'] = old[k]['audio']
             if 'audio_suffix' in old[k]:
