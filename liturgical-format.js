@@ -1071,41 +1071,39 @@
      rows.some(r=>r.page!==11||typeof r.text!=='string')||
      rows.filter(r=>r.alternative==='baptismal').length!==7||
      rows.filter(r=>r.alternative==='cross').length!==11)return rows;
-  const ranges=[
-   [12,16,null,'Holy God, Holy and Mighty, Holy and Immortal, have mercy on us.'],
-   [27,32,'baptismal','All you who have been baptized into Christ, have put on Christ. Alleluia.'],
-   [34,39,'cross','To Your cross, O Master, we bow in veneration, and we glorify Your holy resurrection.']
+  // Exact one-based row coordinates from the fingerprinted PDF.js report.
+  // Row 14 is a facing-language cross; rows 15 and 16 carry the counts.
+  // The final stanzas supply a second, independent word-for-word check.
+  const specs=[
+   {first:13,last:16,finalFirst:21,finalLast:22,alt:null,counts:2,words:'Holy God, Holy and Mighty, Holy and Immortal, have mercy on us.'},
+   {first:30,last:30,finalFirst:33,finalLast:33,alt:'baptismal',counts:1,words:'All you who have been baptized into Christ, have put on Christ. Alleluia.'},
+   {first:36,last:37,finalFirst:40,finalLast:42,alt:'cross',counts:1,words:'To Your cross, O Master, we bow in veneration, and we glorify Your holy resurrection.'}
   ];
   const matches=[];
-  for(const [first,last,alt,expected] of ranges){
-   const candidates=[];
-   for(let i=first;i<last;i++)for(let j=i+1;j<=last;j++){
-    const selected=rows.slice(i,j);
-    if(selected.some(row=>(row.alternative||null)!==alt))continue;
-    const text=selected.map(row=>row.text).join(' ');
-    const counts=text.match(/\(\s*3\s*\)/g)||[];
-    // Facing-language count glyphs can be interleaved with the English
-    // words, not just at the end. Validate every letter of the complete
-    // stanza, not a loose prefix or a guessed row count.
-    if(counts.length<1||counts.length>2||/\d/.test(text.replace(/\(\s*3\s*\)/g,'')))continue;
-    const words=normalize(text.replace(/\(\s*3\s*\)\s*\.?/g,' ')
-      .replace(/\bresurrec(?:[-\u2010\u00ad\u0002])?\s+tion\b/gi,'resurrection')
-      .replace(/\s+([,.])/g,'$1').replace(/\.\s*\.+$/,'.')
-      .replace(/^(?:†\s*)+/,'†'));
-    const stanza=words.replace(/^†\s*/,'');
-    if(stanza.includes('†')||compact(stanza)!==compact(expected)||
-       !/^[A-Za-z]/.test(stanza)||!/\.$/.test(stanza))continue;
-    // Reject spans which include a separate non-count punctuation row.
-    if(selected.some(row=>!/[A-Za-z]/.test(row.text)&&!/\(\s*3\s*\)/.test(row.text)&&!/^\s*†+\s*$/.test(row.text)))continue;
-    candidates.push({i,j,words,stanza});
-   }
-   if(!candidates.length||candidates.some(c=>c.i!==candidates[0].i||c.words!==candidates[0].words))return rows;
-   matches.push(candidates.reduce((a,b)=>a.j>b.j?a:b));
+  for(const spec of specs){
+   const selected=rows.slice(spec.first-1,spec.last);
+   const final=rows.slice(spec.finalFirst-1,spec.finalLast);
+   if([...selected,...final].some(r=>(r.alternative||null)!==spec.alt))return rows;
+   const raw=selected.map(r=>r.text).join(' ');
+   const finalRaw=final.map(r=>r.text).join(' ');
+   const count=/\(\s*3\s*\)/g;
+   if((raw.match(count)||[]).length!==spec.counts||/\d/.test(raw.replace(count,''))||/\d/.test(finalRaw))return rows;
+   // Validate all spoken letters on both sides of the doxology before
+   // cleaning extraction-only marks. The recognized text is not a
+   // replacement translation. The saved file and final stanza stay intact.
+   if(compact(raw.replace(count,''))!==compact(spec.words)||compact(finalRaw)!==compact(spec.words))return rows;
+   const words=normalize(raw.replace(count,' ').replace(/†/g,' ')
+    .replace(/\bresurrec[\s\u0002\u00ad\u2010-]+tion\b/gi,'resurrection')
+    .replace(/\s+([,.])/g,'$1').replace(/\.\s*\.+$/,'.'));
+   // The source places a single cross before the initial ordinary and
+   // baptismal stanzas; the duplicate facing-language glyph is not spoken.
+   const marked=/†/.test(raw);
+   if(!words||compact(words)!==compact(spec.words))return rows;
+   const stanza=words.replace(/[.\s]+$/, '')+'.';
+   matches.push({first:spec.first,last:spec.last,text:(marked?'†':'')+[stanza,stanza,stanza].join(' ')});
   }
-  const out=rows.map(row=>({...row}));
-  for(const {i,j,words,stanza} of matches.reverse()){
-   out.splice(i,j-i,{...out[i],text:[words,stanza,stanza].join(' ')});
-  }
+  const out=rows.map(r=>({...r}));
+  for(const {first,last,text} of matches.reverse())out.splice(first-1,last-first+1,{...out[first-1],text});
   return out;
  }
  function cathedralAntiphonRows(pages){
