@@ -94,6 +94,13 @@ module.exports=async(page,base,artifacts)=>{
  const weekdayMagnificat=card.locator('.step').filter({has:page.getByText('Magnificat',{exact:true})}).locator('.tx');
  assert.equal(await weekdayMagnificat.isVisible(),true);
  assert.equal(((await weekdayMagnificat.innerText()).match(/The more honourable than the Cherubim/g)||[]).length,6);
+ assert.deepEqual(weekdayTitles.slice(weekdayTitles.indexOf('Magnificat'),weekdayTitles.indexOf('The Praises')+1),[
+  'Magnificat','Ode 9','It is Truly Right','Small Litany · reader’s responses','Hymn of Light · Thursday','The Praises'
+ ]);
+ const weekdayLight=card.locator('.step').filter({has:page.getByText('Hymn of Light · Thursday',{exact:true})});
+ assert.equal(await weekdayLight.locator('.tx').isVisible(),true);
+ assert.match(await weekdayLight.locator('.tx').innerText(),/Apostles of the Savior[\s\S]*All-pure Virgin/);
+ assert.match(await weekdayLight.innerText(),/Ora English rendering/);
  assert.deepEqual(weekdayTitles.slice(weekdayTitles.indexOf('Small Doxology')),[
   'Small Doxology','Vouchsafe, O Lord','Lord, have mercy · 12 times',
   'Appointed aposticha · first hymn','Aposticha verses · Psalm 89:14–16','Appointed aposticha · second hymn',
@@ -118,13 +125,15 @@ module.exports=async(page,base,artifacts)=>{
  assert.equal(((await finalResponses.innerText()).match(/Lord, have mercy\./g)||[]).length,3);
  assert.doesNotMatch(await card.innerText(),/Luke 24:36–53|First appointed psalter reading|Resurrection Canon/);
  await page.goto(`${base}index.html?tab=pray&rite=byz&date=2026-12-07&kind=morning`);
- assert.doesNotMatch(await card.innerText(),/Great Matins|Matins Gospel · Luke/);
+ assert.doesNotMatch(await card.innerText(),/Great Matins|Matins Gospel · Luke|Hymn of Light · Thursday/);
  await page.evaluate(()=>{
   const s=JSON.parse(localStorage.getItem('ora.settings')||'{}');
   localStorage.setItem('ora.settings',JSON.stringify({...s,byzChurch:'melkite'}));
  });
  await page.goto(matinsUrl);
  assert.doesNotMatch(await card.innerText(),/Great Matins|Matins Gospel · Luke/);
+ await page.goto(`${base}index.html?tab=pray&rite=byz&date=2026-12-03&kind=morning`);
+ assert.doesNotMatch(await card.innerText(),/Hymn of Light · Thursday/);
  await page.evaluate(readingSize=>{
   const s=JSON.parse(localStorage.getItem('ora.settings')||'{}');
   localStorage.setItem('ora.settings',JSON.stringify({...s,byzChurch:'ukrainian',readingSize}));

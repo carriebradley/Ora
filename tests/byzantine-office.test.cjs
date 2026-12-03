@@ -45,7 +45,8 @@ test('the Edmonton Matins readers preserve the dated psalter, Gospel and prayer 
  assert.deepEqual(magnificat.text.split('\n\n').filter((_,i)=>i%2===1),Array(6).fill(B.fixed.moreHonourable));
  assert.match(canon.at(-1).text,/Nicholas/);
  assert.equal(daily.steps.some(s=>s.title.startsWith('Matins Gospel')),false);
- assert.equal(daily.steps.some(s=>s.title==='Ode 9'),false);
+ assert.equal(daily.steps.some(s=>s.title==='Ode 9'&&s.type==='prayer'),false);
+ assert.equal(B.edmontonMatins('morning','melkite','2026-12-03',C.TEXTS),null);
  assert.equal(B.edmontonMatins('morning','melkite','2026-12-06',C.TEXTS),null);
  assert.equal(B.edmontonMatins('evening','ukrainian','2026-12-06',C.TEXTS),null);
  assert.equal(B.edmontonMatins('morning','ukrainian','2026-12-07',C.TEXTS),null);
@@ -115,7 +116,7 @@ test('December 6 interleaves the appointed Praises verses and preserves reader-s
  assert.doesNotMatch(daily.at(-1).text,/and save us/);
  assert.equal(steps.at(-1).text,C.TEXTS.dismissal);
 });
-test('weekday Matins shows the fixed reader opening and six Magnificat refrains without borrowing Sunday propers',()=>{
+test('weekday Matins preserves the reader opening and the order from Magnificat to Praises',()=>{
  const {steps}=B.edmontonMatins('morning','ukrainian','2026-12-03',C.TEXTS);
  const order=steps.map(s=>s.title);
  assert.deepEqual(order.slice(order.indexOf('The Six Psalms')+1,order.indexOf('Psalm of repentance')),[
@@ -138,7 +139,18 @@ test('weekday Matins shows the fixed reader opening and six Magnificat refrains 
  assert.deepEqual(troparion.text.split('\n\n'),Array(2).fill(sourceHymn));
  assert.match(troparion.credit,/Edmonton.*Divine Liturgy.*Daily Matins/);
  assert.equal(find('Appointed Theotokion · Tone 2').type,'matinsgap');
- assert.equal(find('Ode 9 and appointed hymns').type,'matinsgap');
+ assert.equal(find('Ode 9').type,'matinsgap');
+ assert.deepEqual(order.slice(order.indexOf('Magnificat'),order.indexOf('The Praises')+1),[
+  'Magnificat','Ode 9','It is Truly Right','Small Litany · reader’s responses','Hymn of Light · Thursday','The Praises'
+ ]);
+ assert.equal(find('It is Truly Right').text,B.fixed.worthy);
+ assert.equal(find('Small Litany · reader’s responses').text,'Lord, have mercy. Lord, have mercy. Lord, have mercy.\n\n'+B.fixed.glory);
+ const light=find('Hymn of Light · Thursday');
+ const [apostles,doxology,theotokion]=light.text.split('\n\n');
+ assert.match(apostles,/^Apostles of the Savior.*Holy Trinity\.$/);
+ assert.equal(doxology,B.fixed.glory);
+ assert.match(theotokion,/^All-pure Virgin.*Nicholas.*placed our hope\.$/);
+ assert.match(light.credit,/Ora English rendering.*St\. Josaphat Cathedral/);
  assert.equal(order.includes('Resurrection troparion · Tone 3'),false);
  assert.equal(order.includes('Troparion of St. Nicholas · Tone 4'),false);
 });
