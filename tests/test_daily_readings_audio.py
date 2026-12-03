@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
-from fetch_readings import FEED, MONTHS, PODCAST, add_audio, main, parse, track_id
+from fetch_readings import FEED, MONTHS, PODCAST, add_audio, main, parse, track_id, preserve_matching_reading_text
 from tools.report_readings_import import main as report_import
 
 class DailyReadingsAudioTests(unittest.TestCase):
@@ -181,6 +181,61 @@ class DailyReadingsAudioTests(unittest.TestCase):
         urls[f'{base}-thanksgiving'] = 'https://api.soundcloud.com/tracks/789'
         self.assertEqual(add_audio(days, urls.__getitem__), [date])
         self.assertEqual(days[date], {})
+
+
+    def test_preserves_text_only_for_identical_ordered_readings_and_source(self):
+        previous = {'link': 'https://example.test/day', 'sections': [
+            {'label': 'Reading 1', 'cite': 'Isaiah 1', 'text': 'First'},
+            {'label': 'Gospel', 'cite': 'John 1', 'text': 'Gospel'},
+        ]}
+        def incoming():
+            return {'link': previous['link'], 'sections': [
+                {'label': 'Reading 1', 'cite': 'Isaiah 1', 'text': 'Updated first'},
+                {'label': 'Gospel', 'cite': 'John 1', 'text': ''},
+            ]}
+        previous['sections'].insert(1, {'label': 'Alleluia', 'cite': '', 'text': 'Acclamation'})
+        def with_acclamation():
+            value = incoming()
+            value['sections'].insert(1, {'label': 'Alleluia', 'cite': '', 'text': ''})
+            return value
+        candidate = with_acclamation()
+        preserve_matching_reading_text(previous, candidate)
+        self.assertEqual(candidate['sections'][1]['text'], '')
+        self.assertEqual(candidate['sections'][2]['text'], 'Gospel')
+        previous['sections'].pop(1)
+        matching = incoming()
+        preserve_matching_reading_text(previous, matching)
+        self.assertEqual([s['text'] for s in matching['sections']], ['Updated first', 'Gospel'])
+        for change in ('citation', 'link', 'order', 'count'):
+            candidate = incoming()
+            if change == 'citation':
+                candidate['sections'][1]['cite'] = 'John 2'
+            elif change == 'link':
+                candidate['link'] = 'https://example.test/other'
+            elif change == 'order':
+                candidate['sections'].reverse()
+            else:
+                candidate['sections'].pop(0)
+            preserve_matching_reading_text(previous, candidate)
+            self.assertTrue(any(not s['text'] for s in candidate['sections']), change)
+
+    def test_import_keeps_matching_saved_text_when_feed_omits_it(self):
+        xml = b'''<rss><channel><item><link>https://example.test/010127.cfm</link>
+          <description><![CDATA[<h4>Gospel <a>John 1:1</a></h4>]]></description>
+          </item></channel></rss>'''
+        saved = {'2027-01-01': {'link': 'https://example.test/010127.cfm',
+                  'sections': [{'label': 'Gospel', 'cite': 'John 1:1', 'text': 'Saved text'}], 'audio': '123'}}
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory, 'readings.json')
+            feed = Path(directory, 'feed.xml')
+            archive.write_text(json.dumps(saved))
+            feed.write_bytes(xml)
+            with patch('sys.argv', ['fetch_readings.py', '--file', str(feed), '--out', str(archive),
+                                    '--no-audio', '--no-justice']), patch.dict('os.environ', {'ORA_READINGS_PUBLICATION_MODE': 'full'}):
+                main()
+            record = json.loads(archive.read_text())['2027-01-01']
+            self.assertEqual(record['sections'][0]['text'], 'Saved text')
+            self.assertEqual(record['audio'], '123')
 
 
 class DailyImportReportTests(unittest.TestCase):

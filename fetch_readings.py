@@ -288,6 +288,23 @@ def update_justice(old, fetch=None):
     if items: old['_justice'] = {'fetched': datetime.date.today().isoformat(), 'urls': [u for _, _, u in JUSTICE_SOURCES], 'items': items}; print(f'justice: {len(items)} readings')
 
 
+
+def preserve_matching_reading_text(previous, incoming):
+    """Retain saved text only for an unchanged source and identical ordered sections."""
+    if not isinstance(previous, dict) or previous.get('link') != incoming.get('link'):
+        return
+    old_parts, new_parts = previous.get('sections'), incoming.get('sections')
+    if not isinstance(old_parts, list) or not isinstance(new_parts, list) or len(old_parts) != len(new_parts):
+        return
+    if any(not isinstance(old, dict) or not isinstance(new, dict)
+           or old.get('label') != new.get('label')
+           or old.get('cite') != new.get('cite') for old, new in zip(old_parts, new_parts)):
+        return
+    for old, new in zip(old_parts, new_parts):
+        if old.get('cite') and not new.get('text') and isinstance(old.get('text'), str) and old['text'].strip():
+            new['text'] = old['text']
+
+
 def main():
     a = sys.argv[1:]
     out_path = a[a.index('--out') + 1] if '--out' in a else 'readings.json'
@@ -313,6 +330,7 @@ def main():
         with open(out_path, encoding='utf-8') as archive:
             old = json.load(archive)
     for k, v in new.items():
+        preserve_matching_reading_text(old.get(k), v)
         if old.get(k, {}).get('audio') and not v.get('audio'):
             v['audio'] = old[k]['audio']
             if 'audio_suffix' in old[k]:
