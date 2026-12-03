@@ -1,0 +1,245 @@
+/* Dated Ukrainian Matins texts from Royal Doors and St. Josaphat Cathedral. */
+(function(root,factory){
+ if(typeof module==='object'&&module.exports)module.exports=factory();
+ else root.EdmontonMatinsTexts=factory();
+})(typeof globalThis!=='undefined'?globalThis:this,function(){
+ // December 6, 2026 propers from Royal Doors. Fixed reader texts come from
+ // the English column of the cathedral’s Sunday Matins booklet.
+ // Great Doxology and Trisagion Hymn: PDF pp. 24–25.
+ return {
+  opening:[
+   ["God the Lord · Tone 3",[
+    "God the Lord has revealed Himself to us; blessed is He Who comes in the name of the Lord.",
+    "Give thanks to the Lord for He is good, and His merciful love endures forever.",
+    "God the Lord has revealed Himself to us; blessed is He Who comes in the name of the Lord.",
+    "They circled me and surrounded me, but I fought them back in the name of the Lord.",
+    "God the Lord has revealed Himself to us; blessed is He Who comes in the name of the Lord.",
+    "I shall not die, but live; and recount the deeds of the Lord.",
+    "God the Lord has revealed Himself to us; blessed is He Who comes in the name of the Lord.",
+    "The stone the builders had rejected, this very one became the cornerstone. this came about through the Lord, and it is wonderful in our eyes.",
+    "God the Lord has revealed Himself to us; blessed is He Who comes in the name of the Lord."
+   ], "St. Josaphat Cathedral · Sunday Matins"],
+   ["Resurrection troparion · Tone 3",[
+    "Let the heavens be glad, let the earth rejoice, for the Lord has done a mighty deed with His arm. He trampled death by death. He became the first-born of the dead; He saved us from the abyss of Hades and granted great mercy to the world.",
+    "Let the heavens be glad, let the earth rejoice, for the Lord has done a mighty deed with His arm. He trampled death by death. He became the first-born of the dead; He saved us from the abyss of Hades and granted great mercy to the world."
+   ], "Royal Doors · December 6 Great Matins"],
+   ["Troparion of St. Nicholas · Tone 4",[
+    "Glory be to the Father and to the Son and to the Holy Spirit.",
+    "The truth of your deeds made you for your flock a rule of faith and an image of meekness, a teacher of continence. And so you gained the heights through humility, riches through poverty, father and bishop Nicholas. Intercede with Christ our God for the salvation of our souls."
+   ]],
+   ["Theotokion",[
+    "Now and for ever and ever. Amen.",
+    "O Mother of God, the mystery hidden from all eternity and unknown even to the angels, was revealed through you to those on earth: God took on our human nature and united it to His divine nature in a perfect but unconfused union. Then, He willingly accepted the cross for our sake and thereby raised again the first created man, and saved our souls from death."
+   ]]
+  ],
+  firstSessional:[
+   ["First Sessional Hymn · Tone 3",[
+    "Christ has arisen from the dead, the first fruits of those that sleep. The First-born of creation and Creator of all that has come to be, has renewed in Himself the corrupted nature of our race. Death, no longer is your lord, for the Master of all things has destroyed your dominion.",
+    "Arise, O Lord my God, let Your hands be lifted on high; forget not Your poor to the end.",
+    "Having tasted death in the flesh, O Lord, You have blotted out the bitterness of death by Your arising strengthening mankind against it, and announcing the abolition of the ancient curse. Defender of our lives, O Lord, glory be to You!",
+    "Glory be to the Father and to the Son and to the Holy Spirit.",
+    "Now and for ever and ever. Amen.",
+    "Awed by the beauty of your virginity and the exceeding radiance of your purity, Gabriel called out to you, O Theotokos: What worthy hymn of praise can I offer to you? And what shall I name you? I am in doubt and stand in awe. Wherefore as commanded, I cry to you: Rejoice, O Full of Grace."
+   ], "Royal Doors · December 6 Great Matins"]
+  ],
+  beforeGospel:[
+   ["Second Sessional Hymn · Tone 3",[
+    "Awed by Your immutable Godhead and by Your voluntary passion, O Lord, Hades lamented: I tremble at Your body’s essence, which remains incorrupt. I behold You, the One who is invisible, mystically making war against me; wherefore those whom I hold cry out: ‘Glory, O Christ, to Your Resurrection!’",
+    "I will confess You, O Lord, with my whole heart, I will tell of all Your wonders.",
+    "We the faithful contemplate an ineffable mystery: Your incomprehensible Crucifixion and Your inexplicable Arising. For today Death and Hades have been despoiled, but mankind has been clothed in incorruption. Wherefore with thanksgiving we cry aloud to You: Glory, O Christ, to Your Resurrection!",
+    "Glory be to the Father and to the Son and to the Holy Spirit.",
+    "Now and for ever and ever. Amen.",
+    "Mystically did you contain in your womb the Incomprehensible and Uncircumscribed One, consubstantial with the Father and the Spirit; and we acknowledge in your Offspring one unconfused energy of the Trinity Who is glorified in the world. And so with thanksgiving we cry to you, ‘Rejoice, O full of grace!’"
+   ], "Royal Doors · December 6 Great Matins"],
+   ["Polyeleos · Psalms 134 and 135",[
+    "Praise the name of the Lord, praise the Lord, O you servants of the Lord (O you servants of the Lord).",
+    "Alleluia, alleluia, alleluia.",
+    "You who stand in the house of the Lord; in the courts of the house of our God (of the house of our God).",
+    "Alleluia, alleluia, alleluia.",
+    "O Lord, Your name stands forever; unforgotten from age to age (from age to age).",
+    "Alleluia, alleluia, alleluia.",
+    "Blessed be the Lord from Sion, He who dwells in Jerusalem (in Jerusalem).",
+    "Alleluia, alleluia, alleluia.",
+    "Give thanks to the Lord, for He is good, (alleluia,) for His love endures forever!",
+    "Alleluia, alleluia, alleluia.",
+    "Who made firm the earth on the waters, (alleluia,) for His love endures forever!",
+    "Alleluia, alleluia, alleluia.",
+    "He snatched us away from our foes, (alleluia,) for His love endures forever!",
+    "Alleluia, alleluia, alleluia.",
+    "To the God of heaven give thanks, (alleluia,) for His love endures forever!",
+    "Alleluia, alleluia, alleluia."
+   ], "St. Josaphat Cathedral · Sunday Matins"],
+   ["Exaltation of St. Nicholas",[
+    "We magnify you, O holy hierarch Nicholas, and we honour your holy memory, for you entreat Christ God on our behalf.",
+    "Hear this all you nations, give ear all you inhabitants of the world."
+   ], "Royal Doors · December 6 Great Matins"],
+   ["Evlogitaria",[
+    "Blessed are You, O Lord, teach me Your statutes.",
+    "The assembly of angels was amazed beholding You, O Saviour, numbered among the dead, Who have destroyed the power of death and raised up Adam with Yourself setting all men free from Hades.",
+    "Blessed are You, O Lord, teach me Your statutes.",
+    "‘Why do you mingle sweet-smelling ointment with tears of pity, O you woman disciples?’ cried the angel who shone as lightning within the tomb to the myrrh-bearing women. Behold the tomb and understand: for the Saviour has risen from the grave.”",
+    "Blessed are You, O Lord, teach me Your statutes.",
+    "The women bearing sweet-smelling ointment hastened early in the morning to Your tomb, lamenting; but the lamentation has ceased; weep not, but tell the apostles of His resurrection.’",
+    "Blessed are You, O Lord, teach me Your statutes.",
+    "The women bearing sweet-smelling ointment came to Your tomb, O Saviour. But they heard the angel say to them: “Why do you count the living among the dead? For as God He has risen from the tomb!”",
+    "Glory be to the Father and to the Son and to the Holy Spirit.",
+    "We worship the Father together with His Son and the Holy Spirit, the Holy Trinity, One in Essence. And we cry with the Seraphim: “Holy, Holy, Holy are You, O Lord!”",
+    "Now and for ever and ever. Amen.",
+    "O Virgin, who have borne the Giver of life, you have delivered Adam from sin, and to Eve you have brought joy in place of sorrow. He who took flesh from you, who is both God and Man, has raised up once more those who had fallen from life!",
+    "Alleluia, alleluia, alleluia. Glory be to You, O God.",
+    "Alleluia, alleluia, alleluia. Glory be to You, O God.",
+    "Alleluia, alleluia, alleluia. Glory be to You, O God."
+   ], "St. Josaphat Cathedral · Sunday Matins"],
+   ["Hypakoe · Tone 3",[
+    "A Cause of amazement by his appearance, and source of refreshment by his speech, the radiant Angel spoke to the myrrh-bearing women saying: Why do you seek the living in a grave? He has arisen, emptying the graves. Know that the unchangeable One has changed corruption. Wherefore cry to God saying, ‘How fearful are Your works! For You have saved mankind.’"
+   ], "Royal Doors · December 6 Great Matins"],
+   ["Sessional hymns from the Menaion",[
+    "Tone 1",
+    "Dwelling bodily in Myra, O hierarch, you were shown to be noetically anointed with the myrrh of the Spirit, O father Nicholas. Therefore, you have perfumed the world with the myrrh of your wonders, pouring forth ever-flowing myrrh through your memory and your discourses, which are fragrant of myrrh.",
+    "Tone 4",
+    "You intercede for the faithful, protecting and preserving them, O blessed one, and manifestly delivering them from all sorrow, O most comely glory and boast of hierarchs, venerable Nicholas.",
+    "Glory be to the Father and to the Son and to the Holy Spirit.",
+    "Now and for ever and ever. Amen.",
+    "Speedily receive our prayers, O Lady, and bring them to your Son and God, O all blameless Sovereign Lady; extinguish the blasphemies of the evil-tongued heretics; bring to naught their devices, and cast down the impudence of the ungodly who make war against you servants, O most pure One."
+   ], "Royal Doors · December 6 Great Matins"],
+   ["Hymn of Ascent · Tone 3 · Antiphon 1",[
+    "You, O Word, delivered the captivity of Sion from Babylon, Deliver me also from the passions to life.",
+    "Those who sow in the South with tears inspired by God, shall in joy reap sheaves of everlasting life.",
+    "Glory be to the Father and to the Son and to the Holy Spirit.",
+    "Now and for ever and ever. Amen.",
+    "By the Holy Spirit, together with the Father and the Son shines forth the reflection of every good gift, In Him all things live and have their being."
+   ]],
+   ["Antiphon 2",[
+    "Except the Lord build the house of the virtues, in vain do we labour. While He protects our soul no one lays waste our city.",
+    "The Saints, O Christ, fruits of the womb, are by the Spirit, always sons to You, as You are to the Father.",
+    "Glory be to the Father and to the Son and to the Holy Spirit.",
+    "Now and for ever and ever. Amen.",
+    "The Holy Spirit is the inspiration of all that is holy and wise; for He quickens every creature. Let us worship Him together with the Father and the Son, for He is God."
+   ]],
+   ["Antiphon 3",[
+    "Those who fear the Lord are blessed as they walk along the paths of His commandments; for they partake of the life-giving fruit.",
+    "Be glad, Chief Shepherd, beholding Your offspring around Your table bearing the branches of good works.",
+    "Glory be to the Father and to the Son and to the Holy Spirit.",
+    "Now and for ever and ever. Amen.",
+    "In the Holy Spirit is a superabundance of glory; for from Him proceeds forth grace and life into all creation; wherefore He is praised together with the Father and the Word."
+   ]],
+   ["Prokeimenon · Tone 3",[
+    "Proclaim to the nations: God is king. The world He made firm in its place.",
+    "O sing a new song to the Lord, sing to the Lord all the earth.",
+    "Proclaim to the nations: God is king. The world He made firm in its place."
+   ]],
+   ["Let everything that lives · Tone 3",[
+    "Let everything that lives and that breathes give praise to the Lord.",
+    "Praise God in His holy places.",
+    "Let everything that lives and that breathes give praise to the Lord.",
+    "Praise Him in His mighty heavens.",
+    "Let everything that lives and that breathes give praise to the Lord."
+   ], "St. Josaphat Cathedral · Sunday Matins"]
+  ],
+  resurrection:[
+   ["Hymn of Resurrection",[
+    "Having seen the Resurrection of Christ; let us worship the holy Lord Jesus, the only sinless one. We venerate Your Cross, O Christ, and we praise and glorify Your holy Resurrection for You are our God and we know no other than You. We call upon Your name. Come, all you faithful, let us worship the holy Resurrection of Christ. For behold, through the Cross joy has come to all the world. Ever blessing the Lord, we sing the praises of His Resurrection, for by enduring the Cross for us He destroyed death by death!"
+   ], "St. Josaphat Cathedral · Sunday Matins"]
+  ],
+  repentance:[
+   ["Verses at Psalm 50 · Tone 6",[
+    "Glory be to the Father and to the Son and to the Holy Spirit.",
+    "Through the prayers of the apostles, O merciful Lord, cleanse me from the multitude of my transgressions.",
+    "Now and for ever and ever. Amen.",
+    "Through the prayers of the Mother of God, O merciful Lord, cleanse me from the multitude of my transgressions.",
+    "Have mercy on me, O God, in Your kindness; in Your compassion, blot out my offence.",
+    "Jesus is risen from the tomb as He foretold, granting us eternal life and great mercy."
+   ], "St. Josaphat Cathedral · Sunday Matins"]
+  ],
+  holy:[
+   ["Holy is the Lord",[
+    "Holy is the Lord our God!",
+    "Holy is the Lord our God!",
+    "For holy is the Lord our God!",
+    "Holy is the Lord our God!",
+    "Over all is the Lord our God!",
+    "Holy is the Lord our God!"
+   ], "St. Josaphat Cathedral · Sunday Matins"]
+  ],
+  praiseStichera:[
+   ["Stichera of the Praises · Tone 3",[
+    "To carry out the sentence pre-ordained: this honour is for all His faithful.",
+    "Come all you nations, acknowledge the power of the dread mystery; for Christ our Saviour, the beginningless Word, was crucified for us and was willingly buried and arose from the dead to save the whole universe. Let us worship Him.",
+    "Praise God in His holy place, praise Him in His mighty heavens.",
+    "You guards recounted all the marvels, O Lord, but, by filling their right hands with money, the Sanhedrin of folly thought to conceal Your Resurrection, which the world glorifies; have mercy upon us.",
+    "Praise Him for His powerful deeds, praise His surpassing greatness.",
+    "All things have been filled with joy on receiving proof of the Resurrection. For Mary Magdalene having come to the tomb, found an Angel seated upon the stone, radiant in shining raiment, saying: Why do you seek the living among the dead? He is not here, but He has arisen, as He foretold, and goes before you into Galilee.",
+    "O praise Him with sound of trumpet, praise Him with lute and harp;",
+    "In Your light, O Master and Lover of mankind, shall we see light. For arose from the dead, granting salvation to the race of mankind, wherefore all creation glorifies You, the only sinless one; have mercy upon us."
+   ], "Royal Doors · December 6 Great Matins"],
+   ["Stichera of the Praises · Tone 1",[
+    "Praise Him with timbrel and dance, praise Him with strings and pipes.",
+    "Lifting your eyes unwaveringly toward the heights of understanding, and gazing mystically into the abyss of wisdom, O father, you have enriched the world with your teachings. Pray to Christ on our behalf, O holy hierarch Nicholas.",
+    "O praise Him with resounding cymbals, praise Him with clashing of cymbals. Let everything that lives and that breathes give praise to the Lord.",
+    "Soaring above the flowers of the Church, like a fledgling of the angelic nest of the Most High, O thrice-blessed Nicholas, you ever cry out out to God on behalf of us who find ourselves amid violent misfortunes and temptations, delivering us by your supplications.",
+    "Precious in the eyes of the Lord is the death of His faithful.",
+    "You made the beauty of your priestly vesture yet more splendid through active virtues, O God-bearing father; therefore, as a hierarch you accomplished wondrous things for us, delivering us from evils, O sacred minister of glorious miracles."
+   ]],
+   ["Stichera of the Praises · Tone 5",[
+    "Your priests shall be clothed with holiness; your faithful shall ring out their joy.",
+    "Rejoicing, let us sound the trumpet of festal hymns, let us leap up and join chorus on this the God-bearing father’s prayerful celebration. Let kings and princes come together, and let them hymn him who by his dread appearance in a dream prevailed upon the king to release the three warriors who were unjustly imprisoned. O ye teachers and pastors of the good Shepherd, assembling, let us praise the pastor who showed forth love like His. And lauding the great hierarch, the physician of the infirm, the redeemer of those in misfortune, the helper of sinners, the treasure of the poor, the consoler of the sorrowful, the companion of those who travel, the helmsman of those at sea, who fervently anticipates the needs of all in every place, let us say thus: O most holy Nicholas, come forth and deliver us from these present tribulations, and save your flock by your supplications!"
+   ]],
+   ["Glory · Tone 6",[
+    "Glory be to the Father and to the Son and to the Holy Spirit.",
+    "Since You are the true peace of God for us, O Christ, You gave Your peace to Your disciples after Your resurrection. They were frightened when they thought that they were beholding a spirit. But You removed the anxiety of their hearts when You showed them Your hands and feet, yet they were still in doubt. But when You took food with them, reminding them of Your preaching, You opened their minds to understand the Scriptures. You made the eternal covenant with them; You blessed them and rose, ascending into heaven. Therefore, with them, we worship You; O Lord, glory to You!"
+   ]],
+   ["Now · Tone 2",[
+    "Now and for ever and ever. Amen.",
+    "You are truly most blessed, O virgin Mother of God. Through the One who was incarnate of you, Hades was chained, Adam revived, the curse wiped out, Eve set free, Death put to death, and we ourselves were brought back to life. That is why we cry out in praise; Blessed are You, O Christ our God, who finds in this your good pleasure. Glory to You!"
+   ]]
+  ],
+  conclusion:[
+   ["Great Doxology",[
+    "Glory to God in the highest, and to His people on earth, peace and good will.",
+    "We praise You, we bless You, we worship You, we glorify You, we thank You for Your great glory.",
+    "Lord God, heavenly King, Almighty God and Father, with the Lord Jesus Christ, only-begotten Son of the Father, and the Holy Spirit.",
+    "Lord God, Lamb of God, Son of the Father, You take away the sin of the world, have mercy on us;",
+    "You take away the sins of the world, hear our prayer.",
+    "You are seated at the right hand of the Father, have mercy on us.",
+    "For You alone are holy, You alone are the Lord, Jesus Christ, to the glory of God the Father. Amen.",
+    "I will bless You day after day, and praise Your name for ever and ever.",
+    "Count us worthy, O Lord, of passing this day without sin.",
+    "Blessed are You, O Lord, the God of our fathers, and praised and glorified is Your name forever. Amen.",
+    "let Your mercy be upon us because we have set our hope in You.",
+    "Blessed are You, O Lord; teach me Your commandments.",
+    "Blessed are You, O Master; make me understand Your commandments.",
+    "Blessed are You, O Holy One; enlighten me with Your laws.",
+    "O Lord, You have been our refuge from one generation to the next.",
+    "I said: Lord, have mercy on me, heal my soul, for I have sinned against You.",
+    "O Lord, I have fled to You for refuge, teach me to do Your will, for You, O Lord, are my God.",
+    "In You is the source of life and in Your light we see light!",
+    "Keep on loving those who know You!"
+   ], "St. Josaphat Cathedral · Sunday Matins"],
+   ["Trisagion Hymn",[
+    "Holy God, Holy and Mighty, Holy and Immortal, have mercy on us.",
+    "Holy God, Holy and Mighty, Holy and Immortal, have mercy on us.",
+    "Holy God, Holy and Mighty, Holy and Immortal, have mercy on us.",
+    "Glory be to the Father and the Son and the Holy Spirit, now and for ever and ever. Amen. Holy and Immortal, have mercy on us.",
+    "Holy God, Holy and Mighty, Holy and Immortal, have mercy on us."
+   ], "St. Josaphat Cathedral · Sunday Matins"],
+   ["Closing troparion · Tone 2",[
+    "Today salvation has come to the world. Let us sing to Him who is risen from the tomb, the Author of Life who has crushed Death by his death and bestowed on us victory and great mercy."
+   ], "Royal Doors · December 6 Great Matins"]
+  ],
+  // Daily Matins PDF p. 24, before the separate "Also" verses.
+  weekdaySmallDoxology:[
+   "Glory be to God in the highest, and to His people on earth, His peace and good will.",
+   "We praise You, we bless You, we worship You, we glorify You, we thank You for Your great glory.",
+   "Lord God, heavenly King, Almighty God and Father, with the Lord Jesus Christ, only-begotten Son of the Father, and the Holy Spirit.",
+   "Lord God, Lamb of God, Son of the Father, You take away the sin of the world, have mercy on us;",
+   "You take away the sins of the world, hear our prayer;",
+   "You are seated at the right hand of the Father, have mercy on us.",
+   "For You alone are holy, You alone are the Lord, O Jesus Christ, to the glory of God the Father. Amen.",
+   "I will bless You day after day, and praise Your name forever and ever.",
+   "Lord, You have been our refuge from one generation to the next.",
+   "I said: Lord, have mercy on me, heal my soul, for I have sinned against You.",
+   "O Lord, I have fled to You, teach me to do Your will, for You, O Lord, are my God.",
+   "In You is the source of life and in Your light we see light. Keep on loving those who know You."
+  ]
+ };
+});

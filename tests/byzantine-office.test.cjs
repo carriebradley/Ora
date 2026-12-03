@@ -20,7 +20,7 @@ test('the Edmonton Matins readers preserve the dated psalter, Gospel and prayer 
  assert.match(sunday.source,/liturgy\.royaldoors\.net/);
  assert.deepEqual(daily.steps.filter(s=>s.type==='byzpsalms').map(s=>s.psalms),['3;37;62;87;102;142','50','148;149;150']);
  assert.deepEqual(sunday.steps.filter(s=>s.type==='byzpsalms').map(s=>s.psalms),[
-  '3;37;62;87;102;142','9;10;11;12;13;14;15;16','17;18;19;20;21;22;23','50','148;149;150'
+  '3;37;62;87;102;142','9;10;11;12;13;14;15;16','17;18;19;20;21;22;23','50','148;149(1-8)'
  ]);
  for(const step of sunday.steps.filter(s=>s.type==='byzpsalms')){
   assert.equal(H.modernPsalm(step.psalms).length,step.psalms.split(';').length);
@@ -31,13 +31,13 @@ test('the Edmonton Matins readers preserve the dated psalter, Gospel and prayer 
  const order=sunday.steps.map(s=>s.title);
  assert.ok(order.indexOf('Second appointed psalter reading')<order.indexOf(gospel.title));
  assert.ok(order.indexOf(gospel.title)<order.indexOf('Psalm of repentance'));
- const canon=sunday.steps.slice(order.indexOf('Psalm of repentance')+1,order.indexOf('The Praises'));
+ const canon=sunday.steps.slice(order.indexOf('Verses at Psalm 50 · Tone 6')+1,order.indexOf('The Praises'));
  assert.deepEqual(canon.map(s=>s.title),[
   'Resurrection Canon · Tone 3 · Ode 1','Ode 3','Ode 4','Ode 5','Ode 6','Kontakion','Ikos',
-  'Ode 7','Ode 8','Magnificat','Ode 9','Hymn of Light'
+  'Ode 7','Ode 8','Magnificat','Ode 9','Holy is the Lord','Hymn of Light'
  ]);
  assert.ok(canon.every(s=>s.type==='prayer'));
- assert.deepEqual(canon.map(s=>s.text.split('\n\n').length),[8,8,8,8,8,1,1,7,8,12,8,5]);
+ assert.deepEqual(canon.map(s=>s.text.split('\n\n').length),[8,8,8,8,8,1,1,7,8,12,8,6,5]);
  assert.match(canon[0].credit,/Royal Doors/);
  assert.match(canon[2].text,/conversed with death for the sake of/);
  const magnificat=canon.find(s=>s.title==='Magnificat');
@@ -50,6 +50,39 @@ test('the Edmonton Matins readers preserve the dated psalter, Gospel and prayer 
  assert.equal(B.edmontonMatins('evening','ukrainian','2026-12-06',C.TEXTS),null);
  assert.equal(B.edmontonMatins('morning','ukrainian','2026-12-07',C.TEXTS),null);
  assert.equal(B.edmontonMatins('morning','ukrainian','2027-12-06',C.TEXTS),null);
+});
+
+test('December 6 interleaves the appointed Praises verses and preserves reader-service repetitions',()=>{
+ const {steps}=B.edmontonMatins('morning','ukrainian','2026-12-06',C.TEXTS);
+ const order=steps.map(step=>step.title);
+ assert.equal(steps.some(step=>step.type==='matinsgap'),false);
+ assert.ok(order.indexOf('God the Lord · Tone 3')<order.indexOf('Troparion of St. Nicholas · Tone 4'));
+ assert.ok(order.indexOf('First Sessional Hymn · Tone 3')<order.indexOf('Second appointed psalter reading'));
+ assert.ok(order.indexOf('Second Sessional Hymn · Tone 3')<order.indexOf('Polyeleos · Psalms 134 and 135'));
+ assert.ok(order.indexOf('Let everything that lives · Tone 3')<order.indexOf('Matins Gospel · Luke 24:36–53'));
+ assert.deepEqual(order.slice(order.indexOf('Matins Gospel · Luke 24:36–53')+1,order.indexOf('Resurrection Canon · Tone 3 · Ode 1')),
+  ['Hymn of Resurrection','Psalm of repentance','Verses at Psalm 50 · Tone 6']);
+ const split=title=>steps.find(step=>step.title===title).text.split('\n\n');
+ const troparion=split('Resurrection troparion · Tone 3');
+ assert.equal(troparion.length,2);
+ assert.equal(troparion[0],troparion[1]);
+ const evlogitaria=split('Evlogitaria');
+ assert.equal(evlogitaria.length,15);
+ assert.ok(evlogitaria.slice(-3).every(line=>line===evlogitaria.at(-1)));
+ const praise=steps.slice(order.indexOf('The Praises')+1,order.indexOf('Great Doxology'));
+ assert.deepEqual(praise.map(s=>s.title),['Stichera of the Praises · Tone 3','Stichera of the Praises · Tone 1','Stichera of the Praises · Tone 5','Glory · Tone 6','Now · Tone 2']);
+ assert.deepEqual(praise.map(s=>s.text.split('\n\n').length),[8,6,2,2,2]);
+ assert.match(split('Stichera of the Praises · Tone 1').at(-2),/^Precious in the eyes/);
+ assert.match(split('Stichera of the Praises · Tone 5')[0],/^Your priests/);
+ assert.deepEqual(order.slice(-5),['Great Doxology','Trisagion Hymn','Closing troparion · Tone 2','Lord, have mercy · 40 times','Reader’s dismissal']);
+ const trisagion=split('Trisagion Hymn');
+ assert.equal(trisagion.length,5);
+ assert.equal(trisagion.filter(line=>line===trisagion[0]).length,4);
+ assert.equal((split('Lord, have mercy · 40 times').join(' ').match(/Lord, have mercy\./g)||[]).length,40);
+ const daily=B.edmontonMatins('morning','ukrainian','2026-12-03',C.TEXTS).steps;
+ assert.equal(daily.find(s=>s.title==='Small Doxology').text.split('\n\n').length,12);
+ assert.equal(daily.some(s=>s.title==='Great Doxology'),false);
+ assert.ok(daily.some(s=>s.title==='Appointed aposticha and troparia'&&s.type==='matinsgap'));
 });
 test('Paschal opening and Heavenly King follow the Pascha to Pentecost boundaries',()=>{
  const p=day=>B.plan('morning','melkite',day,'2026-04-05');

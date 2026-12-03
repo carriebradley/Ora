@@ -661,6 +661,9 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  const offlineCanon=page.locator('.step').filter({has:page.getByText('Ode 9',{exact:true})}).locator('.tx');
  assert.equal(await offlineCanon.isVisible(),true);
  assert.match(await offlineCanon.innerText(),/Irmos:/);
+ const offlineClosing=page.locator('.step').filter({has:page.getByText('Great Doxology',{exact:true})}).locator('.tx');
+ assert.equal(await offlineClosing.isVisible(),true);
+ assert.match(await offlineClosing.innerText(),/in Your light we see light/);
  await page.evaluate(byzChurch=>{
   const settings=JSON.parse(localStorage.getItem('ora.settings')||'{}');
   localStorage.setItem('ora.settings',JSON.stringify({...settings,byzChurch}));
