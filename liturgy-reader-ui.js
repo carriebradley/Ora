@@ -111,12 +111,15 @@
       groups.at(-1).rows.push(row);
     }
     for(const group of groups){
-      const combined=combinePdfLines(group.rows).filter(line=>
+      const seasonal=group.alternative==='baptismal'||group.alternative==='cross';
+      // The classified first row is the printed hymn title. Move it into
+      // the disclosure summary instead of combining it with prayer words.
+      const combined=combinePdfLines(seasonal?group.rows.slice(1):group.rows).filter(line=>
         !LiturgicalFormat.pdfFolioLine(line)&&
         !/^(?:page \d+|table of contents|contents|notes|rubrics)$/i.test(line));
       if(!combined.length)continue;
       if(group.alternative){
-        const name={sunday:'Sunday',weekday:'Weekday',typica:'Typica: Psalm 102',beatitudes:'The Beatitudes'}[group.alternative];
+        const name={sunday:'Sunday',weekday:'Weekday',typica:'Typica: Psalm 102',beatitudes:'The Beatitudes',baptismal:'Baptismal Hymn (appointed feasts only)',cross:'Exaltation of the Cross (appointed feasts only)'}[group.alternative];
         const choice=/^(?:Sunday|Weekday|Typica:\s*Psalm\s*102|The Beatitudes)\b/i.test(combined[0])?combined.shift():name;
         if(combined.length)sections.push({alternative:group.alternative,heading:choice,lines:combined});
       }else sections.push({lines:combined});
@@ -187,7 +190,8 @@
     for(let number=startPage;number<=endPage;number++){
       const page=await book.getPage(number),items=(await page.getTextContent()).items;
       const extracted=cathedral?.[number]||LiturgicalFormat.pdfRows(id==='chrysostom'?LiturgicalFormat.englishPdfItems(items):items,number);
-      const lines=LiturgicalFormat.cathedralClosingRows(extracted,number,!!cathedral);
+      const closing=LiturgicalFormat.cathedralClosingRows(extracted,number,!!cathedral);
+      const lines=LiturgicalFormat.cathedralSeasonalRows(closing,number,!!cathedral);
       if(!lines.length)continue;
       const full=lines.map(row=>row.text).join(' ');
       if(!foundLiturgy){

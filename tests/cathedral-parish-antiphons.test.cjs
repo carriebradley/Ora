@@ -80,3 +80,21 @@ test('cathedral closing row correction preserves the surrounding source and repe
   assert.equal(F.cathedralClosingRows(changed,page,true),changed);
  }
 });
+
+test('fingerprinted cathedral seasonal alternatives are separated without editing source words',()=>{
+ const rows=Array.from({length:44},(_,i)=>({page:11,text:'Fixture row '+(i+1)}));
+ for(const [row,text] of [[8,'Trisagion'],[27,'Baptismal Hymn'],[30,'All you who have been baptized. (3)'],[35,'Exaltation of the Cross'],[37,'To Your cross. (3)']])rows[row-1].text=text;
+ const before=JSON.stringify(rows),out=F.cathedralSeasonalRows(rows,11,true);
+ assert.notEqual(out,rows);
+ assert.equal(JSON.stringify(rows),before);
+ assert.deepEqual(out.map(r=>r.text),rows.map(r=>r.text));
+ assert.equal(out.filter(r=>r.alternative==='baptismal').length,8);
+ assert.equal(out.filter(r=>r.alternative==='cross').length,10);
+ assert.ok(out.slice(0,26).every(r=>!r.alternative));
+ assert.equal(F.cathedralSeasonalRows(rows,11),rows);
+ assert.equal(F.cathedralSeasonalRows(rows,12,true),rows);
+ const changed=rows.map((r,i)=>i===34?{...r,text:'Unrelated title'}:r);
+ assert.equal(F.cathedralSeasonalRows(changed,11,true),changed);
+ const shortened=rows.slice(0,-1);
+ assert.equal(F.cathedralSeasonalRows(shortened,11,true),shortened);
+});
