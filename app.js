@@ -182,7 +182,7 @@
     gospel: 'Mark 6:34-44', sourceNote: 'After Epiphany · Roman Lectionary 213.'
   };
   const AFTER_EPIPHANY_214 = {
-    first: '1 John 4:11-18', psalm: 'Psalm 72:1-2, 10, 12-13', acclamation: 'See 1 Timothy 3:16',
+    first: '1 John 4:11-18', psalm: 'Psalm 72:1-2, 10, 12-13', acclamation: '1 Timothy 3:16',
     gospel: 'Mark 6:45-52', sourceNote: 'After Epiphany · Roman Lectionary 214.'
   };
   const EPIPHANY_READINGS_2027 = {
@@ -421,7 +421,7 @@
         const passage = String(s.text || '');
         h += `<div class="step reading-group" style="margin-top:10px"><div class="reading-heading"><div class="reading-label">${esc(s.label)}</div>${s.cite ? `<div class="reading-reference">${esc(s.cite)}</div>` : ''}</div>${passage ? `<div class="tx">${esc(passage)}</div>` : ''}${simple ? '' : speakBtn(`${s.label}. ${s.cite}.${passage ? ' ' + passage.replace(/\bR\.\s*/g, '') : ''}`)}</div>`;
       }
-      if (referencesOnly) h += `<p class="muted">The full readings are available on the <a href="${source.url}" target="_blank" rel="noopener">${source.label}</a>.</p>`;
+      if (referencesOnly) h += `<p class="muted"><a href="${source.url}" target="_blank" rel="noopener">Read the full readings online</a></p>`;
       if (!simple) h += `<div class="row">${speakBtn(readingsSpeech(r))}</div>`;
       const gs = r.full.sections.find(s => /gospel/i.test(s.label) && s.cite); if (gs && !simple) h += fathersBlock(gs.cite);
     } else if (r && hasReadingCitations(r)) {
@@ -429,7 +429,7 @@
       if (r.sourceNote) h += `<p class="muted mass-citation-provenance" style="font-size:.8rem">${esc(r.sourceNote)}</p>`;
     } else h += '<p class="muted">Readings aren’t available offline or for this date yet — use the links below.</p>';
     if (!simple) h += `<div class="row"><a class="btn fill" target="_blank" rel="noopener" href="${source.url}">${source.label}</a>${!showAudio && !usesFixedEpiphany(iso) && (!ascensionMass(iso) || officialTrack(iso, recording)) ? `<a class="btn" target="_blank" rel="noopener" href="${usccbAudio(iso, recording?.audio_suffix)}">USCCB audio</a>` : ''}<a class="btn" target="_blank" rel="noopener" href="https://universalis.com/">Universalis</a></div>`;
-    if (r && r.full && !simple) h += `<p class="muted" style="font-size:.75rem">${esc(r.copyright || '')} Lectionary for Mass for Use in the Dioceses of the United States, second typical edition, © 2001, 1998, 1997, 1986, 1970 Confraternity of Christian Doctrine, Inc., Washington, DC. All rights reserved. Ora has not verified separate digital-application reproduction permission; see the official USCCB page for the approved readings.</p>`;
+    if (r && r.full && !simple) h += `<p class="muted" style="font-size:.75rem">${esc(r.copyright || '')} Lectionary for Mass for Use in the Dioceses of the United States, second typical edition, © 2001, 1998, 1997, 1986, 1970 Confraternity of Christian Doctrine, Inc., Washington, DC. All rights reserved. Ora has not verified separate digital-application reproduction permission. Follow the source link for the approved readings.</p>`;
     return h;
   }
   /* OCA lists the same Pascha-based Epistle/Gospel cycle by Orthodox date. For the movable season, map this day to the
