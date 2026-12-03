@@ -1,0 +1,108 @@
+name: Check the December Matins source order
+on:
+  push:
+    branches:
+      - 'ora-matins-order-source-20261203'
+permissions:
+  contents: write
+  checks: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Prepare text extraction
+        run: |
+          python3 -m pip install beautifulsoup4==4.13.4
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq poppler-utils
+          fi
+      - name: Read verified dated sections and publisher booklet pages
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import re
+          import subprocess
+          from concurrent.futures import ThreadPoolExecutor
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          from urllib.request import Request, urlopen
+          
+          from bs4 import BeautifulSoup
+          
+          DATED = 'https://liturgy.royaldoors.net/events/sunday-december-6-2026-twenty-eighth-sunday-after-pentecost-octoechos-tone-3-our-holy-father-nicholas-the-wonderworker-archbishop-of-myra-in-lycia/'
+          SUNDAY = 'https://stjosaphat.ab.ca/wp-content/uploads/2020/04/PDF-Sunday-Matins-Booklet-Ukr-Eng.pdf'
+          DAILY = 'https://stjosaphat.ab.ca/wp-content/uploads/2020/05/PDF-Daily-Matins-Ukr-Eng.pdf'
+          BLOCKS = ['h1','h2','h3','h4','h5','h6','p','li','blockquote']
+          
+          def download(url, limit, mime):
+              req = Request(url, headers={'Accept': mime, 'User-Agent': 'Ora source verification/1.0'})
+              with urlopen(req, timeout=25) as reply:
+                  assert urlsplit(reply.url).hostname == urlsplit(url).hostname, 'Unexpected source host'
+                  assert reply.headers.get_content_type() == mime, f'Unexpected {mime} response'
+                  raw = reply.read(limit+1)
+              assert 0 < len(raw) <= limit
+              return raw
+          
+          def date_text():
+              raw = download(DATED, 2_000_000, 'text/html')
+              soup = BeautifulSoup(raw, 'html.parser')
+              for tag in soup(['script','style','nav','footer','template']):
+                  tag.decompose()
+              assert any('December 6, 2026' in t.get_text() for t in soup('h1'))
+              rows = []
+              for el in soup.find_all(BLOCKS):
+                  if el.find(BLOCKS):
+                      continue
+                  for br in el('br'):
+                      br.replace_with('\n')
+                  rows.extend(s for line in el.get_text().splitlines() if (s := ' '.join(line.split())))
+              start = [i for i,s in enumerate(rows) if s.casefold() == 'great matins on sunday morning']
+              stop = [i for i,s in enumerate(rows) if s.casefold() == 'at divine liturgy on sunday morning']
+              assert len(start) == len(stop) == 1 and start[0] < stop[0]
+              matins = rows[start[0]+1:stop[0]]
+              for anchor in ['Praises','Great Doxology','Great Dismissal','Luke 24:36–53','Hymn of Light']:
+                  assert matins.count(anchor) == 1, f'{anchor}: boundary needs review'
+              print(f'December 6 source: {len(matins)} verified Matins rows')
+              return {'source': DATED, 'sha256': hashlib.sha256(raw).hexdigest(), 'rows': matins}
+          
+          def pdf_excerpt(name, url, first, last):
+              raw = download(url, 20_000_000, 'application/pdf')
+              assert raw.startswith(b'%PDF-')
+              path = Path('/tmp') / f'ora-matins-{name}.pdf'
+              path.write_bytes(raw)
+              result = subprocess.check_output(['pdftotext','-layout','-f',str(first),'-l',str(last),str(path),'-'],text=True)
+              pages = result.rstrip('\f').split('\f')
+              assert len(pages) == last-first+1, f'{name}: missing selected pages'
+              assert re.search('doxology', result, re.I), f'{name}: Doxology marker missing'
+              print(f'{name} booklet: pages {first}–{last} extracted')
+              return {'source': url, 'sha256': hashlib.sha256(raw).hexdigest(), 'pages': dict(zip(range(first,last+1),pages))}
+          
+          with ThreadPoolExecutor(max_workers=3) as pool:
+              tasks = {
+                 'dated':pool.submit(date_text),
+                 'sunday':pool.submit(pdf_excerpt,'sunday',SUNDAY,12,30),
+                 'daily':pool.submit(pdf_excerpt,'daily',DAILY,23,31),
+              }
+              result = {}
+              for name,future in tasks.items():
+                  try:
+                      result[name] = future.result()
+                  except Exception as exc:
+                      result[name] = {'error': f'{type(exc).__name__}: {exc}'}
+                      print(f'{name}: {type(exc).__name__}: {exc}')
+          Path('/tmp/ora-matins-order.json').write_text(json.dumps(result,ensure_ascii=False),encoding='utf8')
+          PY
+      - name: Return source identity and excerpt locator
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const bytes=require('fs').readFileSync('/tmp/ora-matins-order.json');
+            const entries=Object.entries(JSON.parse(bytes)).map(([name,x])=>[name,{sha256:x.sha256,rows:x.rows?.length,pages:Object.keys(x.pages||{}),error:x.error}]);
+            const {owner,repo}=context.repo;
+            const {data:blob}=await github.rest.git.createBlob({owner,repo,content:bytes.toString('base64'),encoding:'base64'});
+            await github.rest.checks.create({owner,repo,head_sha:context.sha,name:'Ora Matins order source excerpts',
+              status:'completed',conclusion:entries.every(([,x])=>!x.error)?'success':'neutral',
+              output:{title:'December 6 dated service and cathedral Matins booklets',summary:JSON.stringify({blob:blob.sha,entries})}});
