@@ -15,6 +15,49 @@ async function triggerRecordingRefresh(page, context, trigger) {
  }
 }
 
+async function checkTodayRollover(browser, base) {
+ const context = await browser.newContext({viewport:{width:320,height:844},timezoneId:'America/New_York',serviceWorkers:'block'});
+ try {
+  const page = await context.newPage();
+  await page.clock.install({time:new Date('2026-12-31T23:59:30-05:00')});
+  await context.route('**/*', route => route.request().url().startsWith(base) ? route.continue() : route.abort());
+  const date = page.locator('#dp');
+  const open = tab => page.locator(`#nav [data-tab="${tab}"]`).click();
+  await page.goto(`${base}index.html?tab=today&rite=roman`);
+  assert.equal(await date.inputValue(),'2026-12-31','Today starts on the local date');
+  await page.clock.fastForward(45_000);
+  assert.equal(await date.inputValue(),'2027-01-01','an open Today screen advances at local midnight');
+
+  await open('pray');
+  await page.clock.fastForward(24 * 60 * 60 * 1000);
+  assert.equal(await date.inputValue(),'2027-01-01','midnight leaves the current prayer on screen');
+  await open('calendar');
+  assert.equal(await date.inputValue(),'2027-01-02','the next tab uses the new day');
+
+  await page.getByRole('button',{name:'Previous month'}).click();
+  await page.locator('.cell[data-d="2026-12-15"]').click();
+  assert.equal(await date.inputValue(),'2026-12-15');
+  await open('today');
+  await page.clock.fastForward(24 * 60 * 60 * 1000);
+  assert.equal(await date.inputValue(),'2026-12-15','a selected date stays put across midnight and tab changes');
+
+  await open('calendar');
+  await page.locator('.calendar-overview').getByRole('button',{name:'Today',exact:true}).click();
+  assert.equal(await date.inputValue(),'2027-01-03','the Today button returns to the current date');
+  const today = page.locator('.cell[data-d="2027-01-03"]');
+  assert.equal(await today.getAttribute('aria-current'),'date');
+  assert.equal(await today.getAttribute('aria-pressed'),'true');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Calendar fits a narrow phone');
+
+  await page.goto(`${base}index.html?tab=today&date=2027-01-03&rite=roman`);
+  await page.clock.fastForward(24 * 60 * 60 * 1000);
+  await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+  assert.equal(await date.inputValue(),'2027-01-03','an explicit link stays on its date');
+ } finally {
+  await context.close();
+ }
+}
+
 async function checkLateOfficeRecording(browser, base, trigger) {
  const context = await browser.newContext({viewport: {width: 390, height: 844}, serviceWorkers: 'block'});
  try {
@@ -278,6 +321,7 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  await checkLateOfficeRecording(browser, base, 'foreground');
  await checkLateOfficeRecording(browser, base, 'timer');
  await checkLateOfficeRecording(browser, base, 'reconnect');
+ await checkTodayRollover(browser, base);
  const feastContext = await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
  try {
   const feastPage = await feastContext.newPage();
