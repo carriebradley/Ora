@@ -61,7 +61,12 @@ module.exports=async(page,base,artifacts)=>{
  assert.match(await card.locator('.byz-office-guide a').getAttribute('href'),/royaldoors\.net/);
  const titles=await card.locator('.step > .t').allTextContents();
  assert.deepEqual(titles.slice(titles.indexOf('Ode 8'),titles.indexOf('The Praises')+1),
-  ['Ode 8','Magnificat','Ode 9','Hymn of Light','The Praises']);
+  ['Ode 8','Magnificat','Ode 9','Holy is the Lord','Hymn of Light','The Praises']);
+ assert.deepEqual(titles.slice(-5),['Great Doxology','Trisagion Hymn','Closing troparion · Tone 2','Lord, have mercy · 40 times','Reader’s dismissal']);
+ assert.equal(await card.locator('.byz-matins-gap').count(),0);
+ const doxology=card.locator('.step').filter({has:page.getByText('Great Doxology',{exact:true})}).locator('.tx');
+ assert.equal(await doxology.isVisible(),true);
+ assert.match(await doxology.innerText(),/in Your light we see light/);
  const ode4=card.locator('.step').filter({has:page.getByText('Ode 4',{exact:true})}).locator('.tx');
  assert.equal(await ode4.isVisible(),true);
  assert.match(await ode4.innerText(),/conversed with death for the sake of/);
@@ -76,6 +81,8 @@ module.exports=async(page,base,artifacts)=>{
  await page.goto(`${base}index.html?tab=pray&rite=byz&date=2026-12-03&kind=morning`);
  assert.match(await card.innerText(),/Daily Matins · Reader’s selections/);
  assert.match(await card.innerText(),/Magnificat/);
+ assert.match(await card.innerText(),/Small Doxology/);
+ assert.match(await card.innerText(),/Appointed aposticha and troparia/);
  assert.doesNotMatch(await card.innerText(),/Luke 24:36–53|First appointed psalter reading|Resurrection Canon/);
  await page.goto(`${base}index.html?tab=pray&rite=byz&date=2026-12-07&kind=morning`);
  assert.doesNotMatch(await card.innerText(),/Great Matins|Matins Gospel · Luke/);

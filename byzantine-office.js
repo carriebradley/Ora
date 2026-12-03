@@ -1,5 +1,8 @@
 /* Daily office guidance. Facts and source links, not a translation of the Horologion. */
-(function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.ByzantineOffice=factory();})(typeof globalThis!=='undefined'?globalThis:this,function(){
+(function(root,factory){
+ if(typeof module==='object'&&module.exports)module.exports=factory(require('./edmonton-matins-texts.js'));
+ else root.ByzantineOffice=factory(root.EdmontonMatinsTexts);
+})(typeof globalThis!=='undefined'?globalThis:this,function(matinsTexts){
  const fixed={
   "doxology": "Glory to God in the highest, and on earth peace, goodwill towards men. We hymn thee, we bless thee, we worship thee, we glorify thee, we give thanks to thee for thy great glory, O Lord, King of heaven, God the Father almighty, O Lord, only-begotten Son, Jesu Christ, and O Holy Ghost. O Lord God, Lamb of God, Son of the Father, thou that takest away the sins of the world, have mercy upon us; thou that takest away the sins of the world, accept our prayer; thou that sittest on the right hand of the Father, have mercy upon us. For thou only art holy, thou only art Lord, O Jesu Christ, to the glory of God the Father. Amen.\n\nEvery evening will I bless thee, and praise thy name to ages, and to ages of ages.\nLord, thou hast been our refuge from generation to generation. I have said, O Lord, have mercy upon me, heal my soul, for I have sinned against thee. Lord, I flee unto thee, teach me to do thy will, for thou art my God. For in thee is the fountain of life, in thy light shall we see light. O continue forth thy loving-mercy to them that know thee.\n\nVouchsafe, O Lord, to keep us this evening without sin. Blessed art thou, O Lord, God of our fathers, and praised and glorified is thy name to ages. Amen.\nO Lord, let thy mercy lighten upon us, like as we do put our trust in thee. Blessed art thou, O Lord, O teach me thy statutes. Blessed art thou, O Master, make me to understand thy statutes. Blessed art thou, O Holy One, enlighten me with thy statutes.\nO Lord, thy mercy endureth for ever, despise not thou the works of thine own hands. To thee is due praise, to thee is due a hymn, to thee is due glory, Father, Son, and Holy Ghost, now and ever, and to ages of ages. Amen.",
   "creed": "I believe in one God, the Father almighty, Maker of heaven and earth, and of all things visible and invisible.\n\nAnd in one Lord Jesus Christ, the only-begotten Son of God, who was begotten of the Father before all ages, Light of Light, very God of very God, begotten, not made, consubstantial with the Father, by whom all things were made; Who for us men, and for our salvation, came down from the heavens, and was incarnate of the Holy Ghost and the Virgin Mary, and was made man; And was crucified also for us under Pontius Pilate, and suffered and was buried; And rose again the third day according to the Scriptures; And ascended into the heavens, and sitteth at the right hand of the Father; And shall come again with glory to judge both the quick and the dead, of whose kingdom there shall be no end. And in the Holy Ghost, the Lord, the Giver of life, who proceedeth from the Father, who with the Father and the Son is together worshipped and glorified, who spake by the Prophets. In one, holy, catholic, and apostolic Church. I acknowledge one Baptism for the remission of sins.\n\nI look for the Resurrection of the dead, And the life in the ages to come. Amen.",
@@ -222,7 +225,7 @@
   "He hath received Israel his child, being mindful of his mercy, As he spake to our fathers, to Abraham and his seed for ever."
  ];
  const prayer=(title,text,credit)=>({type:'prayer',title,text,credit});
- const canonPrayers=sections=>sections.map(([title,paragraphs,credit])=>prayer(title,paragraphs.join('\n\n'),credit));
+ const matinsPrayers=sections=>sections.map(([title,paragraphs,credit])=>prayer(title,paragraphs.join('\n\n'),credit));
  const psalms=(title,selection)=>({type:'byzpsalms',title,psalms:selection});
  const gap=(title,notice)=>({type:'matinsgap',title,notice});
  function edmontonMatins(kind,church,iso,texts){
@@ -247,30 +250,35 @@
     gap('Appointed canon','The canon for this date is unavailable.'),
     prayer('Magnificat',texts.magnificat,'Luke 1:46–55 · Douay–Rheims'),
     praises,
-    gap('Doxology and aposticha','These texts are still pending for this date.'),
+    prayer('Small Doxology',matinsTexts.weekdaySmallDoxology.join('\n\n'),'St. Josaphat Cathedral · Daily Matins'),
+    gap('Appointed aposticha and troparia','These texts are unavailable for this date.'),
     dismissal
    ]
   };
+  const [odeNine,hymnOfLight]=canonAfterMagnificat;
   return {
    title:'Great Matins',
    source:greatMatinsSource,sourceName:'Royal Doors · December 6 Great Matins',
    steps:[
     ...opening,
-    prayer('Resurrection troparion · Tone 3',[resurrection['3'].text,resurrection['3'].text].join('\n\n'),'G. V. Shann, 1891'),
-    gap('Other opening hymns','The remaining opening hymns are in the dated Royal Doors source.'),
+    ...matinsPrayers(matinsTexts.opening),
     psalms('First appointed psalter reading','9;10;11;12;13;14;15;16'),
-    gap('First sessional hymn','This hymn is in the dated Royal Doors source.'),
+    ...matinsPrayers(matinsTexts.firstSessional),
     psalms('Second appointed psalter reading','17;18;19;20;21;22;23'),
-    gap('Sessional and Gospel hymns','The pre-Gospel hymns are in the dated Royal Doors source.'),
+    ...matinsPrayers(matinsTexts.beforeGospel),
     prayer('Matins Gospel · Luke 24:36–53',resurrectionGospel.join('\n\n'),'Douay–Rheims · original Rheims New Testament (1582)'),
-    gap('Hymn of Resurrection','This section is still pending.'),
+    ...matinsPrayers(matinsTexts.resurrection),
     repentance,
-    ...canonPrayers(canonBeforeMagnificat),
+    ...matinsPrayers(matinsTexts.repentance),
+    ...matinsPrayers(canonBeforeMagnificat),
     prayer('Magnificat',magnificatStrophes.flatMap(strophe=>[strophe,fixed.moreHonourable]).join('\n\n'),
       'Luke 1:46–55 · original Rheims New Testament (1582) · refrain by G. V. Shann (1891)'),
-    ...canonPrayers(canonAfterMagnificat),
-    praises,
-    gap('Praises hymns and Great Doxology','These sections of Great Matins are still pending.'),
+    ...matinsPrayers([odeNine,...matinsTexts.holy,hymnOfLight]),
+    psalms('The Praises','148;149(1-8)'),
+    ...matinsPrayers(matinsTexts.praiseStichera),
+    ...matinsPrayers(matinsTexts.conclusion),
+    prayer('Lord, have mercy · 40 times',Array(4).fill(Array(10).fill('Lord, have mercy.').join(' ')).join('\n\n'),
+      'Reader’s service · St. Josaphat Cathedral'),
     dismissal
    ]
   };
