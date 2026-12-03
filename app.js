@@ -136,9 +136,42 @@
   /* Roman readings come from readings.json, built daily from the official USCCB RSS feed by tools/fetch_readings.py.
      Fallbacks: the public citations API, then plain links. */
   const READINGS_API = 'https://cpbjr.github.io/catholic-readings-api/readings';
-  const usccb = iso => `https://bible.usccb.org/bible/readings/${iso.slice(5, 7)}${iso.slice(8, 10)}${iso.slice(2, 4)}${christmasMass(iso) ? '-Day' : ''}.cfm`;
+  const usccb = iso => {
+    const date = iso.slice(5, 7) + iso.slice(8, 10) + iso.slice(2, 4);
+    const page = ascensionMass(iso)?.page || `${date}${christmasMass(iso) ? '-Day' : ''}.cfm`;
+    return `https://bible.usccb.org/bible/readings/${page}`;
+  };
   const MONTHS = ['january','february','march','april','may','june','july','august','september','october','november','december'];
   const christmasMass = iso => iso.slice(5) === '12-25';
+  // The USCCB publishes two different Masses on each of these dates.
+  const ASCENSION_2027 = {
+    first: 'Acts 1:1-11',
+    psalm: 'Psalm 47:2-3, 6-7, 8-9',
+    second: 'Ephesians 1:17-23 or Ephesians 4:1-13 or Ephesians 4:1-7, 11-13',
+    acclamation: 'Matthew 28:19a, 20b',
+    gospel: 'Mark 16:15-20',
+    sourceNote: 'Ascension of the Lord · U.S. Lectionary 58.',
+    solemnity: true
+  };
+  const ASCENSION_READINGS_2027 = {
+    '2027-05-06': {
+      thursday: {...ASCENSION_2027, page:'050627-Ascension'},
+      sunday: {
+        first:'Acts 18:1-8', psalm:'Psalm 98:1, 2-3ab, 3cd-4',
+        acclamation:'See John 14:18', gospel:'John 16:16-20',
+        sourceNote:'Thursday of the Sixth Week of Easter · U.S. Lectionary 294.', page:'050627-Thursday.cfm'
+      }
+    },
+    '2027-05-09': {
+      thursday: {
+        first:'Acts 1:15-17, 20a, 20c-26', psalm:'Psalm 103:1-2, 11-12, 19-20',
+        second:'1 John 4:11-16', acclamation:'Cf. John 14:18', gospel:'John 17:11b-19',
+        sourceNote:'Seventh Sunday of Easter · U.S. Lectionary 60.', page:'050927-Sunday.cfm'
+      },
+      sunday: {...ASCENSION_2027, page:'050927-Ascension.cfm'}
+    }
+  };
+  const ascensionMass = iso => ASCENSION_READINGS_2027[iso]?.[S.ascension === 'thursday' ? 'thursday' : 'sunday'];
   const usccbAudio = (iso, suffix) => {
     const [year, month, day] = iso.split('-');
     const variant = christmasMass(iso) ? 'day' : suffix;
@@ -147,16 +180,27 @@
   };
   const officialTrack = (iso, record) => {
     const track = String(record?.audio || '');
-    return /^\d+$/.test(track) && (!christmasMass(iso) || record.audio_suffix === 'day') ? track : '';
+    if (!/^\d+$/.test(track)) return '';
+    if (christmasMass(iso)) return record.audio_suffix === 'day' ? track : '';
+    const mass = ascensionMass(iso);
+    if (!mass) return track;
+    if (mass.solemnity) return record.audio_suffix === 'ascension' ? track : '';
+    return !record.audio_suffix && hasReadingSections(record, iso) ? track : '';
   };
   const readingRecording = reading => reading?.recording || reading?.full;
+  const normalizeMassCitation = cite => String(cite || '').toLowerCase().replace(/[–—]/g, '-').replace(/\s+/g, '').replace(/\.$/, '');
   function hasReadingSections(record, iso) {
     const sections = record?.sections;
     if (!Array.isArray(sections) || !sections.length) return false;
-    if (!christmasMass(iso)) return true;
+    const mass = ascensionMass(iso);
+    if (!mass && !christmasMass(iso)) return true;
+    const gospels = sections.filter(s => /^Gospel\s*$/i.test(s?.label || ''));
+    if (mass) {
+      const matches = (actual, expected) => normalizeMassCitation(actual) === normalizeMassCitation(expected);
+      return matches(sections[0]?.cite, mass.first) && gospels.length > 0 && gospels.every(s => matches(s.cite, mass.gospel));
+    }
     // Older archives can contain a generic December 25 entry. Verify the
     // daytime citations before pairing any archived text with its podcast.
-    const gospels = sections.filter(s => /^Gospel\s*$/i.test(s?.label || ''));
     return /^Isaiah 52:7\s*[-–—]\s*10\b/i.test(sections[0]?.cite || '') && gospels.length > 0 &&
       gospels.every(s => /^John 1:1\s*[-–—]\s*(?:18|5)\b/i.test(s.cite || ''));
   }
@@ -219,7 +263,7 @@
         st.readings[iso] = {full, copyright: f._copyright};
       } else {
         const recording = officialTrack(iso, full) ? full : null;
-        const saved = christmasMass(iso) ? CHRISTMAS_DAY_CITATIONS : VERIFIED_MASS_CITATIONS[iso] || store.get('ora.readings.' + iso, null);
+        const saved = christmasMass(iso) ? CHRISTMAS_DAY_CITATIONS : ascensionMass(iso) || VERIFIED_MASS_CITATIONS[iso] || store.get('ora.readings.' + iso, null);
         if (hasReadingCitations(saved)) {
           st.readings[iso] = recording ? {...saved, recording} : saved;
         } else {
@@ -282,6 +326,7 @@
   // has not supplied a SoundCloud track, or the third-party iframe is blocked.
   function romanReadingsAudioHTML(iso, recording) {
     const track = officialTrack(iso, recording);
+    if (ascensionMass(iso) && !track) return '';
     const label = christmasMass(iso) ? 'Christmas Mass during the Day recording' : track ? 'Open official recording' : '▶ Listen to daily Mass readings';
     const link = `<div class="row"><a class="btn" target="_blank" rel="noopener" href="${usccbAudio(iso, recording?.audio_suffix)}">${label}</a></div>`;
     const player = track ? `<iframe class="readings-audio-player" title="USCCB audio of the readings" width="100%" height="88" scrolling="no" frameborder="0" loading="lazy" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F${track}&visual=false&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_reposts=false"></iframe>` : '';
@@ -313,7 +358,7 @@
       for (const [k, n] of [['first', 'First Reading'], ['psalm', 'Psalm'], ['second', 'Second Reading'], ['acclamation', 'Gospel Acclamation'], ['gospel', 'Gospel']]) if (typeof r[k] === 'string' && r[k].trim()) h += `<div class="cite"><span>${n}</span><span>${esc(r[k])}</span></div>`;
       if (r.sourceNote) h += `<p class="muted mass-citation-provenance" style="font-size:.8rem">${esc(r.sourceNote)}</p>`;
     } else h += '<p class="muted">Readings aren’t available offline or for this date yet — use the links below.</p>';
-    if (!simple) h += `<div class="row"><a class="btn fill" target="_blank" rel="noopener" href="${usccb(iso)}">USCCB page</a>${showAudio ? '' : `<a class="btn" target="_blank" rel="noopener" href="${usccbAudio(iso, recording?.audio_suffix)}">USCCB audio</a>`}<a class="btn" target="_blank" rel="noopener" href="https://universalis.com/">Universalis</a></div>`;
+    if (!simple) h += `<div class="row"><a class="btn fill" target="_blank" rel="noopener" href="${usccb(iso)}">USCCB page</a>${!showAudio && (!ascensionMass(iso) || officialTrack(iso, recording)) ? `<a class="btn" target="_blank" rel="noopener" href="${usccbAudio(iso, recording?.audio_suffix)}">USCCB audio</a>` : ''}<a class="btn" target="_blank" rel="noopener" href="https://universalis.com/">Universalis</a></div>`;
     if (r && r.full && !simple) h += `<p class="muted" style="font-size:.75rem">${esc(r.copyright || '')} Lectionary for Mass for Use in the Dioceses of the United States, second typical edition, © 2001, 1998, 1997, 1986, 1970 Confraternity of Christian Doctrine, Inc., Washington, DC. All rights reserved. Ora has not verified separate digital-application reproduction permission; see the official USCCB page for the approved readings.</p>`;
     return h;
   }
@@ -2708,7 +2753,11 @@
   }
   function saveSettings() {
     const g = id => { const e = $('#' + id); return e ? e.value : null; };
+    const previousAscension = S.ascension;
     Object.assign(S, { rite: g('s_rite'), ascension: g('s_asc'), corpus: g('s_corp'), epiphany: g('s_epi'), byzChurch: g('s_byzchurch') || S.byzChurch, byzLiturgyChurch: g('s_byzchurch') || S.byzChurch, byzAnna: 'default', readingSize: g('s_reading'), byzPascha: 'gregorian', byzOldCal: false, ladyDayTransfer: $('#s_lady').checked });
+    if (S.ascension !== previousAscension) {
+      for (const date of Object.keys(ASCENSION_READINGS_2027)) delete st.readings[date];
+    }
     if ($('#s_voice')) { S.voice = g('s_voice'); S.rate = +g('s_rate'); }
     applyReadingSize(); save(); infoCache.clear(); $('#dlg').close(); render();
   }
@@ -2875,7 +2924,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v484';
+  const APP_BUILD = 'ora-v485';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

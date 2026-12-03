@@ -7,21 +7,21 @@ const source=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
 const start=source.indexOf('  const hasReadingCitations =');
 const end=source.indexOf('  const readingsSpeech =',start);
 const audioHelpers=source.slice(source.indexOf('  const MONTHS ='),source.indexOf('  let feed = null;'));
-const officialPage=new Function(audioHelpers+source.slice(source.indexOf('  const usccb ='),source.indexOf('  const MONTHS ='))+'\nreturn usccb;')();
+const officialPage=new Function('S',audioHelpers+source.slice(source.indexOf('  const usccb ='),source.indexOf('  const MONTHS ='))+'\nreturn usccb;');
 assert.ok(start>=0&&end>start,'Mass citation loader is present');
-const loader=new Function('feedP','fetch','store','st','updateRomanReadingsView','READINGS_API',
+const loader=new Function('feedP','fetch','store','st','updateRomanReadingsView','READINGS_API','S',
  audioHelpers+source.slice(start,end)+'\nreturn {loadReadings,hasReadingCitations};');
 const htmlStart=source.indexOf('  function romanReadingsAudioHTML(');
 const htmlEnd=source.indexOf('  /* OCA lists',htmlStart);
 assert.ok(htmlStart>=0&&htmlEnd>htmlStart,'Roman readings renderer is present');
 const citationValidator=new Function(source.slice(start,source.indexOf('  function loadReadings(',start))+
  '\nreturn hasReadingCitations;')();
-const htmlFactory=new Function('st','esc','displayTitle','usccb','speakBtn','fathersBlock','readingsSpeech','hasReadingCitations',
+const htmlFactory=new Function('st','esc','displayTitle','usccb','speakBtn','fathersBlock','readingsSpeech','hasReadingCitations','S',
  audioHelpers+source.slice(htmlStart,htmlEnd)+'\nreturn romanReadingsHTML;');
 const iso='2027-01-12';
 const verifiedIso='2027-01-11';
 
-async function exercise(payload,{cached=null,feed={},reject=false,date=iso}={}){
+async function exercise(payload,{cached=null,feed={},reject=false,date=iso,ascension='sunday'}={}){
  const st={date,readings:{}},writes=[];
  let requests=0;
  const fetch=async url=>{requests++;
@@ -32,16 +32,16 @@ async function exercise(payload,{cached=null,feed={},reject=false,date=iso}={}){
  const store={get:(key)=>key==='ora.readings.'+date?cached:null,
   set:(key,value)=>writes.push({key,value})};
  const {loadReadings}=loader(Promise.resolve(feed),fetch,store,st,()=>{},
-  'https://cpbjr.github.io/catholic-readings-api/readings');
+  'https://cpbjr.github.io/catholic-readings-api/readings',{ascension});
  const done=loadReadings(date);
  assert.equal(st.readings[date],'loading');
  await done;
  return {reading:st.readings[date],writes,requests};
 }
-const render=(reading,date=iso,showAudio=true,simple=false)=>{
+const render=(reading,date=iso,showAudio=true,simple=false,ascension='sunday')=>{
  const st={readings:{[date]:reading}};
- return htmlFactory(st,s=>String(s),s=>s,officialPage,
-  ()=>'',()=>'',()=>' ',citationValidator)(date,showAudio,simple);
+ return htmlFactory(st,s=>String(s),s=>s,officialPage({ascension}),
+  ()=>'',()=>'',()=>' ',citationValidator,{ascension})(date,showAudio,simple);
 };
 
 test('invalid or missing third-party Mass citations never produce an empty truthy reading',async()=>{
@@ -120,6 +120,24 @@ test('Christmas pairs the daytime recording and official page with daytime citat
   assert.match(html,/tracks%2F12345/);
   assert.ok(html.includes('/1225'+year.slice(2)+'-Day.cfm'));
   assert.doesNotMatch(html,/Night fixture|Luke 2:1-14/);
+ }
+});
+
+test('the 2027 Ascension setting selects the correct Mass on Thursday and Sunday',async()=>{
+ for(const [date,ascension,gospel,page] of [
+  ['2027-05-06','thursday','Mark 16:15-20','050627-Ascension'],
+  ['2027-05-06','sunday','John 16:16-20','050627-Thursday.cfm'],
+  ['2027-05-09','thursday','John 17:11b-19','050927-Sunday.cfm'],
+  ['2027-05-09','sunday','Mark 16:15-20','050927-Ascension.cfm']
+ ]){
+  const wrong={sections:[{label:'Reading I',cite:'Acts 2:1-4',text:'Unrelated Mass fixture'},
+   {label:'Gospel',cite:'John 20:19-23'}],audio:'321'};
+  const {reading,requests}=await exercise(null,{feed:{[date]:wrong},date,ascension});
+  assert.equal(requests,0);
+  assert.equal(reading.gospel,gospel);
+  const html=render(reading,date,true,false,ascension);
+  assert.ok(html.includes(`https://bible.usccb.org/bible/readings/${page}"`));
+  assert.doesNotMatch(html,/Unrelated Mass fixture|John 20:19-23|<iframe/);
  }
 });
 
