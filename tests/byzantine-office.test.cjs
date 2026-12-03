@@ -18,7 +18,7 @@ test('the Edmonton Matins readers preserve the dated psalter, Gospel and prayer 
  assert.equal(sunday.title,'Great Matins');
  assert.match(daily.source,/stjosaphat\.ab\.ca/);
  assert.match(sunday.source,/liturgy\.royaldoors\.net/);
- assert.deepEqual(daily.steps.filter(s=>s.type==='byzpsalms').map(s=>s.psalms),['3;37;62;87;102;142','50','148;149;150','91(2-3)']);
+ assert.deepEqual(daily.steps.filter(s=>s.type==='byzpsalms').map(s=>s.psalms),['3;37;62;87;102;142','50','148;149;150','89(14-16)','89(17)','91(2-3)']);
  assert.deepEqual(sunday.steps.filter(s=>s.type==='byzpsalms').map(s=>s.psalms),[
   '3;37;62;87;102;142','9;10;11;12;13;14;15;16','17;18;19;20;21;22;23','50','148;149(1-8)'
  ]);
@@ -83,7 +83,9 @@ test('December 6 interleaves the appointed Praises verses and preserves reader-s
  assert.equal(daily.find(s=>s.title==='Small Doxology').text.split('\n\n').length,12);
  assert.equal(daily.some(s=>s.title==='Great Doxology'),false);
  assert.deepEqual(daily.slice(daily.findIndex(s=>s.title==='Small Doxology')).map(s=>s.title),[
-  'Small Doxology','Vouchsafe, O Lord','Lord, have mercy · 12 times','Appointed aposticha','Psalm 91:2–3',
+  'Small Doxology','Vouchsafe, O Lord','Lord, have mercy · 12 times',
+  'Appointed aposticha · first hymn','Aposticha verses · Psalm 89:14–16','Appointed aposticha · second hymn',
+  'Aposticha verse · Psalm 89:17','Appointed aposticha · third hymn','Aposticha · Glory and now','Appointed aposticha · final hymn','Psalm 91:2–3',
   'Trisagion Prayers','Our Father','Appointed closing troparia','Lord, have mercy · 40 times','Reader’s dismissal'
  ]);
  assert.match(daily.find(s=>s.title==='Vouchsafe, O Lord').text,/this day without sin/);
@@ -93,7 +95,16 @@ test('December 6 interleaves the appointed Praises verses and preserves reader-s
   assert.equal((step.text.match(/Lord, have mercy\./g)||[]).length,n);
  }
  assert.equal(H.modernPsalm('91(2-3)')[0].rows.length,2);
- assert.ok(daily.filter(s=>s.title==='Appointed aposticha'||s.title==='Appointed closing troparia').every(s=>s.type==='matinsgap'));
+ const missingAposticha=daily.filter(s=>s.title.startsWith('Appointed aposticha'));
+ assert.equal(missingAposticha.length,4);
+ assert.ok(missingAposticha.every(s=>s.type==='matinsgap'));
+ for(const [ref,expected] of [['89(14-16)',[14,15,16]],['89(17)',[17]]]){
+  const rows=H.modernPsalm(ref)[0].rows;
+  assert.deepEqual([...new Set(rows.map(r=>Number(r[0])))],expected);
+  assert.ok(rows.every(r=>r[2].trim().length));
+ }
+ assert.equal(daily.find(s=>s.title==='Aposticha · Glory and now').text,B.fixed.glory);
+ assert.equal(daily.find(s=>s.title==='Appointed closing troparia').type,'matinsgap');
  assert.match(daily.find(s=>s.title==='Our Father').text,/Through the prayers of our holy fathers/);
 });
 test('weekday Matins shows the fixed reader opening and six Magnificat refrains without borrowing Sunday propers',()=>{

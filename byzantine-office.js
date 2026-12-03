@@ -276,7 +276,15 @@
       'G. V. Shann (1891) · historical English adapted for the morning'),
     prayer('Lord, have mercy · 12 times',Array(12).fill('Lord, have mercy.').join(' ')+'\n\n'+fixed.glory,
       'Reader’s service · St. Josaphat Cathedral'),
-    gap('Appointed aposticha','The appointed hymns are unavailable for this date.'),
+    // Edmonton Daily Matins, printed p. 53: four appointed stichera
+    // interleaved with Psalm 89:14–17 and the doxology.
+    gap('Appointed aposticha · first hymn','The appointed hymn is unavailable for this date.'),
+    psalms('Aposticha verses · Psalm 89:14–16','89(14-16)'),
+    gap('Appointed aposticha · second hymn','The appointed hymn is unavailable for this date.'),
+    psalms('Aposticha verse · Psalm 89:17','89(17)'),
+    gap('Appointed aposticha · third hymn','The appointed hymn is unavailable for this date.'),
+    prayer('Aposticha · Glory and now',fixed.glory,'Traditional English · cathedral order'),
+    gap('Appointed aposticha · final hymn','The appointed hymn is unavailable for this date.'),
     psalms('Psalm 91:2–3','91(2-3)'),
     prayer('Trisagion Prayers',texts.trisagion,'Ora · traditional English'),
     prayer('Our Father',texts.our.replace(/ Amen\.$/,'')+'\n\n'+texts.dismissal,'Ora · traditional English · reader’s conclusion'),
