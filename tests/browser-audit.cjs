@@ -328,7 +328,10 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
   const feastFeed = {
    '2026-11-25': {sections:[{label:'Gospel',cite:'Test 1:1'}]},
    '2026-11-26': {sections:[],audio:'123456789'},
-   '2026-12-25': {sections:[],audio:'987654321',audio_suffix:'day'}
+   '2026-12-25': {title:'Christmas Night fixture',sections:[
+    {label:'Reading I',cite:'Isaiah 9:1-6',text:'Night Mass fixture.'},
+    {label:'Gospel',cite:'Luke 2:1-14'}
+   ],audio:'987654321',audio_suffix:'day'}
   };
   await feastContext.route('**/*', route => {
    const url = route.request().url();
@@ -345,6 +348,17 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
   const dayPlayer = feastPage.locator('.readings-audio-player');
   await dayPlayer.waitFor({state:'attached'});
   assert.match(await dayPlayer.getAttribute('src'), /tracks%2F987654321/);
+  assert.equal(await feastPage.getByRole('link',{name:'USCCB page'}).getAttribute('href'),'https://bible.usccb.org/bible/readings/122526-Day.cfm');
+  assert.equal(await feastPage.getByText('Night Mass fixture.').count(),0);
+
+  await dayPlayer.evaluate(el=>{el.dataset.playbackCheck='daytime';});
+  feastFeed['2026-12-25'] = {title:'Christmas Day fixture',sections:[
+   {label:'Reading I',cite:'Isaiah 52:7-10',text:'Daytime Mass fixture.'},
+   {label:'Gospel',cite:'John 1:1-18'}
+  ]};
+  await feastPage.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+  await feastPage.getByText('Daytime Mass fixture.',{exact:true}).waitFor();
+  assert.equal(await dayPlayer.getAttribute('data-playback-check'),'daytime','arriving daytime readings keep the running podcast player');
  } finally {
   await feastContext.close();
  }
