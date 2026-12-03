@@ -11,13 +11,13 @@ jobs:
   inspect:
     runs-on: ubuntu-latest
     timeout-minutes: 8
-    env:
-      ORA_CATHEDRAL_PDF: ${{ runner.temp }}/ora-cathedral-verified.pdf
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Set runner-local source path
+        run: echo "ORA_CATHEDRAL_PDF=$RUNNER_TEMP/ora-cathedral-verified.pdf" >> "$GITHUB_ENV"
       - name: Obtain a single verified cathedral source
         run: node tools/cathedral-source.cjs
       - name: Install PDF.js geometry polyfills for Node
