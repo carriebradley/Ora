@@ -247,7 +247,9 @@
  const dailyMatinsDays={
   '2026-12-03':{saint:'Prophet Zephaniah',tone:2,weekday:'Thursday',troparion:"As we celebrate the memory of Your prophet, Zephaniah, O Lord, we beseech You through him: “Save our souls!”"},
   '2026-12-07':{saint:'St. Ambrose',tone:4,weekday:'Monday',troparion:"The truth of your deeds made you for your flock a rule of faith and an image of meekness, a teacher of continence. And so you gained the heights through humility, riches through poverty, father and bishop, Ambrose. Intercede with Christ, our God, for the salvation of our souls."},
-  '2026-12-08':{saint:'St. Patapius',tone:8,weekday:'Tuesday',troparion:"The divine image was faithfully preserved in you, O father, for taking up the Cross you followed Christ. By your deeds you have taught us to see beyond flesh, which passes, and care for the soul, a thing immortal. and so, O Venerable Patapius, your spirit rejoices with the angels."}
+  '2026-12-08':{saint:'St. Patapius',tone:8,weekday:'Tuesday',troparion:"The divine image was faithfully preserved in you, O father, for taking up the Cross you followed Christ. By your deeds you have taught us to see beyond flesh, which passes, and care for the soul, a thing immortal. and so, O Venerable Patapius, your spirit rejoices with the angels."},
+  '2026-12-11':{saint:'St. Daniel the Stylite',tone:1,weekday:'Friday',troparion:"You became a column of endurance and rivalled the forefathers, O holy one, becoming like Job in your sufferings and like Joseph in your trials, and like the bodiless angels though you lived in the flesh. O Daniel, our holy father, intercede with Christ our God that He may save our souls."},
+  '2026-12-16':{saint:'Prophet Haggai',tone:2,weekday:'Wednesday',troparion:"As we celebrate the memory of Your prophet, Haggai, O Lord, we beseech You through him: “Save our souls!”"}
  };
  const gap=(title,notice)=>({type:'matinsgap',title,notice});
  function edmontonMatins(kind,church,iso,texts){

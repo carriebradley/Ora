@@ -64,11 +64,13 @@ test('the Edmonton Matins readers preserve the dated psalter, Gospel and prayer 
  assert.equal(B.edmontonMatins('morning','ukrainian','2026-12-09',C.TEXTS),null);
  assert.equal(B.edmontonMatins('morning','ukrainian','2027-12-06',C.TEXTS),null);
 });
-test('December 7 and 8 use the cathedral weekday order and their own Edmonton troparia',()=>{
+test('Selected December weekdays use the cathedral order and their own Edmonton troparia',()=>{
  const archive=require('../ukrainian-propers.json').days;
  for(const [date,saint,tone,weekday,firstLine] of [
   ['2026-12-07','St. Ambrose',4,'Monday','Archangels and angels'],
-  ['2026-12-08','St. Patapius',8,'Tuesday','Glorious prophet and forerunner']
+  ['2026-12-08','St. Patapius',8,'Tuesday','Glorious prophet and forerunner'],
+  ['2026-12-11','St. Daniel the Stylite',1,'Friday','Rejoice, most holy Cross'],
+  ['2026-12-16','Prophet Haggai',2,'Wednesday','In faith we sing of the divine Cross']
  ]){
   const matins=B.edmontonMatins('morning','ukrainian',date,C.TEXTS);
   assert.equal(matins.title,'Daily Matins');
