@@ -73,8 +73,8 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
     pageOverflow:document.documentElement.scrollWidth>innerWidth
    };
   });
-  // Report a focused comparison separately from the already-established
-  // release assertions. Uncertain boundaries/roles remain review targets.
+  // The authenticated p. 27 comparison passed in #247. Require it in CI
+  // rather than silently skipping missing source evidence.
   const sourceReportPath='cathedral-pdfjs-audit.json';
   if(fs.existsSync(sourceReportPath)){
    const sourceReport=JSON.parse(fs.readFileSync(sourceReportPath,'utf8'));
@@ -105,6 +105,18 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
     report.communion={preparationHeading:actual.preparationHeading,preparationSemanticHeading:actual.preparationSemanticHeading,
      faithfulHeading:actual.faithfulHeading,faithfulSemanticHeading:actual.faithfulSemanticHeading,
      preparation:compare('preparation'),invitation:compare('invitation'),response:compare('response')};
+   }
+  }
+  if(process.env.ORA_CATHEDRAL_PDF||fs.existsSync(sourceReportPath)){
+   const c=report.communion;
+   assert.ok(c,'Missing authenticated Communion source comparison');
+   assert.ok(c.preparationHeading&&c.preparationSemanticHeading&&c.faithfulHeading&&c.faithfulSemanticHeading,'Communion headings must remain semantic and present');
+   for(const [name,role,letters] of [['preparation','all',589],['invitation','deacon',36],['response','all',62]]){
+    const part=c[name];
+    assert.equal(part.sourceRole,role,name+' source speaker');
+    assert.equal(part.sourceLetters,letters,name+' verified source length');
+    assert.equal(part.roleMatches,true,name+' displayed speaker');
+    assert.equal(part.lettersMatch,true,name+' source/display letter parity');
    }
   }
   assert.equal(report.choiceCount,9,'Three independent antiphon sets must yield nine choices');

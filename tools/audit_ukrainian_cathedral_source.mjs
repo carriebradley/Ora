@@ -137,6 +137,9 @@ async function inspect(){
    cyrillicRows:rows.filter(r=>/[\u0400-\u052f]/u.test(r.text)).length,
    markers:fixedPrayerMarkers(rows)});
  }
+ const communion=result.fixedPrayerPages.find(p=>p.pdfPage===27)?.communionDiagnostic;
+ if(!communion||communion.preparation.role!=='all'||communion.preparation.letters!==589||communion.invitation.role!=='deacon'||communion.invitation.letters!==36||communion.response.role!=='all'||communion.response.letters!==62)
+  result.warnings.push('Verified Communion source boundaries changed');
  if(result.fixedPrayerPages.length!==fixedPrayerPages.length)
   result.warnings.push('Missing fixed-prayer audit pages');
  if(result.fixedPrayerPages.some(p=>p.cyrillicRows))
