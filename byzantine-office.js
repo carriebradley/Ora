@@ -89,5 +89,79 @@
    sources:ukrainian?[['Edmonton daily services',/^2026-/.test(iso)?'https://eeparchy.com/calendar/'+iso:'https://eeparchy.com/calendar']]:[['Melkite liturgical resources','https://melkite.org/liturgical-resources'],['Melkite Horologion · book information','https://store.melkite.org/product/horologion/']],
    note:kind==='night'?'This outline is Small Compline. Great Compline has a different order, including the Prayer of Manasseh; consult the typikon in Lent and on festal eves.':'The appointed hymns, psalm divisions and festal or Lenten variations must come from the selected church’s service books and daily propers.'};
  }
- return {plan,fixed,fixedSource,resurrection,resurrectionFor,feastTroparia,troparionFor};
+ const dailyMatinsSource='https://stjosaphat.ab.ca/wp-content/uploads/2020/05/PDF-Daily-Matins-Ukr-Eng.pdf';
+ const greatMatinsSource='https://liturgy.royaldoors.net/events/sunday-december-6-2026-twenty-eighth-sunday-after-pentecost-octoechos-tone-3-our-holy-father-nicholas-the-wonderworker-archbishop-of-myra-in-lycia/';
+ // Luke 24:36–53, 1582 Rheims. Verse order checked against the CC0 transcription
+ // at github.com/janvier-s/original-douay-rheims/blob/main/bible/raw/luke.json.
+ const resurrectionGospel=[
+  "And whiles they speak these things, Jesus stood in the midst of them, and he saith to them: Peace be to you; it is I, fear not.",
+  "But they being troubled and frighted, imagined that they saw a Spirit.",
+  "And he said to them: Why are you troubled, and cogitations arise into your hearts?",
+  "See my hands, and feet, that it is I myself: handle, and see: for a Spirit hath not flesh and bones, as you see me to have.",
+  "And when he had said this, he shewed them his hands and feet.",
+  "But they yet not believing and marveling for joy, he said: Have you here any thing to be eaten?",
+  "But they offered him a piece of fish broiled, and a honey comb.",
+  "And when he had eaten before them, taking the remains he gave to them.",
+  "And he said to them: These are the words which I spake to you, when I was yet with you, that all things must needs be fulfilled, which are written in the law of Moyses, and the Prophets, and the Psalms, of me.",
+  "Then he opened their understanding, that they might understand the Scriptures.",
+  "And he said to them: That so it is written, and so it behoved Christ to suffer, and to rise again from the dead the third day:",
+  "and penance to be preached in his name and remission of sins unto all nations, beginning from Jerusalem.",
+  "And you are witnesses of these things.",
+  "And I send the promise of my Father upon you: but you, tarry in the city, till you be endued with power from high.",
+  "And he brought them forth abroad into Bethania: and lifting up his hands he blessed them.",
+  "And it came to pass whiles he blessed them, he departed from them, and was carried into Heaven.",
+  "And they adoring went back into Jerusalem with great joy:",
+  "and they were always in the temple praising and blessing God. Amen."
+ ];
+ const prayer=(title,text,credit)=>({type:'prayer',title,text,credit});
+ const psalms=(title,selection)=>({type:'byzpsalms',title,psalms:selection});
+ const gap=(title,notice)=>({type:'matinsgap',title,notice});
+ function edmontonMatins(kind,church,iso,texts){
+  if(kind!=='morning'||church!=='ukrainian'||!['2026-12-03','2026-12-06'].includes(iso))return null;
+  const opening=[
+   prayer('Sign of the Cross',texts.cross),
+   prayer('Reader’s opening',texts.dismissal),
+   prayer('Glory to God',Array(3).fill('Glory to God in the highest, and on earth peace, good will towards men.').join('\n')),
+   prayer('Opening verses',Array(2).fill('O Lord, thou wilt open my lips, and my mouth shall declare thy praise.').join('\n')),
+   psalms('The Six Psalms','3;37;62;87;102;142')
+  ];
+  const repentance=psalms('Psalm of repentance','50');
+  const praises=psalms('The Praises','148;149;150');
+  const dismissal=prayer('Reader’s dismissal',texts.dismissal);
+  if(iso==='2026-12-03')return {
+   title:'Daily Matins',
+   source:dailyMatinsSource,sourceName:'St. Josaphat Cathedral · Daily Matins',
+   steps:[
+    ...opening,
+    gap('Appointed psalter and hymns','The appointed psalter selections and hymns are unavailable for this date.'),
+    repentance,
+    gap('Appointed canon','The canon for this date is unavailable.'),
+    prayer('Magnificat',texts.magnificat,'Luke 1:46–55 · Douay–Rheims'),
+    praises,
+    gap('Doxology and aposticha','These texts are still pending for this date.'),
+    dismissal
+   ]
+  };
+  return {
+   title:'Great Matins',
+   source:greatMatinsSource,sourceName:'Royal Doors · December 6 Great Matins',
+   steps:[
+    ...opening,
+    prayer('Resurrection troparion · Tone 3',[resurrection['3'].text,resurrection['3'].text].join('\n\n'),'G. V. Shann, 1891'),
+    gap('Other opening hymns','The remaining opening hymns are in the dated Royal Doors source.'),
+    psalms('First appointed psalter reading','9;10;11;12;13;14;15;16'),
+    gap('First sessional hymn','This hymn is in the dated Royal Doors source.'),
+    psalms('Second appointed psalter reading','17;18;19;20;21;22;23'),
+    gap('Sessional and Gospel hymns','The pre-Gospel hymns are in the dated Royal Doors source.'),
+    prayer('Matins Gospel · Luke 24:36–53',resurrectionGospel.join('\n\n'),'Douay–Rheims · original Rheims New Testament (1582)'),
+    gap('Hymn of Resurrection','This section is still pending.'),
+    repentance,
+    gap('Canon and Hymn of Light','The Tone 3 canon and Hymn of Light are in the dated Royal Doors source.'),
+    praises,
+    gap('Praises hymns and Great Doxology','These sections of Great Matins are still pending.'),
+    dismissal
+   ]
+  };
+ }
+ return {plan,fixed,fixedSource,resurrection,resurrectionFor,feastTroparia,troparionFor,edmontonMatins};
 });
