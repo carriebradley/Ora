@@ -47,7 +47,7 @@
 
   // Preserve the Ukrainian/Melkite choice and move Ukrainian sources to Edmonton.
   if (!S.edmonton2026) { S.edmonton2026 = true; save(); }
-  const st = { tab: 'today', date: todayISO(), month: null, sel: null, layers: { roman: true, byz: true, sarum: true }, readRite: S.rite || 'roman',
+  const st = { tab: 'today', date: todayISO(), followToday: true, month: null, sel: null, layers: { roman: true, byz: true, sarum: true }, readRite: S.rite || 'roman',
     prayView: 'office', liturgyView: 'byz', kind: new Date().getHours() < 14 ? 'morning' : 'evening', artShift: 0, quoteShift: 0, popeShift: 0, shour: (h => h < 4 ? 'C' : h < 6 ? 'M' : h < 9 ? 'L' : h < 16 ? 'LH' : h < 20 ? 'V' : 'C')(new Date().getHours()), invitatoryDate: null, active: -1, readings: {}, art: {} };
 
   {
@@ -60,7 +60,10 @@
     if (['mass', 'byz'].includes(remembered.liturgyView)) st.liturgyView = remembered.liturgyView;
     const q = new URLSearchParams(location.search), date = q.get('date');
     if (['today', 'pray', 'readings', 'liturgy', 'justice', 'calendar', 'more'].includes(q.get('tab'))) st.tab = q.get('tab');
-    if (/^\d{4}-\d\d-\d\d$/.test(date || '') && +date.slice(0, 4) >= 1000 && L.iso(P(date)) === date) st.date = date;
+    if (/^\d{4}-\d\d-\d\d$/.test(date || '') && +date.slice(0, 4) >= 1000 && L.iso(P(date)) === date) {
+      st.date = date;
+      st.followToday = false;
+    }
     if (['morning', 'readings', 'evening', 'night'].includes(q.get('kind'))) st.kind = q.get('kind');
     if (Object.hasOwn(RITES, q.get('rite'))) S.rite = q.get('rite');
     if (Object.hasOwn(RITES, q.get('rite'))) st.readRite = S.rite;
@@ -2207,7 +2210,7 @@
     if (!st.month) { const d = P(st.date); st.month = { y: d.getUTCFullYear(), m: d.getUTCMonth() }; }
     const { y, m } = st.month, first = L.D(y, m + 1, 1), start = L.add(first, -first.getUTCDay()), today = todayISO();
     let h = `<section class="card calendar-overview"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><button class="ib" data-act="mprev" aria-label="Previous month">‹</button><h2 style="flex:1;text-align:center;margin:0">${L.MN[m]} ${y}</h2><button class="ib" data-act="mnext" aria-label="Next month">›</button></div>
-      <div class="legend">${['roman', 'byz', 'sarum'].map(k => `<button data-act="layer" data-v="${k}" class="${st.layers[k] ? 'on' : ''}">${k === 'roman' ? 'Roman' : k === 'byz' ? 'Byzantine' : 'Traditional'}</button>`).join('')}</div><div class="grid">`;
+      <div class="legend">${['roman', 'byz', 'sarum'].map(k => `<button data-act="layer" data-v="${k}" class="${st.layers[k] ? 'on' : ''}">${k === 'roman' ? 'Roman' : k === 'byz' ? 'Byzantine' : 'Traditional'}</button>`).join('')}<button type="button" class="calendar-jump-today" data-act="today">Today</button></div><div class="grid">`;
     for (const d of L.DN) h += `<div class="dow">${d.slice(0, 3)}</div>`;
     for (let i = 0; i < 42; i++) {
       const d = L.add(start, i), iso = L.iso(d), v = dayInfo(iso), out = d.getUTCMonth() !== m;
@@ -2703,7 +2706,19 @@
   }
 
   /* ---------- events ---------- */
+  function selectDate(iso) {
+    st.date = iso;
+    st.followToday = iso === todayISO();
+  }
+  function syncCurrentDate() {
+    const today = todayISO();
+    if (!st.followToday || st.date === today) return false;
+    st.date = today;
+    st.month = null;
+    return true;
+  }
   function openTab(tab, fromSwipe = false) {
+    syncCurrentDate();
     st.tab = tab; render(); window.scrollTo(0, 0);
     if (fromSwipe) $('#app').focus({preventScroll:true});
   }
@@ -2776,9 +2791,9 @@
     const b = e.target.closest('[data-act]'); if (!b) return;
     const a = b.dataset.act, v = b.dataset.v;
     switch (a) {
-      case 'prev': st.date = addISO(st.date, -1); st.month = null; break;
-      case 'next': st.date = addISO(st.date, 1); st.month = null; break;
-      case 'today': st.date = todayISO(); st.month = null; break;
+      case 'prev': selectDate(addISO(st.date, -1)); st.month = null; break;
+      case 'next': selectDate(addISO(st.date, 1)); st.month = null; break;
+      case 'today': selectDate(todayISO()); st.month = null; break;
       case 'datepick': { const dp = $('#dp'); if (dp.showPicker) dp.showPicker(); else dp.click(); return; }
       case 'byzchoice': if (!['ukrainian','melkite'].includes(v)) return; S.byzChurch = v; S.byzLiturgyChurch = v; save(); infoCache.clear(); break;
       case 'rr': st.readRite = v; break;
@@ -2807,7 +2822,7 @@
       case 'mprev': st.month.m--; if (st.month.m < 0) { st.month.m = 11; st.month.y--; } break;
       case 'mnext': st.month.m++; if (st.month.m > 11) { st.month.m = 0; st.month.y++; } break;
       case 'layer': st.layers[v] = !st.layers[v]; break;
-      case 'pick': st.date = b.dataset.d; break;
+      case 'pick': selectDate(b.dataset.d); break;
       case 'theme': if(['light','dark','system'].includes(v)){S.theme=v;save();applyTheme();} break;
       case 'settings': openSettings(); return;
       case 'savesettings': saveSettings(); return;
@@ -2821,16 +2836,27 @@
     render();
   });
   document.addEventListener('keydown', e => { const el = e.target.closest('.glance .gl[role="button"]'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); el.click(); } });
-  document.addEventListener('change', e => { if (e.target.id === 'dp' && e.target.value) { st.date = e.target.value; st.month = null; render(); } });
+  document.addEventListener('change', e => { if (e.target.id === 'dp' && e.target.value) { selectDate(e.target.value); st.month = null; render(); } });
   if (hasTTS) speechSynthesis.onvoiceschanged = () => { };
 
-  /* If Ora was left open on today's date, move it to the new day when it is reopened after midnight. */
-  let shownToday = todayISO();
+  // Refresh Today at local midnight. Other open tabs can finish what they
+  // are showing until the next navigation or return to the app.
+  let dateRolloverTimer;
+  function scheduleDateRollover() {
+    clearTimeout(dateRolloverTimer);
+    const now = new Date();
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    dateRolloverTimer = setTimeout(() => {
+      if (document.visibilityState === 'visible' && st.tab === 'today' && syncCurrentDate()) render();
+      scheduleDateRollover();
+    }, midnight - now);
+  }
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
-    const t = todayISO();
-    if (t !== shownToday) { if (st.date === shownToday) { st.date = t; st.month = null; render(); } shownToday = t; }
+    if (syncCurrentDate()) render();
+    scheduleDateRollover();
   });
+  scheduleDateRollover();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshReadingsFeed(); });
   setInterval(refreshReadingsFeed, 5 * 60 * 1000);
   document.addEventListener('visibilitychange', retryMissingDoAudio);
@@ -2841,7 +2867,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v482';
+  const APP_BUILD = 'ora-v483';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
