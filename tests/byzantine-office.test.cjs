@@ -86,7 +86,8 @@ test('December 6 interleaves the appointed Praises verses and preserves reader-s
   'Small Doxology','Vouchsafe, O Lord','Lord, have mercy · 12 times',
   'Appointed aposticha · first hymn','Aposticha verses · Psalm 89:14–16','Appointed aposticha · second hymn',
   'Aposticha verse · Psalm 89:17','Appointed aposticha · third hymn','Aposticha · Glory and now','Appointed aposticha · final hymn','Psalm 91:2–3',
-  'Trisagion Prayers','Our Father','Appointed closing troparia','Lord, have mercy · 40 times','Reader’s dismissal'
+  'Trisagion Prayers','Our Father','Appointed closing troparia','Lord, have mercy · 40 times',
+  'More honourable than the Cherubim','Glory and now · final prayers','Reader’s dismissal'
  ]);
  assert.match(daily.find(s=>s.title==='Vouchsafe, O Lord').text,/this day without sin/);
  assert.doesNotMatch(daily.find(s=>s.title==='Vouchsafe, O Lord').text,/this evening/);
@@ -105,7 +106,14 @@ test('December 6 interleaves the appointed Praises verses and preserves reader-s
  }
  assert.equal(daily.find(s=>s.title==='Aposticha · Glory and now').text,B.fixed.glory);
  assert.equal(daily.find(s=>s.title==='Appointed closing troparia').type,'matinsgap');
- assert.match(daily.find(s=>s.title==='Our Father').text,/Through the prayers of our holy fathers/);
+ const finalFormula=C.TEXTS.dismissal.replace('have mercy on us and save us.','have mercy on us.');
+ assert.equal(daily.find(s=>s.title==='Reader’s opening').text,finalFormula);
+ assert.ok(daily.find(s=>s.title==='Our Father').text.endsWith(finalFormula));
+ assert.equal(daily.at(-3).text,B.fixed.moreHonourable);
+ assert.equal(daily.at(-2).text,B.fixed.glory+'\n\n'+Array(3).fill('Lord, have mercy.').join(' '));
+ assert.equal(daily.at(-1).text,finalFormula);
+ assert.doesNotMatch(daily.at(-1).text,/and save us/);
+ assert.equal(steps.at(-1).text,C.TEXTS.dismissal);
 });
 test('weekday Matins shows the fixed reader opening and six Magnificat refrains without borrowing Sunday propers',()=>{
  const {steps}=B.edmontonMatins('morning','ukrainian','2026-12-03',C.TEXTS);

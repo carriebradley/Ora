@@ -98,7 +98,8 @@ module.exports=async(page,base,artifacts)=>{
   'Small Doxology','Vouchsafe, O Lord','Lord, have mercy · 12 times',
   'Appointed aposticha · first hymn','Aposticha verses · Psalm 89:14–16','Appointed aposticha · second hymn',
   'Aposticha verse · Psalm 89:17','Appointed aposticha · third hymn','Aposticha · Glory and now','Appointed aposticha · final hymn','Psalm 91:2–3',
-  'Trisagion Prayers','Our Father','Appointed closing troparia','Lord, have mercy · 40 times','Reader’s dismissal'
+  'Trisagion Prayers','Our Father','Appointed closing troparia','Lord, have mercy · 40 times',
+  'More honourable than the Cherubim','Glory and now · final prayers','Reader’s dismissal'
  ]);
  assert.match(await card.innerText(),/this day without sin/);
  for(const title of ['Aposticha verses · Psalm 89:14–16','Aposticha verse · Psalm 89:17']){
@@ -109,6 +110,12 @@ module.exports=async(page,base,artifacts)=>{
  }
  assert.equal(weekdayTitles.filter(t=>t.startsWith('Appointed aposticha')).length,4);
  assert.match(await card.innerText(),/Appointed closing troparia/);
+ const weekdayDismissal=card.locator('.step').filter({has:page.getByText('Reader’s dismissal',{exact:true})}).locator('.tx');
+ assert.equal(await weekdayDismissal.isVisible(),true);
+ assert.match(await weekdayDismissal.innerText(),/have mercy on us\. Amen\./);
+ assert.doesNotMatch(await weekdayDismissal.innerText(),/and save us/);
+ const finalResponses=card.locator('.step').filter({has:page.getByText('Glory and now · final prayers',{exact:true})}).locator('.tx');
+ assert.equal(((await finalResponses.innerText()).match(/Lord, have mercy\./g)||[]).length,3);
  assert.doesNotMatch(await card.innerText(),/Luke 24:36–53|First appointed psalter reading|Resurrection Canon/);
  await page.goto(`${base}index.html?tab=pray&rite=byz&date=2026-12-07&kind=morning`);
  assert.doesNotMatch(await card.innerText(),/Great Matins|Matins Gospel · Luke/);

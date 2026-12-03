@@ -230,9 +230,12 @@
  const gap=(title,notice)=>({type:'matinsgap',title,notice});
  function edmontonMatins(kind,church,iso,texts){
   if(kind!=='morning'||church!=='ukrainian'||!['2026-12-03','2026-12-06'].includes(iso))return null;
+  // The Daily Matins booklet uses the shorter reader formula, without
+  // the added "and save us" of Ora's general prayer companion.
+  const weekdayReaderFormula=texts.dismissal.replace('have mercy on us and save us.','have mercy on us.');
   const opening=[
    prayer('Sign of the Cross',texts.cross),
-   prayer('Reader’s opening',texts.dismissal),
+   prayer('Reader’s opening',iso==='2026-12-03'?weekdayReaderFormula:texts.dismissal),
    prayer('Glory to God',Array(3).fill('Glory to God in the highest, and on earth peace, good will towards men.').join('\n')),
    prayer('Opening verses',Array(2).fill('O Lord, thou wilt open my lips, and my mouth shall declare thy praise.').join('\n')),
    psalms('The Six Psalms','3;37;62;87;102;142')
@@ -287,11 +290,15 @@
     gap('Appointed aposticha · final hymn','The appointed hymn is unavailable for this date.'),
     psalms('Psalm 91:2–3','91(2-3)'),
     prayer('Trisagion Prayers',texts.trisagion,'Ora · traditional English'),
-    prayer('Our Father',texts.our.replace(/ Amen\.$/,'')+'\n\n'+texts.dismissal,'Ora · traditional English · reader’s conclusion'),
+    prayer('Our Father',texts.our.replace(/ Amen\.$/,'')+'\n\n'+weekdayReaderFormula,'Ora · traditional English · cathedral reader’s conclusion'),
     gap('Appointed closing troparia','The appointed troparia are unavailable for this date.'),
     prayer('Lord, have mercy · 40 times',Array(4).fill(Array(10).fill('Lord, have mercy.').join(' ')).join('\n\n'),
       'Reader’s service · St. Josaphat Cathedral'),
-    dismissal
+    // Daily Matins pp. 57–59: retain the people's concluding prayers;
+    // omit priest/deacon blessings and use the reader's short formula.
+    prayer('More honourable than the Cherubim',fixed.moreHonourable,'G. V. Shann (1891) · cathedral dismissal order'),
+    prayer('Glory and now · final prayers',fixed.glory+'\n\n'+Array(3).fill('Lord, have mercy.').join(' '),'Reader’s service · cathedral dismissal order'),
+    prayer('Reader’s dismissal',weekdayReaderFormula,'Ora · traditional English · cathedral reader’s conclusion')
    ]
   };
   const [odeNine,hymnOfLight]=canonAfterMagnificat;
