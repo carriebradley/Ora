@@ -82,7 +82,21 @@ module.exports=async(page,base,artifacts)=>{
  assert.match(await card.innerText(),/Daily Matins · Reader’s selections/);
  assert.match(await card.innerText(),/Magnificat/);
  assert.match(await card.innerText(),/Small Doxology/);
- assert.match(await card.innerText(),/Appointed aposticha and troparia/);
+ const weekdayTitles=await card.locator('.step > .t').allTextContents();
+ assert.deepEqual(weekdayTitles.slice(weekdayTitles.indexOf('The Six Psalms')+1,weekdayTitles.indexOf('Psalm of repentance')),[
+  'Conclusion of the Six Psalms','Great Litany · reader’s responses','God the Lord','Appointed opening troparia',
+  'First psalter reading and sessional hymn','Second psalter reading and sessional hymn'
+ ]);
+ const weekdayMagnificat=card.locator('.step').filter({has:page.getByText('Magnificat',{exact:true})}).locator('.tx');
+ assert.equal(await weekdayMagnificat.isVisible(),true);
+ assert.equal(((await weekdayMagnificat.innerText()).match(/The more honourable than the Cherubim/g)||[]).length,6);
+ assert.deepEqual(weekdayTitles.slice(weekdayTitles.indexOf('Small Doxology')),[
+  'Small Doxology','Vouchsafe, O Lord','Lord, have mercy · 12 times','Appointed aposticha','Psalm 91:2–3',
+  'Trisagion Prayers','Our Father','Appointed closing troparia','Lord, have mercy · 40 times','Reader’s dismissal'
+ ]);
+ assert.match(await card.innerText(),/this day without sin/);
+ assert.match(await card.innerText(),/Appointed aposticha/);
+ assert.match(await card.innerText(),/Appointed closing troparia/);
  assert.doesNotMatch(await card.innerText(),/Luke 24:36–53|First appointed psalter reading|Resurrection Canon/);
  await page.goto(`${base}index.html?tab=pray&rite=byz&date=2026-12-07&kind=morning`);
  assert.doesNotMatch(await card.innerText(),/Great Matins|Matins Gospel · Luke/);

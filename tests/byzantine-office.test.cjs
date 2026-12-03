@@ -18,7 +18,7 @@ test('the Edmonton Matins readers preserve the dated psalter, Gospel and prayer 
  assert.equal(sunday.title,'Great Matins');
  assert.match(daily.source,/stjosaphat\.ab\.ca/);
  assert.match(sunday.source,/liturgy\.royaldoors\.net/);
- assert.deepEqual(daily.steps.filter(s=>s.type==='byzpsalms').map(s=>s.psalms),['3;37;62;87;102;142','50','148;149;150']);
+ assert.deepEqual(daily.steps.filter(s=>s.type==='byzpsalms').map(s=>s.psalms),['3;37;62;87;102;142','50','148;149;150','91(2-3)']);
  assert.deepEqual(sunday.steps.filter(s=>s.type==='byzpsalms').map(s=>s.psalms),[
   '3;37;62;87;102;142','9;10;11;12;13;14;15;16','17;18;19;20;21;22;23','50','148;149(1-8)'
  ]);
@@ -82,7 +82,39 @@ test('December 6 interleaves the appointed Praises verses and preserves reader-s
  const daily=B.edmontonMatins('morning','ukrainian','2026-12-03',C.TEXTS).steps;
  assert.equal(daily.find(s=>s.title==='Small Doxology').text.split('\n\n').length,12);
  assert.equal(daily.some(s=>s.title==='Great Doxology'),false);
- assert.ok(daily.some(s=>s.title==='Appointed aposticha and troparia'&&s.type==='matinsgap'));
+ assert.deepEqual(daily.slice(daily.findIndex(s=>s.title==='Small Doxology')).map(s=>s.title),[
+  'Small Doxology','Vouchsafe, O Lord','Lord, have mercy · 12 times','Appointed aposticha','Psalm 91:2–3',
+  'Trisagion Prayers','Our Father','Appointed closing troparia','Lord, have mercy · 40 times','Reader’s dismissal'
+ ]);
+ assert.match(daily.find(s=>s.title==='Vouchsafe, O Lord').text,/this day without sin/);
+ assert.doesNotMatch(daily.find(s=>s.title==='Vouchsafe, O Lord').text,/this evening/);
+ for(const n of [12,40]){
+  const step=daily.find(s=>s.title===`Lord, have mercy · ${n} times`);
+  assert.equal((step.text.match(/Lord, have mercy\./g)||[]).length,n);
+ }
+ assert.equal(H.modernPsalm('91(2-3)')[0].rows.length,2);
+ assert.ok(daily.filter(s=>s.title==='Appointed aposticha'||s.title==='Appointed closing troparia').every(s=>s.type==='matinsgap'));
+ assert.match(daily.find(s=>s.title==='Our Father').text,/Through the prayers of our holy fathers/);
+});
+test('weekday Matins shows the fixed reader opening and six Magnificat refrains without borrowing Sunday propers',()=>{
+ const {steps}=B.edmontonMatins('morning','ukrainian','2026-12-03',C.TEXTS);
+ const order=steps.map(s=>s.title);
+ assert.deepEqual(order.slice(order.indexOf('The Six Psalms')+1,order.indexOf('Psalm of repentance')),[
+  'Conclusion of the Six Psalms','Great Litany · reader’s responses','God the Lord','Appointed opening troparia',
+  'First psalter reading and sessional hymn','Second psalter reading and sessional hymn'
+ ]);
+ const find=title=>steps.find(s=>s.title===title);
+ assert.equal((find('Great Litany · reader’s responses').text.match(/Lord, have mercy\./g)||[]).length,12);
+ assert.equal((find('Conclusion of the Six Psalms').text.match(/Alleluia, alleluia, alleluia/g)||[]).length,3);
+ const refrain=find('God the Lord').text.split('\n\n');
+ assert.equal(refrain.length,9);
+ assert.deepEqual(refrain.filter((_,i)=>i%2===0),Array(5).fill(refrain[0]));
+ const mag=find('Magnificat').text.split('\n\n');
+ assert.equal(mag.length,12);
+ assert.deepEqual(mag.filter((_,i)=>i%2===1),Array(6).fill(B.fixed.moreHonourable));
+ assert.equal(find('Ode 9 and appointed hymns').type,'matinsgap');
+ assert.equal(order.includes('Resurrection troparion · Tone 3'),false);
+ assert.equal(order.includes('Troparion of St. Nicholas · Tone 4'),false);
 });
 test('Paschal opening and Heavenly King follow the Pascha to Pentecost boundaries',()=>{
  const p=day=>B.plan('morning','melkite',day,'2026-04-05');
