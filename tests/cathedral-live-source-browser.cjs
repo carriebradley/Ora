@@ -107,6 +107,47 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
      preparation:compare('preparation'),invitation:compare('invitation'),response:compare('response')};
    }
   }
+  // Diagnostic only until each candidate boundary is independently reviewed.
+  // Compare ordered lines after the heading, never search the entire service
+  // for a repeated mercy response. Only normalized lengths/digests leave
+  // the browser; the prayer bodies do not enter the audit report.
+  if(fs.existsSync(sourceReportPath)){
+   const sourceReport=JSON.parse(fs.readFileSync(sourceReportPath,'utf8'));
+   const groups=[{name:'thanksgiving',page:28,heading:'thanksgivinglitany',count:6},{name:'ambo',page:29,heading:'amboprayer',count:5}];
+   const actual=await page.evaluate(groups=>{
+    const nodes=[...document.querySelector('.reader-inline-text').children];
+    const compact=s=>String(s).replace(/[^a-z]/gi,'').toLowerCase();
+    const plain=el=>el?.querySelector('.byz-prayer-words')?.textContent??el?.textContent??'';
+    const role=el=>['all','deacon','priest','clergy','other'].find(r=>el?.classList.contains('byz-role-'+r))||null;
+    return groups.map(g=>{
+     const headings=nodes.flatMap((el,i)=>compact(plain(el))===g.heading?[i]:[]);
+     if(headings.length!==1)return {name:g.name,headingCount:headings.length,semanticHeading:false,lines:[]};
+     const index=headings[0];
+     const lines=[];
+     for(let i=index+1;i<nodes.length&&lines.length<g.count;i++){
+      const el=nodes[i];
+      if(el.matches('h3,h4,details'))break;
+      if(el.matches('.byz-prayer-line'))lines.push({role:role(el),letters:compact(plain(el))});
+     }
+     return {name:g.name,headingCount:1,semanticHeading:nodes[index].matches('h3,h4'),lines};
+    });
+   },groups);
+   report.thanksgivingAmbo=groups.map((g,i)=>{
+    const source=sourceReport.fixedPrayerPages?.find(p=>p.pdfPage===g.page)?.thanksgivingAmboDiagnostic;
+    const display=actual[i];
+    return {name:g.name,sourceHeadingMatches:source?.headingMatches??false,
+     displayHeadingCount:display.headingCount,semanticHeading:display.semanticHeading,
+     displayLineCount:display.lines.length,
+     spans:(source?.spans||[]).map((span,index)=>{
+      const line=display.lines[index];
+      return {first:span.first,last:span.last,sourceRole:span.role,expectedRole:span.expectedRole,
+       nestedRoles:span.nestedRoles,displayRole:line?.role??null,sourceLetters:span.letters,
+       displayLetters:line?.letters.length??0,
+       roleMatches:!!line&&span.role===span.expectedRole&&span.role===line.role,
+       lettersMatch:!!line&&createHash('sha256').update(line.letters).digest('hex')===span.sha256};
+     })};
+   });
+  }
   if(process.env.ORA_CATHEDRAL_PDF||fs.existsSync(sourceReportPath)){
    const c=report.communion;
    assert.ok(c,'Missing authenticated Communion source comparison');
