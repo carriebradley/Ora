@@ -316,6 +316,12 @@
   }
   const bible = c => `https://www.biblegateway.com/passage/?search=${encodeURIComponent(c.replace(/\s*\([^)]*\)/g, '').trim())}&version=RSVCE`;
   const citeLinks = txt => String(txt).split(' · ').map(c => `<a href="${bible(c)}" target="_blank" rel="noopener">${esc(c)}</a>`).join(' · ');
+  function melkiteReferenceLink(iso) {
+    if (!iso.startsWith('2027-') || Melkite.entry(iso)) return '';
+    const month = Number(iso.slice(5, 7));
+    const url = `https://www.melkitetypikon.org/calendar/2027/${month}`;
+    return `<a class="btn sm" href="${url}" target="_blank" rel="noopener noreferrer">${L.MN[month - 1]} 2027 · Melkite Typikon (independent)</a>`;
+  }
   const byzDay = (iso, church = S.byzChurch) => {
     if (church === 'melkite') return Melkite.read(iso) || {sets:[],notes:['Verified Melkite readings are unavailable for this year.']};
     const dated = Edmonton.read(iso); if (dated) return dated;
@@ -332,7 +338,8 @@
     const primaryCommemoration = displayTitle(t.title).split(/;\s*|\.\s+(?=(?:Our|The Holy|Blessed|Saint|Saints|St\.)\b)|\s+[-–—]\s+(?=(?:Father|Saint|St\.|Blessed|Our)\b)/i)[0].trim().replace(/[;.]+$/, '');
     let h = `${showDay ? `<h3 class="reading-main-title">${esc(primaryCommemoration)}</h3>` : ''}${t.tone ? `<p class="muted">Tone ${t.tone}</p>` : ''}`, day = null;
     try { day = byzDay(v.iso, church); } catch (e) { day = null; }
-    if (day && day.sets.length) {
+    const hasReadings = day?.sets.length > 0;
+    if (hasReadings) {
       for (const s of day.sets) {
         h += `<div class="step reading-group" style="margin-top:10px">${day.sets.length > 1 ? `<div class="reading-day-title">${esc(s.t)}</div>` : ''}`;
         for (const [lab, cs] of s.r) h += `<div class="reading-heading"><div class="reading-label">${esc(lab)}</div><div class="reading-reference">${esc(cs)}</div></div>` + String(cs).split(' · ').map(c => `<div class="asv" data-ref="${esc(c.replace(/\s*\([^)]*\)/g, '').trim())}"></div>`).join('');
@@ -341,12 +348,12 @@
         h += '</div>';
       }
       for (const s of day.sets) { const gr = s.r.find(x => /gospel/i.test(x[0]) && !/matins/i.test(x[0])); if (gr) { if(!simple) h += fathersBlock(String(gr[1]).split(' · ')[0].replace(/\s*\([^)]*\)/g, '')); break; } }
-    } else h += '<p class="muted">No reading found in the table for this day.</p>';
+    } else if (simple || !day?.notes?.length) h += '<p class="muted">No reading found in the table for this day.</p>';
     if(day && !simple)for(const n of day.notes || [])h += `<p class="muted">${esc(n)}</p>`;
-    if (!simple) h += `<p class="muted" style="font-size:.8rem">Scripture passages are shown above in the public-domain American Standard Version when available. For a Catholic translation or when the text cannot load, use the reference links below.</p>`;
-    if (!simple) h += `<details><summary class="muted">Reading references and backup links</summary>${day && day.sets.length ? day.sets.map(s => `<div class="step">${day.sets.length > 1 ? `<b>${esc(s.t)}</b>` : ''}${s.r.map(([lab,cs]) => `<div class="cite"><span>${esc(lab)}</span><span>${citeLinks(cs)}</span></div>`).join('')}</div>`).join('') : ''}</details>`;
+    if (!simple && hasReadings) h += `<p class="muted" style="font-size:.8rem">Scripture passages are shown above in the public-domain American Standard Version when available. For a Catholic translation or when the text cannot load, use the reference links below.</p>
+      <details><summary class="muted">Reading references and backup links</summary>${day.sets.map(s => `<div class="step">${day.sets.length > 1 ? `<b>${esc(s.t)}</b>` : ''}${s.r.map(([lab,cs]) => `<div class="cite"><span>${esc(lab)}</span><span>${citeLinks(cs)}</span></div>`).join('')}</div>`).join('')}</details>`;
     if (!simple && church === 'melkite') {
-      h += `<p class="muted">Melkite Catholic Diocese of Newton · ${Melkite.entry(v.iso) ? 'dated 2026 calendar' : 'verified calendar unavailable for this year'}.</p><div class="row"><a class="btn" href="https://melkite.org/liturgical-resources" target="_blank" rel="noopener">Melkite calendar and propers</a></div>`;
+      h += `<div class="row"><a class="btn sm" href="https://melkite.org/liturgical-resources" target="_blank" rel="noopener noreferrer">Newton calendar and propers</a>${melkiteReferenceLink(v.iso)}</div>`;
     } else if (!simple) {
       const e=Edmonton.entry(v.iso);
       h += `<p class="muted">${e ? 'Ukrainian Catholic Eparchy of Edmonton · dated reading references.' : 'New Westminster fixed commemorations and a calculated Ukrainian cycle; Edmonton verification is unavailable for this date.'}</p><div class="row">${e ? `<a class="btn" href="${e.source}" target="_blank" rel="noopener">Edmonton · ${L.MN[P(v.iso).getUTCMonth()]} ${P(v.iso).getUTCDate()} texts</a>` : '<a class="btn" href="https://eeparchy.com/calendar" target="_blank" rel="noopener">Edmonton calendar</a>'}<a class="btn" href="https://nweparchy.ca/menaion/" target="_blank" rel="noopener">Fixed saints · New Westminster</a></div>`;
@@ -513,6 +520,7 @@
       <div class="calendar-byz-saints">${byzantineCommemorationsHTML(displayTitle(r.title))}</div><div class="chips">${chipsFor(r)}${r.tone ? chip('Tone ' + r.tone) : ''}${chip(r.fastSeason, LiturgicalColors.sunday(r) ? '' : 'fast')}${r.fast && !LiturgicalColors.sunday(r) ? chip(r.fast, LiturgicalColors.fastFree(r.fast) ? '' : 'fast') : ''}</div><p class="muted">${esc(r.fastingNote)}</p>${fastingIcons(r,'byz')}
       ${alsoHTML(r.also)}${r.sourceNote ? `<p class="muted"><a href="${esc(r.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(r.sourceNote)}</a></p>` : ''}
       ${r.vestmentSource ? `<p class="muted"><a href="${esc(r.vestmentSource)}" target="_blank" rel="noopener noreferrer">Dark vestments · Melkite Typikon</a></p>` : ''}
+      ${S.byzChurch === 'melkite' ? melkiteReferenceLink(v.iso) : ''}
       <p class="muted">Pascha ${fmtLong(r.pascha)}${LiturgySchedule.paschalBasis(P(v.iso).getUTCFullYear(),S.byzChurch)?'':' · calculated; not yet verified for this church'}</p></section>`;
   }
   const FMON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -1927,6 +1935,7 @@
       caution+
       '<a class="btn sm" target="_blank" rel="noopener noreferrer" href="'+esc(source)+'">'+
       esc(sourceName)+'</a>'+
+      (melkite?melkiteReferenceLink(iso):'')+
       (service.detailSource?'<a class="btn sm" target="_blank" rel="noopener noreferrer" href="'+
         esc(service.detailSource)+'">'+esc(service.detailSourceLabel||'Source service order')+'</a>':'')+'</details>';
   }
@@ -2831,7 +2840,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v481';
+  const APP_BUILD = 'ora-v482';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
