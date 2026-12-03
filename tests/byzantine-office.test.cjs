@@ -18,7 +18,7 @@ test('the Edmonton Matins readers preserve the dated psalter, Gospel and prayer 
  assert.equal(sunday.title,'Great Matins');
  assert.match(daily.source,/stjosaphat\.ab\.ca/);
  assert.match(sunday.source,/liturgy\.royaldoors\.net/);
- assert.deepEqual(daily.steps.filter(s=>s.type==='byzpsalms').map(s=>s.psalms),['3;37;62;87;102;142','50','148;149;150','89(14-16)','89(17)','91(2-3)']);
+ assert.deepEqual(daily.steps.filter(s=>s.type==='byzpsalms').map(s=>s.psalms),['3;37;62','87;102;142','50','148;149;150','89(14-16)','89(17)','91(2-3)']);
  assert.deepEqual(sunday.steps.filter(s=>s.type==='byzpsalms').map(s=>s.psalms),[
   '3;37;62;87;102;142','9;10;11;12;13;14;15;16','17;18;19;20;21;22;23','50','148;149(1-8)'
  ]);
@@ -119,13 +119,19 @@ test('December 6 interleaves the appointed Praises verses and preserves reader-s
 test('weekday Matins preserves the reader opening and the order from Magnificat to Praises',()=>{
  const {steps}=B.edmontonMatins('morning','ukrainian','2026-12-03',C.TEXTS);
  const order=steps.map(s=>s.title);
- assert.deepEqual(order.slice(order.indexOf('The Six Psalms')+1,order.indexOf('Psalm of repentance')),[
+ assert.deepEqual(order.slice(order.indexOf('Opening verses')+1,order.indexOf('Psalm of repentance')),[
+  'The Six Psalms · First group','Between the two groups of psalms','The Six Psalms · Second group',
   'Conclusion of the Six Psalms','Great Litany · reader’s responses','God the Lord','Troparion of Prophet Zephaniah · Tone 2','Glory and now','Appointed Theotokion · Tone 2',
   'First psalter reading and sessional hymn','Second psalter reading and sessional hymn'
  ]);
  const find=title=>steps.find(s=>s.title===title);
  assert.equal((find('Great Litany · reader’s responses').text.match(/Lord, have mercy\./g)||[]).length,12);
  assert.equal((find('Conclusion of the Six Psalms').text.match(/Alleluia, alleluia, alleluia/g)||[]).length,3);
+ const [openingGlory,alleluias,mercy,closingGlory]=find('Between the two groups of psalms').text.split('\n\n');
+ assert.equal(openingGlory,B.fixed.glory);
+ assert.equal(alleluias.split('\n').filter(line=>line==='Alleluia, alleluia, alleluia, glory to Thee, O God.').length,3);
+ assert.equal(mercy,'Lord, have mercy. Lord, have mercy. Lord, have mercy.');
+ assert.equal(closingGlory,B.fixed.glory);
  const refrain=find('God the Lord').text.split('\n\n');
  assert.equal(refrain.length,9);
  assert.deepEqual(refrain.filter((_,i)=>i%2===0),Array(5).fill(refrain[0]));
