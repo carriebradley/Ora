@@ -31,9 +31,21 @@ test('the Edmonton Matins readers preserve the dated psalter, Gospel and prayer 
  const order=sunday.steps.map(s=>s.title);
  assert.ok(order.indexOf('Second appointed psalter reading')<order.indexOf(gospel.title));
  assert.ok(order.indexOf(gospel.title)<order.indexOf('Psalm of repentance'));
- assert.ok(order.indexOf('Psalm of repentance')<order.indexOf('Canon and Hymn of Light'));
- assert.ok(order.indexOf('Canon and Hymn of Light')<order.indexOf('The Praises'));
+ const canon=sunday.steps.slice(order.indexOf('Psalm of repentance')+1,order.indexOf('The Praises'));
+ assert.deepEqual(canon.map(s=>s.title),[
+  'Resurrection Canon · Tone 3 · Ode 1','Ode 3','Ode 4','Ode 5','Ode 6','Kontakion','Ikos',
+  'Ode 7','Ode 8','Magnificat','Ode 9','Hymn of Light'
+ ]);
+ assert.ok(canon.every(s=>s.type==='prayer'));
+ assert.deepEqual(canon.map(s=>s.text.split('\n\n').length),[8,8,8,8,8,1,1,7,8,12,8,5]);
+ assert.match(canon[0].credit,/Royal Doors/);
+ assert.match(canon[2].text,/conversed with death for the sake of/);
+ const magnificat=canon.find(s=>s.title==='Magnificat');
+ assert.match(magnificat.credit,/1582.*Shann/);
+ assert.deepEqual(magnificat.text.split('\n\n').filter((_,i)=>i%2===1),Array(6).fill(B.fixed.moreHonourable));
+ assert.match(canon.at(-1).text,/Nicholas/);
  assert.equal(daily.steps.some(s=>s.title.startsWith('Matins Gospel')),false);
+ assert.equal(daily.steps.some(s=>s.title==='Ode 9'),false);
  assert.equal(B.edmontonMatins('morning','melkite','2026-12-06',C.TEXTS),null);
  assert.equal(B.edmontonMatins('evening','ukrainian','2026-12-06',C.TEXTS),null);
  assert.equal(B.edmontonMatins('morning','ukrainian','2026-12-07',C.TEXTS),null);
