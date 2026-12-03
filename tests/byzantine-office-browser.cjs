@@ -58,7 +58,9 @@ module.exports=async(page,base,artifacts)=>{
  const gospel=card.locator('.step').filter({hasText:'Matins Gospel · Luke 24:36–53'});
  assert.equal(await gospel.locator('.tx').isVisible(),true);
  assert.match(await gospel.innerText(),/1582/);
- assert.match(await gospel.locator('.tx').innerText(),/praising and blessing God/);
+ const gospelText=await gospel.locator('.tx').innerText();
+ assert.match(gospelText,/^A reading of the holy Gospel according to Luke\.\s+Glory be to You, O Lord, glory be to You!/);
+ assert.match(gospelText,/praising and blessing God[\s\S]*Glory be to You, O Lord, glory be to You!$/);
  assert.equal(await card.locator('.byz-propers-source').count(),0);
  assert.match(await card.locator('.byz-office-guide a').getAttribute('href'),/royaldoors\.net/);
  const titles=await card.locator('.step > .t').allTextContents();

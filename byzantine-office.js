@@ -326,6 +326,9 @@
    ]
   };
   const [odeNine,hymnOfLight]=canonAfterMagnificat;
+  // Sunday Matins PDF p. 16 places the people’s acclamation on both sides
+  // of the Gospel. Introduce it with the reader’s announcement (MCI L10).
+  const gospelAcclamation='Glory be to You, O Lord, glory be to You!';
   return {
    title:'Great Matins',
    source:greatMatinsSource,sourceName:'Royal Doors · December 6 Great Matins',
@@ -338,7 +341,12 @@
     ...matinsPrayers(matinsTexts.throughEvlogitaria),
     readerLitany('Small Litany · after the Evlogitaria',3),
     ...matinsPrayers(matinsTexts.beforeGospel),
-    prayer('Matins Gospel · Luke 24:36–53',resurrectionGospel.join('\n\n'),'Douay–Rheims · original Rheims New Testament (1582)'),
+    prayer('Matins Gospel · Luke 24:36–53',[
+     'A reading of the holy Gospel according to Luke.',
+     gospelAcclamation,
+     ...resurrectionGospel,
+     gospelAcclamation
+    ].join('\n\n'),'Douay–Rheims · original Rheims New Testament (1582) · Gospel responses from St. Josaphat Cathedral'),
     ...matinsPrayers(matinsTexts.resurrection),
     repentance,
     ...matinsPrayers(matinsTexts.repentance),
