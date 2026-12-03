@@ -53,6 +53,7 @@ module.exports=async(page,base,artifacts)=>{
  assert.match(await card.innerText(),/Great Matins · Reader’s selections/);
  assert.equal(await card.locator('.byz-fixed-psalms').count(),5);
  assert.equal(await card.locator('.byz-fixed-psalms > summary').count(),0);
+ assert.equal(await card.locator('.byz-repeated-verses').count(),0);
  const gospel=card.locator('.step').filter({hasText:'Matins Gospel · Luke 24:36–53'});
  assert.equal(await gospel.locator('.tx').isVisible(),true);
  assert.match(await gospel.innerText(),/1582/);
@@ -91,6 +92,12 @@ module.exports=async(page,base,artifacts)=>{
  const midpoint=card.locator('.step').filter({has:page.getByText('Between the two groups of psalms',{exact:true})}).locator('.tx');
  assert.equal(await midpoint.isVisible(),true);
  assert.equal(((await midpoint.innerText()).match(/Lord, have mercy\./g)||[]).length,3);
+ const repeated=card.locator('.byz-repeated-verses');
+ assert.equal(await repeated.count(),6);
+ for(const verse of await repeated.all())assert.equal(await verse.isVisible(),true);
+ assert.deepEqual(await repeated.evaluateAll(nodes=>nodes.map(node=>node.parentElement.previousElementSibling.textContent)),
+  ['Psalm 3','Psalm 37','Psalm 62','Psalm 87','Psalm 102','Psalm 142']);
+ assert.equal(((await repeated.last().innerText()).match(/Hear, O Lord, my prayer/g)||[]).length,2);
  const zephaniah=card.locator('.step').filter({has:page.getByText('Troparion of Prophet Zephaniah · Tone 2',{exact:true})});
  assert.equal(await zephaniah.locator('.tx').isVisible(),true);
  assert.equal(((await zephaniah.locator('.tx').innerText()).match(/prophet, Zephaniah/g)||[]).length,2);
