@@ -168,6 +168,32 @@ module.exports=async(page,base,artifacts)=>{
  assert.match(await paramony.textContent(),/not a morning Liturgy/);
  assert.match(await paramony.textContent(),/Chrysostom/);
  assert.equal(await paramony.locator('a[href="https://melkite.org/wp-content/uploads/2016/09/The-Feast-of-the-Nativity-of-Our-Lord-God-and-Savior-Jesus-Christ.pdf"]').count(),1);
+ assert.equal(await paramony.getByRole('link',{name:/Melkite Typikon \(independent\)/,includeHidden:true}).count(),0);
+
+ // The monthly reference is available while Newton's dates remain unverified in Ora.
+ const januaryReference='https://www.melkitetypikon.org/calendar/2027/1';
+ await page.goto(base+'index.html?tab=calendar&rite=byz&date=2027-01-06');
+ const calendarReference=page.getByRole('link',{name:'January 2027 · Melkite Typikon (independent)'});
+ assert.equal(await calendarReference.getAttribute('href'),januaryReference);
+ assert.match(await page.locator('.calendar-byz-saints').textContent(),/Melkite calendar unavailable/);
+
+ await page.goto(base+'index.html?tab=readings&rite=byz&date=2027-03-25');
+ assert.equal(await page.getByRole('link',{name:'March 2027 · Melkite Typikon (independent)'}).getAttribute('href'),
+  'https://www.melkitetypikon.org/calendar/2027/3');
+ assert.equal(await page.getByRole('link',{name:'Newton calendar and propers'}).count(),1);
+ assert.match(await page.locator('#app').innerText(),/Verified Melkite readings are unavailable/);
+ assert.equal(await page.locator('.reading-group').count(),0);
+ assert.equal(await page.getByText('Reading references and backup links').count(),0);
+
+ await page.goto(base+'index.html?tab=liturgy&rite=byz&date=2027-01-06');
+ await page.locator('[data-act="liturgyview"][data-v="byz"]').click();
+ assert.match(await page.locator('.service-summary').innerText(),/calendar unavailable/);
+ assert.equal(await page.locator('.liturgical-text').count(),0);
+ assert.equal(await page.locator('.manual-service-books').count(),1);
+ const januaryDetails=page.locator('.byz-liturgy-variations');
+ await januaryDetails.locator('summary').click();
+ assert.equal(await januaryDetails.getByRole('link',{name:'January 2027 · Melkite Typikon (independent)'}).getAttribute('href'),januaryReference);
+ assert.equal(await januaryDetails.locator('.byz-daily-propers').count(),0);
  // Newton's annual calendar confirms this Friday feast, but the January
  // typicon misprints the weekday. Don't expose its quarantined hymns.
  await page.goto(base+'index.html?tab=liturgy&rite=byz&date=2026-01-30');
@@ -221,6 +247,8 @@ module.exports=async(page,base,artifacts)=>{
   assert.equal(await sources.locator('a[href="https://eeparchy.com/calendar/2026-12-24"]').count(),1);
   assert.equal(await sources.locator('a[href="https://ugcc.ua/data/tserkovnyy-kalendar-ugkts-na-2026-rik-8059/"]').count(),1);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await page.goto(base+'index.html?tab=readings&rite=byz&date=2027-01-06');
+  assert.equal(await page.getByRole('link',{name:/Melkite Typikon \(independent\)/}).count(),0);
  }finally{
   await page.evaluate(saved=>saved===null?localStorage.removeItem('ora.settings'):localStorage.setItem('ora.settings',saved),originalSettings);
  }
