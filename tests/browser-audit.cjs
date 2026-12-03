@@ -331,7 +331,11 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
    '2026-12-25': {title:'Christmas Night fixture',sections:[
     {label:'Reading I',cite:'Isaiah 9:1-6',text:'Night Mass fixture.'},
     {label:'Gospel',cite:'Luke 2:1-14'}
-   ],audio:'987654321',audio_suffix:'day'}
+   ],audio:'987654321',audio_suffix:'day'},
+   '2027-05-06': {sections:[{label:'Reading I',cite:'Acts 18:1-8',text:'Thursday fixture.'},
+    {label:'Gospel',cite:'John 16:16-20'}], audio:'111001'},
+   '2027-05-09': {sections:[{label:'Reading I',cite:'Acts 1:1-11',text:'Ascension fixture.'},
+    {label:'Gospel',cite:'Mark 16:15-20'}], audio:'111009', audio_suffix:'ascension'}
   };
   await feastContext.route('**/*', route => {
    const url = route.request().url();
@@ -359,6 +363,29 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
   await feastPage.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
   await feastPage.getByText('Daytime Mass fixture.',{exact:true}).waitFor();
   assert.equal(await dayPlayer.getAttribute('data-playback-check'),'daytime','arriving daytime readings keep the running podcast player');
+
+  await feastPage.goto(`${base}index.html?tab=readings&date=2027-05-06&rite=roman`);
+  await feastPage.getByText('Thursday fixture.',{exact:true}).waitFor();
+  const source = feastPage.getByRole('link',{name:'USCCB page'});
+  assert.match(await source.getAttribute('href'),/050627-Thursday\.cfm$/);
+  assert.match(await dayPlayer.getAttribute('src'),/tracks%2F111001/);
+  await feastPage.locator('#nav [data-tab="more"]').click();
+  await feastPage.getByRole('button',{name:'Open settings'}).click();
+  await feastPage.locator('#s_asc').selectOption('thursday');
+  await feastPage.getByRole('button',{name:'Save',exact:true}).click();
+  await feastPage.locator('#nav [data-tab="readings"]').click();
+  await feastPage.getByText('Mark 16:15-20',{exact:true}).waitFor();
+  assert.match(await source.getAttribute('href'),/050627-Ascension$/);
+  assert.equal(await dayPlayer.count(),0,'changing the Ascension setting clears the former Mass and its player');
+  feastFeed['2027-05-06']={sections:[],audio:'111006',audio_suffix:'ascension'};
+  await feastPage.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+  await dayPlayer.waitFor({state:'attached'});
+  assert.match(await dayPlayer.getAttribute('src'),/tracks%2F111006/);
+
+  await feastPage.goto(`${base}index.html?tab=readings&date=2027-05-09&rite=roman`);
+  await feastPage.getByText('John 17:11b-19',{exact:true}).waitFor();
+  assert.match(await source.getAttribute('href'),/050927-Sunday\.cfm$/);
+  assert.equal(await dayPlayer.count(),0,'an Ascension track cannot accompany the Seventh Sunday of Easter');
  } finally {
   await feastContext.close();
  }
