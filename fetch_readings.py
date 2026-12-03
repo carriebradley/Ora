@@ -84,6 +84,11 @@ def parse(xml_bytes):
         if m.group(4) and not christmas_day:
             continue
         date = f'20{m.group(3)}-{m.group(1)}-{m.group(2)}'
+        try:
+            datetime.date.fromisoformat(date)
+        except ValueError:
+            print(f'::warning::Skipping readings feed item with invalid date: {date}')
+            continue
         p = Sections(); p.feed(it.findtext('description') or ''); p.close()
         if not any(section['text'] or section['cite'] for section in p.sections):
             continue

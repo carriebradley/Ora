@@ -238,6 +238,16 @@ class DailyReadingsAudioTests(unittest.TestCase):
             self.assertEqual(record['audio'], '123')
 
 
+    def test_feed_skips_invalid_dates_without_losing_valid_readings(self):
+        def item(date):
+            return f"""<item><link>https://example.test/{date}.cfm</link>
+                <description><![CDATA[<h4>Gospel <a>John 1:1</a></h4><p>Test text.</p>]]></description>
+                </item>"""
+        xml = f"<rss><channel>{item('023127')}{item('010127')}</channel></rss>".encode()
+        records, _ = parse(xml)
+        self.assertEqual(list(records), ['2027-01-01'])
+
+
 class DailyImportReportTests(unittest.TestCase):
     def report(self, archive, **outcomes):
         with tempfile.TemporaryDirectory() as directory, chdir(directory):
