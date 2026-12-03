@@ -284,9 +284,9 @@
       const section=shownSections[sectionIndex];
       // PDF pages are extraction sections, not necessarily liturgical
       // paragraph boundaries. Retain a bare speaker cue for the next page,
-      // but never carry it into a new heading or alternative antiphon.
+      // but never carry it into a new heading or into/out of an alternative antiphon.
       container=target;lastLine=null;lastRole=null;
-      if(section.heading||section.alternative)pendingRole=null;
+      if(section.heading||section.alternative||shownSections[sectionIndex-1]?.alternative)pendingRole=null;
       if(section.alternative){
         const choice=document.createElement('details');choice.className='byz-antiphon-option';
         // A parish booklet's printed alternatives do not prove an appointed
