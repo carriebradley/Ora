@@ -1966,7 +1966,14 @@
       if (s.type === 'office') x.text = s.title;
       if (s.type === 'bvm') x.text = 'The Commemoration of Our Lady.';
       if (s.type === 'matins' || s.type === 'little') x.text = s.title + '.';
-      if (s.type === 'byzpsalms') x.text = Hours.modernPsalm(s.psalms).flatMap(p=>p.rows.map(row=>row[2].replace(/\*/g,''))).join(' ');
+      if (s.type === 'byzpsalms') {
+        x.psalmBlocks = Hours.modernPsalm(s.psalms).map(p => ({
+          number: p.n,
+          verses: p.rows.map(row => row[2].replace(/\*/g, '')),
+          repeatedVerses: s.repeatedVerses?.[p.n] ?? []
+        }));
+        x.text = x.psalmBlocks.flatMap(p => [...p.verses, ...p.repeatedVerses]).join(' ');
+      }
       if (s.type === 'hourlink') x.text = `${s.title}. Open the full office to pray the psalms.`;
       if (s.type === 'prayer') { x.body = s.text; x.text = `${s.title}. ${s.text}`; }
       out.push(x);
@@ -2210,7 +2217,11 @@
       h += `<div class="step ${st.active === i ? 'on' : ''}" id="st${i}">${["office","oor","matins"].includes(s.type) ? "" : `<div class="t">${esc(s.title)}</div>`}`;
       if (s.type === 'prayer') h += `${s.credit ? `<p class="muted roman-reading-credit">${esc(s.credit)}</p>` : ''}<div class="tx">${esc(s.body)}</div>${speakBtn(s.text)}`;
       else if (s.type === 'byzpsalms') {
-        const psalms = `<p class="muted roman-reading-credit">Douay–Rheims · Septuagint numbering · personal prayer</p>${Hours.modernPsalm(s.psalms).map(p=>`<p class="t">Psalm ${esc(p.n)}</p><div class="tx">${p.rows.map(row=>esc(row[2].replace(/\*/g,''))).join('<br>')}</div>`).join('')}`;
+        const psalms = `<p class="muted roman-reading-credit">Douay–Rheims · Septuagint numbering · personal prayer</p>${s.psalmBlocks.map(p => {
+          const verses = p.verses.map(esc).join('<br>');
+          const repeat = p.repeatedVerses.length ? `<br><br><span class="byz-repeated-verses">${p.repeatedVerses.map(esc).join('<br>')}</span>` : '';
+          return `<p class="t">Psalm ${esc(p.number)}</p><div class="tx">${verses}${repeat}</div>`;
+        }).join('')}`;
         h += inlinePsalms ? `<div class="byz-fixed-psalms">${psalms}</div>`
           : `<details class="byz-fixed-psalms"><summary>Read the psalms</summary>${psalms}</details>`;
       }
@@ -3011,7 +3022,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v505';
+  const APP_BUILD = 'ora-v506';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

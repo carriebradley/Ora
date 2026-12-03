@@ -22,6 +22,13 @@ test('the Edmonton Matins readers preserve the dated psalter, Gospel and prayer 
  assert.deepEqual(sunday.steps.filter(s=>s.type==='byzpsalms').map(s=>s.psalms),[
   '3;37;62;87;102;142','9;10;11;12;13;14;15;16','17;18;19;20;21;22;23','50','148;149(1-8)'
  ]);
+ assert.equal(sunday.steps.some(s=>s.repeatedVerses),false);
+ const openingPsalms=daily.steps.filter(s=>s.title.startsWith('The Six Psalms'));
+ const psalmNumbers=openingPsalms.flatMap(s=>s.psalms.split(';'));
+ const repeats=openingPsalms[0].repeatedVerses;
+ assert.deepEqual(psalmNumbers.map(n=>repeats[n].length),[1,2,2,2,1,3]);
+ assert.equal(repeats[3][0],H.modernPsalm('3(6)')[0].rows[0][2]);
+ assert.equal(repeats[142][0],repeats[142][1]);
  for(const step of sunday.steps.filter(s=>s.type==='byzpsalms')){
   assert.equal(H.modernPsalm(step.psalms).length,step.psalms.split(';').length);
  }

@@ -226,7 +226,20 @@
  ];
  const prayer=(title,text,credit)=>({type:'prayer',title,text,credit});
  const matinsPrayers=sections=>sections.map(([title,paragraphs,credit])=>prayer(title,paragraphs.join('\n\n'),credit));
- const psalms=(title,selection)=>({type:'byzpsalms',title,psalms:selection});
+ const psalms=(title,selection,repeatedVerses)=>({type:'byzpsalms',title,psalms:selection,repeatedVerses});
+ // Daily Matins, PDF pages 4–11. Use the bundled Douay–Rheims wording,
+ // trimming verses where the cathedral booklet repeats only part of them.
+ const sixPsalmRepetitions={
+  3:['I have slept and taken my rest: and I have risen up, because the Lord hath protected me.'],
+  37:['Forsake me not, O Lord my God: do not thou depart from me.','Attend unto my help, O Lord, the God of my salvation.'],
+  62:['I will meditate on thee in the morning: because thou hast been my helper. And I will rejoice under the covert of thy wings.',
+   'My soul hath stuck close to thee: thy right hand hath received me.'],
+  87:['Lord, the God of my salvation: I have cried in the day, and in the night before thee.',
+   'Let my prayer come in before thee: incline thy ear to my petition.'],
+  102:['In every place of his dominion, O my soul, bless thou the Lord.'],
+  142:[...Array(2).fill('Hear, O Lord, my prayer; and enter not into judgment with thy servant.'),
+   'Thy good spirit shall lead me into the right land.']
+ };
  const gap=(title,notice)=>({type:'matinsgap',title,notice});
  function edmontonMatins(kind,church,iso,texts){
   if(kind!=='morning'||church!=='ukrainian'||!['2026-12-03','2026-12-06'].includes(iso))return null;
@@ -250,10 +263,10 @@
     ...opening,
     // Daily Matins (PDF page 7): the first three psalms are followed by the
     // doxology, three Alleluias, three mercy responses and the doxology.
-    psalms('The Six Psalms · First group','3;37;62'),
+    psalms('The Six Psalms · First group','3;37;62',sixPsalmRepetitions),
     prayer('Between the two groups of psalms',sixPsalmsDoxology+'\n\n'+Array(3).fill('Lord, have mercy.').join(' ')+'\n\n'+fixed.glory,
       'Traditional English · St. Josaphat Cathedral order'),
-    psalms('The Six Psalms · Second group','87;102;142'),
+    psalms('The Six Psalms · Second group','87;102;142',sixPsalmRepetitions),
     // Daily Matins pp. 20–29: reader's Great Litany replacement,
     // Psalm 117 refrain, then the day's troparia and psalter/sessionals.
     prayer('Conclusion of the Six Psalms',sixPsalmsDoxology,
