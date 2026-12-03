@@ -269,7 +269,14 @@
     gap('Appointed canon','The canon for this date is unavailable; the booklet permits omission.'),
     prayer('Magnificat',magnificatStrophes.flatMap(strophe=>[strophe,fixed.moreHonourable]).join('\n\n'),
       'Luke 1:46–55 · original Rheims New Testament (1582) · refrain by G. V. Shann (1891)'),
-    gap('Ode 9 and appointed hymns','The appointed irmos, troparia and other hymns are not yet verified.'),
+    gap('Ode 9','The appointed irmos and troparia are not yet verified.'),
+    // Daily Matins pp. 37–41: on ordinary weekdays the hymn after Ode 9
+    // precedes the reader’s Small Litany responses and the weekday Hymn of Light.
+    prayer('It is Truly Right',fixed.worthy,'G. V. Shann (1891) · cathedral order'),
+    prayer('Small Litany · reader’s responses',Array(3).fill('Lord, have mercy.').join(' ')+'\n\n'+fixed.glory,
+      'Reader’s service · St. Josaphat Cathedral'),
+    prayer('Hymn of Light · Thursday',matinsTexts.weekdayThursdayHymnOfLight.join('\n\n'+fixed.glory+'\n\n'),
+      'Ora English rendering · St. Josaphat Cathedral · Daily Matins'),
     praises,
     prayer('Small Doxology',matinsTexts.weekdaySmallDoxology.join('\n\n'),'St. Josaphat Cathedral · Daily Matins'),
     // Daily Matins booklet, printed pp. 47–49, 53–55: fixed morning

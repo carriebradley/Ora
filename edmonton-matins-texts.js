@@ -227,6 +227,11 @@
    ], "Royal Doors · December 6 Great Matins"]
   ],
   // Daily Matins PDF p. 24, before the separate "Also" verses.
+  // Ordinary Thursday, Daily Matins pp. 39–41, rendered from the Ukrainian column.
+  weekdayThursdayHymnOfLight:[
+   "Apostles of the Savior, you went throughout the world, proclaiming Christ’s true and holy incarnation from the Virgin. You turned the nations away from deceit, enlightened them and taught all to worship the Holy Trinity.",
+   "All-pure Virgin, with the wise apostles, the many martyrs and wise Nicholas, pray without ceasing to Christ for us. May he deliver us from every affliction, for in you, O Virgin, we have placed our hope."
+  ],
   weekdaySmallDoxology:[
    "Glory be to God in the highest, and to His people on earth, His peace and good will.",
    "We praise You, we bless You, we worship You, we glorify You, we thank You for Your great glory.",
