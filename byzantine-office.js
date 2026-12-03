@@ -246,13 +246,12 @@
  const gap=(title,notice)=>({type:'matinsgap',title,notice});
  function edmontonMatins(kind,church,iso,texts){
   if(kind!=='morning'||church!=='ukrainian'||!['2026-12-03','2026-12-06'].includes(iso))return null;
-  // The Daily Matins booklet uses the shorter reader formula, without
-  // the added "and save us" of Ora's general prayer companion.
-  const weekdayReaderFormula=texts.dismissal.replace('have mercy on us and save us.','have mercy on us.');
+  // Both cathedral booklets use the shorter reader formula at opening and dismissal.
+  const readerFormula=texts.dismissal.replace('have mercy on us and save us.','have mercy on us.');
   const sixPsalmsDoxology=fixed.glory+'\n\n'+Array(3).fill('Alleluia, alleluia, alleluia, glory to Thee, O God.').join('\n');
   const opening=[
    prayer('Sign of the Cross',texts.cross),
-   prayer('Reader’s opening',iso==='2026-12-03'?weekdayReaderFormula:texts.dismissal),
+   prayer('Reader’s opening',readerFormula),
    prayer('Glory to God',Array(3).fill('Glory to God in the highest, and on earth peace, good will towards men.').join('\n')),
    prayer('Opening verses',Array(2).fill('O Lord, thou wilt open my lips, and my mouth shall declare thy praise.').join('\n')),
    psalms('The Six Psalms · First group','3;37;62',sixPsalmRepetitions),
@@ -265,7 +264,14 @@
   ];
   const repentance=psalms('Psalm of repentance','50');
   const praises=psalms('The Praises','148;149;150');
-  const dismissal=prayer('Reader’s dismissal',texts.dismissal);
+  // Cathedral Daily Matins pp. 57–59 and Sunday Matins PDF p. 28.
+  const closing=[
+   prayer('Lord, have mercy · 40 times',Array(4).fill(Array(10).fill('Lord, have mercy.').join(' ')).join('\n\n'),
+     'Reader’s service · St. Josaphat Cathedral'),
+   prayer('More honourable than the Cherubim',fixed.moreHonourable,'G. V. Shann (1891) · cathedral dismissal order'),
+   prayer('Glory and now · final prayers',fixed.glory+'\n\n'+Array(3).fill('Lord, have mercy.').join(' '),'Reader’s service · cathedral dismissal order'),
+   prayer('Reader’s dismissal',readerFormula,'Ora · traditional English · cathedral reader’s conclusion')
+  ];
   if(iso==='2026-12-03')return {
    title:'Daily Matins',
    source:dailyMatinsSource,sourceName:'St. Josaphat Cathedral · Daily Matins',
@@ -314,15 +320,9 @@
     gap('Appointed aposticha · final hymn','The appointed hymn is unavailable for this date.'),
     psalms('Psalm 91:2–3','91(2-3)'),
     prayer('Trisagion Prayers',texts.trisagion,'Ora · traditional English'),
-    prayer('Our Father',texts.our.replace(/ Amen\.$/,'')+'\n\n'+weekdayReaderFormula,'Ora · traditional English · cathedral reader’s conclusion'),
+    prayer('Our Father',texts.our.replace(/ Amen\.$/,'')+'\n\n'+readerFormula,'Ora · traditional English · cathedral reader’s conclusion'),
     gap('Appointed closing troparia','The appointed troparia are unavailable for this date.'),
-    prayer('Lord, have mercy · 40 times',Array(4).fill(Array(10).fill('Lord, have mercy.').join(' ')).join('\n\n'),
-      'Reader’s service · St. Josaphat Cathedral'),
-    // Daily Matins pp. 57–59: retain the people's concluding prayers;
-    // omit priest/deacon blessings and use the reader's short formula.
-    prayer('More honourable than the Cherubim',fixed.moreHonourable,'G. V. Shann (1891) · cathedral dismissal order'),
-    prayer('Glory and now · final prayers',fixed.glory+'\n\n'+Array(3).fill('Lord, have mercy.').join(' '),'Reader’s service · cathedral dismissal order'),
-    prayer('Reader’s dismissal',weekdayReaderFormula,'Ora · traditional English · cathedral reader’s conclusion')
+    ...closing
    ]
   };
   const [odeNine,hymnOfLight]=canonAfterMagnificat;
@@ -352,9 +352,7 @@
     psalms('The Praises','148;149(1-8)'),
     ...matinsPrayers(matinsTexts.praiseStichera),
     ...matinsPrayers(matinsTexts.conclusion),
-    prayer('Lord, have mercy · 40 times',Array(4).fill(Array(10).fill('Lord, have mercy.').join(' ')).join('\n\n'),
-      'Reader’s service · St. Josaphat Cathedral'),
-    dismissal
+    ...closing
    ]
   };
  }
