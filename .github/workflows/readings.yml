@@ -26,6 +26,7 @@ jobs:
       # Fail closed for citation-only distribution even when the RSS request
       # failed and the old file is all that remains in this checkout.
       - name: Enforce optional citation-only public archive
+        id: references
         if: env.ORA_READINGS_PUBLICATION_MODE == 'references-only'
         run: |
           python3 publication_readings.py --input readings.json --output /tmp/ora-public-references.json
@@ -40,9 +41,20 @@ jobs:
         continue-on-error: true
       - name: Save successful updates
         id: save
+        env:
+          MASS: ${{ steps.mass.outcome }}
+          REFERENCES: ${{ steps.references.outcome }}
+          OFFICE: ${{ steps.office.outcome }}
+          ANGELUS: ${{ steps.angelus.outcome }}
         run: |
           git config user.name "ora-bot"; git config user.email "ora-bot@users.noreply.github.com"
-          git add readings.json office_audio.json angelus.json; git diff --cached --quiet || (git commit -m "Update readings, office audio and Angelus" && git push)
+          # Failed importers may have partially overwritten their output.
+          # Restore those files so the report describes the saved archive.
+          # Citation-only enforcement is an independent successful update.
+          if [[ "$MASS" == success || "$REFERENCES" == success ]]; then git add -- readings.json; else git restore -- readings.json; fi
+          if [[ "$OFFICE" == success ]]; then git add -- office_audio.json; else git restore -- office_audio.json; fi
+          if [[ "$ANGELUS" == success ]]; then git add -- angelus.json; else git restore -- angelus.json; fi
+          git diff --cached --quiet || (git commit -m "Update readings, office audio and Angelus" && git push)
       - name: Report import results
         if: ${{ !cancelled() }}
         env:
