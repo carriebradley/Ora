@@ -101,7 +101,13 @@ async function inspect(){
     counts:(r.text.match(/\(\s*3\s*\)/g)||[]).length
    }))
   }:undefined;
-  result.fixedPrayerPages.push({pdfPage:number,closingDiagnostic,extractedRows:rows.length,
+  const seasonal=F.cathedralSeasonalRows(rows,number,digest==='74cf0db74f1df45d74959969406b039102e5b11dff854a52942e6dea6be38c17');
+  const seasonalDiagnostic=number===11?{
+   matched:seasonal!==rows,
+   baptismalRows:seasonal.filter(r=>r.alternative==='baptismal').length,
+   crossRows:seasonal.filter(r=>r.alternative==='cross').length
+  }:undefined;
+  result.fixedPrayerPages.push({pdfPage:number,closingDiagnostic,seasonalDiagnostic,extractedRows:rows.length,
    cyrillicRows:rows.filter(r=>/[\u0400-\u052f]/u.test(r.text)).length,
    markers:fixedPrayerMarkers(rows)});
  }

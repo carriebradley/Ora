@@ -48,7 +48,9 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
      .map(el=>el.textContent||'').join(' ');
    return {
     status:'ok',
-    choiceCount:choices.length,
+    choiceCount:choices.filter(el=>!/(?:Baptismal Hymn|Exaltation of the Cross)/i.test(el.querySelector('summary')?.textContent||'')).length,
+    seasonalChoices:choices.filter(el=>/(?:Baptismal Hymn|Exaltation of the Cross)/i.test(el.querySelector('summary')?.textContent||'')).map(el=>({label:el.querySelector('summary').textContent,closed:!el.open,hasPrayer:/(?:all you who have been baptized|to your cross)/i.test(el.textContent||'')})),
+    seasonalLeaks:/(?:all you who have been baptized|to your cross)/i.test(shared),
     choicesClosed:choices.every(el=>!el.open),
     sharedSmallLitany:shared.includes('Small Litany'),
     sharedHymn:shared.includes('Only-Begotten Son'),
@@ -71,6 +73,8 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   });
   assert.equal(report.choiceCount,9,'Three independent antiphon sets must yield nine choices');
   assert.equal(report.choicesClosed,true,'Do not appoint parish alternatives automatically');
+  assert.deepEqual(report.seasonalChoices,[{label:'Baptismal Hymn (appointed feasts only)',closed:true,hasPrayer:true},{label:'Exaltation of the Cross (appointed feasts only)',closed:true,hasPrayer:true}]);
+  assert.equal(report.seasonalLeaks,false,'Feast-only hymns must not appear in the ordinary prayer flow');
   assert.equal(report.sharedSmallLitany,true,'The shared Small Litany must remain available');
   assert.equal(report.sharedHymn,true,'Only-Begotten Son must stay outside optional choices');
   assert.equal(report.sharedEntrance,true,'Entrance must follow the optional Beatitudes');
