@@ -7,9 +7,15 @@
   const entry=d=>data.days[iso(d)]||null;
   const displayTitle=s=>s.replace(/;?\s*(?:Octoechos\s+)?Tone\s+[1-8]\s*;?/gi,';').replace(/;\s*;/g,';').replace(/;\s*$/,'').trim();
   const rankFor=(e,d,fallback)=>/Feast of the (Lord|Mother of God)/i.test(e.rank)?'Great Feast':e.rank||(/Holy Week/.test(fallback.rank)?fallback.rank:d.getUTCDay()===0?'Sunday':'Commemoration');
+  // The December 6 source's Sunday Gospel citation and its printed passage disagree.
+  // Keep the dated citations, and disclose the conflict separately from service selection.
+  const readingWarnings=Object.freeze({
+    '2026-12-06':'Edmonton source discrepancy: the Sunday Gospel heading gives Luke 17:12–19 (the ten lepers), but the printed passage is Luke 14:16–24 (the great banquet). Ora retains the published references; confirm the appointed Gospel with your parish.'
+  });
   function read(d){
     const day=entry(d);if(!day)return null;
-    return {sets:day.references.length?[{t:displayTitle(day.title),r:day.references.map(pair=>pair.slice())}]:[],notes:[day.references.length?(day.readingSource?'Epistle and Gospel references checked against the Ukrainian Greek Catholic Church Patriarchal Liturgical Commission’s 2026 calendar: '+day.readingSource:'Reading references from the Ukrainian Catholic Eparchy of Edmonton’s dated page.'):'Edmonton has not supplied usable reading references for this date. Consult its source page.']};
+    const sourceWarning=readingWarnings[iso(d)];
+    return {...(sourceWarning?{sourceWarning}:{}),sets:day.references.length?[{t:displayTitle(day.title),r:day.references.map(pair=>pair.slice())}]:[],notes:[day.references.length?(day.readingSource?'Epistle and Gospel references checked against the Ukrainian Greek Catholic Church Patriarchal Liturgical Commission’s 2026 calendar: '+day.readingSource:'Reading references from the Ukrainian Catholic Eparchy of Edmonton’s dated page.'):'Edmonton has not supplied usable reading references for this date. Consult its source page.']};
   }
   function calendar(d,fallback){
     const date=iso(d),e=entry(date),fixed=data.fixed[date.slice(5)];

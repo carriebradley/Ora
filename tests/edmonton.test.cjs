@@ -101,3 +101,19 @@ test('Edmonton cathedral Holy Week appointments are verified within the April 5 
  assert.equal(S.service('2026-04-05','ukrainian').id,'chrysostom');
  assert.equal(S.service('2026-04-11','ukrainian').verification,'calculated');
 });
+
+test('December 6 Edmonton Gospel citation/body discrepancy is explicit and isolated',()=>{
+ const iso='2026-12-06';
+ const day=E.read(iso);
+ assert.deepEqual(day.sets[0].r,[['Epistle','Colossians 1:12-18'],['Epistle','Hebrews 13:17-21'],['Gospel','Luke 17:12-19'],['Gospel','Luke 6:17-23']]);
+ assert.match(day.sourceWarning,/Luke 17:12–19.*Luke 14:16–24/);
+ assert.match(day.sourceWarning,/confirm the appointed Gospel/);
+ assert.equal(E.read(d(iso)).sourceWarning,day.sourceWarning);
+ for(const other of ['2026-12-05','2026-12-07','2026-12-24'])assert.equal(E.read(other)?.sourceWarning,undefined);
+ assert.equal(E.read('2027-12-06'),null);
+ assert.equal(S.service(iso,'ukrainian').id,'chrysostom');
+ assert.equal(S.service(iso,'ukrainian').verification,'calculated');
+ const app=require('node:fs').readFileSync(require.resolve('../app.js'),'utf8');
+ assert.match(app,/if \(day\?\.sourceWarning\) h \+=/);
+ assert.match(app,/const readingNote=melkite\?Melkite\.typicon\(iso\)\?\.readingNote:readingDay\?\.sourceWarning/);
+});
