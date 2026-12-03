@@ -113,7 +113,116 @@
   "And they adoring went back into Jerusalem with great joy:",
   "and they were always in the temple praising and blessing God. Amen."
  ];
+ // Royal Doors, December 6 Great Matins. Only the printed Ode 4 corruption
+ // was corrected, using the publisher's October 11 parallel of the same canon.
+ const canonBeforeMagnificat=[
+  ["Resurrection Canon · Tone 3 · Ode 1",[
+   "Irmos: In time past by his divine command he gathered the waters into one heap and divided the sea for the people of Israel: this is our God, he is glorious, to him alone we sing, for he is glorified.",
+   "Glory to your holy Resurrection, O Lord.",
+   "He condemned the earth to bring forth thorns, fruit of the transgressor’s sweat; he received in the flesh a crown of thorns from the hands of lawless men : this is our God, he has done away with the curse, he is glorified.",
+   "Glory to your holy Resurrection, O Lord.",
+   "He whom death smote is declared the conqueror who won the victory over death; for taking living flesh subject to suffering, he wrestled with the tyrant and raised up all with himself: he is our God, he is glorified.",
+   "Glory be to the Father and to the Son and to the Holy Spirit.",
+   "Now and for ever and ever. Amen.",
+   "All nations glorify you, true Mother of God, who seedlessly bore your child; for he, our God, stole down into your hallowed womb and, invested with our being, God and man was born of you."
+  ],"Royal Doors · December 6 Great Matins"],
+  ["Ode 3",[
+   "Irmos: Almighty Lord, you brought all things from nothing into being, created by the Word, perfected by the Spirit. Make me firm in your love.",
+   "Glory to your holy Resurrection, O Lord.",
+   "The ungodly man was brought to shame by your cross; he dug a pit and opened it up and fell into it himself; the horn of the lowly, O Christ, is lifted up in your resurrection.",
+   "Glory to your holy Resurrection, O Lord.",
+   "The proclamation of righteousness to the nations as water has covered the seas, O Lover of man, for you have risen from the grave and revealed the splendour of the Trinity.",
+   "Glory be to the Father and to the Son and to the Holy Spirit.",
+   "Now and for ever and ever. Amen.",
+   "Glorious things are spoken of you, the living city of the King who reigns for ever. For through you, O Lady, God dwelt among those on earth."
+  ]],
+  ["Ode 4",[
+   "Irmos: A mighty love you have shown to us, O Lord, for you have given over to death for us your only-begotten Son; therefore we thank you and cry to you: Glory to your power, O Lord.",
+   "Glory to your holy Resurrection, O Lord.",
+   "Scars and bruises compassionately bearing, insult of blows enduring, long-patient under the spitting, O Christ; through these you have wrought my salvation. Glory to your power, O Lord.",
+   "Glory to your holy Resurrection, O Lord.",
+   "Life in mortal body, you conversed with death for the sake of the misery of the poor and the sighing of the needy; and, destroying the destroyer, O glorified One, you raised up all with yourself, only Lover of man.",
+   "Glory be to the Father and to the Son and to the Holy Spirit.",
+   "Now and for ever and ever. Amen.",
+   "Remember, O Christ, your flock won by your Passion: visit the afflicted, accept the compassionate prayers of your Mother glorified and save it, O Lord, by your power."
+  ]],
+  ["Ode 5",[
+   "Irmos: Early I wake to you the Creator of all and the peace which passes all understanding: guide me in your ordinances, for they are light.",
+   "Glory to your holy Resurrection, O Lord.",
+   "Through the envy of the Jews handed over to an unrighteous judge, you, the all-seeing who judges all the earth in righteousness, delivered Adam from the ancient condemnation.",
+   "Glory to your holy Resurrection, O Lord.",
+   "Christ, risen from the dead, grant peace to your churches in the invincible power of your cross, and save our souls.",
+   "Glory be to the Father and to the Son and to the Holy Spirit.",
+   "Now and for ever and ever. Amen.",
+   "You alone, the Ever-virgin who received the Word of God unbounded by the whole creation, are declared the holy tabernacle wider than the heavens."
+  ]],
+  ["Ode 6",[
+   "Irmos: The deepest abyss of sins has surrounded me and my spirit fails me; but stretch out your mighty arm, O Lord my pilot, as to Peter, and save me.",
+   "Glory to your holy Resurrection, O Lord.",
+   "The abyss of mercy and pity has surrounded me in your tender descent, O Lord, for, made flesh and taking the form of a servant, you made me as God and glorified me with yourself.",
+   "Glory to your holy Resurrection, O Lord.",
+   "The one who dealt death has undergone death through seeing the One put to death now brought to life: these things are the tokens of your Resurrection, O Christ, and the rewards of your pure Passion.",
+   "Glory be to the Father and to the Son and to the Holy Spirit.",
+   "Now and for ever and ever. Amen.",
+   "Only All-pure, beyond understanding you were mediator between the Creator and man, pray to your merciful Son for your stumbling servants and be our defender."
+  ]],
+  ["Kontakion",[
+   "You rose from the tomb, O compassionate Lord, and led us out from the gates of death. Today Adam exults and Eve rejoices, and the prophets together with the patriarchs unceasingly acclaim the divine might of Your power."
+  ]],
+  ["Ikos",[
+   "Let heaven and earth dance together today and with one mind sing to Christ God for he has raised from the graves those held in bonds. All creation rejoices together and brings to our Creator and Redeemer of all its fitting songs. For today, as giver of life, with himself he drew mortal man from Hell and lifts him up to heaven, he dashes down the pride of the enemy and breaks in pieces the gates of Hell by the divine might of his authority."
+  ]],
+  ["Ode 7",[
+   "Irmos: As, long ago, your dew refreshed the three godly children in the Chaldean flames, so shine with the enlightening fire of your Godhead upon us who cry to you: Blessed are you, God of our fathers.",
+   "Glory to your holy Resurrection, O Lord.",
+   "The fair veil of the temple was rent in the cross of the Creator, clearly announcing the hidden truth in the scriptures to the faithful who cry to you: Blessed are you, God of our fathers.",
+   "Glory to your holy Resurrection, O Lord.",
+   "When your side was pierced, O Christ, drops of your life-giving blood, flowing from God by divine dispensation, distilled upon the earth and re-made those born of the earth who cry to you: Blessed are you, God of our fathers.",
+   "Glory be to the Father, and to the Son, and to the Holy Spirit, the Lord",
+   "Let us the faithful glorify the Good Spirit with the Father and the only-begotten Son, one in three, as we worship the first cause and one Godhead, crying: Blessed are you, God of our fathers."
+  ]],
+  ["Ode 8",[
+   "Irmos: In the unbearable fire, unharmed by the flames, the young men, famed for their fear of God, stood as one and sang the divine hymn: Bless the Lord, all you his works, and exalt him throughout all the ages.",
+   "Glory to your holy Resurrection, O Lord.",
+   "The brightness of the temple was rent when your cross was set on Golgotha: all creation bowed down together and raised the song: Bless the Lord, all you his works, and exalt him throughout all the ages.",
+   "Glory to your holy Resurrection, O Lord.",
+   "You have risen, Christ, from the grave, by the divine power of the cross you have raised man overthrown by treachery and set him straight again, crying out and saying: Bless the Lord, all you his works, and exalt him throughout all the ages.",
+   "Glory be to the Father and to the Son and to the Holy Spirit.",
+   "Now and for ever and ever. Amen.",
+   "You are declared to be the temple of God, living resting-place and ark, for you, pure Mother of God, have reconciled the Creator to mortal man and fittingly we his works sing your praises and exalt you throughout all the ages."
+  ]]
+ ];
+ const canonAfterMagnificat=[
+  ["Ode 9",[
+   "Irmos: Marvel now and meet for God! Through the shut gate of the Virgin the Lord surely passes through. Unclothed in the entering, flesh bearing in the coming forth God has appeared and the gate remains fast closed. We magnify her beyond utterance the Mother of God.",
+   "Glory to your holy Resurrection, O Lord.",
+   "O Word of God, awful it is to see you, the Creator, hanging on the tree, God suffering in human fashion for the sake of his servants; while lying lifeless in the tomb you yet had loosed the dead from Hell; for this, O Christ, we magnify you as almighty.",
+   "Glory to your holy Resurrection, O Lord.",
+   "Laid dead in the grave, O Christ, you saved our forefathers from the corruption of death; you raised the dead and made life to blossom and, leading mortal nature by the hand to the light, you clothed it with divine incorruptibility; for this we magnify you, fountain of everliving light.",
+   "Glory be to the Father and to the Son and to the Holy Spirit.",
+   "Now and for ever and ever. Amen.",
+   "Temple and throne of God you are declared to be, All-pure, wherein he who dwells in the highest took up his abode, born without man and guarding entire the doors of your flesh. Holy One, by your unceasing prayers bring swiftly the nations in final subjection to our king."
+  ]],
+  ["Hymn of Light",[
+   "After Your resurrection from the grave, O Savior, You revealed Your human nature as You stood in the midst of the disciples. You ate with them and taught them the baptism of repentance. Then You ascended to Your Father and promised to send them the Paraclete. Therefore, O Lover of mankind and God most high, glory to Your holy resurrection!",
+   "Glory be to the Father and to the Son and to the Holy Spirit.",
+   "Let us all praise Nicholas, the great arch-pastor, hierarch and prelate of Myra; for he saved those who were unjustly condemned to be executed, appearing to the emperor and to Ablavius in a dream, annulling the unjust verdict.",
+   "Now and for ever and ever. Amen.",
+   "The Author of all creation and the God of all took a human body from your pure womb, O holy Virgin. He renewed our nature which had been corrupt, preserving Your virginity after birthgiving as you were before. Therefore, we all praise you in faith and exclaim: Rejoice, O Queen of the whole world!"
+  ]]
+ ];
+ // Six strophes in the cathedral Sunday booklet, using Luke 1:46–55 in the
+ // original Rheims New Testament. The refrain uses Shann's historical text.
+ const magnificatStrophes=[
+  "And Marie said: MY Soul doth magnify our Lord: And my spirit hath rejoiced in God my Saviour.",
+  "Because he hath regarded the humility of his handmaid; for behold from hence forth all generations shall call me blessed.",
+  "Because he that is mighty hath done great things to me: and holy is his name. And his mercy from generation unto generations, to them that fear him.",
+  "He hath shewed might in his arm: he hath dispersed the proud in the conceit of their heart.",
+  "He hath deposed the mighty from their seat, & hath exalted the humble. The hungry he hath filled with good things: and the rich he hath sent away empty.",
+  "He hath received Israel his child, being mindful of his mercy, As he spake to our fathers, to Abraham and his seed for ever."
+ ];
  const prayer=(title,text,credit)=>({type:'prayer',title,text,credit});
+ const canonPrayers=sections=>sections.map(([title,paragraphs,credit])=>prayer(title,paragraphs.join('\n\n'),credit));
  const psalms=(title,selection)=>({type:'byzpsalms',title,psalms:selection});
  const gap=(title,notice)=>({type:'matinsgap',title,notice});
  function edmontonMatins(kind,church,iso,texts){
@@ -156,7 +265,10 @@
     prayer('Matins Gospel · Luke 24:36–53',resurrectionGospel.join('\n\n'),'Douay–Rheims · original Rheims New Testament (1582)'),
     gap('Hymn of Resurrection','This section is still pending.'),
     repentance,
-    gap('Canon and Hymn of Light','The Tone 3 canon and Hymn of Light are in the dated Royal Doors source.'),
+    ...canonPrayers(canonBeforeMagnificat),
+    prayer('Magnificat',magnificatStrophes.flatMap(strophe=>[strophe,fixed.moreHonourable]).join('\n\n'),
+      'Luke 1:46–55 · original Rheims New Testament (1582) · refrain by G. V. Shann (1891)'),
+    ...canonPrayers(canonAfterMagnificat),
     praises,
     gap('Praises hymns and Great Doxology','These sections of Great Matins are still pending.'),
     dismissal

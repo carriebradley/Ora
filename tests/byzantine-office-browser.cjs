@@ -59,6 +59,15 @@ module.exports=async(page,base,artifacts)=>{
  assert.match(await gospel.locator('.tx').innerText(),/praising and blessing God/);
  assert.equal(await card.locator('.byz-propers-source').count(),0);
  assert.match(await card.locator('.byz-office-guide a').getAttribute('href'),/royaldoors\.net/);
+ const titles=await card.locator('.step > .t').allTextContents();
+ assert.deepEqual(titles.slice(titles.indexOf('Ode 8'),titles.indexOf('The Praises')+1),
+  ['Ode 8','Magnificat','Ode 9','Hymn of Light','The Praises']);
+ const ode4=card.locator('.step').filter({has:page.getByText('Ode 4',{exact:true})}).locator('.tx');
+ assert.equal(await ode4.isVisible(),true);
+ assert.match(await ode4.innerText(),/conversed with death for the sake of/);
+ const light=card.locator('.step').filter({has:page.getByText('Hymn of Light',{exact:true})}).locator('.tx');
+ assert.equal(await light.isVisible(),true);
+ assert.match(await light.innerText(),/Nicholas/);
  assert.equal(await page.evaluate(()=>document.documentElement.style.getPropertyValue('--reading-scale')),'1.18');
  for(const width of [320,390]){
   await page.setViewportSize({width,height:844});
@@ -67,7 +76,7 @@ module.exports=async(page,base,artifacts)=>{
  await page.goto(`${base}index.html?tab=pray&rite=byz&date=2026-12-03&kind=morning`);
  assert.match(await card.innerText(),/Daily Matins · Reader’s selections/);
  assert.match(await card.innerText(),/Magnificat/);
- assert.doesNotMatch(await card.innerText(),/Luke 24:36–53|First appointed psalter reading/);
+ assert.doesNotMatch(await card.innerText(),/Luke 24:36–53|First appointed psalter reading|Resurrection Canon/);
  await page.goto(`${base}index.html?tab=pray&rite=byz&date=2026-12-07&kind=morning`);
  assert.doesNotMatch(await card.innerText(),/Great Matins|Matins Gospel · Luke/);
  await page.evaluate(()=>{
