@@ -1063,6 +1063,44 @@
      !/\(\s*3\s*\)/.test(baptismWords)||!/\(\s*3\s*\)/.test(crossWords))return rows;
   return rows.map((row,i)=>i<b?{...row}:{...row,alternative:i<c?'baptismal':'cross'});
  }
+ // Cathedral p. 11: each of three hymns prints a counted initial
+ // stanza and a later, uncounted final stanza. Expand only the initial
+ // source-matched words, after the alternative boundaries are verified.
+ function cathedralTrisagionRepeats(rows,page,verified=false){
+  if(!verified||page!==11||!Array.isArray(rows)||rows.length!==44||
+     rows.filter(r=>r.alternative==='baptismal').length!==7||
+     rows.filter(r=>r.alternative==='cross').length!==11)return rows;
+  const ranges=[
+   [12,16,null,/^†?\s*Holy God,\s*Holy and Mighty,\s*Holy and Immortal,\s*have mercy on us\.$/i],
+   [27,32,'baptismal',/^†?\s*All you who have been baptized into Christ,\s*have put on Christ\.\s*Alleluia\.$/i],
+   [34,39,'cross',/^†?\s*To Your cross,\s*O Master,\s*we bow in veneration,\s*and we glorify Your holy resurrection\.$/i]
+  ];
+  const matches=[];
+  for(const [first,last,alt,pattern] of ranges){
+   const candidates=[];
+   for(let i=first;i<last;i++)for(let j=i+1;j<=last;j++){
+    const selected=rows.slice(i,j);
+    if(selected.some(row=>(row.alternative||null)!==alt))continue;
+    const text=selected.map(row=>row.text).join(' ');
+    const counts=text.match(/\(\s*3\s*\)/g)||[];
+    if(counts.length<1||counts.length>2||
+       !/\(\s*3\s*\)\s*\.?\s*$/.test(text))continue;
+    const words=normalize(text.replace(/\(\s*3\s*\)/g,' ').replace(/\bresurrec[-\u2010]?\s+tion\b/gi,'resurrection').replace(/\s+([,.])/g,'$1').replace(/\.\s*\.+$/,'.'));
+    if(pattern.test(words))candidates.push({i,j,words});
+   }
+   // When the facing-language count is on its own row, both spans can
+   // match. Keep the longest only if they share an identical start and
+   // identical spoken words; otherwise leave the whole page unchanged.
+   if(!candidates.length||candidates.some(c=>c.i!==candidates[0].i||c.words!==candidates[0].words))return rows;
+   matches.push(candidates.reduce((a,b)=>a.j>b.j?a:b));
+  }
+  const out=rows.map(row=>({...row}));
+  for(const {i,j,words} of matches.reverse()){
+   const stanza=words.replace(/^†\s*/,'');
+   out.splice(i,j-i,{...out[i],text:[words,stanza,stanza].join(' ')});
+  }
+  return out;
+ }
  function cathedralAntiphonRows(pages){
   const specs=[
    [4,39,[[18,/^FIRST ANTIPHON\b/i],[21,/^Sunday Antiphon\b/i]],[[21,39,'sunday']]],
@@ -1153,6 +1191,6 @@
       (id==='melkite-chrysostom'&&sections.newton2009===true)
     ));
   }
-  return {cathedralSeasonalRows,cathedralClosingRows,verifiedPrayerEdition,normalize,displayPrayer,displayTitle,heading,role,speakerInstruction,properPrayerLines,pdfRows,cathedralAntiphonRows,edmontonFirstAntiphonRows,edmontonAdditionalAntiphonRows,edmontonTrisagionRows,pdfFolioLine,instruction,combine,englishPdfItems,melkiteReferenceBoundary,newtonOptionalPetitions,newtonTrisagionHymns,expandNewtonOpeningPrayers,expandNewtonTrisagionHymns,expandNewtonConcludingThreefold,expandNewtonCherubicThreefold,expandNewtonProthesisPrayer,expandNewtonPeaceLitany,expandNewtonEktene,expandNewtonGiftLitany,expandNewtonCommunionPreparation,expandNewtonAitesis,joinEdmontonGreatLitanyPageBreak,joinEdmontonCreedPageBreak,joinEdmontonChurchPrayerPageBreak,joinEdmontonLordsPrayerPageBreak,joinEdmontonThanksgivingPageBreak,joinEdmontonCommunionPrayerPageBreak,expandEdmontonCherubicThreefold,expandEdmontonThreefoldResponses,expandEdmontonRemainingThreefold,repairEdmontonWrappedWords,edmontonBaptismalAlternative,expandEdmontonTrisagionTwofold,startAtOpeningBlessing,epubPrayerSections};
+  return {cathedralTrisagionRepeats,cathedralSeasonalRows,cathedralClosingRows,verifiedPrayerEdition,normalize,displayPrayer,displayTitle,heading,role,speakerInstruction,properPrayerLines,pdfRows,cathedralAntiphonRows,edmontonFirstAntiphonRows,edmontonAdditionalAntiphonRows,edmontonTrisagionRows,pdfFolioLine,instruction,combine,englishPdfItems,melkiteReferenceBoundary,newtonOptionalPetitions,newtonTrisagionHymns,expandNewtonOpeningPrayers,expandNewtonTrisagionHymns,expandNewtonConcludingThreefold,expandNewtonCherubicThreefold,expandNewtonProthesisPrayer,expandNewtonPeaceLitany,expandNewtonEktene,expandNewtonGiftLitany,expandNewtonCommunionPreparation,expandNewtonAitesis,joinEdmontonGreatLitanyPageBreak,joinEdmontonCreedPageBreak,joinEdmontonChurchPrayerPageBreak,joinEdmontonLordsPrayerPageBreak,joinEdmontonThanksgivingPageBreak,joinEdmontonCommunionPrayerPageBreak,expandEdmontonCherubicThreefold,expandEdmontonThreefoldResponses,expandEdmontonRemainingThreefold,repairEdmontonWrappedWords,edmontonBaptismalAlternative,expandEdmontonTrisagionTwofold,startAtOpeningBlessing,epubPrayerSections};
 });
 

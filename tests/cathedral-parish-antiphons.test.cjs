@@ -98,3 +98,26 @@ test('fingerprinted cathedral seasonal alternatives are separated without editin
  const shortened=rows.slice(0,-1);
  assert.equal(F.cathedralSeasonalRows(shortened,11,true),shortened);
 });
+
+test('cathedral threefold opening stanzas do not repeat doxologies or final stanzas',()=>{
+ const rows=Array.from({length:44},(_,i)=>({page:11,text:'Fixture row '+(i+1),...(i>=26?{alternative:i<33?'baptismal':'cross'}:{})}));
+ const ordinary='Holy God, Holy and Mighty, Holy and Immortal, have mercy on us.';
+ const baptism='All you who have been baptized into Christ, have put on Christ. Alleluia.';
+ const cross='To Your cross, O Master, we bow in veneration, and we glorify Your holy resurrection.';
+ for(const [index,text] of [[13,ordinary],[29,baptism],[36,cross]])rows[index].text=text+' (3)';
+ rows[14].text='(3)';
+ rows[15].text='(3)'; // ambiguous third count must fail closed if part of candidate
+ rows[14].text='Fixture next row.';
+ rows[15].text='Fixture doxology.';
+ rows[22].text=ordinary;
+ rows[32].text=baptism;
+ rows[43].text=cross;
+ const snapshot=JSON.stringify(rows),out=F.cathedralTrisagionRepeats(rows,11,true);
+ assert.notEqual(out,rows);
+ assert.equal(JSON.stringify(rows),snapshot);
+ for(const stanza of [ordinary,baptism,cross])assert.equal(out.map(r=>r.text).join(' ').split(stanza).length-1,4);
+ assert.equal(out.filter(r=>r.text==='Fixture doxology.').length,1);
+ assert.equal(F.cathedralTrisagionRepeats(rows,11),rows);
+ const changed=rows.map((r,i)=>i===29?{...r,text:'Unmatched prayer. (3)'}:r);
+ assert.equal(F.cathedralTrisagionRepeats(changed,11,true),changed);
+});
