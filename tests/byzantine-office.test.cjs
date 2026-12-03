@@ -20,9 +20,10 @@ test('the Edmonton Matins readers preserve the dated psalter, Gospel and prayer 
  assert.match(sunday.source,/liturgy\.royaldoors\.net/);
  assert.deepEqual(daily.steps.filter(s=>s.type==='byzpsalms').map(s=>s.psalms),['3;37;62','87;102;142','50','148;149;150','89(14-16)','89(17)','91(2-3)']);
  assert.deepEqual(sunday.steps.filter(s=>s.type==='byzpsalms').map(s=>s.psalms),[
-  '3;37;62;87;102;142','9;10;11;12;13;14;15;16','17;18;19;20;21;22;23','50','148;149(1-8)'
+  '3;37;62','87;102;142','9;10;11;12;13;14;15;16','17;18;19;20;21;22;23','50','148;149(1-8)'
  ]);
- assert.equal(sunday.steps.some(s=>s.repeatedVerses),false);
+ assert.deepEqual(sunday.steps.slice(4,9),daily.steps.slice(4,9));
+ assert.equal(sunday.steps[9].title,'God the Lord · Tone 3');
  const openingPsalms=daily.steps.filter(s=>s.title.startsWith('The Six Psalms'));
  const psalmNumbers=openingPsalms.flatMap(s=>s.psalms.split(';'));
  const repeats=openingPsalms[0].repeatedVerses;
