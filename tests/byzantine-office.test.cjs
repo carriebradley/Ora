@@ -61,8 +61,26 @@ test('the Edmonton Matins readers preserve the dated psalter, Gospel and prayer 
  assert.equal(B.edmontonMatins('morning','melkite','2026-12-03',C.TEXTS),null);
  assert.equal(B.edmontonMatins('morning','melkite','2026-12-06',C.TEXTS),null);
  assert.equal(B.edmontonMatins('evening','ukrainian','2026-12-06',C.TEXTS),null);
- assert.equal(B.edmontonMatins('morning','ukrainian','2026-12-07',C.TEXTS),null);
+ assert.equal(B.edmontonMatins('morning','ukrainian','2026-12-09',C.TEXTS),null);
  assert.equal(B.edmontonMatins('morning','ukrainian','2027-12-06',C.TEXTS),null);
+});
+test('December 7 and 8 use the cathedral weekday order and their own Edmonton troparia',()=>{
+ const archive=require('../ukrainian-propers.json').days;
+ for(const [date,saint,tone,weekday,firstLine] of [
+  ['2026-12-07','St. Ambrose',4,'Monday','Archangels and angels'],
+  ['2026-12-08','St. Patapius',8,'Tuesday','Glorious prophet and forerunner']
+ ]){
+  const matins=B.edmontonMatins('morning','ukrainian',date,C.TEXTS);
+  assert.equal(matins.title,'Daily Matins');
+  const troparion=matins.steps.find(s=>s.title===`Troparion of ${saint} · Tone ${tone}`);
+  const proper=archive[date].groups.troparia[0].replace(/^Troparion, Tone \d+: /,'').replace(/\*\s*/g,' ');
+  assert.deepEqual(troparion.text.split('\n\n'),[proper,proper]);
+  assert.ok(matins.steps.find(s=>s.title===`Hymn of Light · ${weekday}`).text.startsWith(firstLine));
+  assert.equal(matins.steps.find(s=>s.title===`Appointed Theotokion · Tone ${tone}`).type,'matinsgap');
+  assert.equal(matins.steps.at(-1).title,'Reader’s dismissal');
+  assert.equal(B.edmontonMatins('morning','melkite',date,C.TEXTS),null);
+  assert.equal(B.edmontonMatins('evening','ukrainian',date,C.TEXTS),null);
+ }
 });
 
 test('December 6 interleaves the appointed Praises verses and preserves reader-service repetitions',()=>{
