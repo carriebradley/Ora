@@ -1,0 +1,59 @@
+name: Newton PDF.js source audit
+on:
+  push:
+    branches:
+      - 'ora-newton-pdfjs-source-audit-*'
+  workflow_dispatch:
+permissions:
+  contents: read
+  checks: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install PDF geometry and browser dependencies
+        run: |
+          npm install --no-save --no-package-lock @napi-rs/canvas
+          npm install --prefix /tmp/ora-newton-browser playwright@1.56.1
+          browser_path=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$browser_path" ]; then
+            echo "ORA_CHROMIUM=$browser_path" >> "$GITHUB_ENV"
+          else
+            /tmp/ora-newton-browser/node_modules/.bin/playwright install chromium
+          fi
+      - name: Inspect candidate Newton PDF and actual mobile reader
+        env:
+          NODE_PATH: /tmp/ora-newton-browser/node_modules
+        run: node tools/audit_newton_pdfjs_source.cjs
+      - name: Record compact source findings
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs=require('fs');
+            let report={status:'error',note:'No audit report generated'};
+            if(fs.existsSync('newton-pdfjs-audit.json')){
+              try{report=JSON.parse(fs.readFileSync('newton-pdfjs-audit.json','utf8'));}catch(e){report.note='Invalid report JSON';}
+            }
+            let summary=JSON.stringify(report);
+            if(summary.length>35000){
+              const {pages,...rest}=report;
+              summary=JSON.stringify({...rest,pageSummary:pages?.map(p=>({pdfPage:p.pdfPage,rows:p.rows,eventCount:p.events.length})),note:'Full row coordinates are in the report artifact'});
+            }
+            await github.rest.checks.create({
+              owner:context.repo.owner,repo:context.repo.repo,head_sha:context.sha,
+              name:'Newton PDF.js source diagnostics',status:'completed',
+              conclusion:report.status==='review'?'neutral':'failure',
+              output:{title:'Candidate edition and actual reader comparison (review required)',summary}
+            });
+      - name: Save metadata-only source report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newton-pdfjs-source-report
+          path: newton-pdfjs-audit.json
