@@ -42,7 +42,7 @@
     "Awed by the beauty of your virginity and the exceeding radiance of your purity, Gabriel called out to you, O Theotokos: What worthy hymn of praise can I offer to you? And what shall I name you? I am in doubt and stand in awe. Wherefore as commanded, I cry to you: Rejoice, O Full of Grace."
    ], "Royal Doors · December 6 Great Matins"]
   ],
-  beforeGospel:[
+  throughEvlogitaria:[
    ["Second Sessional Hymn · Tone 3",[
     "Awed by Your immutable Godhead and by Your voluntary passion, O Lord, Hades lamented: I tremble at Your body’s essence, which remains incorrupt. I behold You, the One who is invisible, mystically making war against me; wherefore those whom I hold cry out: ‘Glory, O Christ, to Your Resurrection!’",
     "I will confess You, O Lord, with my whole heart, I will tell of all Your wonders.",
@@ -90,6 +90,8 @@
     "Alleluia, alleluia, alleluia. Glory be to You, O God.",
     "Alleluia, alleluia, alleluia. Glory be to You, O God."
    ], "St. Josaphat Cathedral · Sunday Matins"],
+  ],
+  beforeGospel:[
    ["Hypakoe · Tone 3",[
     "A Cause of amazement by his appearance, and source of refreshment by his speech, the radiant Angel spoke to the myrrh-bearing women saying: Why do you seek the living in a grave? He has arisen, emptying the graves. Know that the unchangeable One has changed corruption. Wherefore cry to God saying, ‘How fearful are Your works! For You have saved mankind.’"
    ], "Royal Doors · December 6 Great Matins"],

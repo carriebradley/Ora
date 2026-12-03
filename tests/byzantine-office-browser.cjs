@@ -66,7 +66,12 @@ module.exports=async(page,base,artifacts)=>{
   ['The Six Psalms · First group','Between the two groups of psalms','The Six Psalms · Second group',
    'Conclusion of the Six Psalms','Great Litany · reader’s responses']);
  assert.deepEqual(titles.slice(titles.indexOf('Ode 8'),titles.indexOf('The Praises')+1),
-  ['Ode 8','Magnificat','Ode 9','Holy is the Lord','Hymn of Light','The Praises']);
+  ['Ode 8','Magnificat','Ode 9','Small Litany · after Ode 9','Holy is the Lord','Hymn of Light','The Praises']);
+ for(const [title,count] of [['Small Litany · after the Evlogitaria',3],['Lytia Litany · reader’s responses',12],['Small Litany · after Ode 9',3]]){
+  const responses=card.locator('.step').filter({has:page.getByText(title,{exact:true})}).locator('.tx');
+  assert.equal(await responses.isVisible(),true);
+  assert.equal(((await responses.innerText()).match(/Lord, have mercy\./g)||[]).length,count);
+ }
  assert.deepEqual(titles.slice(-5),['Great Doxology','Trisagion Hymn','Closing troparion · Tone 2','Lord, have mercy · 40 times','Reader’s dismissal']);
  assert.equal(await card.locator('.byz-matins-gap').count(),0);
  const doxology=card.locator('.step').filter({has:page.getByText('Great Doxology',{exact:true})}).locator('.tx');
