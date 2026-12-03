@@ -1,0 +1,111 @@
+name: Inspect the December 6 Matins canon source
+on:
+  push:
+    branches:
+      - 'ora-matins-canon-source-20261203'
+permissions:
+  contents: write
+  checks: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Install HTML parser
+        run: python3 -m pip install beautifulsoup4==4.13.4
+      - name: Check the dated canon and its parallel wording
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import re
+          from urllib.request import Request, urlopen
+          from urllib.parse import urlsplit
+          from bs4 import BeautifulSoup
+          
+          ROOT = 'https://liturgy.royaldoors.net/events/'
+          DECEMBER = ROOT + 'sunday-december-6-2026-twenty-eighth-sunday-after-pentecost-octoechos-tone-3-our-holy-father-nicholas-the-wonderworker-archbishop-of-myra-in-lycia/'
+          OCTOBER = ROOT + 'sunday-october-11-2026-commemoration-of-the-holy-fathers-of-the-seventh-ecumenical-council-octoechos-tone-3-the-holy-apostle-philip-one-of-the-seven-deacons-our-venerable-father-theophanes-the/'
+          BLOCKS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'li', 'blockquote']
+          
+          def fetch(url):
+              with urlopen(Request(url, headers={'User-Agent': 'Ora source verification/1.0', 'Accept': 'text/html'}), timeout=30) as reply:
+                  assert urlsplit(reply.url).hostname == 'liturgy.royaldoors.net', 'Unexpected publisher host'
+                  assert reply.headers.get_content_type() == 'text/html', 'Publisher response is not HTML'
+                  raw = reply.read(2_000_001)
+              assert len(raw) <= 2_000_000
+              return raw
+          
+          def normalize(s):
+              return ' '.join(s.split())
+          
+          def blocks(raw, date):
+              soup = BeautifulSoup(raw, 'html.parser')
+              for tag in soup(['script', 'style', 'nav', 'footer', 'template']):
+                  tag.decompose()
+              assert any(date in normalize(h.get_text()) for h in soup.find_all('h1')), 'Wrong event date'
+              rows = []
+              for el in soup.find_all(BLOCKS):
+                  if el.find(BLOCKS):
+                      continue
+                  for br in el('br'):
+                      br.replace_with('\n')
+                  rows.extend(s for line in el.get_text().splitlines() if (s := normalize(line)))
+              return rows
+          
+          def index(rows, label):
+              matches = [i for i, row in enumerate(rows) if row.casefold() == label.casefold()]
+              assert len(matches) == 1, f'{label}: wanted one boundary, found {len(matches)}'
+              return matches[0]
+          
+          d = fetch(DECEMBER)
+          rows = blocks(d, 'December 6, 2026')
+          start = index(rows, 'Great Matins on Sunday Morning')
+          end = index(rows, 'At Divine Liturgy on Sunday Morning')
+          assert end > start, 'Wrong Matins boundaries'
+          rows = rows[start+1:end]
+          first = index(rows, 'Canon, Tone 3')
+          last = index(rows, 'Hymn of Light')
+          praises = index(rows, 'Praises')
+          assert index(rows, 'Psalm 50') < first < last < praises
+          canon = rows[first+1:last]
+          while canon and canon[-1].casefold() in {'holy is the lord','small litany'}:
+              canon.pop()
+          ode_labels = [row for row in canon if re.fullmatch(r'Ode [1-9]',row)]
+          assert ode_labels == ['Ode 1','Ode 3','Ode 4','Ode 5','Ode 6','Ode 7','Ode 8','Ode 9'], 'Unexpected ode sequence'
+          assert index(canon, 'Ode 6') < index(canon,'Kontakion') < index(canon,'Ikos') < index(canon,'Ode 7')
+          assert index(canon, 'Ode 8') < index(canon,'Magnificat') < index(canon,'Ode 9')
+          for label in ode_labels:
+              assert canon[index(canon,label)+1].startswith('Irmos:'), f'Missing irmos after {label}'
+          october = blocks(fetch(OCTOBER), 'October 11, 2026')
+          bad = [i for i,s in enumerate(canon) if 'deatiaor' in s]
+          assert len(bad) == 1 and index(canon,'Ode 4') < bad[0] < index(canon,'Ode 5'), 'Unexpected Ode 4 anomaly'
+          expected = canon[bad[0]].replace('deatiaor','death for').replace('; and. destroying','; and, destroying')
+          assert october.count(expected) == 1, 'The publisher’s parallel Ode 4 does not match'
+          canon[bad[0]] = expected
+          light = rows[last+1:praises]
+          assert len(light) >= 5 and 'Nicholas' in ' '.join(light) and 'After Your resurrection' in light[0]
+          assert 36 <= len(canon) <= 115 and len(' '.join(canon)) >= 4400
+          record = {
+              'date': '2026-12-06',
+              'source': DECEMBER,
+              'ode4Source': OCTOBER,
+              'sourceSha256': hashlib.sha256(d).hexdigest(),
+              'canon': canon,
+              'hymnOfLight': light,
+          }
+          with open('/tmp/ora-matins-canon.json','w',encoding='utf-8') as output:
+              json.dump(record, output, ensure_ascii=False, indent=2)
+          PY
+      - name: Record selected excerpt for review
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs=require('fs');
+            const bytes=fs.readFileSync('/tmp/ora-matins-canon.json');
+            const {canon,hymnOfLight,sourceSha256,...refs}=JSON.parse(bytes);
+            const {owner,repo}=context.repo;
+            const {data:blob}=await github.rest.git.createBlob({owner,repo,content:bytes.toString('base64'),encoding:'base64'});
+            await github.rest.checks.create({owner,repo,head_sha:context.sha,
+              name:'Ora dated Matins source extraction',status:'completed',conclusion:'success',
+              output:{title:'December 6 Canon and Hymn of Light',summary:JSON.stringify({...refs,blob:blob.sha,sourceSha256,canonBlocks:canon.length,hymnBlocks:hymnOfLight.length})}});
