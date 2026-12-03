@@ -48,8 +48,8 @@ jobs:
             await github.rest.checks.create({
               owner:context.repo.owner,repo:context.repo.repo,head_sha:context.sha,
               name:'Newton PDF.js source diagnostics',status:'completed',
-              conclusion:report.status==='review'?'neutral':'failure',
-              output:{title:'Candidate edition and actual reader comparison (review required)',summary}
+              conclusion:report.status==='ok'?'success':'failure',
+              output:{title:'Opening prayers and Trisagion variants in the actual reader',summary}
             });
       - name: Save metadata-only source report
         if: always()

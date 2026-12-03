@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-// Read-only candidate edition audit. The same bytes are inspected by
+// Read-only source audit. The same bytes are inspected by
 // vendored PDF.js and imported into the isolated browser's private slot.
 // Never write prayer text or the PDF into the repository or report.
 const fs=require('node:fs');
@@ -21,6 +21,12 @@ const EXPECTED_SHA='1b1378688df94b28eb22b8095fbbe4d73c2c10422f6b9b51d972bd660068
 const compact=s=>String(s||'').replace(/[^a-z]/gi,'').toLowerCase();
 const digest=s=>createHash('sha256').update(s).digest('hex');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+// The opening and final stanzas are separate on the printed pages (44–46).
+const hymns=[
+ {name:'ordinary',prefix:'Holy God, Holy Mighty One',opening:[52,23,24],final:[53,7,8]},
+ {name:'baptismal',prefix:'All of you who have been baptized',opening:[53,14,15],final:[53,24,25],label:'Baptismal Hymn (only on appointed feasts)'},
+ {name:'cross',prefix:'We bow in worship before Your Cross',opening:[54,4,5],final:[54,14,15],label:'Cross Hymn (only on appointed feasts)'}
+];
 const report={status:'error',source:SOURCE,identity:'candidate: fingerprint requires review',downloadAttempts:[]};
 async function download(){
  for(let i=1;i<=3;i++){
@@ -62,7 +68,7 @@ async function inspect(buffer){
   report.edition={pageCount:book.numPages,finalDraft:/FINAL\s+DRAFT\s+EDITION/i.test(imprint),commonEnglish:/COMMON\s+ENGLISH\s+TRANSLATION/i.test(imprint)};
   assert.equal(report.edition.pageCount,159,'Unexpected Newton page count');
   assert.ok(report.edition.finalDraft&&report.edition.commonEnglish,'Newton page-two imprint mismatch');
-  const pages=[30,31,32,33,34,58,59,64,67,68,78,79,80,93,94,95,96];
+  const pages=[30,31,32,33,34,52,53,54,58,59,64,67,68,78,79,80,93,94,95,96];
   const sourceRows=[];
   report.pages=[];
   for(const number of pages){
@@ -109,6 +115,27 @@ async function inspect(buffer){
    anchors[name]={candidateCount:1,role:kind,page:start.sourcePage,firstRow:start.sourceRow,lastRow:first[end].sourceRow,letters:letters.length,sha256:digest(letters)};
   }
   report.openingSource=anchors;
+  const repetition=/\s*\(\s*three times\s*\)$/i;
+  function sourceStanza([page,first,last]){
+   const selected=sourceRows.filter(row=>row.sourcePage===page&&row.sourceRow>=first&&row.sourceRow<=last);
+   assert.equal(selected.length,last-first+1,'Missing printed stanza rows');
+   return selected.map(row=>row.text).join(' ');
+  }
+  report.hymnSource={};
+  for(const hymn of hymns){
+   const opening=sourceStanza(hymn.opening);
+   assert.match(opening,repetition,hymn.name+' printed opening repetition');
+   const ending=F.role(sourceStanza(hymn.final));
+   assert.equal(ending?.kind,'all',hymn.name+' printed final stanza role');
+   const firstWords=compact(opening.replace(repetition,''));
+   const finalWords=compact(ending.words);
+   assert.ok(firstWords.startsWith(compact(hymn.prefix)),hymn.name+' printed opening stanza');
+   assert.equal(firstWords,finalWords,hymn.name+' printed opening and final wording');
+   report.hymnSource[hymn.name]={
+    opening:hymn.opening,final:hymn.final,openingLetters:firstWords.length,
+    openingHash:digest(firstWords.repeat(3)),finalHash:digest(finalWords),finalRole:ending.kind
+   };
+  }
  }finally{await book.destroy();}
 }
 async function browser(filePath){
@@ -141,7 +168,7 @@ async function browser(filePath){
    const r=document.querySelector('.reader-inline-text');
    return r&&r.querySelectorAll('.byz-prayer-line').length>30&&/Antidoron/i.test(r.textContent||'');
   },null,{timeout:120000});
-  const actual=await page.evaluate(()=>{
+  const actual=await page.evaluate(hymns=>{
    const root=document.querySelector('.reader-inline-text');
    const nodes=[...root.querySelectorAll('.byz-prayer-line')];
    const plain=el=>el.querySelector('.byz-prayer-words')?.textContent??el.textContent??'';
@@ -152,26 +179,62 @@ async function browser(filePath){
     return {count:hits.length,role:hits.length===1?role(hits[0]):null,letters:hits.length===1?compact(plain(hits[0])):''};
    };
    const choices=[...root.querySelectorAll('details.byz-optional-litany')];
+   const seasonalGroups=[...root.querySelectorAll('details.byz-newton-seasonal-hymn')];
+   const stanzas={};
+   for(const {name,prefix,label} of hymns){
+    const group=label?seasonalGroups.find(el=>el.querySelector('summary')?.textContent===label):root;
+    const matches=nodes.filter(el=>compact(plain(el)).startsWith(compact(prefix)));
+    const scoped=matches.filter(el=>el.parentElement===group);
+    stanzas[name]={
+     total:matches.length,closed:!!group&&!group.open,
+     verses:scoped.map(el=>({letters:compact(plain(el)),role:role(el)}))
+    };
+   }
    return {
     opening:{blessing:find('priest',/^Blessed is the Kingdom/i),peace:find('deacon',/^In peace let us pray to the Lord/i)},
     prayerLines:nodes.length,
     optionalGroups:choices.map(el=>({closed:!el.open,prayerLines:el.querySelectorAll('.byz-prayer-line').length})),
-    seasonalGroupCount:root.querySelectorAll('details.byz-newton-seasonal-hymn').length,
+    seasonalGroupCount:seasonalGroups.length,
+    crossDirectionInPrayer:nodes.some(el=>/^For the sake of liturgical enhancement/i.test(plain(el))),
+    stanzas,
     referenceHeadingLeaks:/Table of (?:Kontakia|Hirmoi) for the Year/i.test(root.textContent||''),
     antidoronVisible:[...root.querySelectorAll('h3,h4')].some(el=>/Distribution of the Antidoron/i.test(el.textContent||'')),
     pageOverflow:document.documentElement.scrollWidth>innerWidth
    };
-  });
+  },hymns);
   const opening={};
   for(const [name,line] of Object.entries(actual.opening)){
    const src=report.openingSource[name];
    opening[name]={sourceCandidates:src?.candidateCount??0,displayCandidates:line.count,sourceLetters:src?.letters??0,displayLetters:line.letters.length,roleMatches:src?.role===line.role,lettersMatch:!!src?.sha256&&src.sha256===digest(line.letters)};
   }
-  report.browser={...actual,opening};
+  const {stanzas,...browserFindings}=actual;
+  const displayedHymns={};
+  for(const [name,stanza] of Object.entries(stanzas)){
+   const [first,last]=stanza.verses;
+   const source=report.hymnSource[name];
+   displayedHymns[name]={
+    total:stanza.total,count:stanza.verses.length,closed:stanza.closed,
+    openingMatches:!!first&&digest(first.letters)===source.openingHash,
+    finalMatches:!!last&&digest(last.letters)===source.finalHash,
+    finalRoleMatches:last?.role===source.finalRole
+   };
+  }
+  report.browser={...browserFindings,opening,hymns:displayedHymns};
   assert.ok(actual.prayerLines>30,'Saved book did not render');
   assert.equal(actual.pageOverflow,false,'Reader overflows mobile viewport');
-  // Optional and source text matches are findings in this first pass,
-  // not mandatory assertions until their exact boundaries are reviewed.
+  for(const [name,line] of Object.entries(opening)){
+   assert.equal(line.sourceCandidates,1,name+' source candidate count');
+   assert.equal(line.displayCandidates,1,name+' display candidate count');
+   assert.ok(line.roleMatches&&line.lettersMatch,name+' opening text and minister');
+  }
+  assert.equal(actual.seasonalGroupCount,2,'Expected two separate seasonal hymns');
+  assert.equal(actual.crossDirectionInPrayer,false,'Cross hymn direction rendered as prayer');
+  for(const [name,hymn] of Object.entries(displayedHymns)){
+   assert.equal(hymn.total,2,name+' has two stanzas across the service');
+   assert.equal(hymn.count,2,name+' stanzas belong to the correct section');
+   if(name!=='ordinary')assert.equal(hymn.closed,true,name+' must start closed');
+   assert.ok(hymn.openingMatches&&hymn.finalMatches&&hymn.finalRoleMatches,name+' repetitions, final text and minister');
+  }
  }finally{if(instance)await instance.close();if(server)server.kill('SIGTERM');}
 }
 (async()=>{
@@ -185,7 +248,7 @@ async function browser(filePath){
   fs.writeFileSync(filePath,bytes,{mode:0o600});
   await inspect(bytes);
   await browser(filePath);
-  report.status='review';
+   report.status='ok';
  }catch(error){report.error=String(error.message).slice(0,500);process.exitCode=1;}
  finally{if(tempDir)fs.rmSync(tempDir,{recursive:true,force:true});}
  fs.writeFileSync('newton-pdfjs-audit.json',JSON.stringify(report,null,2)+'\n');
