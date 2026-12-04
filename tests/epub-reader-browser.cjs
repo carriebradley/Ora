@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),{deflateRawSync}=require('node:zlib');
 function crc32(data){let c=0xffffffff;for(const b of data){c^=b;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return(c^0xffffffff)>>>0;}
-function epub(encrypted=false,missal=false){
+function epub(encrypted=false,missal=false,{office=false}={}){
  const files={mimetype:'application/epub+zip','META-INF/container.xml':'<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="book/content.opf"/></rootfiles></container>',
  'book/content.opf':'<package xmlns="http://www.idpf.org/2007/opf"><manifest><item id="a" href="one.xhtml" media-type="application/xhtml+xml"/><item id="b" href="two.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="a"/><itemref idref="b"/></spine></package>',
  'book/one.xhtml':'<!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml"><head><title>Book</title></head><body><h1>Opening prayers</h1><p>Original wording&nbsp;and responses.</p><script>window.epubExecuted=true;fetch("https://epub-invalid.example/attack")</script><img src="https://epub-invalid.example/image" alt="Book illustration"/></body></html>',
@@ -33,6 +33,12 @@ function epub(encrypted=false,missal=false){
     <h3>At the Mass during the Day</h3><h3>Collect</h3><p>Fixture Christmas day collect.</p>
     </body>`);
   files['book/two.xhtml']='<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Fixture</title></head><body><h2 id="TIR">The Introductory Rites</h2><p>Fixture fixed Mass responses.</p><h2>Gloria</h2><p class="rubric">Fixture Gloria instruction.</p><p class="all">Fixture Gloria response.</p><h2>Apostles’ Creed</h2><p class="all">Fixture Apostles response.</p><h2>Nicene Creed</h2><p>Fixture Nicene response.</p><h2>EUCHARISTIC PRAYER I (Christmas Octave)</h2><p>Fixture Christmas variant.</p><h2>EUCHARISTIC PRAYER I (THE ROMAN CANON)</h2><p class="rubric">Fixture Eucharistic direction.</p><p>Fixture general Eucharistic prayer one.</p><h2>EUCHARISTIC PRAYER II</h2><p>Fixture Eucharistic prayer two.</p><h2>EUCHARISTIC PRAYER III</h2><p>Fixture Eucharistic prayer three.</p><h2>EUCHARISTIC PRAYER IV</h2><p>Fixture Eucharistic prayer four.</p></body></html>';
+ }
+ if(office){
+  files['book/one.xhtml']='<html xmlns="http://www.w3.org/1999/xhtml"><body><h1>Office of Readings</h1><p>Fixture office reading.</p></body></html>';
+  files['book/two.xhtml']='<html xmlns="http://www.w3.org/1999/xhtml"><body><h1>Monday Week I · Midday Prayer</h1>'+
+   ['Opening','Hymn','Psalmody','Short Reading','Response','Concluding Prayer','Acclamation']
+    .map(part=>'<h3>'+part+'</h3><p>Fictional '+part.toLowerCase()+'.</p>').join('')+'</body></html>';
  }
  if(encrypted)files['META-INF/encryption.xml']='<encryption/>';
  const chunks=[],central=[];let offset=0;

@@ -20,6 +20,7 @@ The full year of historical Office of Readings texts and fully bundled copyright
 
 ## Current handoff
 
+- The [Daytime Prayer follow-up](ROMAN-DAYTIME-ACCESS-v463.md) makes the private Roman Office book available from the Daytime disclosure, sharing the original file and bookmark with Office of Readings. Bundled Daytime text and approved-edition comparison remain open under #162 and #166. Owner-device acceptance remains pending under #171.
 - See the [December 4 Roman V1 audit](ROMAN-V1-FOLLOW-THROUGH-2026-12-04.md) for the remaining source gaps and owner-device acceptance checklist.
 
 - The starting production baseline is `ora-v523` at `960edc5b1dd09acad86730379454ddf35a6f9e70`. The live worker matched that version, and the [Praises pull request](https://github.com/carriebradley/Ora/pull/277) passed `verify` and `webkit`. This SHA is the rollback point for the next batch.
