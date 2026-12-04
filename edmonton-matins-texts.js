@@ -254,6 +254,56 @@
     "Everything is filled with joy today: Christ has been born in Bethlehem."
    ],
    hymnOfLight:"Our Saviour has come to us from heaven, the Dawn from the East. We who dwelt in shadow and darkness have found the truth, for the Lord was born of the Virgin.",
+   canonRefrain:"Glory to your holy Nativity, O Lord.",
+   canonTroparia:{
+    1:[
+     "The all-wise Creator renews the one made in God’s image, who through transgression had fallen away from the higher life of God and become wholly corrupt. For he has been glorified.",
+     "The Creator saw the ruin of the human being he had made with his own hands. He bowed the heavens and came down, truly taking flesh from the holy and pure Virgin and assuming our whole human nature. For he has been glorified.",
+     "Christ our God, the Wisdom, Word and Power of the Father, his Son and radiance, came unnoticed by the powers of heaven and earth. By becoming human he made us new. For he has been glorified."
+    ],
+    3:[
+     "Adam was made from dust and shared in the breath of the Most High. Through the woman’s deception he fell into corruption. But when he saw Christ born of a woman, he cried: Holy are you, O Lord, who became human for my sake!",
+     "You shared the lowliness of our mortal condition, O Christ, taking flesh from fallen humanity and uniting it to your divine nature. On earth you remained God. Holy are you, O Lord, who raised up our strength!",
+     "Rejoice, Bethlehem, royal city of Judah! From you came Christ, the Shepherd of Israel enthroned on the Cherubim. He raised up our strength when he came to reign over all."
+    ],
+    4:[
+     "Long ago Jacob foretold you as the hope of the nations, O Christ, who shone forth from the tribe of Judah. You came to break the power of Damascus and the pride of Samaria, turning their error into faith worthy of God. Glory to your power, O Lord!",
+     "You filled the wise men who studied the stars with joy. Taught by the ancient words of Balaam, they saw you shine like the star from Jacob, O Master, and you received them as the firstfruits of the nations who came to you. Glory to your power, O Lord!",
+     "Like rain upon the fleece and dew upon the earth, you descended into the Virgin’s womb, O Christ. Ethiopia and Tarshish, the islands of Arabia, Sheba and Midian, who hold sway over the earth, fall down before you, O Saviour. Glory to your power, O Lord!"
+    ],
+    5:[
+     "You submitted as a servant to Caesar’s decree of enrollment, O Christ, and freed us from slavery to the enemy and to sin. You came down to our poverty and became human, making our mortal nature share in your divinity.",
+     "See, the Virgin conceived and gave birth to God become human, and remained a Virgin, as was foretold long ago. Let us sing to her, faithful people, as the true Mother of God. Through her we sinners have been reconciled to God."
+    ],
+    6:[
+     "Christ our God came forth in the flesh from the womb, begotten of the Father before the morning star. He who rules the pure heavenly powers lies in a manger for beasts, and he who looses the many bonds of sin is wrapped in swaddling clothes.",
+     "A little Child, descended from Adam, a Son has been born and given to the faithful. He is Father and Ruler, called the Messenger of Great Counsel. He is the mighty God who holds all creation in his power."
+    ],
+    7:[
+     "The shepherds who played their pipes received wondrous news. The glory of the Lord shone around them, and an angel called to them: Sing, for Christ is born, the blessed God of our fathers!",
+     "At the angel’s word the heavenly armies suddenly cried out: Glory to God in the highest, peace on earth and goodwill among all people. Christ has shone forth, the blessed God of our fathers!",
+     "What is this word, said the shepherds? Come, let us see him who has come, Christ our God. When they reached Bethlehem, they bowed before him and his Mother, singing: Blessed are you, O God of our fathers!"
+    ],
+    8:[
+     "The daughter of Babylon carried the children of David away captive from Zion. Now she sends her own children, the Magi bearing gifts, to bow before the daughter of David who received God. Let us sing aloud: Let all creation bless the Lord and exalt him forever!",
+     "The harps played no songs of sorrow, for the children of Zion did not sing in a foreign land. Christ, who shone forth in Bethlehem, has brought an end to Babylon’s temptation and the music of its idols. Let us sing aloud: Let all creation bless the Lord and exalt him forever!",
+     "Babylon once carried away as spoils the riches of Zion’s kingdom. Now Christ leads the kings who watch the stars to Zion with their treasures. Let us sing aloud: Let all creation bless the Lord and exalt him forever!"
+    ],
+    9:[
+     "When the Magi saw the strange course of a wondrous new star shining in heaven, they understood that Christ the King had been born in Bethlehem for our salvation.",
+     "The Magi asked where the newborn Child and King was, whose birth the star had announced, for they had come to worship him. Herod, who fought against God, was shaken with anger and resolved to kill Christ.",
+     "Herod asked when the star had appeared, the star that led the Magi with gifts to worship Christ in Bethlehem. Guided by that same star, they returned to their country, leaving the cruel murderer of children put to shame."
+    ]
+   },
+   odeEightBlessing:"Let us bless the Father, the Son and the Holy Spirit, the Lord, now and ever and unto ages of ages. Amen.",
+   odeEightKatavasiaRefrain:"We praise, bless and worship the Lord, singing to him and exalting him throughout all ages.",
+   odeNineRefrains:[
+    "Magnify, O my soul, the Virgin, more honourable and glorious than the heavenly hosts, the all-pure Mother of God.",
+    "Magnify, O my soul, the pure Virgin and only Mother of God, who bore Christ the King.",
+    "Magnify, O my soul, God whom the Magi worship.",
+    "Magnify, O my soul, the might of the Godhead, in three persons and undivided."
+   ],
+   ikos:"Bethlehem has opened Eden. Come and see the food found in secret; come and receive the one who is within the cave. There is the root that no one watered, bringing forth forgiveness. There is the well that no one dug, from which David longed to drink. There the Virgin bore her Child and quenched the thirst of Adam and David. Let us go where the little Child, the God before all ages, was born.",
    praiseStichera:[
     "Be glad, you righteous. Rejoice, you heavens. Tremble with joy, you mountains, for Christ is born! The Virgin sits like the Cherubim, holding in her arms God the Word made flesh. The shepherds marvel at the newborn Child, the wise men bring gifts to the King, and the angels sing: Glory to you, O boundless Lord!",
     "Virgin Mother of God, you gave birth to the Saviour! You undid Eve’s ancient curse, for you became the Mother of him in whom the Father delights, holding in your arms the Word of God made flesh. This is a mystery beyond understanding. With one faith we magnify it and cry with you: Glory to you, O ineffable Lord!",
@@ -276,6 +326,7 @@
    [9,"A mystery strange and wondrous I behold. The cave is heaven, the Virgin is the throne of Cherubim, the manger is the place where the Incomprehensible is laid, Christ our God, whom singing, we magnify."]
   ],
   nativityKontakion:"To-day the Virgin beareth him above all essence, and earth offereth the Inaccessible a cave. Angels with Shepherds glorify, and the Magi journey with the star. For our sake he hath been born a little Child, he, God before the worlds.",
+  nativityHypakoe:"O Babe, in manger lying, the heavens brought to thee the first-fruits of the gentiles, calling the Magi by a star. Not a sceptre, nor a throne struck them with astonishment, but thine utter poverty. For what is humbler than a cave? What is meaner than a swathe? And yet in these the riches of thy Godhead clearly shone. Glory to thee, O Lord.",
   nativityPraiseNow:"To-day in Bethlehem of the Virgin Christ is born. To-day beginneth the Un-beginning, and the Word becometh flesh. The Hosts of heaven rejoice, and earth with men is glad. The Magi bring their gifts, the wonder Shepherds tell, and we unceasingly exclaim, Glory to God on high, and peace on earth, goodwill to men.",
   // Daily Matins, printed pp. 37–41, rendered from the Ukrainian column.
   weekdayHymnOfLight:{

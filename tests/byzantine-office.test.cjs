@@ -167,15 +167,25 @@ test('Christmas Matins uses the festal troparion and assigned Gospel in the read
  assert.deepEqual(troparia.map(s=>s.text.split('\n\n')),[[hymn,hymn,B.fixed.glory,hymn],[hymn]]);
  assert.equal(order[order.indexOf('Trisagion Hymn')+1],troparia[1].title);
  assert.equal(order.at(-1),'Reader’s dismissal');
- assert.deepEqual(order.filter(t=>t.startsWith('Nativity Canon · Ode ')),
-  [1,3,4,5,6,7,8,9].map(n=>'Nativity Canon · Ode '+n+' · Irmos'));
+ assert.deepEqual(order.filter(t=>t.startsWith('First Nativity Canon · Ode ')),
+  [1,3,4,5,6,7,8,9].map(n=>'First Nativity Canon · Ode '+n));
  const verseIndex=order.indexOf('Verse before the Nativity sticheron');
  assert.equal(steps[verseIndex].psalms,'50(3)');
  assert.equal(order[verseIndex+1],'Sticheron after Psalm 50 · Tone 6');
- const odeSix=order.indexOf('Nativity Canon · Ode 6 · Irmos');
- assert.deepEqual(order.slice(odeSix+1,odeSix+3),['Small Litany · after Ode 6','Kontakion of the Nativity · Tone 3']);
+ const odeThree=order.indexOf('First Nativity Canon · Ode 3');
+ assert.deepEqual(order.slice(odeThree+1,odeThree+3),['Small Litany · after Ode 3','Hypakoe of the Nativity · Tone 8']);
+ const odeSix=order.indexOf('First Nativity Canon · Ode 6');
+ assert.deepEqual(order.slice(odeSix+1,odeSix+4),['Small Litany · after Ode 6','Kontakion of the Nativity · Tone 3','Ikos of the Nativity']);
+ const odes=steps.filter(s=>s.title.startsWith('First Nativity Canon · Ode ')).map(s=>s.text.split('\n\n'));
+ assert.deepEqual(odes.map(verses=>verses.length),[8,8,8,6,6,8,9,10]);
+ assert.ok(odes.slice(0,-1).every(verses=>verses[0]===verses.at(-1)));
+ assert.match(odes[6].at(-2),/^We praise, bless and worship/);
+ assert.match(odes[7][0],/^Magnify, O my soul, the Virgin/);
+ assert.equal(odes[7][0],odes[7].at(-2));
+ assert.equal(odes[7][1],odes[7].at(-1));
+ assert.match(odes[7][7],/returned to their country/);
  assert.deepEqual(steps.filter(s=>s.type==='matinsgap').map(s=>s.title),[
-  'First psalter reading','Second psalter reading','Canon of the Nativity'
+  'First psalter reading','Second psalter reading','Second Nativity Canon'
  ]);
  assert.doesNotMatch(order.join('\n'),/Hymn of Resurrection|Evlogitaria|Magnificat|Matthew 2:/);
  assert.equal(B.edmontonMatins('morning','melkite',iso,C.TEXTS),null);

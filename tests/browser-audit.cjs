@@ -692,6 +692,10 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  assert.equal((await light.innerText()).match(/Dawn from the East/g)?.length,3);
  assert.equal(await christmas.getByText('Sticheron at the Praises 4 · Tone 4',{exact:true}).isVisible(),true);
  assert.match(await christmas.innerText(),/Exaltation of the Nativity[\s\S]*Christ is born, him glorify[\s\S]*A mystery strange and wondrous I behold/);
+ const firstOde=christmas.locator('.step').filter({has:page.getByText('First Nativity Canon · Ode 1',{exact:true})}).locator('.tx');
+ assert.match(await firstOde.innerText(),/all-wise Creator[\s\S]*bowed the heavens[\s\S]*made us new/);
+ const finalOde=christmas.locator('.step').filter({has:page.getByText('First Nativity Canon · Ode 9',{exact:true})}).locator('.tx');
+ assert.match(await finalOde.innerText(),/Magnify, O my soul[\s\S]*the Magi[\s\S]*returned to their country/);
  assert.doesNotMatch(await christmas.innerText(),/Hymn of Resurrection|Evlogitaria|Matins Gospel · Matthew 2:/);
  await page.goto(`${base}index.html?tab=pray&rite=byz&date=2026-12-27&kind=morning`);
  const afterNativity=page.locator('.divine-office-card');
