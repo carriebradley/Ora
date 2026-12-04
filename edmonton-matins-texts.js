@@ -137,6 +137,21 @@
     "Proclaim to the nations: God is king. The world He made firm in its place."
    ]],
   ],
+  // Shann, Euchology (1891), Sunday Service in Tone 6, pp. 184–185.
+  toneSixSessional:[
+   [
+    "The grave being open and hades lamenting, Mary cried to the hidden Apostles, Come forth, ye workers of the vineyard, and proclaim the word of the Resurrection, The Lord is risen, granting great mercy to the world.",
+    "O Mother of God, Gideon did thy conception pre-narrate, and David told thy bringing forth. For as the dew came down upon the fleece, so did the Word into thy womb, and without seed thou bearedst fruit, O holy land, even the world’s salvation, Christ our God, thou that art full of grace."
+   ],
+   [
+    "The Life is placed in a grave, with a seal laid upon the stone. As a sleeping king the soldiers guarded Christ, and, invisibly beating down his enemies, the Lord arose.",
+    "O Virgin Mother of God, beseech thy Son, who of his own will was nailed to the Cross and from the dead arose, even Christ our God, to save our souls."
+   ]
+  ],
+  // Ora English renderings from the Menaion and the ninth Gospel hymn of the Octoechos.
+  relativesTroparion:"Tell David, the forefather of God, of the wonders, O Joseph. You saw the Virgin give birth, gave glory with the shepherds, bowed down with the Magi, and received the angel’s message. Pray to Christ our God for the salvation of our souls.",
+  ninthGospelHymnOfLight:"Though the doors were shut, you entered, O Master. Breathing peace upon the Apostles, you filled them with the all-holy Spirit and told them to bind and loose sins. Eight days later you showed Thomas your side and your hands. With him we cry out: You are Lord and God!",
+  relativesHymnOfLight:"Let us sing of David, the forefather of God, with the glorious James, the Lord’s brother, and holy Joseph, the betrothed of the Mother of God. They served Christ’s divine Nativity in Bethlehem in a manner worthy of God, singing to him with the angels, the Magi and the shepherds as God and Master.",
   // Shann, Euchology (1891), Sunday Service in Tone 6, pp. 185–187.
   toneSixBeforeGospel:[
    ["Hypakoe · Tone 6",[

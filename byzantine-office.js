@@ -343,6 +343,7 @@
   const day=dailyMatinsDays[iso];
   const sunday=sundaySelections[iso];
   const afterNativity=iso==='2026-12-27';
+  const [glory,now]=fixed.glory.split(', now');
   const nativity=iso==='2026-12-25';
   if(kind!=='morning'||church!=='ukrainian'||(!day&&!sunday&&!nativity&&iso!=='2026-12-06'))return null;
   // The cathedral booklets use the shorter reader formula at opening and dismissal.
@@ -376,7 +377,6 @@
    const shann='G. V. Shann (1891) · '+credit;
    const original='Ora English rendering · Ukrainian Nativity service (Kyrios)';
    const nativityTexts=matinsTexts.nativity;
-   const [glory,now]=fixed.glory.split(', now');
    const sessional=(index,label)=>{
     const [tone,hymn]=nativityTexts.sessionalHymns[index];
     return prayer(label+' · Tone '+tone,[hymn,fixed.glory,hymn].join('\n\n'),original);
@@ -526,7 +526,19 @@
    steps:[
     ...opening,
     prayer('God the Lord · Tone '+sunday.tone,matinsTexts.opening[0][1].join('\n\n'),'St. Josaphat Cathedral · Sunday Matins · Psalm 117'),
-    gap('Appointed opening hymns and psalter readings','The appointed troparia, Theotokion, psalter readings, and sessional hymns are not yet verified.'),
+    ...(afterNativity?[
+     // Dolnytsky, Sunday after the Nativity (Dec 27–30): Resurrection hymn
+     // twice, then the relatives at Glory and the Nativity hymn at Now.
+     prayer('Resurrection troparion · Tone 6',Array(2).fill(resurrection[6].text).join('\n\n'),'G. V. Shann (1891) · Ukrainian Typikon order'),
+     prayer('Glory · Troparion of the relatives of the Lord · Tone 2',glory+'.\n\n'+matinsTexts.relativesTroparion,
+      'Ora English rendering · Menaion · Ukrainian Typikon order'),
+     prayer('Now · Troparion of the Nativity · Tone 4','Now'+now+'\n\n'+feastTroparia['12-25'].text,
+      'G. V. Shann (1891) · Ukrainian Typikon order'),
+     ...matinsTexts.toneSixSessional.flatMap(([hymn,theotokion],index)=>[
+      gap((index===0?'First':'Second')+' appointed Psalter reading','This appointed Psalter reading has not been verified for Edmonton.'),
+      prayer('Sessional hymn '+(index+1)+' · Tone 6',[hymn,fixed.glory,theotokion].join('\n\n'),'G. V. Shann (1891) · Sunday Matins')
+     ])
+    ]:[gap('Appointed opening hymns and psalter readings','The appointed troparia, Theotokion, psalter readings, and sessional hymns are not yet verified.')]),
     ...(sunday.polyeleos?[
      ...matinsPrayers(matinsTexts.polyeleos),
      gap('Appointed Exaltation','The Exaltation and its verses for this feast are not yet verified.')
@@ -549,7 +561,14 @@
     ...(afterNativity?[
      ...matinsPrayers(matinsTexts.repentance),
      readerLitany('Lytia Litany · reader’s responses',12),
-     gap('Appointed prayers after the Lytia Litany','The appointed canons, Hymn of Light, and hymns of the Praises are not yet included.')
+     gap('Appointed canons','The appointed canons are not yet included.'),
+     ...matinsPrayers(matinsTexts.holy),
+     prayer('Hymn of Light · Ninth Resurrection Gospel',matinsTexts.ninthGospelHymnOfLight,'Ora English rendering · Greek Octoechos'),
+     prayer('Glory · Hymn of Light of the relatives of the Lord',glory+'.\n\n'+matinsTexts.relativesHymnOfLight,
+      'Ora English rendering · Slavonic Menaion'),
+     prayer('Now · Hymn of Light of the Nativity','Now'+now+'\n\n'+matinsTexts.nativity.hymnOfLight,
+      'Ora English rendering · Ukrainian Nativity service (Kyrios)'),
+     gap('Appointed hymns at the Praises','The appointed hymns at the Praises are not yet included.')
     ]:[gap('Appointed prayers after Psalm 50','The appointed verses, canon, Hymn of Light, and hymns of the Praises are not yet verified.')]),
     ...matinsPrayers(matinsTexts.conclusion.slice(0,2)),
     afterNativity?prayer('Sunday closing troparion',matinsTexts.evenSundayTroparion,'G. V. Shann (1891) · St. Josaphat Cathedral Sunday Matins'):
