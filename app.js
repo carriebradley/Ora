@@ -133,7 +133,7 @@
   };
 
   /* ---------- readings ---------- */
-  /* Roman readings come from readings.json, built daily from the official USCCB RSS feed by tools/fetch_readings.py.
+  /* Roman readings come from readings.json, built daily from the official USCCB RSS feed by fetch_readings.py.
      Fallbacks: the public citations API, then plain links. */
   const READINGS_API = 'https://cpbjr.github.io/catholic-readings-api/readings';
   const MONTHS = ['january','february','march','april','may','june','july','august','september','october','november','december'];
@@ -361,15 +361,31 @@
       return out;
     } catch (_) { return null; }
   }
-  // Retry until the visible date has both published sections and a recording.
+  const meaningfulReadingSections = record => (Array.isArray(record?.sections) ? record.sections : []).filter(section =>
+    [section?.label, section?.cite, section?.text].some(value => typeof value === 'string' && value.trim()));
+  const hasReadingText = section => typeof section.text === 'string' && Boolean(section.text.trim());
+  const completeReadingText = record => {
+    const sections = meaningfulReadingSections(record);
+    return sections.length > 0 && sections.every(hasReadingText);
+  };
+  const readingSectionKey = section => JSON.stringify([section.label, normalizeMassCitation(section.cite)]);
+  function improvesReadingText(previous, incoming) {
+    const before = meaningfulReadingSections(previous).filter(hasReadingText).map(readingSectionKey);
+    const after = meaningfulReadingSections(incoming).filter(hasReadingText).map(readingSectionKey);
+    return after.length > before.length && before.every(key => after.includes(key));
+  }
+  // References and partial text are useful, but keep checking for the day's
+  // imported passages unless this archive was deliberately published without them.
   const romanReadingsVisible = () => document.visibilityState === 'visible' &&
     st.tab === 'readings' && st.readRite !== 'byz' && st.readRite !== 'sarum';
   function refreshReadingsFeed() {
     const iso = st.date;
     const previous = st.readings[iso];
+    const textSettled = completeReadingText(previous?.full) ||
+      (previous?.full && feed?._publication_mode === 'references-only');
     if (!romanReadingsVisible() || feed === null || readingsRefreshPending ||
         previous === undefined || previous === 'loading' ||
-        (previous?.full && officialTrack(iso, readingRecording(previous)))) return Promise.resolve(false);
+        (textSettled && officialTrack(iso, readingRecording(previous)))) return Promise.resolve(false);
     readingsRefreshPending = true;
     feedP = fetchReadingsFeed();
     return feedP.then(f => {
@@ -378,7 +394,7 @@
       const recording = readingRecording(current);
       const currentTrack = officialTrack(iso, recording);
       const incomingTrack = officialTrack(iso, full);
-      if (hasReadingSections(full, iso) && (!current?.full || (!currentTrack && incomingTrack))) {
+      if (hasReadingSections(full, iso) && (!current?.full || improvesReadingText(current.full, full))) {
         st.readings[iso] = {full, copyright: f._copyright};
         if (currentTrack && !incomingTrack) st.readings[iso].recording = recording;
       } else if (!currentTrack && incomingTrack) {
@@ -416,12 +432,12 @@
     const source = romanReadingSource(iso);
     if (r === 'loading' || r?.citationsPending) h += '<p class="muted">Loading readings…</p>';
     else if (r && r.full) {
-      const referencesOnly = r.full.sections.every(s => !String(s.text || '').trim());
+      const incompleteText = !completeReadingText(r.full);
       for (const s of r.full.sections) {
         const passage = String(s.text || '');
         h += `<div class="step reading-group" style="margin-top:10px"><div class="reading-heading"><div class="reading-label">${esc(s.label)}</div>${s.cite ? `<div class="reading-reference">${esc(s.cite)}</div>` : ''}</div>${passage ? `<div class="tx">${esc(passage)}</div>` : ''}${simple ? '' : speakBtn(`${s.label}. ${s.cite}.${passage ? ' ' + passage.replace(/\bR\.\s*/g, '') : ''}`)}</div>`;
       }
-      if (referencesOnly) h += `<p class="muted"><a href="${source.url}" target="_blank" rel="noopener">Read the full readings online</a></p>`;
+      if (incompleteText) h += `<p class="muted"><a href="${source.url}" target="_blank" rel="noopener">Read the full readings online</a></p>`;
       if (!simple) h += `<div class="row">${speakBtn(readingsSpeech(r))}</div>`;
       const gs = r.full.sections.find(s => /gospel/i.test(s.label) && s.cite); if (gs && !simple) h += fathersBlock(gs.cite);
     } else if (r && hasReadingCitations(r)) {
@@ -3022,7 +3038,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v525';
+  const APP_BUILD = 'ora-v526';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
