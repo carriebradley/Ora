@@ -61,6 +61,29 @@ class ReadingsReportTests(unittest.TestCase):
         self.assertIn('::warning::', output.getvalue())
         self.assertIn('does not verify completeness or playback', summary)
 
+    def test_failed_save_marks_local_availability_as_unpublished(self):
+        archive = {'2026-12-03': {'audio': '123', 'sections': [
+            {'label': 'Reading', 'text': 'fixture text'},
+        ]}}
+        with tempfile.TemporaryDirectory() as directory:
+            old_cwd = os.getcwd()
+            try:
+                os.chdir(directory)
+                Path('readings.json').write_text(json.dumps(archive), encoding='utf-8')
+                environment = {key: 'success' for _, key in report.STEPS}
+                environment.update(SAVE='failure', GITHUB_STEP_SUMMARY='summary.md',
+                                   READINGS_FEED='available')
+                with patch.dict(os.environ, environment), contextlib.redirect_stdout(io.StringIO()) as output:
+                    self.assertEqual(report.main(self.date), 1)
+                summary = Path('summary.md').read_text(encoding='utf-8')
+            finally:
+                os.chdir(old_cwd)
+        self.assertIn('Publication not confirmed', summary)
+        self.assertIn('local working files only', summary)
+        self.assertIn('Text available', summary)
+        self.assertNotIn('Availability describes the saved archive', summary)
+        self.assertIn('::error::', output.getvalue())
+
 
 if __name__ == '__main__':
     unittest.main()
