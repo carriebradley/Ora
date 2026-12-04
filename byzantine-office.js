@@ -550,7 +550,11 @@
   if(sunday)return {
    title:'Great Matins · '+sunday.title,
    source:sunday.source,sourceName:sunday.sourceName,
-   coverage:afterNativity?'This reader includes the two Sunday Psalter readings in the Douay–Rheims. The cathedral booklet proceeds directly to the sessional hymns. Ora includes the psalm texts without the intervening refrains or litanies. The canon of the Lord’s relatives and the Nativity katavasiae are included. The appointed Resurrection, Theotokos and Nativity canon stanzas are still being verified.':undefined,
+   coverage:afterNativity?[
+    'This reader follows Edmonton’s Tone 6 and ninth Resurrection Gospel. The Patriarchal Liturgical Commission’s calendar for Ukraine gives Tone 5 and the eighth Gospel for this date.',
+    'This reader includes the two Sunday Psalter readings in the Douay–Rheims. The cathedral booklet proceeds directly to the sessional hymns. Ora includes the psalm texts without the intervening refrains or litanies.',
+    'The canon of the Lord’s relatives and the Nativity katavasiae are included. The appointed Resurrection, Theotokos and Nativity canon stanzas are still being verified.'
+   ].join(' '):undefined,
    steps:[
     ...opening,
     prayer('God the Lord · Tone '+sunday.tone,matinsTexts.opening[0][1].join('\n\n'),'St. Josaphat Cathedral · Sunday Matins · Psalm 117'),

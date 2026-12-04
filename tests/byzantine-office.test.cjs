@@ -226,6 +226,7 @@ test('the Sunday after Christmas uses the ninth Resurrection Gospel in tone six'
  const {title,source,coverage,steps}=B.edmontonMatins('morning','ukrainian',iso,C.TEXTS);
  assert.equal(title,'Great Matins · Sunday after the Nativity of Christ');
  assert.match(source,/eeparchy\.com\/calendar\/2026-12-27/);
+ assert.match(coverage,/Edmonton’s Tone 6 and ninth Resurrection Gospel[\s\S]*Tone 5 and the eighth Gospel/);
  assert.match(coverage,/Resurrection, Theotokos and Nativity canon stanzas are still being verified/);
  assert.ok(steps.every(step=>step.type!=='matinsgap'));
  const gospelIndex=steps.findIndex(s=>s.title==='Matins Gospel · John 20:19–31');
