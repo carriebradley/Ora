@@ -69,8 +69,11 @@ test('Selected December weekdays use the cathedral order and their own Edmonton 
  for(const [date,saint,tone,weekday,firstLine] of [
   ['2026-12-07','St. Ambrose',4,'Monday','Archangels and angels'],
   ['2026-12-08','St. Patapius',8,'Tuesday','Glorious prophet and forerunner'],
+  ['2026-12-10','the Holy Martyrs Menas, Hermogenes, and Eugraphus',1,'Thursday','Apostles of the Savior'],
   ['2026-12-11','St. Daniel the Stylite',1,'Friday','Rejoice, most holy Cross'],
-  ['2026-12-16','Prophet Haggai',2,'Wednesday','In faith we sing of the divine Cross']
+  ['2026-12-14','the Holy Martyrs Thyrsus, Leucius, Philemon, Apollonius, and Callinicus',1,'Monday','Archangels and angels'],
+  ['2026-12-16','Prophet Haggai',2,'Wednesday','In faith we sing of the divine Cross'],
+  ['2026-12-18','the Holy Martyr Sebastian and his companions',1,'Friday','Rejoice, most holy Cross']
  ]){
   const matins=B.edmontonMatins('morning','ukrainian',date,C.TEXTS);
   assert.equal(matins.title,'Daily Matins');
@@ -83,6 +86,22 @@ test('Selected December weekdays use the cathedral order and their own Edmonton 
   assert.equal(B.edmontonMatins('morning','melkite',date,C.TEXTS),null);
   assert.equal(B.edmontonMatins('evening','ukrainian',date,C.TEXTS),null);
  }
+});
+test('December 4 uses the cathedral order for two saints and the second saint’s tone for the Theotokion',()=>{
+ const date='2026-12-04';
+ const archive=require('../ukrainian-propers.json').days[date].groups.troparia;
+ const {steps}=B.edmontonMatins('morning','ukrainian',date,C.TEXTS);
+ const start=steps.findIndex(s=>s.title==='God the Lord');
+ const [barbara,glory,john,now,theotokion]=steps.slice(start+1,start+6);
+ const proper=index=>archive[index].replace(/^Troparion, Tone \d+: /,'').replace(/\*\s*/g,' ');
+ assert.equal(barbara.title,'Troparion of St. Barbara · Tone 1');
+ assert.deepEqual(barbara.text.split('\n\n'),[proper(0),proper(0)]);
+ assert.equal(glory.text,'Glory to the Father, and to the Son, and to the Holy Spirit.');
+ assert.equal(john.title,'Troparion of St. John of Damascus · Tone 8');
+ assert.equal(john.text,proper(1));
+ assert.equal(now.text,'Now and ever, and unto ages of ages. Amen.');
+ assert.equal(theotokion.title,'Appointed Theotokion · Tone 8');
+ assert.equal(theotokion.type,'matinsgap');
 });
 
 test('December 6 interleaves the appointed Praises verses and preserves reader-service repetitions',()=>{
