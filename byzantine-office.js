@@ -109,6 +109,22 @@
   'For as yet they knew not the scripture, that he must rise again from the dead.',
   'The disciples therefore departed again to their home.'
  ];
+ // Edmonton lists Resurrectional Gospel 8 on the Sunday before the Nativity.
+ // John 20:11–18, Douay–Rheims 1899 American Edition.
+ const beforeNativityGospel=[
+  'But Mary stood at the sepulchre without, weeping. Now as she was weeping, she stooped down, and looked into the sepulchre,',
+  'And she saw two angels in white, sitting, one at the head, and one at the feet, where the body of Jesus had been laid.',
+  'They say to her: Woman, why weepest thou? She saith to them: Because they have taken away my Lord; and I know not where they have laid him.',
+  'When she had thus said, she turned herself back, and saw Jesus standing; and she knew not that it was Jesus.',
+  'Jesus saith to her: Woman, why weepest thou? whom seekest thou? She, thinking it was the gardener, saith to him: Sir, if thou hast taken him hence, tell me where thou hast laid him, and I will take him away.',
+  'Jesus saith to her: Mary. She turning, saith to him: Rabboni (which is to say, Master).',
+  'Jesus saith to her: Do not touch me, for I am not yet ascended to my Father. But go to my brethren, and say to them: I ascend to my Father and to your Father, to my God and your God.',
+  'Mary Magdalen cometh, and telleth the disciples: I have seen the Lord, and these things he said to me.'
+ ];
+ const sundaySelections={
+  '2026-12-13':{title:'Sunday of the Holy Forefathers',tone:4,polyeleos:true,source:forefathersSource,sourceName:'Edmonton · December liturgical calendar',citation:'John 20:1–10',gospel:forefathersGospel},
+  '2026-12-20':{title:'Sunday before the Nativity of Christ',tone:5,polyeleos:false,source:'https://www.eeparchy.com/calendar/2026-12-20',sourceName:'Edmonton · Sunday before the Nativity',citation:'John 20:11–18',gospel:beforeNativityGospel}
+ };
  // Luke 24:36–53, 1582 Rheims. Verse order checked against the CC0 transcription
  // at github.com/janvier-s/original-douay-rheims/blob/main/bible/raw/luke.json.
  const resurrectionGospel=[
@@ -250,6 +266,10 @@
  const readerLitany=(title,count)=>prayer(title,Array(count).fill('Lord, have mercy.').join(' ')+'\n\n'+fixed.glory,
    'Reader’s service · St. Josaphat Cathedral');
  const matinsPrayers=sections=>sections.map(([title,paragraphs,credit])=>prayer(title,paragraphs.join('\n\n'),credit));
+ function gospelPraise(tone){
+  const [title,paragraphs,credit]=matinsTexts.gospelPraise[0];
+  return prayer(title+' · Tone '+tone,paragraphs.join('\n\n'),credit);
+ }
  const psalms=(title,selection,repeatedVerses)=>({type:'byzpsalms',title,psalms:selection,repeatedVerses});
  // Cathedral Daily Matins (PDF pp. 4–11) and Sunday Matins (PDF pp. 4–10).
  // Use the bundled Douay–Rheims wording, trimming verses where the booklets
@@ -290,8 +310,8 @@
  }
  function edmontonMatins(kind,church,iso,texts){
   const day=dailyMatinsDays[iso];
-  const forefathers=iso==='2026-12-13';
-  if(kind!=='morning'||church!=='ukrainian'||(!day&&!forefathers&&iso!=='2026-12-06'))return null;
+  const sunday=sundaySelections[iso];
+  if(kind!=='morning'||church!=='ukrainian'||(!day&&!sunday&&iso!=='2026-12-06'))return null;
   // Both cathedral booklets use the shorter reader formula at opening and dismissal.
   const readerFormula=texts.dismissal.replace('have mercy on us and save us.','have mercy on us.');
   const sixPsalmsDoxology=fixed.glory+'\n\n'+Array(3).fill('Alleluia, alleluia, alleluia, glory to Thee, O God.').join('\n');
@@ -365,13 +385,22 @@
     ...closing
    ]
   };
-  if(forefathers)return {
-   title:'Great Matins · Sunday of the Holy Forefathers',
-   source:forefathersSource,sourceName:'Edmonton · December liturgical calendar',
+  if(sunday)return {
+   title:'Great Matins · '+sunday.title,
+   source:sunday.source,sourceName:sunday.sourceName,
    steps:[
     ...opening,
-    gap('Appointed prayers before the Gospel','The appointed Tone 4 hymns, psalter readings, and Polyeleos selections for this service are not yet verified.'),
-    gospelPrayer('John','John 20:1–10',forefathersGospel,'Douay–Rheims · 1899 American Edition'),
+    prayer('God the Lord · Tone '+sunday.tone,matinsTexts.opening[0][1].join('\n\n'),'St. Josaphat Cathedral · Sunday Matins · Psalm 117'),
+    gap('Appointed opening hymns and psalter readings','The appointed troparia, Theotokion, psalter readings, and sessional hymns are not yet verified.'),
+    ...(sunday.polyeleos?[
+     ...matinsPrayers(matinsTexts.polyeleos),
+     gap('Appointed Exaltation','The Exaltation and its verses for this feast are not yet verified.'),
+     ...matinsPrayers(matinsTexts.evlogitaria),
+     readerLitany('Small Litany · after the Evlogitaria',3)
+    ]:[]),
+    gap('Appointed prayers before the Gospel','The remaining appointed hymns and Prokeimenon for this service are not yet verified.'),
+    gospelPraise(sunday.tone),
+    gospelPrayer('John',sunday.citation,sunday.gospel,'Douay–Rheims · 1899 American Edition'),
     ...matinsPrayers(matinsTexts.resurrection),
     repentance,
     gap('Appointed prayers after Psalm 50','The appointed verses, canon, Hymn of Light, and hymns of the Praises are not yet verified.'),
@@ -390,9 +419,13 @@
     psalms('First appointed psalter reading','9;10;11;12;13;14;15;16'),
     ...matinsPrayers(matinsTexts.firstSessional),
     psalms('Second appointed psalter reading','17;18;19;20;21;22;23'),
-    ...matinsPrayers(matinsTexts.throughEvlogitaria),
+    ...matinsPrayers(matinsTexts.secondSessional),
+    ...matinsPrayers(matinsTexts.polyeleos),
+    ...matinsPrayers(matinsTexts.nicholasExaltation),
+    ...matinsPrayers(matinsTexts.evlogitaria),
     readerLitany('Small Litany · after the Evlogitaria',3),
     ...matinsPrayers(matinsTexts.beforeGospel),
+    gospelPraise(3),
     gospelPrayer('Luke','Luke 24:36–53',resurrectionGospel,'Douay–Rheims · original Rheims New Testament (1582)'),
     ...matinsPrayers(matinsTexts.resurrection),
     repentance,

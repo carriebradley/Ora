@@ -42,7 +42,7 @@
     "Awed by the beauty of your virginity and the exceeding radiance of your purity, Gabriel called out to you, O Theotokos: What worthy hymn of praise can I offer to you? And what shall I name you? I am in doubt and stand in awe. Wherefore as commanded, I cry to you: Rejoice, O Full of Grace."
    ], "Royal Doors · December 6 Great Matins"]
   ],
-  throughEvlogitaria:[
+  secondSessional:[
    ["Second Sessional Hymn · Tone 3",[
     "Awed by Your immutable Godhead and by Your voluntary passion, O Lord, Hades lamented: I tremble at Your body’s essence, which remains incorrupt. I behold You, the One who is invisible, mystically making war against me; wherefore those whom I hold cry out: ‘Glory, O Christ, to Your Resurrection!’",
     "I will confess You, O Lord, with my whole heart, I will tell of all Your wonders.",
@@ -51,6 +51,8 @@
     "Now and for ever and ever. Amen.",
     "Mystically did you contain in your womb the Incomprehensible and Uncircumscribed One, consubstantial with the Father and the Spirit; and we acknowledge in your Offspring one unconfused energy of the Trinity Who is glorified in the world. And so with thanksgiving we cry to you, ‘Rejoice, O full of grace!’"
    ], "Royal Doors · December 6 Great Matins"],
+  ],
+  polyeleos:[
    ["Polyeleos · Psalms 134 and 135",[
     "Praise the name of the Lord, praise the Lord, O you servants of the Lord (O you servants of the Lord).",
     "Alleluia, alleluia, alleluia.",
@@ -69,10 +71,14 @@
     "To the God of heaven give thanks, (alleluia,) for His love endures forever!",
     "Alleluia, alleluia, alleluia."
    ], "St. Josaphat Cathedral · Sunday Matins"],
+  ],
+  nicholasExaltation:[
    ["Exaltation of St. Nicholas",[
     "We magnify you, O holy hierarch Nicholas, and we honour your holy memory, for you entreat Christ God on our behalf.",
     "Hear this all you nations, give ear all you inhabitants of the world."
    ], "Royal Doors · December 6 Great Matins"],
+  ],
+  evlogitaria:[
    ["Evlogitaria",[
     "Blessed are You, O Lord, teach me Your statutes.",
     "The assembly of angels was amazed beholding You, O Saviour, numbered among the dead, Who have destroyed the power of death and raised up Adam with Yourself setting all men free from Hades.",
@@ -130,7 +136,9 @@
     "O sing a new song to the Lord, sing to the Lord all the earth.",
     "Proclaim to the nations: God is king. The world He made firm in its place."
    ]],
-   ["Let everything that lives · Tone 3",[
+  ],
+  gospelPraise:[
+   ["Let everything that lives",[
     "Let everything that lives and that breathes give praise to the Lord.",
     "Praise God in His holy places.",
     "Let everything that lives and that breathes give praise to the Lord.",
