@@ -246,3 +246,28 @@ test('official daily Mass recording remains above the reading text with or witho
  const suppressed=render({full:{...full,audio:'2418304374'}},iso,false,true);
  assert.doesNotMatch(suppressed,/<iframe|Listen to daily Mass readings|Open official recording/);
 });
+
+test('Pentecost day rejects Vigil text and audio without hiding a verified Day recording',async()=>{
+ const date='2027-05-16';
+ const run=full=>exercise(null,{date,feed:{[date]:full}});
+ const vigil={audio:'456',audio_suffix:'vigil',sections:[
+  {label:'Reading I',cite:'Genesis 11:1-9',text:'Vigil fixture'},
+  {label:'Gospel',cite:'John 7:37-39'}
+ ]};
+ const {reading,requests}=await run(vigil);
+ assert.equal(requests,0);
+ assert.equal(reading.full,undefined);
+ assert.equal(reading.first,'Acts 2:1-11');
+ const html=render(reading,date);
+ assert.match(html,/051627-Day\.cfm/);
+ assert.match(html,/John 15:26-27; 16:12-15/);
+ assert.doesNotMatch(html,/Vigil fixture|tracks%2F456|daily-mass-reading-podcast/);
+ const day={audio:'789',sections:[
+  {label:'Reading 1',cite:'Acts 2:1-11'}, {label:'Gospel',cite:'Jn 15:26-27; 16:12-15'}
+ ]};
+ assert.equal((await run(day)).reading.full,day);
+ assert.match(render((await run(day)).reading,date),/tracks%2F789/);
+ assert.doesNotMatch(render((await run({...day,audio_suffix:'extended-vigil'})).reading,date),/tracks%2F789/);
+ const mixed={...day,sections:[...day.sections,{label:'Or',cite:'Jn 7:37-39'}]};
+ assert.equal((await run(mixed)).reading.full,undefined);
+});

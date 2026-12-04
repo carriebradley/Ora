@@ -70,6 +70,22 @@ def is_christmas_day_readings(sections):
     return bool(gospels) and all(re.match(r'John 1:1\s*[-–—]\s*(?:18|5)\b', cite, re.I) for cite in gospels)
 
 
+PENTECOST_DAY_2027 = '2027-05-16'
+
+
+def is_pentecost_day_2027(sections):
+    def citation(section):
+        cite = re.sub(r'\s+', '', section['cite'].lower().replace('–', '-').replace('—', '-').rstrip('.'))
+        return re.sub(r'^jn(?=\d)', 'john', cite)
+
+    if not sections or citation(sections[0]) != 'acts2:1-11':
+        return False
+    gospels = [citation(s) for s in sections if s['label'].lower() == 'gospel']
+    day = {'john20:19-23', 'john15:26-27;16:12-15'}
+    return (bool(gospels) and all(cite in day for cite in gospels)
+            and not any('john7:37-39' in citation(s) for s in sections))
+
+
 def parse(xml_bytes):
     root = ET.fromstring(xml_bytes)
     ch = root.find('channel')
@@ -82,9 +98,9 @@ def parse(xml_bytes):
         m = re.search(r'/(\d{2})(\d{2})(\d{2})(-Day)?\.cfm', link, re.I)
         if not m: continue
         christmas_day = (m.group(1), m.group(2)) == ('12', '25')
-        if m.group(4) and not christmas_day:
-            continue
         date = f'20{m.group(3)}-{m.group(1)}-{m.group(2)}'
+        if m.group(4) and not christmas_day and date != PENTECOST_DAY_2027:
+            continue
         try:
             datetime.date.fromisoformat(date)
         except ValueError:
@@ -96,6 +112,13 @@ def parse(xml_bytes):
         # The dated Christmas page also points to Vigil, Night and Dawn Masses.
         if christmas_day and not is_christmas_day_readings(p.sections):
             continue
+        if date == PENTECOST_DAY_2027:
+            if not is_pentecost_day_2027(p.sections):
+                continue
+            # Prefer the verified dedicated Day record even if the feed lists
+            # a second, bare dated entry later.
+            if not m.group(4) and '-day.cfm' in out.get(date, {}).get('link', '').lower():
+                continue
         out[date] = {'title': (it.findtext('title') or '').strip(), 'link': link, 'sections': p.sections}
     return out, copyright_
 

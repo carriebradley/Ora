@@ -11,6 +11,7 @@ test('2027 Roman temporal anchors and transferred Annunciation',()=>{
  assert.match(title([2027,3,25]),/Holy Thursday/i);
  assert.match(title([2027,3,28]),/Easter Sunday/i);
  assert.match(title([2027,4,5]),/Annunciation/i);
+ assert.equal(title([2027,5,15]),'Saturday of the 7th Week of Easter');
  assert.match(title([2027,5,16]),/Pentecost/i);
 });
 test('2027 Ascension follows configured US province',()=>{
