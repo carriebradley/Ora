@@ -297,6 +297,32 @@
  const readerLitany=(title,count)=>prayer(title,Array(count).fill('Lord, have mercy.').join(' ')+'\n\n'+fixed.glory,
    'Reader’s service · St. Josaphat Cathedral');
  const matinsPrayers=sections=>sections.map(([title,paragraphs,credit])=>prayer(title,paragraphs.join('\n\n'),credit));
+ const pochaivCredit='Ora English rendering · Pochaiv December Menaion (1761)';
+ function afterNativityOde([ode,irmos]){
+  const [glory,now]=fixed.glory.split(', now');
+  const [first,second,third,theotokion]=matinsTexts.relativesCanon[ode];
+  const refrain='Holy relatives of the Lord, pray to God for us.';
+  const blessing=ode===8?matinsTexts.nativity.odeEightBlessing.split(', now')[0]+'.':glory+'.';
+  const katavasia=ode===8?[matinsTexts.nativity.odeEightKatavasiaRefrain,irmos]:[irmos];
+  const steps=[
+   prayer('Canon of the relatives of the Lord · Ode '+ode,
+    [refrain,first,refrain,second,blessing,third,'Now'+now,theotokion].join('\n\n'),pochaivCredit),
+   prayer('Nativity katavasia · Ode '+ode,katavasia.join('\n\n'),'G. V. Shann (1891) · First Nativity Canon')
+  ];
+  if(ode===3){
+   const [sessional,gloryHymn,nowHymn]=matinsTexts.relativesSessionalAfterOdeThree;
+   steps.push(readerLitany('Small Litany · after Ode 3',3),
+    prayer('Kontakion of the Nativity · Tone 3',matinsTexts.nativityKontakion,'G. V. Shann (1891)'),
+    prayer('Ikos of the Nativity',matinsTexts.nativity.ikos,'Ora English rendering · Ukrainian Nativity service (Kyrios)'),
+    prayer('Sessional hymns · after Ode 3',[sessional,glory+'.',gloryHymn,'Now'+now,nowHymn].join('\n\n'),pochaivCredit));
+  }
+  if(ode===6){
+   steps.push(readerLitany('Small Litany · after Ode 6',3),
+    prayer('Kontakion of the relatives of the Lord · Tone 3',matinsTexts.relativesKontakion,pochaivCredit),
+    prayer('Ikos of the relatives of the Lord',matinsTexts.relativesIkos,pochaivCredit));
+  }
+  return steps;
+ }
  // Matins opens Psalm 148 with Psalm 150:6 and a refrain after each verse.
  const praisesOpening=(tone,credit)=>prayer('Opening of the Praises · Tone '+tone,[
   'Let every spirit praise the Lord. Praise ye the Lord from the heavens, praise ye him in the high places. For to thee is due a song, O God.',
@@ -524,7 +550,7 @@
   if(sunday)return {
    title:'Great Matins · '+sunday.title,
    source:sunday.source,sourceName:sunday.sourceName,
-   coverage:afterNativity?'This reader includes the two Sunday Psalter readings in the Douay–Rheims. The cathedral booklet proceeds directly to the sessional hymns. Ora includes the psalm texts without the intervening refrains or litanies. The appointed canons, including Ode 9, are still being verified.':undefined,
+   coverage:afterNativity?'This reader includes the two Sunday Psalter readings in the Douay–Rheims. The cathedral booklet proceeds directly to the sessional hymns. Ora includes the psalm texts without the intervening refrains or litanies. The canon of the Lord’s relatives and the Nativity katavasiae are included. The appointed Resurrection, Theotokos and Nativity canon stanzas are still being verified.':undefined,
    steps:[
     ...opening,
     prayer('God the Lord · Tone '+sunday.tone,matinsTexts.opening[0][1].join('\n\n'),'St. Josaphat Cathedral · Sunday Matins · Psalm 117'),
@@ -566,8 +592,10 @@
     ...(afterNativity?[
      ...matinsPrayers(matinsTexts.repentance),
      readerLitany('Lytia Litany · reader’s responses',12),
+     ...matinsTexts.nativityIrmi.slice(0,-1).flatMap(afterNativityOde),
      prayer('Magnificat',magnificatStrophes.flatMap(strophe=>[strophe,fixed.moreHonourable]).join('\n\n'),
       'Luke 1:46–55 · original Rheims New Testament (1582) · refrain by G. V. Shann (1891)'),
+     ...afterNativityOde(matinsTexts.nativityIrmi.at(-1)),
      readerLitany('Small Litany · after Ode 9',3),
      ...matinsPrayers(matinsTexts.holy),
      prayer('Hymn of Light · Ninth Resurrection Gospel',matinsTexts.ninthGospelHymnOfLight,'Ora English rendering · Greek Octoechos'),

@@ -262,6 +262,8 @@ function pdf(){
    assert.equal(await kathisma.locator('details').count(),0);
    assert.match(await kathisma.innerText(),/I will love thee[\s\S]*the Lord of hosts/);
    assert.equal(await matins.getByText('Magnificat',{exact:true}).isVisible(),true);
+   const odeNine=matins.locator('.step').filter({has:page.getByText('Canon of the relatives of the Lord · Ode 9',{exact:true})});
+   assert.match(await odeNine.innerText(),/Heaven offered a star[\s\S]*you joined earth to heaven/);
    assert.equal(await matins.getByText('Nativity sticheron 4 · Tone 4',{exact:true}).isVisible(),true);
    for(const viewport of [{width:390,height:844},{width:820,height:1180}]){
     await page.setViewportSize(viewport);

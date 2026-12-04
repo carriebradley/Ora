@@ -226,7 +226,7 @@ test('the Sunday after Christmas uses the ninth Resurrection Gospel in tone six'
  const {title,source,coverage,steps}=B.edmontonMatins('morning','ukrainian',iso,C.TEXTS);
  assert.equal(title,'Great Matins · Sunday after the Nativity of Christ');
  assert.match(source,/eeparchy\.com\/calendar\/2026-12-27/);
- assert.match(coverage,/canon[s], including Ode 9/);
+ assert.match(coverage,/Resurrection, Theotokos and Nativity canon stanzas are still being verified/);
  assert.ok(steps.every(step=>step.type!=='matinsgap'));
  const gospelIndex=steps.findIndex(s=>s.title==='Matins Gospel · John 20:19–31');
  const psalmIndex=steps.findIndex(s=>s.title==='Psalm 118 · Blessed are the undefiled');
@@ -265,7 +265,28 @@ test('the Sunday after Christmas uses the ninth Resurrection Gospel in tone six'
   'Now · Hymn of Light of the Nativity'
  ]);
  assert.match(steps[lightIndex].text,/Though the doors were shut[\s\S]*Eight days later you showed Thomas/);
- assert.deepEqual(titles.slice(lightIndex-3,lightIndex),['Magnificat','Small Litany · after Ode 9','Holy is the Lord']);
+ assert.deepEqual(titles.slice(lightIndex-5,lightIndex),[
+  'Magnificat','Canon of the relatives of the Lord · Ode 9','Nativity katavasia · Ode 9',
+  'Small Litany · after Ode 9','Holy is the Lord'
+ ]);
+ const canon=steps.filter(step=>step.title.startsWith('Canon of the relatives of the Lord · Ode '));
+ assert.deepEqual(canon.map(step=>Number(step.title.at(-1))),[1,3,4,5,6,7,8,9]);
+ for(const ode of canon){
+  assert.match(ode.credit,/Pochaiv December Menaion \(1761\)/);
+  assert.equal(ode.text.split('\n\n').length,8);
+  assert.equal(steps[steps.indexOf(ode)+1].title,'Nativity katavasia · Ode '+ode.title.at(-1));
+ }
+ const odeThree=titles.indexOf('Nativity katavasia · Ode 3');
+ assert.deepEqual(titles.slice(odeThree+1,odeThree+5),[
+  'Small Litany · after Ode 3','Kontakion of the Nativity · Tone 3','Ikos of the Nativity','Sessional hymns · after Ode 3'
+ ]);
+ const odeSix=titles.indexOf('Nativity katavasia · Ode 6');
+ assert.deepEqual(titles.slice(odeSix+1,odeSix+4),[
+  'Small Litany · after Ode 6','Kontakion of the relatives of the Lord · Tone 3','Ikos of the relatives of the Lord'
+ ]);
+ const odeEight=titles.indexOf('Nativity katavasia · Ode 8');
+ assert.match(steps[odeEight-1].text,/Let us bless the Father[\s\S]*Christ the King was born for us/);
+ assert.match(steps[odeEight].text,/We praise, bless and worship the Lord/);
  const praiseIndex=titles.indexOf('Opening of the Praises · Tone 6');
  const praises=steps.slice(praiseIndex,titles.indexOf('Great Doxology'));
  assert.deepEqual(praises.filter(s=>s.type==='byzpsalms').map(s=>s.psalms),[
