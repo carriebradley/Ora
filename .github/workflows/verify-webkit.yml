@@ -29,8 +29,6 @@ jobs:
           ORA_WEBKIT_ARTIFACT_DIR: /tmp/ora-webkit-audit
         run: |
           set -o pipefail
-          python3 -m http.server 8765 >/tmp/ora-webkit-server.log 2>&1 &
-          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
           mkdir -p /tmp/ora-webkit-audit
           node tests/webkit-iphone-smoke.cjs 2>&1 | tee /tmp/ora-webkit-audit/webkit-log.txt
       - name: Record WebKit diagnostics

@@ -9,8 +9,10 @@ const assert=require('node:assert/strict');
 const path=require('node:path');
 const fs=require('node:fs');
 const os=require('node:os');
+const {spawn}=require('node:child_process');
+const {once}=require('node:events');
+const {createInterface}=require('node:readline');
 const {epub}=require('./epub-reader-browser.cjs');
-const base=process.env.ORA_BASE_URL||'http://127.0.0.1:8765/';
 const out=process.env.ORA_WEBKIT_ARTIFACT_DIR||'/tmp/ora-webkit-audit';
 fs.mkdirSync(out,{recursive:true});
 
@@ -38,8 +40,25 @@ function pdf(){
 
 (async()=>{
  const profile=fs.mkdtempSync(path.join(os.tmpdir(),'ora-webkit-profile-'));
- let context,page;
+ let context,page,origin,originClosed,offlineBrowser;
  try{
+  let base=process.env.ORA_BASE_URL;
+  if(!base){
+   origin=spawn('python3',['-u','-m','http.server','0','--bind','127.0.0.1'],{
+    cwd:path.resolve(__dirname,'..'),stdio:['ignore','pipe','ignore']
+   });
+   originClosed=new Promise(resolve=>origin.once('close',resolve));
+   await once(origin,'spawn');
+   const output=createInterface({input:origin.stdout});
+   try{
+    const [line]=await once(output,'line',{signal:AbortSignal.timeout(8000)});
+    const port=line.match(/\bport (\d+)\b/)?.[1];
+    assert.ok(port,`Cannot determine the local Ora port from ${line}`);
+    base=`http://127.0.0.1:${port}/`;
+   }finally{
+    output.close();
+   }
+  }
   context=await webkit.launchPersistentContext(profile,{...devices['iPhone 13'],viewport:{width:390,height:844},serviceWorkers:'allow',headless:true});
   page=context.pages()[0]||await context.newPage();
   const pageErrors=[];
@@ -52,7 +71,7 @@ function pdf(){
   });
   page.on('console',message=>{if(message.type()==='error')console.error('WEBKIT_CONSOLE_ERROR',message.text());});
   // No external requests should be needed to operate local saved books.
-  await context.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());
+  await context.route(url=>!url.href.startsWith(base),route=>route.abort());
   for(const tab of ['today','pray','readings','liturgy','calendar','more']){
    await page.goto(base+'index.html?tab='+tab+'&rite=byz&date=2026-11-21',{waitUntil:'domcontentloaded'});
    await page.locator('#app .tab-heading h1').waitFor();
@@ -218,13 +237,48 @@ function pdf(){
    await context.setOffline(false);
   }
   assert.deepEqual(pageErrors,[],'no uncaught app errors in WebKit');
+  if(origin){
+   // A persistent Playwright WebKit context can lose Cache Storage entries.
+   // Keep that context for the book tests and use a fresh one for the shell.
+   // https://github.com/microsoft/playwright/issues/41618
+   offlineBrowser=await webkit.launch();
+   const offlineContext=await offlineBrowser.newContext(devices['iPhone 13']);
+   await offlineContext.route(url=>!url.href.startsWith(base),route=>route.abort());
+   page=await offlineContext.newPage();
+   await page.goto(base);
+   await page.waitForFunction(()=>Boolean(navigator.serviceWorker?.controller));
+   assert.equal(await page.evaluate(async()=>Boolean(await caches.match('index.html'))),true,'Ora must cache its shell');
+   // Stop the fixture instead of using Playwright's offline flag, which can
+   // reject WebKit navigation before the worker can serve the cached shell.
+   // https://github.com/microsoft/playwright/issues/42775
+   origin.kill();
+   await originClosed;
+   await assert.rejects(fetch(base,{cache:'no-store'}));
+   const response=await page.goto(base+'index.html?tab=pray&rite=byz&date=2026-12-27&kind=morning');
+   assert.equal(response?.status(),200,'The offline shell must serve the date link');
+   const matins=page.locator('.divine-office-card');
+   const kathisma=matins.locator('.step').filter({has:page.getByText('Second Psalter reading · Kathisma 3',{exact:true})});
+   await kathisma.getByText('Psalm 23',{exact:true}).waitFor({timeout:8000});
+   assert.equal(await kathisma.locator('details').count(),0);
+   assert.match(await kathisma.innerText(),/I will love thee[\s\S]*the Lord of hosts/);
+   assert.equal(await matins.getByText('Magnificat',{exact:true}).isVisible(),true);
+   assert.equal(await matins.getByText('Nativity sticheron 4 · Tone 4',{exact:true}).isVisible(),true);
+   for(const viewport of [{width:390,height:844},{width:820,height:1180}]){
+    await page.setViewportSize(viewport);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,
+     `Offline Matins must fit a ${viewport.width}px viewport`);
+   }
+   console.log('Edmonton Matins opens offline from its date link and fits phone and tablet widths');
+  }
   console.log('Private Roman Office EPUB imports from Prayers and reopens offline at its saved section');
   console.log('WebKit iPhone-emulation: tabs, 320px large text, PDF, EPUB, offline IndexedDB reads, bookmarks and reload passed');
  }catch(error){
   if(page)await page.screenshot({path:path.join(out,'webkit-failure.png'),fullPage:true}).catch(()=>{});
   throw error;
  }finally{
+  if(offlineBrowser)await offlineBrowser.close();
   if(context)await context.close();
+  if(origin){origin.kill();await originClosed;}
   fs.rmSync(profile,{recursive:true,force:true});
  }
 })().catch(err=>{console.error(err);process.exitCode=1;});
