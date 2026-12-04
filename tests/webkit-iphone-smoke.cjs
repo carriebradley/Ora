@@ -71,7 +71,7 @@ function pdf(){
   });
   page.on('console',message=>{if(message.type()==='error')console.error('WEBKIT_CONSOLE_ERROR',message.text());});
   // No external requests should be needed to operate local saved books.
-  await context.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());
+  await context.route(url=>!url.href.startsWith(base),route=>route.abort());
   for(const tab of ['today','pray','readings','liturgy','calendar','more']){
    await page.goto(base+'index.html?tab='+tab+'&rite=byz&date=2026-11-21',{waitUntil:'domcontentloaded'});
    await page.locator('#app .tab-heading h1').waitFor();
@@ -243,10 +243,19 @@ function pdf(){
    origin.kill();
    await originClosed;
    await assert.rejects(fetch(base,{cache:'no-store'}));
-   await page.goto(base+'index.html?tab=pray&rite=byz&date=2026-12-27&kind=morning');
+   const response=await page.goto(base+'index.html?tab=pray&rite=byz&date=2026-12-27&kind=morning');
+   assert.equal(response?.status(),200,`The offline shell must serve the date link: ${await page.locator('body').innerText().then(text=>text.slice(0,160))}`);
    const matins=page.locator('.divine-office-card');
    const kathisma=matins.locator('.step').filter({has:page.getByText('Second Psalter reading · Kathisma 3',{exact:true})});
-   await kathisma.getByText('Psalm 23',{exact:true}).waitFor();
+   await kathisma.getByText('Psalm 23',{exact:true}).waitFor({timeout:8000}).catch(async error=>{
+    console.error('WEBKIT_MATINS_OFFLINE_DIAGNOSTICS',await page.evaluate(()=>({
+     heading:document.querySelector('.tab-heading h1')?.textContent,
+     guide:document.querySelector('.byz-office-guide')?.textContent?.slice(0,180),
+     church:JSON.parse(localStorage.getItem('ora.settings')||'{}').byzChurch,
+     matinsScript:typeof globalThis.EdmontonMatinsTexts
+    })));
+    throw error;
+   });
    assert.equal(await kathisma.locator('details').count(),0);
    assert.match(await kathisma.innerText(),/I will love thee[\s\S]*the Lord of hosts/);
    assert.equal(await matins.getByText('Magnificat',{exact:true}).isVisible(),true);
