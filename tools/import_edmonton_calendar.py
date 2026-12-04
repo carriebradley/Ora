@@ -73,7 +73,11 @@ def daily(iso,summary):
     tone=re.search(r'(?:(?:Octoechos )?Tone)\s+(\d)',title,re.I)
     rank=next((r for r in ['Feast of the Lord','Feast of the Mother of God','All-Night Vigil Feast','Polyeleos Feast','Saint with Great Doxology','Saint with Six Stichera'] if r.lower() in rubric.lower()),'')
     source=f'{BASE}/calendar/{iso}'
-    return {'title':title,'rubric':rubric,'rank':rank,'tone':int(tone[1]) if tone else 0,'references':refs,'source':source,'services':[clean(h.get_text(' ',strip=True)) for h in article.select('.liturgical-service-tabs__print-heading')],'headers':headers}
+    service_names=[clean(h.get_text(' ',strip=True)) for h in article.select('.liturgical-service-tabs__print-heading')]
+    # The site's generic tabs do not resolve the documented 2026 Christmas Eve conflict.
+    if iso == '2026-12-24' and 'Divine Liturgy is not served today' in rubric and not refs:
+        service_names=[name for name in service_names if name == 'Divine Liturgy']
+    return {'title':title,'rubric':rubric,'rank':rank,'tone':int(tone[1]) if tone else 0,'references':refs,'source':source,'services':service_names,'headers':headers}
 def build(year):
     fixed=fixed_menaion()
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
@@ -108,16 +112,38 @@ def build(year):
     for iso,words in {f'{year}-11-11':['Menas','Theodore'],f'{year}-11-12':['Josaphat'],f'{year}-11-15':['Sunday'],f'{year}-12-09':['Conception']}.items():
         if iso not in days or not all(w.lower() in days[iso]['title'].lower() for w in words):raise ValueError('Source anchor failed: '+iso)
     return {'year':year,'retrieved':dt.datetime.now(dt.timezone.utc).isoformat(),'calendarSource':BASE+'/calendar','menaionSource':MENAION,'days':dict(sorted(days.items())),'fixed':fixed,'withheld':dict(sorted(withheld.items())),'publishedMonths':{str(i+1):len(m) for i,m in enumerate(months)},'note':'Facts and Scripture citations only. No full liturgical translations are reproduced. Missing and inconsistent source dates use explicitly labelled fixed-Menaion/calculated information.'}
+
+
+def retain_reviewed_date(data, previous):
+    # The monthly calendar and national citation corroborate this date even when
+    # Edmonton's daily URL is absent. See docs/EDMONTON-DECEMBER-30-SOURCE-RESTORATION-v307.md.
+    date='2026-12-30'
+    reviewed=previous.get('days', {}).get(date)
+    if (data['year'] == 2026 and date not in data['days'] and reviewed
+            and reviewed.get('source') == 'https://www.eeparchy.com/calendar?month=12&year=2026'
+            and reviewed.get('readingSource') == 'https://ugcc.ua/data/tserkovnyy-kalendar-ugkts-na-2026-rik-8059/'):
+        data['days'][date]=reviewed
+        data['days']=dict(sorted(data['days'].items()))
+        data['withheld'].pop(date, None)
+
+
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--year',type=int,default=2026);p.add_argument('--out');p.add_argument('--repair-missing',action='store_true');args=p.parse_args()
     out=Path(args.out or f'edmonton-{args.year}.js')
+    old=out.read_text(encoding='utf-8') if out.exists() else ''
+    previous=json.loads(old.split('function(){return ',1)[1].rsplit(';});',1)[0]) if old else {}
     if args.repair_missing:
-        old=out.read_text(encoding='utf-8');data=json.loads(old.split('function(){return ',1)[1].rsplit(';});',1)[0])
+        if not old:raise FileNotFoundError(out)
+        data=previous
         for iso,e in data['days'].items():
             if not e['references']:
                 updated=daily(iso,'');updated.pop('headers',None);data['days'][iso]=updated
         data['retrieved']=dt.datetime.now(dt.timezone.utc).isoformat()
-    else:data=build(args.year)
+    else:
+        data=build(args.year)
+        retain_reviewed_date(data, previous)
+        if previous and dict(data, retrieved=previous['retrieved']) == previous:
+            data['retrieved']=previous['retrieved']
     content='/* Official dated calendar facts and Scripture references; no prayer translations. */\n(function(root,factory){if(typeof module===\'object\'&&module.exports)module.exports=factory();else root.EDMONTON_2026=factory();})(typeof self!==\'undefined\'?self:this,function(){return '+json.dumps(data,ensure_ascii=False,separators=(',',':'))+';});\n'
     out.write_text(content,encoding='utf-8')
     print(json.dumps({'year':args.year,'imported_days':len(data['days']),'withheld_days':len(data['withheld']),'fixed_dates':len(data['fixed']),'published_months':data['publishedMonths'],'anchors':{iso:data['days'][iso] for iso in [f'{args.year}-11-11',f'{args.year}-11-12',f'{args.year}-11-15',f'{args.year}-12-09']}},ensure_ascii=False,indent=2))
