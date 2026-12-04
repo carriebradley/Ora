@@ -223,16 +223,22 @@ test('Christmas Matins interleaves its festal verses and repeats the Hymn of Lig
 
 test('the Sunday after Christmas uses the ninth Resurrection Gospel in tone six',()=>{
  const iso='2026-12-27';
- const {title,source,steps}=B.edmontonMatins('morning','ukrainian',iso,C.TEXTS);
+ const {title,source,coverage,steps}=B.edmontonMatins('morning','ukrainian',iso,C.TEXTS);
  assert.equal(title,'Great Matins · Sunday after the Nativity of Christ');
  assert.match(source,/eeparchy\.com\/calendar\/2026-12-27/);
+ assert.match(coverage,/canon[s], including Ode 9/);
+ assert.ok(steps.every(step=>step.type!=='matinsgap'));
  const gospelIndex=steps.findIndex(s=>s.title==='Matins Gospel · John 20:19–31');
  const psalmIndex=steps.findIndex(s=>s.title==='Psalm 118 · Blessed are the undefiled');
  const openingIndex=steps.findIndex(s=>s.title==='God the Lord · Tone 6');
  assert.deepEqual(steps.slice(openingIndex+1,psalmIndex).map(s=>s.title),[
   'Resurrection troparion · Tone 6','Glory · Troparion of the relatives of the Lord · Tone 2',
-  'Now · Troparion of the Nativity · Tone 4','First appointed Psalter reading','Sessional hymn 1 · Tone 6',
-  'Second appointed Psalter reading','Sessional hymn 2 · Tone 6'
+  'Now · Troparion of the Nativity · Tone 4','First Psalter reading · Kathisma 2','Sessional hymn 1 · Tone 6',
+  'Second Psalter reading · Kathisma 3','Sessional hymn 2 · Tone 6'
+ ]);
+ const readings=steps.slice(openingIndex,psalmIndex).filter(step=>step.type==='byzpsalms');
+ assert.deepEqual(readings.map(step=>H.modernPsalm(step.psalms).map(psalm=>Number(psalm.n))),[
+  [9,10,11,12,13,14,15,16],[17,18,19,20,21,22,23]
  ]);
  assert.deepEqual(steps[openingIndex+1].text.split('\n\n'),Array(2).fill(B.resurrection[6].text));
  assert.match(steps[openingIndex+2].text,/^Glory[\s\S]*Tell David/);
