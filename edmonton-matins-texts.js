@@ -236,6 +236,20 @@
     "Today salvation has come to the world. Let us sing to Him who is risen from the tomb, the Author of Life who has crushed Death by his death and bestowed on us victory and great mercy."
    ], "Royal Doors · December 6 Great Matins"]
   ],
+  // Shann, Euchology (1891), pp. 443–446. Opening hymns of the first canon.
+  nativityExaltation:"We magnify thee, O Christ, Giver of life, who now wast born in flesh for our sake of the unmarried and most pure Virgin Mary.",
+  nativitySticheron:"Glory be to God on high, and on earth be peace. To-day doth Bethlehem receive him that sitteth ever with the Father. To-day the Angels glorify, as God, the Infant born. Glory be to God on high, and on earth be peace, goodwill to men.",
+  nativityIrmi:[
+   [1,"Christ is born, him glorify. Christ from heaven, go to greet him. Christ on earth, be lifted up. Sing to the Lord, all the whole earth, and in gladness praise him, O ye nations; for he hath been glorified."],
+   [3,"To the Son of the Father unspeakably begotten before the worlds, and of the Virgin without seed incarnate late in time, to Christ our God let us exclaim, Thou who hast lifted up our horn, holy art thou, O Lord."],
+   [4,"Rod of the root of Jesse, and flower thereof, O Christ, thou from the Virgin hast bloomed forth; and thou, the Praised One, hast come from the thick shady mount, incarnate of a maid, O immaterial God. Glory to thy might, O Lord."],
+   [5,"God of peace, Father of bounties, the Angel of thy great counsel thou hast sent, bringing us peace. And so we, led into divine wisdom’s light, after night rising betimes, magnify thee, O Lover of mankind."],
+   [6,"As the sea-monster vomited from its entrails their contents, Jonas, as it took him in, so the Word, dwelling in the Virgin and assuming flesh from her, kept her unchanged as he passed through; for from that to which he was not subject he held her that bore him free."],
+   [7,"The Children reared in piety, the impious command despising, feared not the threat of fire; but, standing in the midst of flame, they sang, God of our fathers, blessed art thou."],
+   [8,"The furnace shedding dew portrayed a type of wondrous portent, for it burned not the Youths whom it received. So too the fire of Godhead doth not burn that virgin womb which it hath entered. Therefore let us chant in song, Let all creation bless the Lord, and set him up for evermore."],
+   [9,"A mystery strange and wondrous I behold. The cave is heaven, the Virgin is the throne of Cherubim, the manger is the place where the Incomprehensible is laid, Christ our God, whom singing, we magnify."]
+  ],
+  nativityKontakion:"To-day the Virgin beareth him above all essence, and earth offereth the Inaccessible a cave. Angels with Shepherds glorify, and the Magi journey with the star. For our sake he hath been born a little Child, he, God before the worlds.",
   // Daily Matins, printed pp. 37–41, rendered from the Ukrainian column.
   weekdayHymnOfLight:{
    Monday:[

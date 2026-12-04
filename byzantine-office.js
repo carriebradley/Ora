@@ -121,9 +121,27 @@
   'Jesus saith to her: Do not touch me, for I am not yet ascended to my Father. But go to my brethren, and say to them: I ascend to my Father and to your Father, to my God and your God.',
   'Mary Magdalen cometh, and telleth the disciples: I have seen the Lord, and these things he said to me.'
  ];
+ // Edmonton assigns Resurrectional Gospel 9 after the Nativity.
+ // John 20:19–31, Douay–Rheims 1899 American Edition.
+ const afterNativityGospel=[
+  'Now when it was late that same day, the first of the week, and the doors were shut, where the disciples were gathered together, for fear of the Jews, Jesus came and stood in the midst, and said to them: Peace be to you.',
+  'And when he had said this, he shewed them his hands and his side. The disciples therefore were glad, when they saw the Lord.',
+  'He said therefore to them again: Peace be to you. As the Father hath sent me, I also send you.',
+  'When he had said this, he breathed on them; and he said to them: Receive ye the Holy Ghost.',
+  'Whose sins you shall forgive, they are forgiven them; and whose sins you shall retain, they are retained.',
+  'Now Thomas, one of the twelve, who is called Didymus, was not with them when Jesus came.',
+  'The other disciples therefore said to him: We have seen the Lord. But he said to them: Except I shall see in his hands the print of the nails, and put my finger into the place of the nails, and put my hand into his side, I will not believe.',
+  'And after eight days again his disciples were within, and Thomas with them. Jesus cometh, the doors being shut, and stood in the midst, and said: Peace be to you.',
+  'Then he saith to Thomas: Put in thy finger hither, and see my hands; and bring hither thy hand, and put it into my side; and be not faithless, but believing.',
+  'Thomas answered, and said to him: My Lord, and my God.',
+  'Jesus saith to him: Because thou hast seen me, Thomas, thou hast believed: blessed are they that have not seen, and have believed.',
+  'Many other signs also did Jesus in the sight of his disciples, which are not written in this book.',
+  'But these are written, that you may believe that Jesus is the Christ, the Son of God: and that believing, you may have life in his name.'
+ ];
  const sundaySelections={
   '2026-12-13':{title:'Sunday of the Holy Forefathers',tone:4,polyeleos:true,source:forefathersSource,sourceName:'Edmonton · December liturgical calendar',citation:'John 20:1–10',gospel:forefathersGospel},
-  '2026-12-20':{title:'Sunday before the Nativity of Christ',tone:5,polyeleos:false,source:'https://www.eeparchy.com/calendar/2026-12-20',sourceName:'Edmonton · Sunday before the Nativity',citation:'John 20:11–18',gospel:beforeNativityGospel}
+  '2026-12-20':{title:'Sunday before the Nativity of Christ',tone:5,polyeleos:false,source:'https://www.eeparchy.com/calendar/2026-12-20',sourceName:'Edmonton · Sunday before the Nativity',citation:'John 20:11–18',gospel:beforeNativityGospel},
+  '2026-12-27':{title:'Sunday after the Nativity of Christ',tone:6,polyeleos:false,source:'https://www.eeparchy.com/calendar/2026-12-27',sourceName:'Edmonton · Sunday after the Nativity',citation:'John 20:19–31',gospel:afterNativityGospel}
  };
  const festalMatinsSource='https://stjosaphat.ab.ca/wp-content/uploads/2020/05/PDF-Festal-Matins-Ukr-Eng.pdf';
  // December 25: the UGCC 2026 calendar assigns Matthew 1:18–25 at Matins.
@@ -354,6 +372,7 @@
   ];
   if(nativity){
    const credit='St. Josaphat Cathedral · Festal Matins';
+   const shann='G. V. Shann (1891) · '+credit;
    const [praiseTitle,praiseVerses]=matinsTexts.gospelPraise[0];
    const [godTheLord]=matinsTexts.opening;
    const feast=feastTroparia['12-25'];
@@ -365,10 +384,11 @@
     steps:[
      ...opening,
      prayer('God the Lord · Tone '+feast.tone,godTheLord[1].join('\n\n'),credit+' · Psalm 117'),
-     prayer(troparionTitle,[feast.text,feast.text,fixed.glory,feast.text].join('\n\n'),'G. V. Shann (1891) · '+credit),
+     prayer(troparionTitle,[feast.text,feast.text,fixed.glory,feast.text].join('\n\n'),shann),
      gap('Appointed psalter readings and sessional hymns','The appointed psalter readings and sessional hymns are not yet included.'),
      ...matinsPrayers(matinsTexts.polyeleos).map(step=>({...step,credit})),
-     gap('Appointed Exaltation','The Exaltation of the Nativity and its verses are not yet included.'),
+     prayer('Exaltation of the Nativity',matinsTexts.nativityExaltation,shann),
+     gap('Appointed Exaltation verses','The psalm verses between repetitions of the Exaltation are not yet included.'),
      readerLitany('Small Litany · after the Polyeleos',3),
      gap('Appointed sessional hymn and antiphon','The sessional hymn and antiphon before the Gospel are not yet included.'),
      prayer('Prokeimenon of the Nativity · Tone 4',[
@@ -377,13 +397,21 @@
      prayer(praiseTitle,praiseVerses.join('\n\n'),credit),
      gospelPrayer('Matthew','Matthew 1:18–25',nativityGospel,'Douay–Rheims · 1899 American Edition · UGCC 2026 calendar'),
      repentance,
-     gap('Appointed verses after Psalm 50','The festal verses after Psalm 50 are not yet included.'),
+     gap('Appointed refrains after Psalm 50','The opening festal refrains are not yet included.'),
+     psalms('Verse before the Nativity sticheron','50(3)'),
+     prayer('Sticheron after Psalm 50 · Tone 6',matinsTexts.nativitySticheron,shann),
      readerLitany('Lytia Litany · reader’s responses',12),
-     gap('Appointed canon and Hymn of Light','The Nativity canons and Hymn of Light are not yet included.'),
+     gap('Canon of the Nativity','The opening hymn of each ode of the first canon follows. The full canons are not yet included.'),
+     ...matinsTexts.nativityIrmi.flatMap(([ode,text])=>[
+      prayer('Nativity Canon · Ode '+ode+' · Irmos',text,shann),
+      ...(ode===3||ode===6?[readerLitany('Small Litany · after Ode '+ode,3)]:[]),
+      ...(ode===6?[prayer('Kontakion of the Nativity · Tone 3',matinsTexts.nativityKontakion,shann)]:[])
+     ]),
+     gap('Appointed Hymn of Light','The appointed Hymn of Light is not yet included.'),
      psalms('The Praises','148;149(1-8)'),
      gap('Appointed hymns at the Praises','The festal hymns at the Praises are not yet included.'),
      ...matinsPrayers(matinsTexts.conclusion.slice(0,2)).map(step=>({...step,credit})),
-     prayer(troparionTitle,feast.text,'G. V. Shann (1891) · '+credit),
+     prayer(troparionTitle,feast.text,shann),
      ...closing
     ]
    };

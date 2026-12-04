@@ -687,8 +687,15 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  assert.equal(await christmasGospel.isVisible(),true);
  assert.match(await christmasGospel.innerText(),/Mary was espoused to Joseph[\s\S]*Emmanuel[\s\S]*he called his name JESUS/);
  assert.equal(await christmas.getByText('Troparion of the Nativity · Tone 4',{exact:true}).count(),2);
- assert.equal(await christmas.getByText('Appointed canon and Hymn of Light',{exact:true}).isVisible(),true);
+ assert.equal(await christmas.getByText('Appointed Hymn of Light',{exact:true}).isVisible(),true);
+ assert.match(await christmas.innerText(),/Exaltation of the Nativity[\s\S]*Christ is born, him glorify[\s\S]*A mystery strange and wondrous I behold/);
  assert.doesNotMatch(await christmas.innerText(),/Hymn of Resurrection|Evlogitaria|Matins Gospel · Matthew 2:/);
+ await page.goto(`${base}index.html?tab=pray&rite=byz&date=2026-12-27&kind=morning`);
+ const afterNativity=page.locator('.divine-office-card');
+ const afterNativityGospel=afterNativity.locator('.step').filter({has:page.getByText('Matins Gospel · John 20:19–31',{exact:true})}).locator('.tx');
+ assert.match(await afterNativity.innerText(),/Sunday after the Nativity of Christ/);
+ assert.equal(await afterNativityGospel.isVisible(),true);
+ assert.match(await afterNativityGospel.innerText(),/the doors were shut[\s\S]*My Lord, and my God[\s\S]*you may have life in his name/);
  for(const [date,saint,hymn] of [
   ['2026-12-04','St. John of Damascus','Friday'],['2026-12-07','St. Ambrose','Monday'],['2026-12-08','St. Patapius','Tuesday'],
   ['2026-12-11','St. Daniel the Stylite','Friday'],['2026-12-16','Prophet Haggai','Wednesday']
