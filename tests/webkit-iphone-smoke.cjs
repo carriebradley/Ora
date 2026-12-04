@@ -267,6 +267,18 @@ function pdf(){
    assert.equal(await matins.getByText('Nativity sticheron 4 · Tone 4',{exact:true}).isVisible(),true);
    for(const viewport of [{width:390,height:844},{width:820,height:1180}]){
     await page.setViewportSize(viewport);
+    const canon=matins.locator('.step').filter({has:page.getByText('Tone 6 Resurrection canon · Ode 1',{exact:true})});
+    assert.match(await canon.innerText(),/Shann \(1891\).*Lviv Octoechos[\s\S]*Israel, passing[\s\S]*stretch forth thine hands[\s\S]*Death, as a bidden servant/);
+    assert.doesNotMatch(await canon.innerText(),/Pilate/);
+    const trinity=matins.locator('.step').filter({has:page.getByText('Trinity hymn of the Resurrection canon · Ode 8',{exact:true})});
+    assert.match(await trinity.innerText(),/Ora English rendering.*Lviv Octoechos[\s\S]*Most holy Trinity, our God, glory to you[\s\S]*one nature of the Trinity/);
+    const titles=await matins.locator('.step .t').allTextContents();
+    const magnificat=titles.indexOf('Magnificat');
+    assert.ok(magnificat>=0);
+    assert.deepEqual(titles.slice(magnificat+1,magnificat+5),[
+     'Tone 6 Resurrection canon · Ode 9','Trinity hymn of the Resurrection canon · Ode 9',
+     'Canon of the relatives of the Lord · Ode 9','Nativity katavasia · Ode 9'
+    ]);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,
      `Offline Matins must fit a ${viewport.width}px viewport`);
    }

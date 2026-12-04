@@ -726,7 +726,7 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  const sundayOrder=afterNativity.locator('.byz-office-guide details');
  assert.equal(await sundayOrder.getAttribute('open'),null);
  await sundayOrder.locator('summary').click();
- assert.match(await sundayOrder.locator('p').innerText(),/Resurrection, Theotokos and Nativity canon stanzas are still being verified/);
+ assert.match(await sundayOrder.locator('p').innerText(),/separate Theotokos canon and the appointed Nativity troparia are pending verification/);
  const relativesOde=afterNativity.locator('.step').filter({has:page.getByText('Canon of the relatives of the Lord · Ode 9',{exact:true})});
  assert.match(await relativesOde.innerText(),/Heaven offered a star[\s\S]*you joined earth to heaven/);
  assert.equal(await afterNativity.getByText('Ikos of the relatives of the Lord',{exact:true}).isVisible(),true);
