@@ -193,30 +193,43 @@ function pdf(){
   assert.ok(restored.n>=2,'WebKit EPUB sections parse');
   assert.equal(restored.hasPrayer,true,'WebKit EPUB text remains readable');
   assert.equal(restored.stillHasPdf,true,'WebKit book slots are isolated');
-  const officeUrl=base+'index.html?tab=pray&rite=roman&kind=readings&date=2027-01-11';
+  const officeUrl=base+'index.html?tab=pray&rite=roman&kind=morning&date=2027-01-11';
   await page.goto(officeUrl);
   const office=page.getByRole('region',{name:'Private Office book'});
+  const daytime=page.locator('.roman-daytime-access');
+  await daytime.locator(':scope > summary').click();
+  assert.equal(await daytime.getByRole('region',{name:'Private Office book',includeHidden:true}).count(),1);
   await office.locator('summary').click();
+  assert.match(await office.innerText(),/choose the Daytime Hour for the selected date/);
   const openOffice=office.getByRole('button',{name:'Open saved Office book'});
   assert.equal(await openOffice.isDisabled(),true);
+  const bookWrites=[];
+  const watchBookWrites=request=>{if(['POST','PUT','PATCH','DELETE'].includes(request.method()))bookWrites.push(request.url());};
+  page.on('request',watchBookWrites);
   await office.getByLabel('Choose a PDF or EPUB').setInputFiles({
-   name:'webkit-office-test.epub',mimeType:'application/epub+zip',buffer:epub()
+   name:'webkit-office-test.epub',mimeType:'application/epub+zip',buffer:epub(false,false,{office:true})
   });
   await office.getByRole('status').filter({hasText:'webkit-office-test.epub'}).waitFor();
   await openOffice.click();
   const reader=page.locator('#liturgical-reader');
-  await reader.locator('#reader-section option').last().waitFor({state:'attached'});
-  await reader.locator('#reader-section').selectOption('2');
-  await reader.getByText('Searchable prayer after communion.').waitFor();
+  const section=reader.locator('#reader-section');
+  await section.locator('option').last().waitFor({state:'attached'});
+  await reader.getByLabel('Find a prayer or section').fill('Midday Prayer');
+  await reader.getByText('1 matching sections',{exact:true}).waitFor();
+  assert.match(await section.locator('option').innerText(),/Monday Week I · Midday Prayer/);
+  await section.selectOption('2');
+  const middayText=reader.getByText('Fictional concluding prayer.',{exact:true});
+  await middayText.waitFor();
   await page.waitForFunction(async()=> (await LiturgyReader.get('roman-office'))?.page===2);
   await reader.getByRole('button',{name:'Close'}).click();
   await page.reload();
+  await daytime.locator(':scope > summary').click();
   await office.locator('summary').click();
   await office.getByRole('status').filter({hasText:'webkit-office-test.epub'}).waitFor();
   await context.setOffline(true);
   try{
    await openOffice.click();
-   await reader.getByText('Searchable prayer after communion.').waitFor({timeout:8000}).catch(async error=>{
+   await middayText.waitFor({timeout:8000}).catch(async error=>{
     const detail=await page.evaluate(async()=>{
      const saved=await LiturgyReader.get('roman-office');
      return {bookmark:saved?.page,bytes:saved?.bytes?.byteLength,title:document.querySelector('#reader-title')?.textContent,
@@ -226,7 +239,22 @@ function pdf(){
     console.error('WEBKIT_OFFICE_OFFLINE_DIAGNOSTICS',JSON.stringify(detail));
     throw error;
    });
-   assert.match(await reader.getByRole('heading',{level:2}).innerText(),/Office of Readings/);
+   assert.match(await reader.getByRole('heading',{level:2}).innerText(),/Liturgy of the Hours/);
+   assert.deepEqual(await reader.locator('#reader-text :is(h3,h4)').allTextContents(),[
+    'Monday Week I · Midday Prayer','Opening','Hymn','Psalmody','Short Reading','Response','Concluding Prayer','Acclamation'
+   ]);
+   for(const [width,height] of [[390,844],[820,1180]]){
+    await page.setViewportSize({width,height});
+    assert.equal(await reader.evaluate(el=>el.scrollWidth>el.clientWidth),false,`Saved Office book fits ${width}px`);
+   }
+   await reader.getByRole('button',{name:'Close'}).click();
+   await page.waitForFunction(()=>document.activeElement?.matches('.roman-daytime-access [data-reader="open"]'));
+   await page.locator('[data-act="kind"][data-v="readings"]').click();
+   assert.equal(await page.locator('.roman-daytime-access [data-text-id="roman-office"]').count(),0);
+   assert.equal(await page.locator('[data-text-id="roman-office"]').count(),1);
+   await office.locator('summary').click();
+   await openOffice.click();
+   await middayText.waitFor({timeout:8000});
    await reader.getByRole('button',{name:'Close'}).click();
    const otherBooks=await page.evaluate(async()=>[
     (await LiturgyReader.get('chrysostom'))?.name,
@@ -235,7 +263,9 @@ function pdf(){
    assert.deepEqual(otherBooks,['webkit-private-test.pdf','webkit-private-test.epub']);
   }finally{
    await context.setOffline(false);
+   page.off('request',watchBookWrites);
   }
+  assert.deepEqual(bookWrites,[],'saving and reading the private Office EPUB makes no write requests');
   assert.deepEqual(pageErrors,[],'no uncaught app errors in WebKit');
   if(origin){
    // A persistent Playwright WebKit context can lose Cache Storage entries.
@@ -323,7 +353,7 @@ function pdf(){
    }
    console.log('Edmonton Matins opens offline from its date link and fits phone and tablet widths');
   }
-  console.log('Private Roman Office EPUB imports from Prayers and reopens offline at its saved section');
+  console.log('Private Roman Office EPUB shares its Midday bookmark offline from Daytime Prayer and Office of Readings at phone and tablet widths');
   console.log('WebKit iPhone-emulation: tabs, 320px large text, PDF, EPUB, offline IndexedDB reads, bookmarks and reload passed');
  }catch(error){
   if(page)await page.screenshot({path:path.join(out,'webkit-failure.png'),fullPage:true}).catch(()=>{});

@@ -327,6 +327,7 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  await checkLateOfficeRecording(browser, base, 'timer');
  await checkLateOfficeRecording(browser, base, 'reconnect');
  await checkTodayRollover(browser, base);
+ await require('./private-office-update-browser.cjs')(browser);
  const feastContext = await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
  try {
   const feastPage = await feastContext.newPage();
@@ -432,9 +433,9 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  await page.goto(`${base}index.html?tab=pray&date=2027-01-11&rite=roman&kind=morning`);
  const daytime=page.locator('details.roman-daytime-access');
  assert.equal(await daytime.count(),1,'Roman prayer provides Daytime Hours');
- assert.match(await daytime.locator('summary').innerText(),/Daytime Prayer.*Terce.*Sext.*None/);
+ assert.match(await daytime.locator(':scope > summary').innerText(),/Daytime Prayer.*Terce.*Sext.*None/);
  assert.equal(await daytime.getAttribute('open'),null,'extra links are collapsed by default');
- await daytime.locator('summary').click();
+ await daytime.locator(':scope > summary').click();
  for(const [file,name] of [['terce.htm','Midmorning'],['sext.htm','Midday'],['none.htm','Midafternoon']]){
    const anchor=daytime.locator(`a[href="https://universalis.com/usa/20270111/${file}"]`);
    assert.equal(await anchor.count(),1,'date-specific '+name+' link');
