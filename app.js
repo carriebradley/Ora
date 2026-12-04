@@ -273,6 +273,19 @@
     return /^Isaiah 52:7\s*[-–—]\s*10\b/i.test(sections[0]?.cite || '') && gospels.length > 0 &&
       gospels.every(s => /^John 1:1\s*[-–—]\s*(?:18|5)\b/i.test(s.cite || ''));
   }
+  const meaningfulReadingSections = record => (Array.isArray(record?.sections) ? record.sections : []).filter(section =>
+    [section?.label, section?.cite, section?.text].some(value => typeof value === 'string' && value.trim()));
+  const hasReadingText = section => typeof section.text === 'string' && Boolean(section.text.trim());
+  const completeReadingText = record => {
+    const sections = meaningfulReadingSections(record);
+    return sections.length > 0 && sections.every(hasReadingText);
+  };
+  const readingSectionKey = section => JSON.stringify([section.label, normalizeMassCitation(section.cite)]);
+  function improvesReadingText(previous, incoming) {
+    const before = meaningfulReadingSections(previous).filter(hasReadingText).map(readingSectionKey);
+    const after = meaningfulReadingSections(incoming).filter(hasReadingText).map(readingSectionKey);
+    return after.length > before.length && before.every(key => after.includes(key));
+  }
   let feed = null;
   // A successful HTTP response can still contain an empty or partial feed.
   // Never replace the last usable readings with one that has no dated text.
@@ -360,19 +373,6 @@
       store.set('ora.readings.' + iso, out);
       return out;
     } catch (_) { return null; }
-  }
-  const meaningfulReadingSections = record => (Array.isArray(record?.sections) ? record.sections : []).filter(section =>
-    [section?.label, section?.cite, section?.text].some(value => typeof value === 'string' && value.trim()));
-  const hasReadingText = section => typeof section.text === 'string' && Boolean(section.text.trim());
-  const completeReadingText = record => {
-    const sections = meaningfulReadingSections(record);
-    return sections.length > 0 && sections.every(hasReadingText);
-  };
-  const readingSectionKey = section => JSON.stringify([section.label, normalizeMassCitation(section.cite)]);
-  function improvesReadingText(previous, incoming) {
-    const before = meaningfulReadingSections(previous).filter(hasReadingText).map(readingSectionKey);
-    const after = meaningfulReadingSections(incoming).filter(hasReadingText).map(readingSectionKey);
-    return after.length > before.length && before.every(key => after.includes(key));
   }
   // References and partial text are useful, but keep checking for the day's
   // imported passages unless this archive was deliberately published without them.

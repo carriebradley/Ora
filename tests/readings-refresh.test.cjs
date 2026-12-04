@@ -9,12 +9,12 @@ const end=app.indexOf('  const readingsSpeech =',start);
 const execute=new Function('fetch','store','st','render','document','updateRomanReadingsView','READINGS_API',
  app.slice(start,end)+'\nreturn {initial: feedP, loadReadings, refreshReadingsFeed};');
 const date='2026-11-25';
-const full={sections:[{label:'Gospel',cite:'Luke 21:12-19'}]};
+const full={sections:[{label:'Gospel',cite:'Luke 21:12-19',text:'Fixture Gospel passage.'}]};
 const fresh={...full,audio:'2418304674'};
-async function setup({tab='readings',readRite='roman',previous={full},responses=[{[date]:fresh}],visible=true}={}){
+async function setup({tab='readings',readRite='roman',previous={full},responses=[{[date]:fresh}],visible=true,initialMode}={}){
  const st={date,tab,readRite,readings:{[date]:previous}};
  let requests=0,renders=0,saved={};
- const payloads=[{[date]:full},...responses];
+ const payloads=[{[date]:full,_publication_mode:initialMode},...responses];
  const document={visibilityState:visible?'visible':'hidden'};
  const render=()=>{renders++;};
  const {initial,refreshReadingsFeed}=execute(async()=>{
@@ -28,7 +28,7 @@ async function setup({tab='readings',readRite='roman',previous={full},responses=
 test('late official recording replaces fallback on Roman Readings without a page reload',async()=>{
  const h=await setup();
  assert.equal(await h.refresh(),true);
- assert.equal(h.st.readings[date].full.audio,'2418304674');
+ assert.equal(h.st.readings[date].recording.audio,'2418304674');
  assert.deepEqual(h.counts(),{requests:2,renders:1});
  assert.equal(await h.refresh(),false);
  assert.deepEqual(h.counts(),{requests:2,renders:1});
@@ -43,7 +43,8 @@ test('official readings replace third-party citations before the audio arrives',
  assert.equal(await h.refresh(),false);
  assert.deepEqual(h.counts(),{requests:3,renders:1});
  assert.equal(await h.refresh(),true);
- assert.equal(h.st.readings[date].full,withAudio);
+ assert.equal(h.st.readings[date].full,withText);
+ assert.equal(h.st.readings[date].recording,withAudio);
  assert.deepEqual(h.counts(),{requests:4,renders:2});
 });
 test('an audio-only publisher entry adds the player while keeping available references',async()=>{
@@ -91,7 +92,7 @@ test('failed or empty refresh preserves the current readings and can be retried'
  assert.equal(await h.refresh(),false);
  assert.deepEqual(h.st.readings[date],{full});
  assert.equal(await h.refresh(),true);
- assert.equal(h.st.readings[date].full.audio,'2418304674');
+ assert.equal(h.st.readings[date].recording.audio,'2418304674');
  assert.deepEqual(h.counts(),{requests:4,renders:1});
 });
 test('hidden tabs, complete readings with recordings, other rites and prayer do not trigger a request',async()=>{
@@ -107,7 +108,7 @@ test('overlapping requests are suppressed and switching dates cannot rebuild a d
  assert.equal(await h.refresh(),false);
  h.st.date='2026-11-26';
  assert.equal(await pending,true);
- assert.equal(h.st.readings[date].full.audio,'2418304674');
+ assert.equal(h.st.readings[date].recording.audio,'2418304674');
  assert.deepEqual(h.counts(),{requests:2,renders:0});
 });
 test('switching to prayer while fetch is pending preserves that screen',async()=>{
@@ -116,6 +117,36 @@ test('switching to prayer while fetch is pending preserves that screen',async()=
  h.st.tab='pray';
  assert.equal(await pending,true);
  assert.deepEqual(h.counts(),{requests:2,renders:0});
+});
+test('published references and audio refresh to partial then complete text without resetting audio',async()=>{
+ const psalm={label:'Psalm',cite:'Ps 27:1'};
+ const gospel={label:'Gospel',cite:'Luke 21:12-19'};
+ const references={sections:[psalm,gospel],audio:fresh.audio};
+ const partial={sections:[psalm,full.sections[0]]};
+ const complete={sections:[{...psalm,text:'Fixture psalm passage.'},full.sections[0]]};
+ const h=await setup({previous:{full:references},responses:[{[date]:partial},{[date]:complete}]});
+ assert.equal(await h.refresh(),true);
+ assert.equal(h.st.readings[date].full,partial);
+ assert.equal(h.st.readings[date].recording,references);
+ assert.equal(await h.refresh(),true);
+ assert.equal(h.st.readings[date].full,complete);
+ assert.equal(h.st.readings[date].recording,references);
+ assert.equal(await h.refresh(),false);
+ assert.deepEqual(h.counts(),{requests:3,renders:2});
+});
+test('references-only publication mode does not poll just for unpublished text',async()=>{
+ const references={sections:[{label:'Gospel',cite:'Luke 21:12-19'}],audio:fresh.audio};
+ const h=await setup({previous:{full:references},initialMode:'references-only'});
+ assert.equal(await h.refresh(),false);
+ assert.equal(h.st.readings[date].full,references);
+ assert.deepEqual(h.counts(),{requests:1,renders:0});
+});
+test('late audio and an incomplete response do not remove displayed passages',async()=>{
+ const refs={sections:[{label:'Gospel',cite:'Luke 21:12-19'}],audio:fresh.audio};
+ const h=await setup({responses:[{[date]:refs}]});
+ assert.equal(await h.refresh(),true);
+ assert.equal(h.st.readings[date].full,full);
+ assert.equal(h.st.readings[date].recording,refs);
 });
 test('visible retry and five-minute refresh are installed',()=>{
  assert.match(app,/visibilitychange', \(\) => \{ if \(document.visibilityState === 'visible'\) refreshReadingsFeed\(\); \}/);
