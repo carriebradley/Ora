@@ -152,6 +152,16 @@
   relativesTroparion:"Tell David, the forefather of God, of the wonders, O Joseph. You saw the Virgin give birth, gave glory with the shepherds, bowed down with the Magi, and received the angel’s message. Pray to Christ our God for the salvation of our souls.",
   ninthGospelHymnOfLight:"Though the doors were shut, you entered, O Master. Breathing peace upon the Apostles, you filled them with the all-holy Spirit and told them to bind and loose sins. Eight days later you showed Thomas your side and your hands. With him we cry out: You are Lord and God!",
   relativesHymnOfLight:"Let us sing of David, the forefather of God, with the glorious James, the Lord’s brother, and holy Joseph, the betrothed of the Mother of God. They served Christ’s divine Nativity in Bethlehem in a manner worthy of God, singing to him with the angels, the Magi and the shepherds as God and Master.",
+  // Shann, Euchology (1891), p. 197.
+  toneSixPraises:[
+   "Thy Cross, O Lord, is life and resurrection to thy people, and we that trust therein sing unto thee, our risen God, Have mercy on us.",
+   "Thy Burial, O Lord, hath opened Paradise unto the race of men, and we that are delivered from corruption sing unto thee, our risen God, Have mercy on us.",
+   "To Christ, who from the dead arose we sing, as also to the Father and the Spirit, exclaiming unto him, O thou that art our Resurrection and our Life, have mercy on us.",
+   "O Christ, thou didst arise the third day from the tomb, as it is written, and raisedst our Forefather with thyself. Therefore the race of men extolleth thee and praiseth thy Resurrection."
+  ],
+  // Sunday after the Nativity, Slavonic Festal Menaion, and the cathedral Sunday Matins booklet, p. 45.
+  relativesPraisesGlory:"Blood, fire and clouds of smoke are the wonders that Joel foresaw upon the earth. The blood is the Incarnation, the fire is the Godhead, and the cloud of smoke is the Holy Spirit who came upon the Virgin and filled the world with fragrance. Great is the mystery of your becoming human! O Lord, glory to you.",
+  sundayPraisesTheotokion:"All-blessed are you, Virgin Mother of God. Through him who took flesh from you, Hades was taken captive, Adam was called back, the curse was undone, Eve was set free, death was slain, and we were given life. So we sing aloud: Blessed are you, O Christ our God, whose good pleasure it was to do this. Glory to you!",
   // Shann, Euchology (1891), Sunday Service in Tone 6, pp. 185–187.
   toneSixBeforeGospel:[
    ["Hypakoe · Tone 6",[

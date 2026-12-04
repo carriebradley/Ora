@@ -716,6 +716,11 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  assert.equal(await afterNativity.getByText('Glory · Troparion of the relatives of the Lord · Tone 2',{exact:true}).isVisible(),true);
  const sundayLight=afterNativity.locator('.step').filter({has:page.getByText('Hymn of Light · Ninth Resurrection Gospel',{exact:true})});
  assert.match(await sundayLight.innerText(),/Though the doors were shut[\s\S]*Eight days later you showed Thomas/);
+ assert.equal(await afterNativity.getByText('Magnificat',{exact:true}).isVisible(),true);
+ assert.equal(await afterNativity.getByText('Resurrection sticheron 4 · Tone 6',{exact:true}).isVisible(),true);
+ assert.equal(await afterNativity.getByText('Nativity sticheron 4 · Tone 4',{exact:true}).isVisible(),true);
+ const praiseGlory=afterNativity.locator('.step').filter({has:page.getByText('Glory · Sticheron of the relatives · Tone 8',{exact:true})});
+ assert.match(await praiseGlory.innerText(),/wonders that Joel foresaw/);
  for(const [date,saint,hymn] of [
   ['2026-12-04','St. John of Damascus','Friday'],['2026-12-07','St. Ambrose','Monday'],['2026-12-08','St. Patapius','Tuesday'],
   ['2026-12-11','St. Daniel the Stylite','Friday'],['2026-12-16','Prophet Haggai','Wednesday']

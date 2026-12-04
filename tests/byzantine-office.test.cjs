@@ -259,6 +259,17 @@ test('the Sunday after Christmas uses the ninth Resurrection Gospel in tone six'
   'Now · Hymn of Light of the Nativity'
  ]);
  assert.match(steps[lightIndex].text,/Though the doors were shut[\s\S]*Eight days later you showed Thomas/);
+ assert.deepEqual(titles.slice(lightIndex-3,lightIndex),['Magnificat','Small Litany · after Ode 9','Holy is the Lord']);
+ const praiseIndex=titles.indexOf('Opening of the Praises · Tone 6');
+ const praises=steps.slice(praiseIndex,titles.indexOf('Great Doxology'));
+ assert.deepEqual(praises.filter(s=>s.type==='byzpsalms').map(s=>s.psalms),[
+  '148(3-14);149(1-8)','149(9)','150(1)','150(2)','150(3)','150(4)','150(5-6)','109(1)'
+ ]);
+ assert.deepEqual(praises.filter(s=>/^(Resurrection|Nativity) sticheron/.test(s.title)).map(s=>s.title),
+  [...[1,2,3,4].map(n=>'Resurrection sticheron '+n+' · Tone 6'),...[1,2,3,4].map(n=>'Nativity sticheron '+n+' · Tone 4')]);
+ assert.equal(praises[praises.findIndex(s=>s.title==='Nativity sticheron 3 · Tone 4')-1].title,'Festal verse · Psalm 109:3–4');
+ assert.match(praises.at(-2).text,/wonders that Joel foresaw/);
+ assert.match(praises.at(-1).text,/All-blessed are you/);
  assert.deepEqual(titles.slice(gospelIndex+2,gospelIndex+5),[
   'Psalm of repentance','Verses at Psalm 50 · Tone 6','Lytia Litany · reader’s responses'
  ]);

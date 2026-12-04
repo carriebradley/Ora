@@ -297,6 +297,11 @@
  const readerLitany=(title,count)=>prayer(title,Array(count).fill('Lord, have mercy.').join(' ')+'\n\n'+fixed.glory,
    'Reader’s service · St. Josaphat Cathedral');
  const matinsPrayers=sections=>sections.map(([title,paragraphs,credit])=>prayer(title,paragraphs.join('\n\n'),credit));
+ // Matins opens Psalm 148 with Psalm 150:6 and a refrain after each verse.
+ const praisesOpening=(tone,credit)=>prayer('Opening of the Praises · Tone '+tone,[
+  'Let every spirit praise the Lord. Praise ye the Lord from the heavens, praise ye him in the high places. For to thee is due a song, O God.',
+  'Praise ye him, all his angels: praise ye him, all his hosts. For to thee is due a song, O God.'
+ ].join('\n\n'),'Douay–Rheims · Psalms 148 and 150 · '+credit);
  function gospelPraise(tone){
   const [title,paragraphs,credit]=matinsTexts.gospelPraise[0];
   return prayer(title+' · Tone '+tone,paragraphs.join('\n\n'),credit);
@@ -455,11 +460,7 @@
      ...canon,
      readerLitany('Small Litany · after Ode 9',3),
      prayer('Hymn of Light · Nativity',Array(3).fill(nativityTexts.hymnOfLight).join('\n\n'),original),
-     // Festal Matins p. 46 opens Psalm 148 with Psalm 150:6 and a refrain after each verse.
-     prayer('Opening of the Praises · Tone 4',[
-      'Let every spirit praise the Lord. Praise ye the Lord from the heavens, praise ye him in the high places. For to thee is due a song, O God.',
-      'Praise ye him, all his angels: praise ye him, all his hosts. For to thee is due a song, O God.'
-     ].join('\n\n'),'Douay–Rheims · Psalms 148 and 150 · '+credit),
+     praisesOpening(4,credit),
      psalms('The Praises','148(3-14);149;150(1)'),
      ...nativityTexts.praiseStichera.flatMap((hymn,index)=>[
       psalms('Praises verse · Psalm 150',index===3?'150(5-6)':'150('+(index+2)+')'),
@@ -562,13 +563,32 @@
      ...matinsPrayers(matinsTexts.repentance),
      readerLitany('Lytia Litany · reader’s responses',12),
      gap('Appointed canons','The appointed canons are not yet included.'),
+     prayer('Magnificat',magnificatStrophes.flatMap(strophe=>[strophe,fixed.moreHonourable]).join('\n\n'),
+      'Luke 1:46–55 · original Rheims New Testament (1582) · refrain by G. V. Shann (1891)'),
+     readerLitany('Small Litany · after Ode 9',3),
      ...matinsPrayers(matinsTexts.holy),
      prayer('Hymn of Light · Ninth Resurrection Gospel',matinsTexts.ninthGospelHymnOfLight,'Ora English rendering · Greek Octoechos'),
      prayer('Glory · Hymn of Light of the relatives of the Lord',glory+'.\n\n'+matinsTexts.relativesHymnOfLight,
       'Ora English rendering · Slavonic Menaion'),
      prayer('Now · Hymn of Light of the Nativity','Now'+now+'\n\n'+matinsTexts.nativity.hymnOfLight,
       'Ora English rendering · Ukrainian Nativity service (Kyrios)'),
-     gap('Appointed hymns at the Praises','The appointed hymns at the Praises are not yet included.')
+     praisesOpening(6,'St. Josaphat Cathedral · Sunday Matins'),
+     psalms('The Praises','148(3-14);149(1-8)'),
+     ...matinsTexts.toneSixPraises.flatMap((hymn,index)=>[
+      psalms('Praises verse', ['149(9)','150(1)','150(2)','150(3)'][index]),
+      prayer('Resurrection sticheron '+(index+1)+' · Tone 6',hymn,'G. V. Shann (1891) · Sunday Matins')
+     ]),
+     // The Sunday after the Nativity uses the festal Psalm 109 verses for the last two hymns.
+     psalms('Praises verse · Psalm 150','150(4)'),
+     prayer('Nativity sticheron 1 · Tone 4',matinsTexts.nativity.praiseStichera[0],'Ora English rendering · Ukrainian Nativity service (Kyrios)'),
+     psalms('Praises verse · Psalm 150','150(5-6)'),
+     prayer('Nativity sticheron 2 · Tone 4',matinsTexts.nativity.praiseStichera[1],'Ora English rendering · Ukrainian Nativity service (Kyrios)'),
+     prayer('Festal verse · Psalm 109:3–4','From the womb before the day star I begot thee. The Lord hath sworn, and he will not repent.','Douay–Rheims · Psalm 109:3–4'),
+     prayer('Nativity sticheron 3 · Tone 4',matinsTexts.nativity.praiseStichera[2],'Ora English rendering · Ukrainian Nativity service (Kyrios)'),
+     psalms('Festal verse · Psalm 109:1','109(1)'),
+     prayer('Nativity sticheron 4 · Tone 4',matinsTexts.nativity.praiseStichera[3],'Ora English rendering · Ukrainian Nativity service (Kyrios)'),
+     prayer('Glory · Sticheron of the relatives · Tone 8',glory+'.\n\n'+matinsTexts.relativesPraisesGlory,'Ora English rendering · Slavonic Menaion'),
+     prayer('Now · Theotokion at the Praises · Tone 2','Now'+now+'\n\n'+matinsTexts.sundayPraisesTheotokion,'Ora English rendering · St. Josaphat Cathedral Sunday Matins')
     ]:[gap('Appointed prayers after Psalm 50','The appointed verses, canon, Hymn of Light, and hymns of the Praises are not yet verified.')]),
     ...matinsPrayers(matinsTexts.conclusion.slice(0,2)),
     afterNativity?prayer('Sunday closing troparion',matinsTexts.evenSundayTroparion,'G. V. Shann (1891) · St. Josaphat Cathedral Sunday Matins'):
