@@ -148,7 +148,7 @@ test('December 20 distinguishes the Edmonton forefeast Gospel from the Holy Fore
 
 test('Christmas Matins uses the festal troparion and assigned Gospel in the reader’s order',()=>{
  const iso='2026-12-25';
- const {title,source,steps}=B.edmontonMatins('morning','ukrainian',iso,C.TEXTS);
+ const {title,source,coverage,steps}=B.edmontonMatins('morning','ukrainian',iso,C.TEXTS);
  assert.equal(title,'Festal Matins · Nativity of Christ');
  assert.match(source,/stjosaphat\.ab\.ca\/.*Festal-Matins/);
  const order=steps.map(s=>s.title);
@@ -184,8 +184,11 @@ test('Christmas Matins uses the festal troparion and assigned Gospel in the read
  assert.equal(odes[7][0],odes[7].at(-2));
  assert.equal(odes[7][1],odes[7].at(-1));
  assert.match(odes[7][7],/returned to their country/);
- assert.deepEqual(steps.filter(s=>s.type==='matinsgap').map(s=>s.title),[
-  'First psalter reading','Second psalter reading','Second Nativity Canon'
+ assert.equal(steps.some(s=>s.type==='matinsgap'),false);
+ assert.match(coverage,/omitting the two Psalter readings and their litanies/);
+ assert.match(coverage,/Second Nativity Canon is not yet available/);
+ assert.deepEqual(order.slice(order.indexOf(troparia[0].title)+1,order.indexOf(troparia[0].title)+4),[
+  'First sessional hymn · Tone 1','Second sessional hymn · Tone 3','Polyeleos · Psalms 134 and 135'
  ]);
  assert.doesNotMatch(order.join('\n'),/Hymn of Resurrection|Evlogitaria|Magnificat|Matthew 2:/);
  assert.equal(B.edmontonMatins('morning','melkite',iso,C.TEXTS),null);
@@ -208,11 +211,13 @@ test('Christmas Matins interleaves its festal verses and repeats the Hymn of Lig
  assert.equal(new Set(light).size,1);
  assert.match(light[0],/shadow and darkness/);
  const praises=steps.slice(lightIndex+1,titles.indexOf('Great Doxology'));
+ assert.equal(praises[0].title,'Opening of the Praises · Tone 4');
+ assert.equal(praises[0].text.match(/For to thee is due a song, O God\./g)?.length,2);
  assert.deepEqual(praises.filter(s=>s.type==='byzpsalms').map(s=>s.psalms),[
-  '148;149;150(1)','150(2)','150(3)','150(4)','150(5-6)'
+  '148(3-14);149;150(1)','150(2)','150(3)','150(4)','150(5-6)'
  ]);
  assert.deepEqual(praises.map(s=>s.type),[
-  'byzpsalms','byzpsalms','prayer','byzpsalms','prayer','byzpsalms','prayer','byzpsalms','prayer','prayer','prayer'
+  'prayer','byzpsalms','byzpsalms','prayer','byzpsalms','prayer','byzpsalms','prayer','byzpsalms','prayer','prayer','prayer'
  ]);
 });
 

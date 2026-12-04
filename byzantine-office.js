@@ -422,13 +422,12 @@
    return {
     title:'Festal Matins · Nativity of Christ',
     source:festalMatinsSource,sourceName:credit,
+    coverage:'This reader follows the cathedral booklet’s option to chant the sessional hymns directly, omitting the two Psalter readings and their litanies. The First Nativity Canon is included. The Second Nativity Canon is not yet available in Ora.',
     steps:[
      ...opening,
      prayer('God the Lord · Tone '+feast.tone,godTheLord[1].join('\n\n'),credit+' · Psalm 117'),
      prayer(troparionTitle,[feast.text,feast.text,fixed.glory,feast.text].join('\n\n'),shann),
-     gap('First psalter reading','The first appointed reading from the Psalter is not yet included.'),
      sessional(0,'First sessional hymn'),
-     gap('Second psalter reading','The second appointed reading from the Psalter is not yet included.'),
      sessional(1,'Second sessional hymn'),
      ...matinsPrayers(matinsTexts.polyeleos).map(step=>({...step,credit})),
      prayer('Exaltation of the Nativity',[
@@ -453,10 +452,14 @@
      prayer('Sticheron after Psalm 50 · Tone 6',matinsTexts.nativitySticheron,shann),
      readerLitany('Lytia Litany · reader’s responses',12),
      ...canon,
-     gap('Second Nativity Canon','This reader’s selection includes the first canon. The second canon is not yet included.'),
      readerLitany('Small Litany · after Ode 9',3),
      prayer('Hymn of Light · Nativity',Array(3).fill(nativityTexts.hymnOfLight).join('\n\n'),original),
-     psalms('The Praises','148;149;150(1)'),
+     // Festal Matins p. 46 opens Psalm 148 with Psalm 150:6 and a refrain after each verse.
+     prayer('Opening of the Praises · Tone 4',[
+      'Let every spirit praise the Lord. Praise ye the Lord from the heavens, praise ye him in the high places. For to thee is due a song, O God.',
+      'Praise ye him, all his angels: praise ye him, all his hosts. For to thee is due a song, O God.'
+     ].join('\n\n'),'Douay–Rheims · Psalms 148 and 150 · '+credit),
+     psalms('The Praises','148(3-14);149;150(1)'),
      ...nativityTexts.praiseStichera.flatMap((hymn,index)=>[
       psalms('Praises verse · Psalm 150',index===3?'150(5-6)':'150('+(index+2)+')'),
       prayer('Sticheron at the Praises '+(index+1)+' · Tone 4',hymn,original)
