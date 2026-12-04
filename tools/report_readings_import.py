@@ -53,6 +53,10 @@ def main(today=None):
         lines.append(f'| {label} | {outcome} |')
         failed |= outcome != 'success'
 
+    saved = os.environ.get('SAVE') == 'success'
+    if not saved:
+        lines += ['', '**Publication not confirmed.** The save step did not succeed; the availability below describes local working files only, not the published archive.']
+
     source = os.environ.get('READINGS_FEED')
     if source == 'fallback':
         print('::warning::The USCCB readings feed was unavailable. Ora checked for podcasts using the saved archive.')
@@ -64,7 +68,8 @@ def main(today=None):
         if not isinstance(data, dict):
             raise ValueError('Archive must be a JSON object')
     except (OSError, ValueError):
-        print('::error::Unable to read the saved readings archive.')
+        archive_kind = 'saved' if saved else 'local'
+        print(f'::error::Unable to read the {archive_kind} readings archive.')
         data = {}
         failed = True
 
@@ -78,8 +83,11 @@ def main(today=None):
             print('::warning::Today is missing Mass readings or the podcast ID. The next import will retry.')
         if offset == 0 and readings == 'Partial text':
             print('::warning::Today has incomplete Mass reading text. The next import will retry.')
+        if offset == 0 and readings == 'References only' and data.get('_publication_mode') != 'references-only':
+            print('::warning::Today has Mass reading references but no passages in the full-text archive. The next import will retry.')
 
-    lines += ['', 'Availability describes the saved archive; it does not verify completeness or playback. Future dates may be pending.']
+    archive_description = 'the saved archive' if saved else 'local working files only (publication not confirmed)'
+    lines += ['', f'Availability describes {archive_description}; it does not verify completeness or playback. Future dates may be pending.']
     with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
         summary.write('\n'.join(lines) + '\n')
     if failed:
