@@ -167,6 +167,16 @@
     }
   };
   const ascensionMass = iso => ASCENSION_READINGS_2027[iso]?.[S.ascension === 'thursday' ? 'thursday' : 'sunday'];
+  // 2027 U.S. liturgical calendar, printed p. 27, and the dated USCCB Lectionary pages.
+  const PENTECOST_VIGIL_DATE = '2027-05-15', PENTECOST_DAY_DATE = '2027-05-16';
+  const PENTECOST_DAY_GOSPELS = ['John 20:19-23', 'John 15:26-27; 16:12-15'];
+  const PENTECOST_DAY_MASS = {
+    first: 'Acts 2:1-11', psalm: 'Psalm 104:1, 24, 29-30, 31, 34',
+    second: '1 Corinthians 12:3b-7, 12-13 or Galatians 5:16-25',
+    gospel: PENTECOST_DAY_GOSPELS.join(' or '),
+    sourceNote: 'Pentecost Mass during the Day · U.S. Lectionary 63. Follow the USCCB link for the Sequence and full readings.',
+    page: '051627-Day.cfm'
+  };
   const EPIPHANY_MASS = {
     first: 'Isaiah 60:1-6', psalm: 'Psalm 72:1-2, 7-8, 10-11, 12-13', second: 'Ephesians 3:2-3a, 5-6',
     acclamation: 'Matthew 2:2', gospel: 'Matthew 2:1-12', sourceNote: 'Epiphany of the Lord · Roman Lectionary 20.'
@@ -225,14 +235,14 @@
     }
   };
   const usesFixedEpiphany = iso => EPIPHANY_READINGS_2027[iso] && S.epiphany === 'jan6';
-  const selectedMass = iso => ascensionMass(iso) || EPIPHANY_READINGS_2027[iso]?.[usesFixedEpiphany(iso) ? 'jan6' : 'sunday'];
+  const selectedMass = iso => (iso === PENTECOST_DAY_DATE ? PENTECOST_DAY_MASS : null) || ascensionMass(iso) || EPIPHANY_READINGS_2027[iso]?.[usesFixedEpiphany(iso) ? 'jan6' : 'sunday'];
   const romanReadingSource = iso => {
     if (usesFixedEpiphany(iso)) return {
       url: `https://www.vaticannews.va/it/vangelo-del-giorno-e-parola-del-giorno/${iso.replace(/-/g, '/')}.html`,
       label: 'Vatican News (Italian)'
     };
     const date = iso.slice(5, 7) + iso.slice(8, 10) + iso.slice(2, 4);
-    const page = ascensionMass(iso)?.page || `${date}${christmasMass(iso) ? '-Day' : ''}.cfm`;
+    const page = selectedMass(iso)?.page || `${date}${christmasMass(iso) ? '-Day' : ''}.cfm`;
     return {url: `https://bible.usccb.org/bible/readings/${page}`, label: 'USCCB page'};
   };
   const usccbAudio = (iso, suffix) => {
@@ -245,6 +255,11 @@
     const track = String(record?.audio || '');
     if (!/^\d+$/.test(track)) return '';
     if (christmasMass(iso)) return record.audio_suffix === 'day' ? track : '';
+    if (iso === PENTECOST_DAY_DATE) {
+      const readsDay = hasReadingSections(record, iso);
+      return (record.audio_suffix === 'day' && (!record.sections?.length || readsDay) ||
+        !record.audio_suffix && readsDay) ? track : '';
+    }
     if (usesFixedEpiphany(iso)) return '';
     if (EPIPHANY_READINGS_2027[iso]) {
       // The USCCB's dated podcast follows the US Sunday calendar. Reject an
@@ -257,6 +272,8 @@
     return !record.audio_suffix && hasReadingSections(record, iso) ? track : '';
   };
   const readingRecording = reading => reading?.recording || reading?.full;
+  const offerRomanReadingsAudio = (iso, track) => !usesFixedEpiphany(iso) &&
+    (Boolean(track) || (!ascensionMass(iso) && iso !== PENTECOST_DAY_DATE));
   const normalizeMassCitation = cite => String(cite || '').toLowerCase().replace(/[–—]/g, '-').replace(/\s+/g, '').replace(/\.$/, '');
   function hasReadingSections(record, iso) {
     const sections = record?.sections;
@@ -264,6 +281,13 @@
     const mass = selectedMass(iso);
     if (!mass && !christmasMass(iso)) return true;
     const gospels = sections.filter(s => /^Gospel\s*$/i.test(s?.label || ''));
+    if (iso === PENTECOST_DAY_DATE) {
+      const pentecostCite = cite => normalizeMassCitation(cite).replace(/^jn(?=\d)/, 'john');
+      const dayGospels = PENTECOST_DAY_GOSPELS.map(pentecostCite);
+      return normalizeMassCitation(sections[0]?.cite) === 'acts2:1-11' && gospels.length > 0 &&
+        gospels.every(s => dayGospels.includes(pentecostCite(s.cite))) &&
+        !sections.some(s => pentecostCite(s?.cite).includes('john7:37-39'));
+    }
     if (mass) {
       const matches = (actual, expected) => normalizeMassCitation(actual) === normalizeMassCitation(expected);
       return matches(sections[0]?.cite, mass.first) && gospels.length > 0 && gospels.every(s => matches(s.cite, mass.gospel));
@@ -411,7 +435,7 @@
   // has not supplied a SoundCloud track, or the third-party iframe is blocked.
   function romanReadingsAudioHTML(iso, recording) {
     const track = officialTrack(iso, recording);
-    if (usesFixedEpiphany(iso) || (ascensionMass(iso) && !track)) return '';
+    if (!offerRomanReadingsAudio(iso, track)) return '';
     const label = christmasMass(iso) ? 'Christmas Mass during the Day recording' : track ? 'Open official recording' : '▶ Listen to daily Mass readings';
     const link = `<div class="row"><a class="btn" target="_blank" rel="noopener" href="${usccbAudio(iso, recording?.audio_suffix)}">${label}</a></div>`;
     const player = track ? `<iframe class="readings-audio-player" title="USCCB audio of the readings" width="100%" height="88" scrolling="no" frameborder="0" loading="lazy" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F${track}&visual=false&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_reposts=false"></iframe>` : '';
@@ -444,7 +468,7 @@
       for (const [k, n] of [['first', 'First Reading'], ['psalm', 'Psalm'], ['second', 'Second Reading'], ['acclamation', 'Gospel Acclamation'], ['gospel', 'Gospel']]) if (typeof r[k] === 'string' && r[k].trim()) h += `<div class="cite"><span>${n}</span><span>${esc(r[k])}</span></div>`;
       if (r.sourceNote) h += `<p class="muted mass-citation-provenance" style="font-size:.8rem">${esc(r.sourceNote)}</p>`;
     } else h += '<p class="muted">Readings aren’t available offline or for this date yet — use the links below.</p>';
-    if (!simple) h += `<div class="row"><a class="btn fill" target="_blank" rel="noopener" href="${source.url}">${source.label}</a>${!showAudio && !usesFixedEpiphany(iso) && (!ascensionMass(iso) || officialTrack(iso, recording)) ? `<a class="btn" target="_blank" rel="noopener" href="${usccbAudio(iso, recording?.audio_suffix)}">USCCB audio</a>` : ''}<a class="btn" target="_blank" rel="noopener" href="https://universalis.com/">Universalis</a></div>`;
+    if (!simple) h += `<div class="row"><a class="btn fill" target="_blank" rel="noopener" href="${source.url}">${source.label}</a>${!showAudio && offerRomanReadingsAudio(iso, officialTrack(iso, recording)) ? `<a class="btn" target="_blank" rel="noopener" href="${usccbAudio(iso, recording?.audio_suffix)}">USCCB audio</a>` : ''}<a class="btn" target="_blank" rel="noopener" href="https://universalis.com/">Universalis</a></div>`;
     if (r && r.full && !simple) h += `<p class="muted" style="font-size:.75rem">${esc(r.copyright || '')} Lectionary for Mass for Use in the Dioceses of the United States, second typical edition, © 2001, 1998, 1997, 1986, 1970 Confraternity of Christian Doctrine, Inc., Washington, DC. All rights reserved. Ora has not verified separate digital-application reproduction permission. Follow the source link for the approved readings.</p>`;
     return h;
   }
@@ -2010,11 +2034,33 @@
     return h;
   }
 
+  function pentecostVigilHTML(iso) {
+    if (iso !== PENTECOST_VIGIL_DATE) return '';
+    const source = 'https://bible.usccb.org/bible/readings/051627-';
+    return `<details class="roman-pentecost-vigil" style="margin:8px 0 12px">
+      <summary>Saturday evening: Pentecost Vigil</summary>
+      <p class="muted">Choose the form used at your parish. These references are separate from Saturday morning’s readings and audio. Open the USCCB pages for the full text, or choose the Vigil in your saved Missal for the Mass prayers.</p>
+      <h3>Vigil Mass</h3>
+      <p>One Old Testament reading: Genesis 11:1–9, Exodus 19:3–8a, 16–20b, Ezekiel 37:1–14, or Joel 3:1–5.</p>
+      <p><a class="btn sm" target="_blank" rel="noopener" href="${source}Vigil.cfm">Read the Vigil Mass on USCCB</a></p>
+      <h3>Extended Vigil</h3>
+      <ol>
+        <li>Genesis 11:1–9 · Psalm 33:10–11, 12–13, 14–15</li>
+        <li>Exodus 19:3–8a, 16–20b · Daniel 3:52–56 or Psalm 19:8–11</li>
+        <li>Ezekiel 37:1–14 · Psalm 107:2–3, 4–5, 6–7, 8–9</li>
+        <li>Joel 3:1–5 · Psalm 104</li>
+      </ol>
+      <p><a class="btn sm" target="_blank" rel="noopener" href="${source}Extended.cfm">Read the Extended Vigil on USCCB</a></p>
+      <p class="muted">Both forms: Romans 8:22–27 and John 7:37–39. U.S. Lectionary 62.</p>
+    </details>`;
+  }
+
   function viewReadings() {
     const v = dayInfo(st.date); loadReadings(st.date);
     const rr = st.readRite === 'byz' ? 'byz' : st.readRite === 'sarum' ? 'sarum' : 'roman';
     const b = (k, t) => `<button data-act="rr" data-v="${k}" class="${rr === k ? 'on' : ''}">${t}</button>`;
-    const body = rr === 'byz' ? byzReadingsHTML(v) : rr === 'sarum' ? sarumMassHTML(v) : romanReadingsHTML(st.date);
+    const body = rr === 'byz' ? byzReadingsHTML(v) : rr === 'sarum' ? sarumMassHTML(v) : pentecostVigilHTML(st.date) +
+      (st.date === PENTECOST_VIGIL_DATE ? '<h3>Saturday morning</h3>' : '') + romanReadingsHTML(st.date);
     return `<section class="card"><div class="office-card-eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C9 4.5 6 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-3-.5-6-.5-9 1.5zM12 6.5v13"/></svg><span>Today’s Readings</span></div><div class="seg">${b('roman', 'Roman')}${b('byz', 'Byzantine')}${b('sarum', 'Traditional')}</div>${body}</section>`;
   }
   function updateRomanReadingsView(iso) {
@@ -2108,6 +2154,7 @@
       <h2 class="simple-liturgy-title">${esc(day.title)}</h2>
       ${byzantine?`<p class="service-summary"><strong>${esc(service.title)}</strong></p>`:''}
       ${manualBooks}
+      ${byzantine?'':pentecostVigilHTML(st.date)}
       ${reader}
       ${byzantine?byzLiturgyDailyChanges(st.date,S.byzLiturgyChurch,day,service):''}
       <button class="btn sm" data-act="goReadings" data-v="${byzantine?'byz':'roman'}">Open the day’s readings</button>
@@ -3038,7 +3085,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v531';
+  const APP_BUILD = 'ora-v532';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

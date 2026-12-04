@@ -12,6 +12,29 @@ from fetch_readings import FEED, MONTHS, PODCAST, add_audio, main, parse, track_
 from tools.report_readings_import import main as report_import
 
 class DailyReadingsAudioTests(unittest.TestCase):
+    def test_pentecost_day_wins_over_vigil_and_bare_feed_entries(self):
+        def item(page, first, gospel):
+            return f"""<item><link>https://bible.usccb.org/bible/readings/{page}.cfm</link>
+            <description><![CDATA[<h4>Reading I <a>{first}</a></h4>Fixture reading.
+            <h4>Gospel <a>{gospel}</a></h4>Fixture Gospel.]]></description></item>"""
+
+        def feed(*items):
+            return parse(('<rss><channel>' + ''.join(items) + '</channel></rss>').encode())[0]
+
+        vigil = [item('051627' + suffix, 'Genesis 11:1-9', 'John 7:37-39')
+                 for suffix in ('', '-Vigil', '-Extended')]
+        self.assertNotIn('2027-05-16', feed(*vigil))
+        for gospel in ('John 20:19-23', 'Jn 15:26-27; 16:12-15'):
+            day = item('051627-Day', 'Acts 2:1-11', gospel)
+            bare_day = item('051627', 'Acts 2:1-11', gospel)
+            saturday = item('051527', 'Acts 28:16-20, 30-31', 'John 21:20-25')
+            records = feed(*vigil, day, *vigil, bare_day, saturday)
+            self.assertTrue(records['2027-05-16']['link'].endswith('051627-Day.cfm'))
+            self.assertEqual(records['2027-05-16']['sections'][0]['cite'], 'Acts 2:1-11')
+            self.assertEqual(records['2027-05-15']['sections'][-1]['cite'], 'John 21:20-25')
+            self.assertIn('2027-05-16', feed(*vigil, bare_day))
+        self.assertNotIn('2027-05-16', feed(item('051627-Day', 'Acts 2:1-11', 'John 7:37-39')))
+
     def test_archive_replaces_existing_json(self):
         with tempfile.TemporaryDirectory() as directory:
             archive = Path(directory, 'readings.json')
