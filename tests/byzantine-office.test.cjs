@@ -104,6 +104,27 @@ test('December 4 uses the cathedral order for two saints and the second saint’
  assert.equal(theotokion.type,'matinsgap');
 });
 
+test('December 13 uses Edmonton’s seventh Resurrection Gospel without borrowing December 6 propers',()=>{
+ const iso='2026-12-13';
+ const {title,source,steps}=B.edmontonMatins('morning','ukrainian',iso,C.TEXTS);
+ assert.match(title,/Holy Forefathers/);
+ assert.match(source,/eeparchy\.com\/calendar/);
+ const order=steps.map(s=>s.title);
+ const gospel=order.indexOf('Matins Gospel · John 20:1–10');
+ assert.deepEqual(order.slice(gospel-1,gospel+5),['Appointed prayers before the Gospel','Matins Gospel · John 20:1–10',
+  'Hymn of Resurrection','Psalm of repentance','Appointed prayers after Psalm 50','Great Doxology']);
+ const paragraphs=steps[gospel].text.split('\n\n');
+ assert.equal(paragraphs[0],'A reading of the holy Gospel according to John.');
+ assert.equal(paragraphs[1],paragraphs.at(-1));
+ assert.equal(paragraphs.slice(2,-1).length,10);
+ assert.match(paragraphs[2],/Mary Magdalen/);
+ assert.match(paragraphs.at(-2),/departed again to their home/);
+ assert.equal(steps.filter(s=>s.type==='matinsgap').length,3);
+ assert.ok(steps.every(s=>!s.title.includes('Nicholas')&&!s.title.includes('Luke 24')));
+ assert.equal(B.edmontonMatins('morning','melkite',iso,C.TEXTS),null);
+ assert.equal(B.edmontonMatins('evening','ukrainian',iso,C.TEXTS),null);
+});
+
 test('December 6 interleaves the appointed Praises verses and preserves reader-service repetitions',()=>{
  const {steps}=B.edmontonMatins('morning','ukrainian','2026-12-06',C.TEXTS);
  const order=steps.map(step=>step.title);

@@ -94,6 +94,21 @@
  }
  const dailyMatinsSource='https://stjosaphat.ab.ca/wp-content/uploads/2020/05/PDF-Daily-Matins-Ukr-Eng.pdf';
  const greatMatinsSource='https://liturgy.royaldoors.net/events/sunday-december-6-2026-twenty-eighth-sunday-after-pentecost-octoechos-tone-3-our-holy-father-nicholas-the-wonderworker-archbishop-of-myra-in-lycia/';
+ const forefathersSource='https://www.eeparchy.com/calendar?month=12&year=2026';
+ // Edmonton lists Resurrectional Gospel 7 for the Sunday of the Holy Forefathers.
+ // John 20:1–10, Douay–Rheims 1899 American Edition.
+ const forefathersGospel=[
+  'And on the first day of the week, Mary Magdalen cometh early, when it was yet dark, unto the sepulchre; and she saw the stone taken away from the sepulchre.',
+  'She ran, therefore, and cometh to Simon Peter, and to the other disciple whom Jesus loved, and saith to them: They have taken away the Lord out of the sepulchre, and we know not where they have laid him.',
+  'Peter therefore went out, and that other disciple, and they came to the sepulchre.',
+  'And they both ran together, and that other disciple did outrun Peter, and came first to the sepulchre.',
+  'And when he stooped down, he saw the linen cloths lying; but yet he went not in.',
+  'Then cometh Simon Peter, following him, and went into the sepulchre, and saw the linen cloths lying,',
+  'And the napkin that had been about his head, not lying with the linen cloths, but apart, wrapped up into one place.',
+  'Then that other disciple also went in, who came first to the sepulchre: and he saw, and believed.',
+  'For as yet they knew not the scripture, that he must rise again from the dead.',
+  'The disciples therefore departed again to their home.'
+ ];
  // Luke 24:36–53, 1582 Rheims. Verse order checked against the CC0 transcription
  // at github.com/janvier-s/original-douay-rheims/blob/main/bible/raw/luke.json.
  const resurrectionGospel=[
@@ -225,6 +240,13 @@
   "He hath received Israel his child, being mindful of his mercy, As he spake to our fathers, to Abraham and his seed for ever."
  ];
  const prayer=(title,text,credit)=>({type:'prayer',title,text,credit});
+ function gospelPrayer(book,citation,verses,translation){
+  // Sunday Matins PDF p. 16 gives the people’s response before and after the Gospel.
+  const acclamation='Glory be to You, O Lord, glory be to You!';
+  return prayer('Matins Gospel · '+citation,[
+   'A reading of the holy Gospel according to '+book+'.',acclamation,...verses,acclamation
+  ].join('\n\n'),translation+' · Gospel responses from St. Josaphat Cathedral');
+ }
  const readerLitany=(title,count)=>prayer(title,Array(count).fill('Lord, have mercy.').join(' ')+'\n\n'+fixed.glory,
    'Reader’s service · St. Josaphat Cathedral');
  const matinsPrayers=sections=>sections.map(([title,paragraphs,credit])=>prayer(title,paragraphs.join('\n\n'),credit));
@@ -268,7 +290,8 @@
  }
  function edmontonMatins(kind,church,iso,texts){
   const day=dailyMatinsDays[iso];
-  if(kind!=='morning'||church!=='ukrainian'||(!day&&iso!=='2026-12-06'))return null;
+  const forefathers=iso==='2026-12-13';
+  if(kind!=='morning'||church!=='ukrainian'||(!day&&!forefathers&&iso!=='2026-12-06'))return null;
   // Both cathedral booklets use the shorter reader formula at opening and dismissal.
   const readerFormula=texts.dismissal.replace('have mercy on us and save us.','have mercy on us.');
   const sixPsalmsDoxology=fixed.glory+'\n\n'+Array(3).fill('Alleluia, alleluia, alleluia, glory to Thee, O God.').join('\n');
@@ -342,10 +365,22 @@
     ...closing
    ]
   };
+  if(forefathers)return {
+   title:'Great Matins · Sunday of the Holy Forefathers',
+   source:forefathersSource,sourceName:'Edmonton · December liturgical calendar',
+   steps:[
+    ...opening,
+    gap('Appointed prayers before the Gospel','The appointed Tone 4 hymns, psalter readings, and Polyeleos selections for this service are not yet verified.'),
+    gospelPrayer('John','John 20:1–10',forefathersGospel,'Douay–Rheims · 1899 American Edition'),
+    ...matinsPrayers(matinsTexts.resurrection),
+    repentance,
+    gap('Appointed prayers after Psalm 50','The appointed verses, canon, Hymn of Light, and hymns of the Praises are not yet verified.'),
+    ...matinsPrayers(matinsTexts.conclusion.slice(0,2)),
+    gap('Appointed closing troparia','The closing hymns for this service are not yet verified.'),
+    ...closing
+   ]
+  };
   const [odeNine,hymnOfLight]=canonAfterMagnificat;
-  // Sunday Matins PDF p. 16 places the people’s acclamation on both sides
-  // of the Gospel. Introduce it with the reader’s announcement (MCI L10).
-  const gospelAcclamation='Glory be to You, O Lord, glory be to You!';
   return {
    title:'Great Matins',
    source:greatMatinsSource,sourceName:'Royal Doors · December 6 Great Matins',
@@ -358,12 +393,7 @@
     ...matinsPrayers(matinsTexts.throughEvlogitaria),
     readerLitany('Small Litany · after the Evlogitaria',3),
     ...matinsPrayers(matinsTexts.beforeGospel),
-    prayer('Matins Gospel · Luke 24:36–53',[
-     'A reading of the holy Gospel according to Luke.',
-     gospelAcclamation,
-     ...resurrectionGospel,
-     gospelAcclamation
-    ].join('\n\n'),'Douay–Rheims · original Rheims New Testament (1582) · Gospel responses from St. Josaphat Cathedral'),
+    gospelPrayer('Luke','Luke 24:36–53',resurrectionGospel,'Douay–Rheims · original Rheims New Testament (1582)'),
     ...matinsPrayers(matinsTexts.resurrection),
     repentance,
     ...matinsPrayers(matinsTexts.repentance),
