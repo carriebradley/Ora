@@ -1,0 +1,2 @@
+# Local Python bytecode produced by the import workflows and regression tests.
+**/__pycache__/*.pyc
