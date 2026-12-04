@@ -8,7 +8,7 @@ For Monday, January 11, 2027, the national U.S. calendar assigns Psalter Week I.
 
 On December 4, both January 11 Universalis links returned the provider’s **Other dates** page. It explains that the free website covers yesterday, today and the week ahead. The reader now states that limit beside the links. [U.S. Midday link](https://universalis.com/usa/20270111/sext.htm) · [Boston Midday link](https://universalis.com/usa.boston/20270111/sext.htm)
 
-A local Chromium update from v529 to v531 used the app’s **Update now** button and checked the new controlling worker. The synthetic Office EPUB retained its original bytes and section bookmark, and reopened from Daytime Prayer offline. Installed iPhone acceptance remains pending.
+A local Chromium update from v529 to v531 used the app’s **Update now** button and checked the new controlling worker. The synthetic Office EPUB retained its original bytes and section bookmark, and reopened from Daytime Prayer offline. The Chromium regression suite now repeats the update with two successive build numbers, checks that the old shell is retired, and verifies the saved book’s bytes and bookmark after a fresh offline navigation. Installed iPhone acceptance remains pending.
 
 ## Original source-link implementation · ora-v463
 
