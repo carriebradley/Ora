@@ -83,6 +83,8 @@ def main(today=None):
             print('::warning::Today is missing Mass readings or the podcast ID. The next import will retry.')
         if offset == 0 and readings == 'Partial text':
             print('::warning::Today has incomplete Mass reading text. The next import will retry.')
+        if offset == 0 and readings == 'References only' and data.get('_publication_mode') != 'references-only':
+            print('::warning::Today has Mass reading references but no passages in the full-text archive. The next import will retry.')
 
     archive_description = 'the saved archive' if saved else 'local working files only (publication not confirmed)'
     lines += ['', f'Availability describes {archive_description}; it does not verify completeness or playback. Future dates may be pending.']

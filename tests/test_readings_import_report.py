@@ -61,6 +61,23 @@ class ReadingsReportTests(unittest.TestCase):
         self.assertIn('::warning::', output.getvalue())
         self.assertIn('does not verify completeness or playback', summary)
 
+    def test_reference_only_warning_respects_publication_mode(self):
+        record = {'audio': '123', 'sections': [{'label': 'Gospel', 'cite': 'John 1'}]}
+        for mode, expect_warning in [('full', True), ('references-only', False)]:
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as directory:
+                old_cwd = os.getcwd()
+                try:
+                    os.chdir(directory)
+                    archive = {self.date.isoformat(): record, '_publication_mode': mode}
+                    Path('readings.json').write_text(json.dumps(archive), encoding='utf-8')
+                    environment = {key: 'success' for _, key in report.STEPS}
+                    environment.update(GITHUB_STEP_SUMMARY='summary.md', READINGS_FEED='available')
+                    with patch.dict(os.environ, environment), contextlib.redirect_stdout(io.StringIO()) as output:
+                        self.assertEqual(report.main(self.date), 0)
+                    self.assertEqual('no passages in the full-text archive' in output.getvalue(), expect_warning)
+                finally:
+                    os.chdir(old_cwd)
+
     def test_failed_save_marks_local_availability_as_unpublished(self):
         archive = {'2026-12-03': {'audio': '123', 'sections': [
             {'label': 'Reading', 'text': 'fixture text'},
