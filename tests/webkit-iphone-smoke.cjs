@@ -40,7 +40,7 @@ function pdf(){
 
 (async()=>{
  const profile=fs.mkdtempSync(path.join(os.tmpdir(),'ora-webkit-profile-'));
- let context,page,origin,originClosed;
+ let context,page,origin,originClosed,offlineBrowser;
  try{
   let base=process.env.ORA_BASE_URL;
   if(!base){
@@ -236,26 +236,29 @@ function pdf(){
   }finally{
    await context.setOffline(false);
   }
+  assert.deepEqual(pageErrors,[],'no uncaught app errors in WebKit');
   if(origin){
+   // A persistent Playwright WebKit context can lose Cache Storage entries.
+   // Keep that context for the book tests and use a fresh one for the shell.
+   // https://github.com/microsoft/playwright/issues/41618
+   offlineBrowser=await webkit.launch();
+   const offlineContext=await offlineBrowser.newContext(devices['iPhone 13']);
+   await offlineContext.route(url=>!url.href.startsWith(base),route=>route.abort());
+   page=await offlineContext.newPage();
+   await page.goto(base);
    await page.waitForFunction(()=>Boolean(navigator.serviceWorker?.controller));
-   // Playwright WebKit's offline override can block navigation before the
-   // worker can respond. Stop the fixture origin to exercise a real failure.
+   assert.equal(await page.evaluate(async()=>Boolean(await caches.match('index.html'))),true,'Ora must cache its shell');
+   // Stop the fixture instead of using Playwright's offline flag, which can
+   // reject WebKit navigation before the worker can serve the cached shell.
+   // https://github.com/microsoft/playwright/issues/42775
    origin.kill();
    await originClosed;
    await assert.rejects(fetch(base,{cache:'no-store'}));
    const response=await page.goto(base+'index.html?tab=pray&rite=byz&date=2026-12-27&kind=morning');
-   assert.equal(response?.status(),200,`The offline shell must serve the date link: ${await page.locator('body').innerText().then(text=>text.slice(0,160))}`);
+   assert.equal(response?.status(),200,'The offline shell must serve the date link');
    const matins=page.locator('.divine-office-card');
    const kathisma=matins.locator('.step').filter({has:page.getByText('Second Psalter reading · Kathisma 3',{exact:true})});
-   await kathisma.getByText('Psalm 23',{exact:true}).waitFor({timeout:8000}).catch(async error=>{
-    console.error('WEBKIT_MATINS_OFFLINE_DIAGNOSTICS',await page.evaluate(()=>({
-     heading:document.querySelector('.tab-heading h1')?.textContent,
-     guide:document.querySelector('.byz-office-guide')?.textContent?.slice(0,180),
-     church:JSON.parse(localStorage.getItem('ora.settings')||'{}').byzChurch,
-     matinsScript:typeof globalThis.EdmontonMatinsTexts
-    })));
-    throw error;
-   });
+   await kathisma.getByText('Psalm 23',{exact:true}).waitFor({timeout:8000});
    assert.equal(await kathisma.locator('details').count(),0);
    assert.match(await kathisma.innerText(),/I will love thee[\s\S]*the Lord of hosts/);
    assert.equal(await matins.getByText('Magnificat',{exact:true}).isVisible(),true);
@@ -267,13 +270,13 @@ function pdf(){
    }
    console.log('Edmonton Matins opens offline from its date link and fits phone and tablet widths');
   }
-  assert.deepEqual(pageErrors,[],'no uncaught app errors in WebKit');
   console.log('Private Roman Office EPUB imports from Prayers and reopens offline at its saved section');
   console.log('WebKit iPhone-emulation: tabs, 320px large text, PDF, EPUB, offline IndexedDB reads, bookmarks and reload passed');
  }catch(error){
   if(page)await page.screenshot({path:path.join(out,'webkit-failure.png'),fullPage:true}).catch(()=>{});
   throw error;
  }finally{
+  if(offlineBrowser)await offlineBrowser.close();
   if(context)await context.close();
   if(origin){origin.kill();await originClosed;}
   fs.rmSync(profile,{recursive:true,force:true});
