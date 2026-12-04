@@ -217,8 +217,29 @@ function pdf(){
   }finally{
    await context.setOffline(false);
   }
+  await page.waitForFunction(()=>Boolean(navigator.serviceWorker?.controller));
+  await context.setOffline(true);
+  try{
+   // Open this date for the first time from the installed shell.
+   await page.goto(base+'index.html?tab=pray&rite=byz&date=2026-12-27&kind=morning');
+   const matins=page.locator('.divine-office-card');
+   const kathisma=matins.locator('.step').filter({has:page.getByText('Second Psalter reading · Kathisma 3',{exact:true})});
+   await kathisma.getByText('Psalm 23',{exact:true}).waitFor();
+   assert.equal(await kathisma.locator('details').count(),0);
+   assert.match(await kathisma.innerText(),/I will love thee[\s\S]*the Lord of hosts/);
+   assert.equal(await matins.getByText('Magnificat',{exact:true}).isVisible(),true);
+   assert.equal(await matins.getByText('Nativity sticheron 4 · Tone 4',{exact:true}).isVisible(),true);
+   for(const viewport of [{width:390,height:844},{width:820,height:1180}]){
+    await page.setViewportSize(viewport);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,
+     `Offline Matins must fit a ${viewport.width}px viewport`);
+   }
+  }finally{
+   await context.setOffline(false);
+  }
   assert.deepEqual(pageErrors,[],'no uncaught app errors in WebKit');
   console.log('Private Roman Office EPUB imports from Prayers and reopens offline at its saved section');
+  console.log('Edmonton Matins opens offline from its date link and fits phone and tablet widths');
   console.log('WebKit iPhone-emulation: tabs, 320px large text, PDF, EPUB, offline IndexedDB reads, bookmarks and reload passed');
  }catch(error){
   if(page)await page.screenshot({path:path.join(out,'webkit-failure.png'),fullPage:true}).catch(()=>{});
