@@ -713,6 +713,9 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  const prokeimenon=afterNativity.locator('.step').filter({has:page.getByText('Prokeimenon · Tone 6',{exact:true})});
  assert.match(await prokeimenon.innerText(),/stir up thy strength[\s\S]*leadest Joseph like a flock/);
  assert.equal(await afterNativity.getByText('Sunday closing troparion',{exact:true}).isVisible(),true);
+ assert.equal(await afterNativity.getByText('Glory · Troparion of the relatives of the Lord · Tone 2',{exact:true}).isVisible(),true);
+ const sundayLight=afterNativity.locator('.step').filter({has:page.getByText('Hymn of Light · Ninth Resurrection Gospel',{exact:true})});
+ assert.match(await sundayLight.innerText(),/Though the doors were shut[\s\S]*Eight days later you showed Thomas/);
  for(const [date,saint,hymn] of [
   ['2026-12-04','St. John of Damascus','Friday'],['2026-12-07','St. Ambrose','Monday'],['2026-12-08','St. Patapius','Tuesday'],
   ['2026-12-11','St. Daniel the Stylite','Friday'],['2026-12-16','Prophet Haggai','Wednesday']

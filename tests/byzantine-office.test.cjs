@@ -228,6 +228,15 @@ test('the Sunday after Christmas uses the ninth Resurrection Gospel in tone six'
  assert.match(source,/eeparchy\.com\/calendar\/2026-12-27/);
  const gospelIndex=steps.findIndex(s=>s.title==='Matins Gospel · John 20:19–31');
  const psalmIndex=steps.findIndex(s=>s.title==='Psalm 118 · Blessed are the undefiled');
+ const openingIndex=steps.findIndex(s=>s.title==='God the Lord · Tone 6');
+ assert.deepEqual(steps.slice(openingIndex+1,psalmIndex).map(s=>s.title),[
+  'Resurrection troparion · Tone 6','Glory · Troparion of the relatives of the Lord · Tone 2',
+  'Now · Troparion of the Nativity · Tone 4','First appointed Psalter reading','Sessional hymn 1 · Tone 6',
+  'Second appointed Psalter reading','Sessional hymn 2 · Tone 6'
+ ]);
+ assert.deepEqual(steps[openingIndex+1].text.split('\n\n'),Array(2).fill(B.resurrection[6].text));
+ assert.match(steps[openingIndex+2].text,/^Glory[\s\S]*Tell David/);
+ assert.match(steps[openingIndex+3].text,/^Now[\s\S]*Dayspring from on high/);
  assert.equal(steps[psalmIndex].psalms,'118');
  assert.equal(H.modernPsalm('118')[0].rows.length,176);
  assert.deepEqual(steps.slice(psalmIndex+1,gospelIndex).map(s=>s.title),[
@@ -244,6 +253,12 @@ test('the Sunday after Christmas uses the ninth Resurrection Gospel in tone six'
  assert.match(paragraphs[11],/My Lord, and my God/);
  assert.match(paragraphs.at(-2),/you may have life in his name/);
  const titles=steps.map(s=>s.title);
+ const lightIndex=titles.indexOf('Hymn of Light · Ninth Resurrection Gospel');
+ assert.deepEqual(titles.slice(lightIndex-1,lightIndex+3),[
+  'Holy is the Lord','Hymn of Light · Ninth Resurrection Gospel','Glory · Hymn of Light of the relatives of the Lord',
+  'Now · Hymn of Light of the Nativity'
+ ]);
+ assert.match(steps[lightIndex].text,/Though the doors were shut[\s\S]*Eight days later you showed Thomas/);
  assert.deepEqual(titles.slice(gospelIndex+2,gospelIndex+5),[
   'Psalm of repentance','Verses at Psalm 50 · Tone 6','Lytia Litany · reader’s responses'
  ]);
