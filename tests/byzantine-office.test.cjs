@@ -111,7 +111,7 @@ test('December 13 uses Edmonton’s seventh Resurrection Gospel without borrowin
  assert.match(source,/eeparchy\.com\/calendar/);
  const order=steps.map(s=>s.title);
  const gospel=order.indexOf('Matins Gospel · John 20:1–10');
- assert.deepEqual(order.slice(gospel-1,gospel+5),['Appointed prayers before the Gospel','Matins Gospel · John 20:1–10',
+ assert.deepEqual(order.slice(gospel-2,gospel+5),['Appointed prayers before the Gospel','Let everything that lives · Tone 4','Matins Gospel · John 20:1–10',
   'Hymn of Resurrection','Psalm of repentance','Appointed prayers after Psalm 50','Great Doxology']);
  const paragraphs=steps[gospel].text.split('\n\n');
  assert.equal(paragraphs[0],'A reading of the holy Gospel according to John.');
@@ -119,10 +119,31 @@ test('December 13 uses Edmonton’s seventh Resurrection Gospel without borrowin
  assert.equal(paragraphs.slice(2,-1).length,10);
  assert.match(paragraphs[2],/Mary Magdalen/);
  assert.match(paragraphs.at(-2),/departed again to their home/);
- assert.equal(steps.filter(s=>s.type==='matinsgap').length,3);
+ assert.deepEqual(order.slice(order.indexOf('God the Lord · Tone 4'),gospel-2),['God the Lord · Tone 4',
+  'Appointed opening hymns and psalter readings','Polyeleos · Psalms 134 and 135','Appointed Exaltation','Evlogitaria',
+  'Small Litany · after the Evlogitaria']);
+ assert.equal(steps.filter(s=>s.type==='matinsgap').length,5);
  assert.ok(steps.every(s=>!s.title.includes('Nicholas')&&!s.title.includes('Luke 24')));
  assert.equal(B.edmontonMatins('morning','melkite',iso,C.TEXTS),null);
  assert.equal(B.edmontonMatins('evening','ukrainian',iso,C.TEXTS),null);
+});
+
+test('December 20 distinguishes the Edmonton forefeast Gospel from the Holy Forefathers Gospel',()=>{
+ const iso='2026-12-20';
+ const {title,source,steps}=B.edmontonMatins('morning','ukrainian',iso,C.TEXTS);
+ assert.match(title,/Sunday before the Nativity/);
+ assert.match(source,/eeparchy\.com\/calendar\/2026-12-20/);
+ const order=steps.map(s=>s.title);
+ const index=order.indexOf('Matins Gospel · John 20:11–18');
+ assert.equal(order[index-1],'Let everything that lives · Tone 5');
+ const paragraphs=steps[index].text.split('\n\n');
+ assert.equal(paragraphs.slice(2,-1).length,8);
+ assert.match(paragraphs[2],/Mary stood at the sepulchre without, weeping/);
+ assert.match(paragraphs.at(-2),/I have seen the Lord/);
+ assert.equal(paragraphs[1],paragraphs.at(-1));
+ assert.equal(steps.filter(s=>s.type==='matinsgap').length,4);
+ assert.ok(order.every(t=>!/John 20:1–10|Exaltation|Polyeleos|Forefathers/.test(t)));
+ assert.equal(B.edmontonMatins('morning','melkite',iso,C.TEXTS),null);
 });
 
 test('December 6 interleaves the appointed Praises verses and preserves reader-service repetitions',()=>{
