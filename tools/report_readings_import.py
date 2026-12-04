@@ -53,9 +53,18 @@ def main(today=None):
         lines.append(f'| {label} | {outcome} |')
         failed |= outcome != 'success'
 
-    saved = os.environ.get('SAVE') == 'success'
-    if not saved:
+    publication = os.environ.get('PUBLICATION')
+    saved = os.environ.get('SAVE') == 'success' and publication not in ('queued', 'pending-existing')
+    if publication == 'queued' and os.environ.get('SAVE') == 'success':
+        lines += ['', '**Queued for protected merge.** The data below is from the import pull request, not confirmed on the live app.']
+    elif publication == 'merged' and saved:
+        lines += ['', '**Merged to main.** GitHub Pages deployment is not yet verified.']
+    elif not saved:
         lines += ['', '**Publication not confirmed.** The save step did not succeed; the availability below describes local working files only, not the published archive.']
+
+    pr = os.environ.get('IMPORT_PR')
+    if pr and re.fullmatch(r'https://github\.com/[^/\s]+/[^/\s]+/pull/[0-9]+', pr):
+        lines += ['', f'[Import pull request]({pr})']
 
     source = os.environ.get('READINGS_FEED')
     if source == 'fallback':
