@@ -664,6 +664,14 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  const offlineClosing=page.locator('.step').filter({has:page.getByText('Great Doxology',{exact:true})}).locator('.tx');
  assert.equal(await offlineClosing.isVisible(),true);
  assert.match(await offlineClosing.innerText(),/in Your light we see light/);
+ await page.goto(`${base}index.html?tab=pray&rite=byz&date=2026-12-13&kind=morning`);
+ const forefathers=page.locator('.divine-office-card');
+ assert.match(await forefathers.innerText(),/Sunday of the Holy Forefathers/);
+ const forefathersGospel=forefathers.locator('.step').filter({has:page.getByText('Matins Gospel · John 20:1–10',{exact:true})}).locator('.tx');
+ assert.equal(await forefathersGospel.isVisible(),true);
+ assert.match(await forefathersGospel.innerText(),/Mary Magdalen[\s\S]*departed again to their home/);
+ assert.equal(await forefathers.locator('.byz-matins-gap').count(),3);
+ assert.doesNotMatch(await forefathers.innerText(),/Matins Gospel · Luke 24:36–53|Exaltation of St\. Nicholas/);
  for(const [date,saint,hymn] of [
   ['2026-12-04','St. John of Damascus','Friday'],['2026-12-07','St. Ambrose','Monday'],['2026-12-08','St. Patapius','Tuesday'],
   ['2026-12-11','St. Daniel the Stylite','Friday'],['2026-12-16','Prophet Haggai','Wednesday']
