@@ -687,7 +687,10 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  assert.equal(await christmasGospel.isVisible(),true);
  assert.match(await christmasGospel.innerText(),/Mary was espoused to Joseph[\s\S]*Emmanuel[\s\S]*he called his name JESUS/);
  assert.equal(await christmas.getByText('Troparion of the Nativity · Tone 4',{exact:true}).count(),2);
- assert.equal(await christmas.getByText('Appointed Hymn of Light',{exact:true}).isVisible(),true);
+ const light=christmas.locator('.step').filter({has:page.getByText('Hymn of Light · Nativity',{exact:true})}).locator('.tx');
+ assert.equal(await light.isVisible(),true);
+ assert.equal((await light.innerText()).match(/Dawn from the East/g)?.length,3);
+ assert.equal(await christmas.getByText('Sticheron at the Praises 4 · Tone 4',{exact:true}).isVisible(),true);
  assert.match(await christmas.innerText(),/Exaltation of the Nativity[\s\S]*Christ is born, him glorify[\s\S]*A mystery strange and wondrous I behold/);
  assert.doesNotMatch(await christmas.innerText(),/Hymn of Resurrection|Evlogitaria|Matins Gospel · Matthew 2:/);
  await page.goto(`${base}index.html?tab=pray&rite=byz&date=2026-12-27&kind=morning`);

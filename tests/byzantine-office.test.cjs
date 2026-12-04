@@ -174,10 +174,36 @@ test('Christmas Matins uses the festal troparion and assigned Gospel in the read
  assert.equal(order[verseIndex+1],'Sticheron after Psalm 50 · Tone 6');
  const odeSix=order.indexOf('Nativity Canon · Ode 6 · Irmos');
  assert.deepEqual(order.slice(odeSix+1,odeSix+3),['Small Litany · after Ode 6','Kontakion of the Nativity · Tone 3']);
- assert.ok(steps.some(s=>s.type==='matinsgap'&&s.title==='Appointed Hymn of Light'));
+ assert.deepEqual(steps.filter(s=>s.type==='matinsgap').map(s=>s.title),[
+  'First psalter reading','Second psalter reading','Canon of the Nativity'
+ ]);
  assert.doesNotMatch(order.join('\n'),/Hymn of Resurrection|Evlogitaria|Magnificat|Matthew 2:/);
  assert.equal(B.edmontonMatins('morning','melkite',iso,C.TEXTS),null);
  assert.equal(B.edmontonMatins('evening','ukrainian',iso,C.TEXTS),null);
+});
+
+test('Christmas Matins interleaves its festal verses and repeats the Hymn of Light three times',()=>{
+ const {steps}=B.edmontonMatins('morning','ukrainian','2026-12-25',C.TEXTS);
+ const titles=steps.map(s=>s.title);
+ const exaltation=steps[titles.indexOf('Exaltation of the Nativity')].text.split('\n\n');
+ assert.equal(exaltation.filter(verse=>verse===exaltation[0]).length,6);
+ assert.match(exaltation[7],/this day have I begotten thee/);
+ const refrains=steps[titles.indexOf('Nativity refrains after Psalm 50 · Tone 2')].text.split('\n\n');
+ assert.match(refrains[1],/born of the Virgin/);
+ assert.match(refrains[3],/born in Bethlehem/);
+ const lightIndex=titles.indexOf('Hymn of Light · Nativity');
+ assert.equal(titles[lightIndex-1],'Small Litany · after Ode 9');
+ const light=steps[lightIndex].text.split('\n\n');
+ assert.equal(light.length,3);
+ assert.equal(new Set(light).size,1);
+ assert.match(light[0],/shadow and darkness/);
+ const praises=steps.slice(lightIndex+1,titles.indexOf('Great Doxology'));
+ assert.deepEqual(praises.filter(s=>s.type==='byzpsalms').map(s=>s.psalms),[
+  '148;149;150(1)','150(2)','150(3)','150(4)','150(5-6)'
+ ]);
+ assert.deepEqual(praises.map(s=>s.type),[
+  'byzpsalms','byzpsalms','prayer','byzpsalms','prayer','byzpsalms','prayer','byzpsalms','prayer','prayer','prayer'
+ ]);
 });
 
 test('the Sunday after Christmas uses the ninth Resurrection Gospel in tone six',()=>{

@@ -236,7 +236,33 @@
     "Today salvation has come to the world. Let us sing to Him who is risen from the tomb, the Author of Life who has crushed Death by his death and bestowed on us victory and great mercy."
    ], "Royal Doors · December 6 Great Matins"]
   ],
-  // Shann, Euchology (1891), pp. 443–446. Opening hymns of the first canon.
+  // Ora English renderings from the Ukrainian Nativity service at
+  // https://kyrios.org.ua/spirituality/bogosluzhinnja/7515-bogosluzhinnja-svjata-rizdva-hristovogo-povnij-tekst.html
+  nativity:{
+   sessionalHymns:[
+    [1,"Long-suffering Saviour, for our sake you willingly lay as a little child in a speechless manger. The shepherds sang to you with the angels, crying: Glory and praise to Christ our God, born on earth, who made human nature share in his divinity!"],
+    [3,"Mother of God, you carried in your womb the eternal and boundless One, who is of one essence with the invisible Father, the one and undivided Godhead in Trinity. Your grace has shone upon the world, O all-praised one. So we cry without ceasing: Rejoice, Mother and pure Virgin!"],
+    [4,"Come, faithful, and see where Christ was born. Let us follow the star with the Magi, the kings from the East. The angels sing to him there without ceasing, and the shepherds play him a worthy song on their pipes: Glory in heaven to him who was born today of the Virgin Mother of God in a cave in Bethlehem of Judea."]
+   ],
+   antiphon:[
+    "From my youth the passions have fought fiercely against me. You yourself, my Saviour, guard me and save me.",
+    "You who hate Zion shall be put to shame by the Lord, for you shall wither like grass before the fire.",
+    "Every soul lives by the Holy Spirit, shines in purity, and is mystically illumined by the unity of the Holy Trinity."
+   ],
+   psalmFiftyRefrains:[
+    "Everything is filled with joy today: Christ has been born of the Virgin.",
+    "Everything is filled with joy today: Christ has been born in Bethlehem."
+   ],
+   hymnOfLight:"Our Saviour has come to us from heaven, the Dawn from the East. We who dwelt in shadow and darkness have found the truth, for the Lord was born of the Virgin.",
+   praiseStichera:[
+    "Be glad, you righteous. Rejoice, you heavens. Tremble with joy, you mountains, for Christ is born! The Virgin sits like the Cherubim, holding in her arms God the Word made flesh. The shepherds marvel at the newborn Child, the wise men bring gifts to the King, and the angels sing: Glory to you, O boundless Lord!",
+    "Virgin Mother of God, you gave birth to the Saviour! You undid Eve’s ancient curse, for you became the Mother of him in whom the Father delights, holding in your arms the Word of God made flesh. This is a mystery beyond understanding. With one faith we magnify it and cry with you: Glory to you, O ineffable Lord!",
+    "Come, let us glorify the Mother of the Saviour, who remained a Virgin after giving birth. Rejoice, spiritual city of our King and God, in whom Christ dwelt and accomplished salvation. Let us sing with Gabriel and give glory with the shepherds: Mother of God, pray to him who took flesh from you, that we may be saved.",
+    "The Father had compassion and the Word became flesh. The Virgin gave birth to God who became man. The star announces him, the wise men bow in worship, the shepherds marvel, and all creation rejoices."
+   ],
+   praiseGlory:"When the time came for your coming to earth, O Christ, the first census of the world was taken. Then you willed to record the names of those who believe in your birth. For this reason Caesar’s decree was proclaimed, so that your kingdom without beginning and without end might be renewed in your Nativity. In place of earthly tribute we bring you the riches of true worship and theology, as the God and Saviour of our souls."
+  },
+  // Shann, Euchology (1891), pp. 443–447.
   nativityExaltation:"We magnify thee, O Christ, Giver of life, who now wast born in flesh for our sake of the unmarried and most pure Virgin Mary.",
   nativitySticheron:"Glory be to God on high, and on earth be peace. To-day doth Bethlehem receive him that sitteth ever with the Father. To-day the Angels glorify, as God, the Infant born. Glory be to God on high, and on earth be peace, goodwill to men.",
   nativityIrmi:[
@@ -250,6 +276,7 @@
    [9,"A mystery strange and wondrous I behold. The cave is heaven, the Virgin is the throne of Cherubim, the manger is the place where the Incomprehensible is laid, Christ our God, whom singing, we magnify."]
   ],
   nativityKontakion:"To-day the Virgin beareth him above all essence, and earth offereth the Inaccessible a cave. Angels with Shepherds glorify, and the Magi journey with the star. For our sake he hath been born a little Child, he, God before the worlds.",
+  nativityPraiseNow:"To-day in Bethlehem of the Virgin Christ is born. To-day beginneth the Un-beginning, and the Word becometh flesh. The Hosts of heaven rejoice, and earth with men is glad. The Magi bring their gifts, the wonder Shepherds tell, and we unceasingly exclaim, Glory to God on high, and peace on earth, goodwill to men.",
   // Daily Matins, printed pp. 37–41, rendered from the Ukrainian column.
   weekdayHymnOfLight:{
    Monday:[

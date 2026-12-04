@@ -373,6 +373,21 @@
   if(nativity){
    const credit='St. Josaphat Cathedral · Festal Matins';
    const shann='G. V. Shann (1891) · '+credit;
+   const original='Ora English rendering · Ukrainian Nativity service (Kyrios)';
+   const nativityTexts=matinsTexts.nativity;
+   const [glory,now]=fixed.glory.split(', now');
+   const sessional=(index,label)=>{
+    const [tone,hymn]=nativityTexts.sessionalHymns[index];
+    return prayer(label+' · Tone '+tone,[hymn,fixed.glory,hymn].join('\n\n'),original);
+   };
+   // Psalm verses appointed in the Ukrainian Nativity service, shortened as sung.
+   const exaltationVerses=[
+    'He hath sent redemption to his people.',
+    'And I will make him my firstborn, high above the kings of the earth.',
+    'And all kings of the earth shall adore him.',
+    'The Lord hath said to me: Thou art my son, this day have I begotten thee.',
+    'He shall cry out to me: Thou art my father.'
+   ];
    const [praiseTitle,praiseVerses]=matinsTexts.gospelPraise[0];
    const [godTheLord]=matinsTexts.opening;
    const feast=feastTroparia['12-25'];
@@ -385,19 +400,29 @@
      ...opening,
      prayer('God the Lord · Tone '+feast.tone,godTheLord[1].join('\n\n'),credit+' · Psalm 117'),
      prayer(troparionTitle,[feast.text,feast.text,fixed.glory,feast.text].join('\n\n'),shann),
-     gap('Appointed psalter readings and sessional hymns','The appointed psalter readings and sessional hymns are not yet included.'),
+     gap('First psalter reading','The first appointed reading from the Psalter is not yet included.'),
+     sessional(0,'First sessional hymn'),
+     gap('Second psalter reading','The second appointed reading from the Psalter is not yet included.'),
+     sessional(1,'Second sessional hymn'),
      ...matinsPrayers(matinsTexts.polyeleos).map(step=>({...step,credit})),
-     prayer('Exaltation of the Nativity',matinsTexts.nativityExaltation,shann),
-     gap('Appointed Exaltation verses','The psalm verses between repetitions of the Exaltation are not yet included.'),
+     prayer('Exaltation of the Nativity',[
+      matinsTexts.nativityExaltation,...exaltationVerses.flatMap(verse=>[verse,matinsTexts.nativityExaltation]),
+      fixed.glory,Array(3).fill('Alleluia, alleluia, alleluia, glory to Thee, O God.').join('\n')
+     ].join('\n\n'),shann+' · Douay–Rheims Psalms 110, 88, 71 and 2'),
      readerLitany('Small Litany · after the Polyeleos',3),
-     gap('Appointed sessional hymn and antiphon','The sessional hymn and antiphon before the Gospel are not yet included.'),
+     sessional(2,'Sessional hymn after the Polyeleos'),
+     prayer('First Antiphon · Tone 4',[
+      ...nativityTexts.antiphon.slice(0,2),fixed.glory,nativityTexts.antiphon[2]
+     ].join('\n\n'),original),
      prayer('Prokeimenon of the Nativity · Tone 4',[
       refrain,'The Lord said to my Lord: Sit thou at my right hand: Until I make thy enemies thy footstool.',refrain
      ].join('\n\n'),'Douay–Rheims · Psalm 109:1, 3–4'),
      prayer(praiseTitle,praiseVerses.join('\n\n'),credit),
      gospelPrayer('Matthew','Matthew 1:18–25',nativityGospel,'Douay–Rheims · 1899 American Edition · UGCC 2026 calendar'),
      repentance,
-     gap('Appointed refrains after Psalm 50','The opening festal refrains are not yet included.'),
+     prayer('Nativity refrains after Psalm 50 · Tone 2',[
+      glory+'.',nativityTexts.psalmFiftyRefrains[0],'Now'+now,nativityTexts.psalmFiftyRefrains[1]
+     ].join('\n\n'),original),
      psalms('Verse before the Nativity sticheron','50(3)'),
      prayer('Sticheron after Psalm 50 · Tone 6',matinsTexts.nativitySticheron,shann),
      readerLitany('Lytia Litany · reader’s responses',12),
@@ -407,9 +432,15 @@
       ...(ode===3||ode===6?[readerLitany('Small Litany · after Ode '+ode,3)]:[]),
       ...(ode===6?[prayer('Kontakion of the Nativity · Tone 3',matinsTexts.nativityKontakion,shann)]:[])
      ]),
-     gap('Appointed Hymn of Light','The appointed Hymn of Light is not yet included.'),
-     psalms('The Praises','148;149(1-8)'),
-     gap('Appointed hymns at the Praises','The festal hymns at the Praises are not yet included.'),
+     readerLitany('Small Litany · after Ode 9',3),
+     prayer('Hymn of Light · Nativity',Array(3).fill(nativityTexts.hymnOfLight).join('\n\n'),original),
+     psalms('The Praises','148;149;150(1)'),
+     ...nativityTexts.praiseStichera.flatMap((hymn,index)=>[
+      psalms('Praises verse · Psalm 150',index===3?'150(5-6)':'150('+(index+2)+')'),
+      prayer('Sticheron at the Praises '+(index+1)+' · Tone 4',hymn,original)
+     ]),
+     prayer('Glory · Sticheron at the Praises · Tone 6',glory+'.\n\n'+nativityTexts.praiseGlory,original),
+     prayer('Now · Sticheron at the Praises · Tone 2','Now'+now+'\n\n'+matinsTexts.nativityPraiseNow,shann),
      ...matinsPrayers(matinsTexts.conclusion.slice(0,2)).map(step=>({...step,credit})),
      prayer(troparionTitle,feast.text,shann),
      ...closing
