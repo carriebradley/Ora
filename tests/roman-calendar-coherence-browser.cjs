@@ -3,12 +3,12 @@ const assert=require('node:assert/strict');
 const boundaries=[
   [
     {
-      date:'2027-01-10', title:'The Baptism of the Lord', rank:'Feast of the Lord', season:'Christmas Time',
+      date:'2027-01-10', title:'The Baptism of the Lord', rank:'Feast of the Lord', todayBadge:'Feast', season:'Christmas Time',
       gospel:'Mark 1:7-11', eveningReading:'Acts 10:37-38',
       night:'Night Prayer after Second Vespers · The Baptism of the Lord'
     },
     {
-      date:'2027-01-11', title:'Monday of the 1st Week in Ordinary Time', rank:'Weekday', season:'Ordinary Time',
+      date:'2027-01-11', title:'Monday of the 1st Week in Ordinary Time', rank:'Weekday', todayBadge:'Ordinary Day', season:'Ordinary Time',
       gospel:'Mark 1:14-20', eveningReading:'Colossians 1:9b-11'
     }
   ],
@@ -76,7 +76,7 @@ module.exports=async function(browser,base){
         assert.equal(await selectedDate(),date);
         const roman=page.locator('.glance [data-act="rite"][data-v="roman"]');
         assert.equal(await roman.locator('.gd').textContent(),title,date);
-        assert.equal(await roman.locator('.gb').textContent(),rank,date);
+        assert.equal(await roman.locator('.gb').textContent(),expected.todayBadge??rank,date);
 
         await openTab('more');
         const liturgy=page.locator('.more-liturgy');
