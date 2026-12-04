@@ -524,6 +524,7 @@
   if(sunday)return {
    title:'Great Matins · '+sunday.title,
    source:sunday.source,sourceName:sunday.sourceName,
+   coverage:afterNativity?'This reader includes the two Sunday Psalter readings in the Douay–Rheims. The cathedral booklet proceeds directly to the sessional hymns. Ora includes the psalm texts without the intervening refrains or litanies. The appointed canons, including Ode 9, are still being verified.':undefined,
    steps:[
     ...opening,
     prayer('God the Lord · Tone '+sunday.tone,matinsTexts.opening[0][1].join('\n\n'),'St. Josaphat Cathedral · Sunday Matins · Psalm 117'),
@@ -535,8 +536,11 @@
       'Ora English rendering · Menaion · Ukrainian Typikon order'),
      prayer('Now · Troparion of the Nativity · Tone 4','Now'+now+'\n\n'+feastTroparia['12-25'].text,
       'G. V. Shann (1891) · Ukrainian Typikon order'),
+     // Dolnytsky keeps the usual Sunday order. The Byzantine Catholic
+     // Christmas-season schedule assigns Kathismata 2 and 3 (LXX numbering).
      ...matinsTexts.toneSixSessional.flatMap(([hymn,theotokion],index)=>[
-      gap((index===0?'First':'Second')+' appointed Psalter reading','This appointed Psalter reading has not been verified for Edmonton.'),
+      index===0?psalms('First Psalter reading · Kathisma 2','9;10;11;12;13;14;15;16'):
+       psalms('Second Psalter reading · Kathisma 3','17;18;19;20;21;22;23'),
       prayer('Sessional hymn '+(index+1)+' · Tone 6',[hymn,fixed.glory,theotokion].join('\n\n'),'G. V. Shann (1891) · Sunday Matins')
      ])
     ]:[gap('Appointed opening hymns and psalter readings','The appointed troparia, Theotokion, psalter readings, and sessional hymns are not yet verified.')]),
@@ -562,7 +566,6 @@
     ...(afterNativity?[
      ...matinsPrayers(matinsTexts.repentance),
      readerLitany('Lytia Litany · reader’s responses',12),
-     gap('Appointed canons','The appointed canons are not yet included.'),
      prayer('Magnificat',magnificatStrophes.flatMap(strophe=>[strophe,fixed.moreHonourable]).join('\n\n'),
       'Luke 1:46–55 · original Rheims New Testament (1582) · refrain by G. V. Shann (1891)'),
      readerLitany('Small Litany · after Ode 9',3),

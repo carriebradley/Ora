@@ -1,5 +1,5 @@
 # Ora Version 1 completion roadmap
-Updated: 22 November 2026 (proposed fidelity-scope revision)
+Updated: 4 December 2026
 
 ## Objective
 Complete an accurate Roman-first Catholic spiritual companion that follows the whole Church-appointed liturgical day: both **Mass and the Liturgy of the Hours**, from the Office of Readings through Night Prayer. For the Roman Rite, correct appointed readings, prayers, liturgical order, rubrics, and translation provenance take precedence over a devotional approximation. The PWA is publicly hosted and must not imply ecclesiastical authentication or unauthorized reuse of texts. The November 15 scope is being revised; see [the proposed Roman fidelity gate](ORA-V1-ROMAN-FIDELITY-GATE.md).
@@ -17,6 +17,13 @@ The Roman, Ukrainian Greek Catholic (Edmonton-first), Melkite Greek Catholic (Ne
 **V1 scope is under revision as of November 22, 2026.** The owner has identified fidelity to the actual Church-appointed Roman **Mass and complete Liturgy of the Hours** as the top product priority; Morning Prayer is an important example, not the entire scope. The previous exclusion of a full Roman liturgical day from V1 is **superseded as a planning assumption**. Before a feature freeze, agree on the exact coverage and acceptance evidence in [the proposed Roman fidelity gate](ORA-V1-ROMAN-FIDELITY-GATE.md). Passing section-presence tests alone does not establish liturgical fidelity.
 
 The full year of historical Office of Readings texts and fully bundled copyrighted service books remain optional future enhancements. The complete Roman liturgical-day experience may use authorized official editions, a clearly labeled alternative translation, or an on-device licensed source, but must not present invented or mismatched Mass texts or Hours as Church-appointed liturgy. Existing Byzantine source-safety requirements remain in force.
+
+## Current handoff
+
+- The starting production baseline is `ora-v523` at `960edc5b1dd09acad86730379454ddf35a6f9e70`. The live worker matched that version, and the [Praises pull request](https://github.com/carriebradley/Ora/pull/277) passed `verify` and `webkit`. This SHA is the rollback point for the next batch.
+- `ora-v524` adds the two opening Psalter readings directly to the December 27, 2026 Edmonton Great Matins reader. The [Edmonton calendar](https://www.eeparchy.com/calendar/2026-12-27) assigns Tone 6. Isydor Dolnytsky's *Typikon*, pp. 182–183, keeps the customary Sunday order before the canon. The [Byzantine Catholic Christmas-season Psalter schedule](https://www.metropolitancantorinstitute.org/liturgy/Kathismata.html) assigns Kathismata 2 and 3, Psalms 9–16 and 17–23 in Septuagint numbering. Ora uses its bundled Douay–Rheims text. The [cathedral Sunday Matins booklet](https://stjosaphat.ab.ca/wp-content/uploads/2020/04/PDF-Sunday-Matins-Booklet-Ukr-Eng.pdf), printed pp. 22–23, goes directly from the troparia to the two sessional hymns. Ora includes the Psalter readings without the intervening refrains and litanies and notes this in the reader.
+- Next for December 27, collate the Tone 6 Resurrection and Theotokos canons, the first Nativity canon, and the relatives' canon against the respective Octoechos and Menaion. Verify each ode's text and order, the Nativity katavasia, and the hymns after Odes 3 and 6. Dolnytsky gives counts of 4, 2, 4 and 4 respectively and a different order for December 26. The Magnificat and Praises are already inline. The reader names the missing canons, including Ode 9.
+- The public reproduction question remains a Version 1 blocker, with a tested references-only fallback awaiting a release decision. Keep [publication rights #166](https://github.com/carriebradley/Ora/issues/166), [device acceptance #171](https://github.com/carriebradley/Ora/issues/171) and [final verification #172](https://github.com/carriebradley/Ora/issues/172) open. Review the older open PRs against `main` before merging or closing any of them.
 
 ## Baseline confirmed on November 15, 2026
 

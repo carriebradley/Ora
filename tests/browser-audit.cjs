@@ -708,6 +708,20 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  assert.match(await afterNativity.innerText(),/Sunday after the Nativity of Christ/);
  assert.equal(await afterNativityGospel.isVisible(),true);
  assert.match(await afterNativityGospel.innerText(),/the doors were shut[\s\S]*My Lord, and my God[\s\S]*you may have life in his name/);
+ for(const [title,first,last,text] of [
+  ['First Psalter reading · Kathisma 2',9,16,/with my whole heart[\s\S]*when thy glory shall appear/],
+  ['Second Psalter reading · Kathisma 3',17,23,/I will love thee[\s\S]*the Lord of hosts/]
+ ]){
+  const reading=afterNativity.locator('.step').filter({has:page.getByText(title,{exact:true})});
+  assert.equal(await reading.locator('details').count(),0);
+  assert.deepEqual(await reading.locator('.byz-fixed-psalms .t').allTextContents(),
+   Array.from({length:last-first+1},(_,i)=>`Psalm ${first+i}`));
+  assert.match(await reading.innerText(),text);
+ }
+ const sundayOrder=afterNativity.locator('.byz-office-guide details');
+ assert.equal(await sundayOrder.getAttribute('open'),null);
+ await sundayOrder.locator('summary').click();
+ assert.match(await sundayOrder.locator('p').innerText(),/appointed canons, including Ode 9/);
  const psalm118=afterNativity.locator('.step').filter({has:page.getByText('Psalm 118 · Blessed are the undefiled',{exact:true})});
  assert.match(await psalm118.innerText(),/gone astray like a sheep/);
  const prokeimenon=afterNativity.locator('.step').filter({has:page.getByText('Prokeimenon · Tone 6',{exact:true})});
