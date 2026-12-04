@@ -150,6 +150,65 @@
   ],
   // Ora English renderings from the Menaion and the ninth Gospel hymn of the Octoechos.
   relativesTroparion:"Tell David, the forefather of God, of the wonders, O Joseph. You saw the Virgin give birth, gave glory with the shepherds, bowed down with the Magi, and received the angel’s message. Pray to Christ our God for the salvation of our souls.",
+  // Pochaiv December Menaion (1761), PDF pp. 340–344. Ora English rendering.
+  // Each entry contains the three troparia and the concluding Theotokion.
+  relativesCanon:{
+   1:[
+    "Let us celebrate the birthday of him who took flesh for our sake. With joy let us sing of James, the brother of the Lord, and David, the forefather of God.",
+    "Glory in the highest! The hosts of angels stood before Joseph in Bethlehem, saying: With us, sing to him who was pleased to take flesh.",
+    "David, forefather of God, sing with your harps to the Lord who took flesh from the root of Jesse. Call the righteous James to join you in song.",
+    "I sing to you, O Lord my God, for you were born of a holy Virgin Mother and showed her to be the hope of our souls."
+   ],
+   3:[
+    "With the angels let us sing to Christ our God, who was born in the flesh of the Virgin without seed. Let us cry: Glory to God in the highest!",
+    "Let us honour with fitting hymns, together with David and James, the feast of him who emptied himself for us, though he has no beginning.",
+    "David said that the Lord would come forth like a bridegroom from his chamber, from his mother’s womb. Let us now sing with James to him.",
+    "Let us honour her whom the world did not know, yet whom all the world proclaims, for from her the Sun of Justice dawned for us."
+   ],
+   4:[
+    "With the Magi let us bow down to him who was born. With the angels and Joseph let us rejoice and cry as befits God: Glory in the highest to Christ our God!",
+    "Christ, who reigns over all kings, was born in the flesh from David’s seed. By his own will he received the chosen James as his brother.",
+    "By appearing in the flesh from a Virgin, the Lord glorified your memory, O saints, glorious apostle James and all-blessed David.",
+    "Rejoice, Mother of God and unwedded Bride, higher than the ranks of the Cherubim. You held in your arms the God who took flesh."
+   ],
+   5:[
+    "O God made flesh, you were pleased to be born of a pure Virgin. Glory to you, glory to you, Joseph cried.",
+    "To you who were born of a Virgin and sanctified the memory of David and James, glory to you, glory to you, Jesus, Son of God!",
+    "David the prophet, inspired by God, spoke of you as rain upon a fleece. James proclaimed you as Jesus, the Son of God.",
+    "The voice of the angel brings you unceasing praise, O Virgin: Rejoice, honoured Mother of Jesus, the Son of God!"
+   ],
+   6:[
+    "The ranks of heaven stood in awe at the cave and cried without ceasing at the wondrous birth: Glory in the highest to God who is born!",
+    "You sat upon the throne as you swore to David the prophet, coming from the fruit of his body. You gave James a throne within the Church, O Christ.",
+    "David was shown to be king, prophet and forefather of the divine Incarnation. James was shown to be the first shepherd of the Church.",
+    "We beseech you for your servants, O Virgin Mother of God. Pray to him who took flesh from you, for we know you as our only intercessor."
+   ],
+   7:[
+    "Beyond all telling is the birth of Christ from Mary, the Mother of God. The ranks of angels marvelled, and Joseph cried: Glory in the highest, and peace on earth!",
+    "David was a guide to the Bride, and James served the divine bridal chamber of the Church. They cried: O God, who took flesh for us, blessed are you!",
+    "You who were king among the prophets and prophet among kings, together with James, the Lord’s brother, sing with us: Blessed are you, O Christ, who took flesh for us!",
+    "In the unburnt bush, O Virgin Mother, you were prefigured. Without seed you bore God made flesh, O ever-blessed one."
+   ],
+   8:[
+    "The heavenly powers glorified Christ made flesh, and Joseph the Betrothed cries without ceasing: All you works of the Lord, sing to the Lord and exalt him forever!",
+    "David, the prophet and forefather of God, and James the preacher proclaim Christ made flesh, crying: All you works of the Lord, sing to the Lord and exalt him forever!",
+    "Christ was born of a Virgin and exalted the sacred memory of David and James, his friends. All you works of the Lord, sing to the Lord and exalt him forever!",
+    "Christ the King was born for us of Mary, the Mother of God, who remained a Virgin after giving birth. All you works of the Lord, sing to the Lord and exalt him forever!"
+   ],
+   9:[
+    "At the birth from the Virgin, all creation offered gifts in trembling. Heaven offered a star, earth a manger, the mountain a cave, and the Magi their gifts. The shepherds offered wonder, and the angels sang: Glory to God in the highest!",
+    "David of old became a king from among the shepherds, from Judah’s tribe. James, you were shown to be a shepherd of the Church’s flock, the flock of the incarnate Lamb and Son of God above.",
+    "Rejoice now, Bethlehem, city of the new David! Zion, receive the first bishop of the Church! Rejoice together now as you receive the King and those who pleased him.",
+    "The assemblies of angels glorify you, O Mother of God, and the human race honours you without ceasing in hymns. By your divine childbearing you joined earth to heaven. Therefore we honour you."
+   ]
+  },
+  relativesSessionalAfterOdeThree:[
+   "Let us sing worthily of Joseph the righteous, the Virgin’s betrothed, and of David and James. They walked the path of righteousness and reached the heavenly dwelling they desired. Rejoicing with the angels, they ask that our sins be forgiven.",
+   "A Virgin gives birth to you in Bethlehem, and the Magi come with gifts to worship you. Shepherds glorify you with the angels. The cave and manger offer their gifts, receiving you at your birth, a little Child, the God before all ages.",
+   "The prophets’ choir celebrates the wonder that took place in you, O Virgin. You bore God incarnate upon earth. So angels sing with shepherds, and the Magi cry in faith with Joseph to David, the forefather of God, telling him of the wonders."
+  ],
+  relativesKontakion:"Today the godly David is filled with joy, and Joseph offers praise with James. Receiving a crown through their kinship with Christ, they rejoice and sing to him who was born on earth beyond all telling. They cry aloud: Merciful Lord, save those who honour you!",
+  relativesIkos:"In his unfathomable counsel the bodiless One is born in the flesh. The uncircumscribed One is now circumscribed in a body and preserves both natures unchanged. He who by nature has no beginning takes a beginning. The only sinless One is seen as an infant, the perfect Son. He is carried in arms and nourished with milk. Therefore let us sing in faith to those honoured by their kinship with him, for God crowns them through his birth. Let us cry without ceasing: Merciful Lord, save those who honour you!",
   ninthGospelHymnOfLight:"Though the doors were shut, you entered, O Master. Breathing peace upon the Apostles, you filled them with the all-holy Spirit and told them to bind and loose sins. Eight days later you showed Thomas your side and your hands. With him we cry out: You are Lord and God!",
   relativesHymnOfLight:"Let us sing of David, the forefather of God, with the glorious James, the Lord’s brother, and holy Joseph, the betrothed of the Mother of God. They served Christ’s divine Nativity in Bethlehem in a manner worthy of God, singing to him with the angels, the Magi and the shepherds as God and Master.",
   // Shann, Euchology (1891), p. 197.
