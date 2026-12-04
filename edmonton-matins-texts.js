@@ -137,6 +137,36 @@
     "Proclaim to the nations: God is king. The world He made firm in its place."
    ]],
   ],
+  // Shann, Euchology (1891), Sunday Service in Tone 6, pp. 185–187.
+  toneSixBeforeGospel:[
+   ["Hypakoe · Tone 6",[
+    "O Christ, by thy voluntary and life-effecting death, thou didst, as God, overthrow the gates of hades and open unto us the ancient paradise, and, risen from the dead, hast saved our life from corruption."
+   ], "G. V. Shann (1891) · Sunday Matins"],
+   ["Hymn of Ascent · Tone 6 · Antiphon 1",[
+    "Into heaven have I lifted up mine eyes, even unto thee, O Word. Have compassion upon me, that I may live to thee.",
+    "Have mercy upon us who have been set at naught, making us again thy serviceable vessels, O Word.",
+    "Glory be to the Father and to the Son and to the Holy Spirit, now and for ever and ever. Amen.",
+    "In the Holy Spirit is an all-saving fount. On whom he breatheth, according to their worth, he quickly raiseth from things of earth, he lifteth them, exalteth them, and placeth them on high."
+   ], "G. V. Shann (1891) · Sunday Matins"],
+   ["Hymn of Ascent · Tone 6 · Antiphon 2",[
+    "If the Lord were not with us, we none could have withstood the enemy’s attacks. For they that overcome are thereby exalted.",
+    "Let not my soul as a bird be caught in their teeth, O Word. Alas! How shall I be delivered from the enemy, who am myself a lover of sin?",
+    "Glory be to the Father and to the Son and to the Holy Spirit, now and for ever and ever. Amen.",
+    "Through the Holy Spirit cometh inspiration unto all, goodwill, understanding, peace and blessing; for he is co-worker with the Father and the Word."
+   ], "G. V. Shann (1891) · Sunday Matins"],
+   ["Hymn of Ascent · Tone 6 · Antiphon 3",[
+    "They that trust in the Lord are terrible to enemies, and wonderful to all men; for they look on high.",
+    "Let not the inheritance of the righteous, who have thee, O Saviour, as their helper, stretch forth their hands unto iniquity.",
+    "Glory be to the Father and to the Son and to the Holy Spirit, now and for ever and ever. Amen.",
+    "Of the Holy Spirit is the might in all things: him the Hosts above worship, and everything that hath breath below."
+   ], "G. V. Shann (1891) · Sunday Matins"],
+   ["Prokeimenon · Tone 6",[
+    "O Lord, stir up thy strength, and come and save us.",
+    "Hear, O thou Shepherd of Israel, thou that leadest Joseph like a flock.",
+    "O Lord, stir up thy strength, and come and save us."
+   ], "G. V. Shann (1891) · Psalm 79:2–3"]
+  ],
+  evenSundayTroparion:"Risen from the grave, thou didst burst the bonds of hades. Thou didst destroy the sentence of death and deliver all from the snares of the enemy. Thou didst appear to thine Apostles and send them forth to preach, and through them hast granted thy peace to the world, O thou most Merciful One.",
   gospelPraise:[
    ["Let everything that lives",[
     "Let everything that lives and that breathes give praise to the Lord.",

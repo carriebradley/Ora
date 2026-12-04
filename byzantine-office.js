@@ -342,6 +342,7 @@
  function edmontonMatins(kind,church,iso,texts){
   const day=dailyMatinsDays[iso];
   const sunday=sundaySelections[iso];
+  const afterNativity=iso==='2026-12-27';
   const nativity=iso==='2026-12-25';
   if(kind!=='morning'||church!=='ukrainian'||(!day&&!sunday&&!nativity&&iso!=='2026-12-06'))return null;
   // The cathedral booklets use the shorter reader formula at opening and dismissal.
@@ -528,18 +529,31 @@
     gap('Appointed opening hymns and psalter readings','The appointed troparia, Theotokion, psalter readings, and sessional hymns are not yet verified.'),
     ...(sunday.polyeleos?[
      ...matinsPrayers(matinsTexts.polyeleos),
-     gap('Appointed Exaltation','The Exaltation and its verses for this feast are not yet verified.'),
+     gap('Appointed Exaltation','The Exaltation and its verses for this feast are not yet verified.')
+    ]:[]),
+    // Dolnytsky's Typikon keeps the usual Sunday order before the canon on
+    // Dec 27–30. The MCI supplement for Dec 27 with St. Stephen gives Psalm
+    // 118 and the Evlogitaria in place of a festal Polyeleos.
+    ...(afterNativity?[psalms('Psalm 118 · Blessed are the undefiled','118')]:[]),
+    ...(sunday.polyeleos||afterNativity?[
      ...matinsPrayers(matinsTexts.evlogitaria),
      readerLitany('Small Litany · after the Evlogitaria',3)
     ]:[]),
-    gap('Appointed prayers before the Gospel','The remaining appointed hymns and Prokeimenon for this service are not yet verified.'),
+    ...(afterNativity?matinsPrayers(matinsTexts.toneSixBeforeGospel):[
+     gap('Appointed prayers before the Gospel','The remaining appointed hymns and Prokeimenon for this service are not yet verified.')
+    ]),
     gospelPraise(sunday.tone),
     gospelPrayer('John',sunday.citation,sunday.gospel,'Douay–Rheims · 1899 American Edition'),
     ...matinsPrayers(matinsTexts.resurrection),
     repentance,
-    gap('Appointed prayers after Psalm 50','The appointed verses, canon, Hymn of Light, and hymns of the Praises are not yet verified.'),
+    ...(afterNativity?[
+     ...matinsPrayers(matinsTexts.repentance),
+     readerLitany('Lytia Litany · reader’s responses',12),
+     gap('Appointed prayers after the Lytia Litany','The appointed canons, Hymn of Light, and hymns of the Praises are not yet included.')
+    ]:[gap('Appointed prayers after Psalm 50','The appointed verses, canon, Hymn of Light, and hymns of the Praises are not yet verified.')]),
     ...matinsPrayers(matinsTexts.conclusion.slice(0,2)),
-    gap('Appointed closing troparia','The closing hymns for this service are not yet verified.'),
+    afterNativity?prayer('Sunday closing troparion',matinsTexts.evenSundayTroparion,'G. V. Shann (1891) · St. Josaphat Cathedral Sunday Matins'):
+     gap('Appointed closing troparia','The closing hymns for this service are not yet verified.'),
     ...closing
    ]
   };

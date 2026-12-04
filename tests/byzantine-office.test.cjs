@@ -227,6 +227,15 @@ test('the Sunday after Christmas uses the ninth Resurrection Gospel in tone six'
  assert.equal(title,'Great Matins · Sunday after the Nativity of Christ');
  assert.match(source,/eeparchy\.com\/calendar\/2026-12-27/);
  const gospelIndex=steps.findIndex(s=>s.title==='Matins Gospel · John 20:19–31');
+ const psalmIndex=steps.findIndex(s=>s.title==='Psalm 118 · Blessed are the undefiled');
+ assert.equal(steps[psalmIndex].psalms,'118');
+ assert.equal(H.modernPsalm('118')[0].rows.length,176);
+ assert.deepEqual(steps.slice(psalmIndex+1,gospelIndex).map(s=>s.title),[
+  'Evlogitaria','Small Litany · after the Evlogitaria','Hypakoe · Tone 6',
+  'Hymn of Ascent · Tone 6 · Antiphon 1','Hymn of Ascent · Tone 6 · Antiphon 2',
+  'Hymn of Ascent · Tone 6 · Antiphon 3','Prokeimenon · Tone 6','Let everything that lives · Tone 6'
+ ]);
+ assert.match(steps[gospelIndex-2].text,/stir up thy strength[\s\S]*leadest Joseph like a flock/);
  assert.equal(steps[gospelIndex-1].title,'Let everything that lives · Tone 6');
  assert.equal(steps[gospelIndex+1].title,'Hymn of Resurrection');
  const paragraphs=steps[gospelIndex].text.split('\n\n');
@@ -234,6 +243,14 @@ test('the Sunday after Christmas uses the ninth Resurrection Gospel in tone six'
  assert.match(paragraphs[2],/the doors were shut/);
  assert.match(paragraphs[11],/My Lord, and my God/);
  assert.match(paragraphs.at(-2),/you may have life in his name/);
+ const titles=steps.map(s=>s.title);
+ assert.deepEqual(titles.slice(gospelIndex+2,gospelIndex+5),[
+  'Psalm of repentance','Verses at Psalm 50 · Tone 6','Lytia Litany · reader’s responses'
+ ]);
+ const closing=steps[titles.indexOf('Trisagion Hymn')+1];
+ assert.equal(closing.title,'Sunday closing troparion');
+ assert.match(closing.text,/burst the bonds of hades/);
+ assert.ok(titles.every(title=>!title.startsWith('Polyeleos')));
  assert.equal(B.edmontonMatins('morning','melkite',iso,C.TEXTS),null);
 });
 
