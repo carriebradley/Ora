@@ -1,7 +1,7 @@
 /* Documents stay in IndexedDB on this device. No upload or remote PDF viewer. */
 (function(){
   'use strict';
-  const labels={roman:'Roman Mass','roman-office':'Office of Readings',chrysostom:'St. John Chrysostom · Edmonton', 'melkite-chrysostom':'St. John Chrysostom · Melkite',basil:'St. Basil the Great',presanctified:'Presanctified Gifts · Ukrainian','melkite-basil':'St. Basil the Great · Melkite','melkite-presanctified':'Presanctified Gifts · Melkite'};
+  const labels={roman:'Roman Mass','roman-office':'Liturgy of the Hours',chrysostom:'St. John Chrysostom · Edmonton', 'melkite-chrysostom':'St. John Chrysostom · Melkite',basil:'St. Basil the Great',presanctified:'Presanctified Gifts · Ukrainian','melkite-basil':'St. Basil the Great · Melkite','melkite-presanctified':'Presanctified Gifts · Melkite'};
   const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const previewBooks=new Map(),prayerPreviews=new Map();let hydrateVersion=0;
   async function prayerPreview(saved,book,parser){
@@ -10,7 +10,7 @@
     return prayerPreviews.get(saved.id).promise;
   }
   function inlinePanel(roman){return `<div class="reader-inline-panel" ${roman?'data-roman="true"':''}><div class="reader-inline-text" aria-label="Prayers of the day" hidden></div>${roman?'':'<div class="row reader-inline-controls" hidden><button class="btn" data-reader="inline-prev">Previous</button><span class="reader-inline-page muted"></span><button class="btn" data-reader="inline-next">Next</button></div>'}</div>`;}
-  function card(id,{church='ukrainian',date='',dayTitle='',dayRank='',daySeason='',manual=false}={}){
+  function card(id,{church='ukrainian',date='',dayTitle='',dayRank='',daySeason='',manual=false,daytime=false}={}){
     if(!labels[id])return '<p class="muted">No service book for this date.</p>';
     const roman=id==='roman', office=id==='roman-office';
     const manageLabel=office?'Use a saved Office book':roman?'Manage saved Missal':
@@ -19,7 +19,7 @@
       ${roman||office?'':`<div class="step liturgy-opening"><div class="t">Sign of the Cross</div><div class="tx">${escape(CONTENT.TEXTS.cross)}</div></div>`}
       ${office?'':inlinePanel(roman)}
       <details class="reader-offline"><summary>${manageLabel}</summary>
-        ${office?'<p class="muted">Save your Liturgy of the Hours PDF or EPUB for offline reading. In the book, go to the page or section for the day you want to pray.</p>':''}
+        ${office?'<p class="muted">Save your Liturgy of the Hours PDF or EPUB for offline reading. '+(daytime?'In your book, choose the Daytime Hour for the selected date.':'In the book, go to the page or section for the day you want to pray.')+'</p>':''}
         <p class="reader-status" role="status">Checking saved book…</p>
         <button class="btn" data-reader="open" disabled>${office?'Open saved Office book':'Open original book'}</button>
         <label for="liturgical-file">Choose a PDF or EPUB</label>
@@ -64,6 +64,9 @@
   }
   function renderRoman(section,book,part){
     const target=section.querySelector('.reader-inline-text');target.replaceChildren();
+    const previewNote=document.createElement('p');previewNote.className='muted';
+    previewNote.textContent='Mass preview from your saved Missal. Open the original book for the full Order of Mass.';
+    target.append(previewNote);
     const proper=RomanMissal.propers(part),fixed=type=>{const s=RomanMissal.fixed(book.sections,type);return s?RomanMissal.prayers(s).blocks:null;};
     const ordinary=RomanMissal.ordinaryParts({rank:section.dataset.dayRank,season:section.dataset.daySeason});
     appendMassPart(target,'Entrance Antiphon',proper.entrance);

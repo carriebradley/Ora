@@ -39,11 +39,13 @@ module.exports=async(page,context,base,artifacts,violations)=>{
   const communion=sections[headings.indexOf('Communion Antiphon')];
   return {
    headings,
+   previewNote:preview.querySelector(':scope > .muted')?.textContent,
    communion:Array.from(communion?.querySelectorAll('p')??[],p=>p.textContent),
    pressed:preview.querySelectorAll('[data-reader="eucharistic"][aria-pressed="true"]').length
   };
  });
  const mass=await weekday.jsonValue();
+ assert.match(mass.previewNote,/Mass preview from your saved Missal.*full Order of Mass/);
  assert.deepEqual(mass.headings,[
   'Entrance Antiphon','Collect','Prayer over the Offerings','Eucharistic Prayer',
   'Communion Antiphon','Prayer after Communion'
