@@ -109,11 +109,12 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
   const previousDay = {'2030-02-02': {sections: [{label: 'First Reading', cite: 'Test 1:1'}]}};
   const officialReading = {title: 'Fixture Mass', sections: [{label: 'First Reading', cite: 'Test 2:1', text: 'Browser fixture reading.'}]};
   const withRecording = {...previousDay, [iso]: {sections: [], audio: track}};
+  const referencesInitially = arrival === 'initial-references';
   const recordingInitially = arrival === 'initial-recording';
   const {promise:lookup, resolve:releaseCitations} = Promise.withResolvers();
   const refresh = () => triggerRecordingRefresh(page, context, trigger);
   let requests = 0;
-  let feed = recordingInitially ? withRecording : previousDay;
+  let feed = referencesInitially ? {...previousDay, [iso]: {...officialReading, audio: track, sections: [{label: 'First Reading', cite: 'Test 2:1'}]}} : recordingInitially ? withRecording : previousDay;
   await context.route('**/*', route => {
    const url = route.request().url();
    if (url === feedUrl) {
@@ -136,7 +137,10 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
   const reading = page.getByText('Browser fixture reading.', {exact: true});
   const player = page.locator('iframe.readings-audio-player');
   const officialLink = page.locator(`a[href="${officialUrl}"]`);
-  if (recordingInitially) {
+  if (referencesInitially) {
+   await player.contentFrame().getByText('Recording fixture').waitFor();
+   await page.getByRole('link', {name: 'Read the full readings online'}).waitFor();
+  } else if (recordingInitially) {
    await player.contentFrame().getByText('Recording fixture').waitFor();
    await page.getByText('Loading readings…', {exact: true}).waitFor();
    const initialFrame = await (await player.elementHandle()).contentFrame();
@@ -150,7 +154,7 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
   assert.equal(requests, 1, 'the initial feed loaded once');
 
   if (arrival !== 'text-first') {
-   if (!recordingInitially) {
+   if (!recordingInitially && !referencesInitially) {
     feed = withRecording;
     await refresh();
    }
@@ -176,7 +180,7 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
   const src = new URL(await player.getAttribute('src'));
   assert.equal(src.origin, 'https://w.soundcloud.com');
   assert.equal(src.searchParams.get('url'), `https://api.soundcloud.com/tracks/${track}`);
-  const expectedRequests = recordingInitially ? 2 : 3;
+  const expectedRequests = recordingInitially || referencesInitially ? 2 : 3;
   assert.equal(requests, expectedRequests, `${trigger} refreshed the feed without reloading the page`);
   assert.equal(await officialLink.count(), 1, 'the direct official link stays available');
   assert.equal(await reading.count(), 1, 'the readings stay on screen');
@@ -317,6 +321,7 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  await checkLateDailyRecording(browser, base, 'timer');
  await checkLateDailyRecording(browser, base, 'timer', 'recording-first');
  await checkLateDailyRecording(browser, base, 'foreground', 'initial-recording');
+ await checkLateDailyRecording(browser, base, 'foreground', 'initial-references');
  await checkLateDailyRecording(browser, base, 'reconnect', 'recording-first');
  await checkLateOfficeRecording(browser, base, 'foreground');
  await checkLateOfficeRecording(browser, base, 'timer');
