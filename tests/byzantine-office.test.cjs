@@ -167,10 +167,33 @@ test('Christmas Matins uses the festal troparion and assigned Gospel in the read
  assert.deepEqual(troparia.map(s=>s.text.split('\n\n')),[[hymn,hymn,B.fixed.glory,hymn],[hymn]]);
  assert.equal(order[order.indexOf('Trisagion Hymn')+1],troparia[1].title);
  assert.equal(order.at(-1),'Reader’s dismissal');
- assert.ok(steps.some(s=>s.type==='matinsgap'&&s.title==='Appointed canon and Hymn of Light'));
+ assert.deepEqual(order.filter(t=>t.startsWith('Nativity Canon · Ode ')),
+  [1,3,4,5,6,7,8,9].map(n=>'Nativity Canon · Ode '+n+' · Irmos'));
+ const verseIndex=order.indexOf('Verse before the Nativity sticheron');
+ assert.equal(steps[verseIndex].psalms,'50(3)');
+ assert.equal(order[verseIndex+1],'Sticheron after Psalm 50 · Tone 6');
+ const odeSix=order.indexOf('Nativity Canon · Ode 6 · Irmos');
+ assert.deepEqual(order.slice(odeSix+1,odeSix+3),['Small Litany · after Ode 6','Kontakion of the Nativity · Tone 3']);
+ assert.ok(steps.some(s=>s.type==='matinsgap'&&s.title==='Appointed Hymn of Light'));
  assert.doesNotMatch(order.join('\n'),/Hymn of Resurrection|Evlogitaria|Magnificat|Matthew 2:/);
  assert.equal(B.edmontonMatins('morning','melkite',iso,C.TEXTS),null);
  assert.equal(B.edmontonMatins('evening','ukrainian',iso,C.TEXTS),null);
+});
+
+test('the Sunday after Christmas uses the ninth Resurrection Gospel in tone six',()=>{
+ const iso='2026-12-27';
+ const {title,source,steps}=B.edmontonMatins('morning','ukrainian',iso,C.TEXTS);
+ assert.equal(title,'Great Matins · Sunday after the Nativity of Christ');
+ assert.match(source,/eeparchy\.com\/calendar\/2026-12-27/);
+ const gospelIndex=steps.findIndex(s=>s.title==='Matins Gospel · John 20:19–31');
+ assert.equal(steps[gospelIndex-1].title,'Let everything that lives · Tone 6');
+ assert.equal(steps[gospelIndex+1].title,'Hymn of Resurrection');
+ const paragraphs=steps[gospelIndex].text.split('\n\n');
+ assert.equal(paragraphs.slice(2,-1).length,13);
+ assert.match(paragraphs[2],/the doors were shut/);
+ assert.match(paragraphs[11],/My Lord, and my God/);
+ assert.match(paragraphs.at(-2),/you may have life in his name/);
+ assert.equal(B.edmontonMatins('morning','melkite',iso,C.TEXTS),null);
 });
 
 test('December 6 interleaves the appointed Praises verses and preserves reader-service repetitions',()=>{
