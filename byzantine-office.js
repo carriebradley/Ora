@@ -243,15 +243,29 @@
   142:[...Array(2).fill('Hear, O Lord, my prayer; and enter not into judgment with thy servant.'),
    'Thy good spirit shall lead me into the right land.']
  };
- // Ordinary single-saint weekdays checked against the Edmonton calendar and archive.
+ // Weekday commemorations checked against the Edmonton calendar and archive.
  const dailyMatinsDays={
   '2026-12-03':{saint:'Prophet Zephaniah',tone:2,weekday:'Thursday',troparion:"As we celebrate the memory of Your prophet, Zephaniah, O Lord, we beseech You through him: “Save our souls!”"},
+  '2026-12-04':{saint:"St. Barbara",tone:1,troparion:"Be swayed by the pains that the saints have suffered for You, O Lord, and heal all our pains, O Lover of mankind, for this we pray.",weekday:'Friday',second:{saint:"St. John of Damascus",tone:8,troparion:"Guide of orthodoxy, teacher of piety and purity, luminary of the world, inspired adornment of hierarchs (or: monks), O wise John, you have enlightened all by your teachings, O spiritual trumpet. Intercede with Christ our God for the salvation of our souls."}},
   '2026-12-07':{saint:'St. Ambrose',tone:4,weekday:'Monday',troparion:"The truth of your deeds made you for your flock a rule of faith and an image of meekness, a teacher of continence. And so you gained the heights through humility, riches through poverty, father and bishop, Ambrose. Intercede with Christ, our God, for the salvation of our souls."},
   '2026-12-08':{saint:'St. Patapius',tone:8,weekday:'Tuesday',troparion:"The divine image was faithfully preserved in you, O father, for taking up the Cross you followed Christ. By your deeds you have taught us to see beyond flesh, which passes, and care for the soul, a thing immortal. and so, O Venerable Patapius, your spirit rejoices with the angels."},
+  '2026-12-10':{saint:"the Holy Martyrs Menas, Hermogenes, and Eugraphus",tone:1,troparion:"Be swayed by the pains that the saints have suffered for You, O Lord, and heal all our pains, O Lover of mankind, for this we pray.",weekday:'Thursday'},
   '2026-12-11':{saint:'St. Daniel the Stylite',tone:1,weekday:'Friday',troparion:"You became a column of endurance and rivalled the forefathers, O holy one, becoming like Job in your sufferings and like Joseph in your trials, and like the bodiless angels though you lived in the flesh. O Daniel, our holy father, intercede with Christ our God that He may save our souls."},
-  '2026-12-16':{saint:'Prophet Haggai',tone:2,weekday:'Wednesday',troparion:"As we celebrate the memory of Your prophet, Haggai, O Lord, we beseech You through him: “Save our souls!”"}
+  '2026-12-14':{saint:"the Holy Martyrs Thyrsus, Leucius, Philemon, Apollonius, and Callinicus",tone:1,troparion:"Be swayed by the pains that the saints have suffered for You, O Lord, and heal all our pains, O Lover of mankind, for this we pray.",weekday:'Monday'},
+  '2026-12-16':{saint:'Prophet Haggai',tone:2,weekday:'Wednesday',troparion:"As we celebrate the memory of Your prophet, Haggai, O Lord, we beseech You through him: “Save our souls!”"},
+  '2026-12-18':{saint:"the Holy Martyr Sebastian and his companions",tone:1,troparion:"Be swayed by the pains that the saints have suffered for You, O Lord, and heal all our pains, O Lover of mankind, for this we pray.",weekday:'Friday'}
  };
  const gap=(title,notice)=>({type:'matinsgap',title,notice});
+ function weekdayTroparia(day,iso){
+  const credit='Edmonton · '+iso+' Divine Liturgy text · Daily Matins order';
+  const troparion=({saint,tone},text)=>prayer('Troparion of '+saint+' · Tone '+tone,text,credit);
+  const first=troparion(day,Array(2).fill(day.troparion).join('\n\n'));
+  if(!day.second)return [first,prayer('Glory and now',fixed.glory,'Traditional English · cathedral order')];
+  // Daily Matins PDF p. 13 places the second saint’s hymn between Glory and Now.
+  const [glory,now]=fixed.glory.split(', now');
+  return [first,prayer('Glory',glory+'.','Traditional English · cathedral order'),troparion(day.second,day.second.troparion),
+   prayer('Now','Now'+now,'Traditional English · cathedral order')];
+ }
  function edmontonMatins(kind,church,iso,texts){
   const day=dailyMatinsDays[iso];
   if(kind!=='morning'||church!=='ukrainian'||(!day&&iso!=='2026-12-06'))return null;
@@ -287,11 +301,8 @@
    steps:[
     ...opening,
     prayer('God the Lord',matinsTexts.opening[0][1].join('\n\n'),'St. Josaphat Cathedral · Daily Matins · Psalm 117'),
-    // The cathedral order repeats the sole saint’s Edmonton troparion twice.
-    prayer('Troparion of '+day.saint+' · Tone '+day.tone,Array(2).fill(day.troparion).join('\n\n'),
-      'Edmonton · '+iso+' Divine Liturgy text · Daily Matins order'),
-    prayer('Glory and now',fixed.glory,'Traditional English · cathedral order'),
-    gap('Appointed Theotokion · Tone '+day.tone,'The '+day.weekday+' Theotokion is not yet verified.'),
+    ...weekdayTroparia(day,iso),
+    gap('Appointed Theotokion · Tone '+(day.second??day).tone,'The '+day.weekday+' Theotokion is not yet verified.'),
     gap('First psalter reading and sessional hymn','The appointed psalter selection and sessional hymn are not yet verified. The booklet allows the psalter reading to be omitted by custom.'),
     gap('Second psalter reading and sessional hymn','The appointed psalter selection and sessional hymn are not yet verified. A third reading and hymn may also be prescribed.'),
     repentance,
