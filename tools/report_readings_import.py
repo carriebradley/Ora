@@ -68,7 +68,8 @@ def main(today=None):
         if not isinstance(data, dict):
             raise ValueError('Archive must be a JSON object')
     except (OSError, ValueError):
-        print('::error::Unable to read the local readings archive.')
+        archive_kind = 'saved' if saved else 'local'
+        print(f'::error::Unable to read the {archive_kind} readings archive.')
         data = {}
         failed = True
 
