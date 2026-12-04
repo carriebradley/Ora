@@ -676,10 +676,19 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  await page.goto(`${base}index.html?tab=pray&rite=byz&date=2026-12-20&kind=morning`);
  const beforeNativity=page.locator('.divine-office-card');
  assert.match(await beforeNativity.innerText(),/Sunday before the Nativity of Christ/);
- const nativityGospel=beforeNativity.locator('.step').filter({has:page.getByText('Matins Gospel · John 20:11–18',{exact:true})}).locator('.tx');
- assert.equal(await nativityGospel.isVisible(),true);
- assert.match(await nativityGospel.innerText(),/Mary stood at the sepulchre[\s\S]*I have seen the Lord/);
+ const beforeNativityGospel=beforeNativity.locator('.step').filter({has:page.getByText('Matins Gospel · John 20:11–18',{exact:true})}).locator('.tx');
+ assert.equal(await beforeNativityGospel.isVisible(),true);
+ assert.match(await beforeNativityGospel.innerText(),/Mary stood at the sepulchre[\s\S]*I have seen the Lord/);
  assert.doesNotMatch(await beforeNativity.innerText(),/Sunday of the Holy Forefathers|Matins Gospel · John 20:1–10/);
+ await page.goto(`${base}index.html?tab=pray&rite=byz&date=2026-12-25&kind=morning`);
+ const christmas=page.locator('.divine-office-card');
+ const christmasGospel=christmas.locator('.step').filter({has:page.getByText('Matins Gospel · Matthew 1:18–25',{exact:true})}).locator('.tx');
+ assert.match(await christmas.innerText(),/Festal Matins · Nativity of Christ/);
+ assert.equal(await christmasGospel.isVisible(),true);
+ assert.match(await christmasGospel.innerText(),/Mary was espoused to Joseph[\s\S]*Emmanuel[\s\S]*he called his name JESUS/);
+ assert.equal(await christmas.getByText('Troparion of the Nativity · Tone 4',{exact:true}).count(),2);
+ assert.equal(await christmas.getByText('Appointed canon and Hymn of Light',{exact:true}).isVisible(),true);
+ assert.doesNotMatch(await christmas.innerText(),/Hymn of Resurrection|Evlogitaria|Matins Gospel · Matthew 2:/);
  for(const [date,saint,hymn] of [
   ['2026-12-04','St. John of Damascus','Friday'],['2026-12-07','St. Ambrose','Monday'],['2026-12-08','St. Patapius','Tuesday'],
   ['2026-12-11','St. Daniel the Stylite','Friday'],['2026-12-16','Prophet Haggai','Wednesday']
