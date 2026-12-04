@@ -393,6 +393,32 @@
    const feast=feastTroparia['12-25'];
    const troparionTitle='Troparion of the Nativity · Tone '+feast.tone;
    const refrain='From the womb before the day star I begot thee. The Lord hath sworn, and he will not repent.';
+   const canonCredit='St. Cosmas of Maiuma · Shann (1891) and Ora English rendering';
+   const nineRefrains=nativityTexts.odeNineRefrains;
+   const canon=matinsTexts.nativityIrmi.flatMap(([ode,irmos])=>{
+    const troparia=nativityTexts.canonTroparia[ode];
+    const refrains=ode===9?nineRefrains.slice(1):[
+     ...Array(troparia.length-1).fill(nativityTexts.canonRefrain),
+     ode===8?nativityTexts.odeEightBlessing:fixed.glory
+    ];
+    const verses=troparia.flatMap((troparion,index)=>[refrains[index],troparion]);
+    return [
+     prayer('First Nativity Canon · Ode '+ode,[
+      ...(ode===9?[nineRefrains[0]]:[]),irmos,...verses,
+      ...(ode===8?[nativityTexts.odeEightKatavasiaRefrain]:[]),
+      ...(ode===9?[nineRefrains[0]]:[]),irmos
+     ].join('\n\n'),canonCredit),
+     ...(ode===3?[
+      readerLitany('Small Litany · after Ode 3',3),
+      prayer('Hypakoe of the Nativity · Tone 8',matinsTexts.nativityHypakoe,shann)
+     ]:[]),
+     ...(ode===6?[
+      readerLitany('Small Litany · after Ode 6',3),
+      prayer('Kontakion of the Nativity · Tone 3',matinsTexts.nativityKontakion,shann),
+      prayer('Ikos of the Nativity',nativityTexts.ikos,original)
+     ]:[])
+    ];
+   });
    return {
     title:'Festal Matins · Nativity of Christ',
     source:festalMatinsSource,sourceName:credit,
@@ -426,12 +452,8 @@
      psalms('Verse before the Nativity sticheron','50(3)'),
      prayer('Sticheron after Psalm 50 · Tone 6',matinsTexts.nativitySticheron,shann),
      readerLitany('Lytia Litany · reader’s responses',12),
-     gap('Canon of the Nativity','The opening hymn of each ode of the first canon follows. The full canons are not yet included.'),
-     ...matinsTexts.nativityIrmi.flatMap(([ode,text])=>[
-      prayer('Nativity Canon · Ode '+ode+' · Irmos',text,shann),
-      ...(ode===3||ode===6?[readerLitany('Small Litany · after Ode '+ode,3)]:[]),
-      ...(ode===6?[prayer('Kontakion of the Nativity · Tone 3',matinsTexts.nativityKontakion,shann)]:[])
-     ]),
+     ...canon,
+     gap('Second Nativity Canon','This reader’s selection includes the first canon. The second canon is not yet included.'),
      readerLitany('Small Litany · after Ode 9',3),
      prayer('Hymn of Light · Nativity',Array(3).fill(nativityTexts.hymnOfLight).join('\n\n'),original),
      psalms('The Praises','148;149;150(1)'),
