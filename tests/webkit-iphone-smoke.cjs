@@ -272,7 +272,46 @@ function pdf(){
     assert.doesNotMatch(await canon.innerText(),/Pilate/);
     const trinity=matins.locator('.step').filter({has:page.getByText('Trinity hymn of the Resurrection canon · Ode 8',{exact:true})});
     assert.match(await trinity.innerText(),/Ora English rendering.*Lviv Octoechos[\s\S]*Most holy Trinity, our God, glory to you[\s\S]*one nature of the Trinity/);
-    const titles=await matins.locator('.step .t').allTextContents();
+    const sections=matins.locator('.step > .t');
+    const ordered=await sections.allTextContents();
+    const first=ordered.indexOf('First Psalter reading · Kathisma 2');
+    assert.ok(first>=0);
+    assert.deepEqual(ordered.slice(first,first+4),[
+     'First Psalter reading · Kathisma 2','Sessional hymn 1 · Tone 6',
+     'Second Psalter reading · Kathisma 3','Sessional hymn 2 · Tone 6'
+    ]);
+    for(const [ordinal,number,start,end] of [['First',2,9,16],['Second',3,17,23]]){
+     const reading=matins.locator('.step').filter({has:page.getByText(ordinal+' Psalter reading · Kathisma '+number,{exact:true})});
+     assert.deepEqual(await reading.locator('.byz-fixed-psalms .t').allTextContents(),
+      Array.from({length:end-start+1},(_,i)=>'Psalm '+(start+i)));
+     assert.match(await reading.locator('.roman-reading-credit').innerText(),/Douay–Rheims/);
+    }
+    for(const ode of [1,3,4,5,6,7,8,9]){
+     const index=ordered.indexOf('Tone 6 Resurrection canon · Ode '+ode);
+     assert.ok(index>=0);
+     assert.deepEqual(ordered.slice(index+1,index+4),[
+      (ode<7?'Theotokion':'Trinity hymn')+' of the Resurrection canon · Ode '+ode,
+      'Canon of the relatives of the Lord · Ode '+ode,'Nativity katavasia · Ode '+ode
+     ]);
+     const relatives=matins.locator('.step').filter({has:page.getByText(ordered[index+2],{exact:true})});
+     assert.match(await relatives.locator('.roman-reading-credit').innerText(),/Pochaiv December Menaion/);
+    }
+    for(const [ode,hymns] of [
+     [3,['Kontakion of the Nativity · Tone 3','Ikos of the Nativity','Sessional hymns · after Ode 3']],
+     [6,['Kontakion of the relatives of the Lord · Tone 3','Ikos of the relatives of the Lord']]
+    ]){
+     const index=ordered.indexOf('Nativity katavasia · Ode '+ode);
+     assert.deepEqual(ordered.slice(index+1,index+2+hymns.length),['Small Litany · after Ode '+ode,...hymns]);
+    }
+    assert.deepEqual(ordered.filter(title=>/^(Resurrection|Nativity) sticheron /.test(title)),[
+     ...[1,2,3,4].map(n=>'Resurrection sticheron '+n+' · Tone 6'),
+     ...[1,2,3,4].map(n=>'Nativity sticheron '+n+' · Tone 4')
+    ]);
+    const scope=matins.locator('.byz-office-guide details');
+    if(!await scope.evaluate(node=>node.open))await scope.locator('summary').click();
+    assert.match(await scope.innerText(),/Edmonton’s Tone 6 and ninth Resurrection Gospel/);
+    assert.match(await scope.innerText(),/separate Theotokos canon and the appointed Nativity troparia are pending verification/);
+    const titles=ordered;
     const magnificat=titles.indexOf('Magnificat');
     assert.ok(magnificat>=0);
     assert.deepEqual(titles.slice(magnificat+1,magnificat+5),[
