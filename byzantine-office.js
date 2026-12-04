@@ -298,13 +298,24 @@
    'Reader’s service · St. Josaphat Cathedral');
  const matinsPrayers=sections=>sections.map(([title,paragraphs,credit])=>prayer(title,paragraphs.join('\n\n'),credit));
  const pochaivCredit='Ora English rendering · Pochaiv December Menaion (1761)';
+ const lvivCanonCredit='Lviv Octoechos (1895), PDF pp. 640–648';
  function afterNativityOde([ode,irmos]){
+  const [resurrectionIrmos,resurrectionFirst,resurrectionSecond,resurrectionClosing]=matinsTexts.toneSixResurrectionCanon[ode];
+  const resurrectionRefrain='Glory to thy holy Resurrection, O Lord.';
+  // Dolnytsky gives a refrain according to the subject of the stanza.
+  const closingRefrain=ode<7?'Most holy Theotokos, save us.':'Most holy Trinity, our God, glory to you.';
+  const shannCredit='G. V. Shann (1891) · '+lvivCanonCredit;
   const [glory,now]=fixed.glory.split(', now');
   const [first,second,third,theotokion]=matinsTexts.relativesCanon[ode];
   const refrain='Holy relatives of the Lord, pray to God for us.';
   const blessing=ode===8?matinsTexts.nativity.odeEightBlessing.split(', now')[0]+'.':glory+'.';
   const katavasia=ode===8?[matinsTexts.nativity.odeEightKatavasiaRefrain,irmos]:[irmos];
   const steps=[
+   prayer('Tone 6 Resurrection canon · Ode '+ode,
+    [resurrectionIrmos,resurrectionRefrain,resurrectionFirst,resurrectionRefrain,resurrectionSecond].join('\n\n'),shannCredit),
+   prayer((ode<7?'Theotokion':'Trinity hymn')+' of the Resurrection canon · Ode '+ode,
+    [closingRefrain,resurrectionClosing].join('\n\n'),
+    ode===7||ode===8?'Ora English rendering · '+lvivCanonCredit:shannCredit),
    prayer('Canon of the relatives of the Lord · Ode '+ode,
     [refrain,first,refrain,second,blessing,third,'Now'+now,theotokion].join('\n\n'),pochaivCredit),
    prayer('Nativity katavasia · Ode '+ode,katavasia.join('\n\n'),'G. V. Shann (1891) · First Nativity Canon')
@@ -553,7 +564,7 @@
    coverage:afterNativity?[
     'This reader follows Edmonton’s Tone 6 and ninth Resurrection Gospel. The Patriarchal Liturgical Commission’s calendar for Ukraine gives Tone 5 and the eighth Gospel for this date.',
     'This reader includes the two Sunday Psalter readings in the Douay–Rheims. The cathedral booklet proceeds directly to the sessional hymns. Ora includes the psalm texts without the intervening refrains or litanies.',
-    'The canon of the Lord’s relatives and the Nativity katavasiae are included. The appointed Resurrection, Theotokos and Nativity canon stanzas are still being verified.'
+    'The Tone 6 Resurrection canon, the canon of the Lord’s relatives and the Nativity katavasiae are included. The stanzas of the separate Theotokos canon and the appointed Nativity troparia are pending verification.'
    ].join(' '):undefined,
    steps:[
     ...opening,

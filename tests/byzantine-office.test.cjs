@@ -227,7 +227,7 @@ test('the Sunday after Christmas uses the ninth Resurrection Gospel in tone six'
  assert.equal(title,'Great Matins · Sunday after the Nativity of Christ');
  assert.match(source,/eeparchy\.com\/calendar\/2026-12-27/);
  assert.match(coverage,/Edmonton’s Tone 6 and ninth Resurrection Gospel[\s\S]*Tone 5 and the eighth Gospel/);
- assert.match(coverage,/Resurrection, Theotokos and Nativity canon stanzas are still being verified/);
+ assert.match(coverage,/separate Theotokos canon and the appointed Nativity troparia are pending verification/);
  assert.ok(steps.every(step=>step.type!=='matinsgap'));
  const gospelIndex=steps.findIndex(s=>s.title==='Matins Gospel · John 20:19–31');
  const psalmIndex=steps.findIndex(s=>s.title==='Psalm 118 · Blessed are the undefiled');
@@ -266,17 +266,37 @@ test('the Sunday after Christmas uses the ninth Resurrection Gospel in tone six'
   'Now · Hymn of Light of the Nativity'
  ]);
  assert.match(steps[lightIndex].text,/Though the doors were shut[\s\S]*Eight days later you showed Thomas/);
- assert.deepEqual(titles.slice(lightIndex-5,lightIndex),[
-  'Magnificat','Canon of the relatives of the Lord · Ode 9','Nativity katavasia · Ode 9',
+ assert.deepEqual(titles.slice(lightIndex-7,lightIndex),[
+  'Magnificat','Tone 6 Resurrection canon · Ode 9','Trinity hymn of the Resurrection canon · Ode 9',
+  'Canon of the relatives of the Lord · Ode 9','Nativity katavasia · Ode 9',
   'Small Litany · after Ode 9','Holy is the Lord'
  ]);
  const canon=steps.filter(step=>step.title.startsWith('Canon of the relatives of the Lord · Ode '));
  assert.deepEqual(canon.map(step=>Number(step.title.at(-1))),[1,3,4,5,6,7,8,9]);
+ const resurrectionOpenings=[/Israel, passing/,/O Lord, my God/,/Christ is my Might/,/Shine, I pray thee/,
+  /Beholding the sea of life/,/As the Angel/,/In the flame/,/Man cannot look on God/];
  for(const ode of canon){
+  const number=Number(ode.title.at(-1));
+  const [resurrection,closing]=steps.slice(steps.indexOf(ode)-2,steps.indexOf(ode));
+  assert.equal(resurrection.title,'Tone 6 Resurrection canon · Ode '+number);
+  assert.match(resurrection.credit,/Shann.*Lviv Octoechos/);
+  const [irmos,refrain,first,repeated,second]=resurrection.text.split('\n\n');
+  assert.equal(resurrection.text.split('\n\n').length,5);
+  assert.match(irmos,resurrectionOpenings[canon.indexOf(ode)]);
+  assert.equal(refrain,'Glory to thy holy Resurrection, O Lord.');
+  assert.equal(repeated,refrain);
+  assert.ok(first&&second);
+  assert.equal(closing.title,(number<7?'Theotokion':'Trinity hymn')+' of the Resurrection canon · Ode '+number);
+  assert.equal(closing.text.split('\n\n')[0],number<7?'Most holy Theotokos, save us.':'Most holy Trinity, our God, glory to you.');
+  assert.match(closing.credit,number===7||number===8?/Ora English rendering.*Lviv Octoechos/:/Shann.*Lviv Octoechos/);
   assert.match(ode.credit,/Pochaiv December Menaion \(1761\)/);
   assert.equal(ode.text.split('\n\n').length,8);
   assert.equal(steps[steps.indexOf(ode)+1].title,'Nativity katavasia · Ode '+ode.title.at(-1));
  }
+ const odeOne=steps[titles.indexOf('Tone 6 Resurrection canon · Ode 1')];
+ assert.match(odeOne.text,/stretch forth thine hands[\s\S]*Death, as a bidden servant/);
+ assert.doesNotMatch(odeOne.text,/Pilate/);
+ assert.match(steps[titles.indexOf('Trinity hymn of the Resurrection canon · Ode 8')].text,/one nature of the Trinity/);
  const odeThree=titles.indexOf('Nativity katavasia · Ode 3');
  assert.deepEqual(titles.slice(odeThree+1,odeThree+5),[
   'Small Litany · after Ode 3','Kontakion of the Nativity · Tone 3','Ikos of the Nativity','Sessional hymns · after Ode 3'

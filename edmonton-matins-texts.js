@@ -152,6 +152,58 @@
   relativesTroparion:"Tell David, the forefather of God, of the wonders, O Joseph. You saw the Virgin give birth, gave glory with the shepherds, bowed down with the Magi, and received the angel’s message. Pray to Christ our God for the salvation of our souls.",
   // Pochaiv December Menaion (1761), PDF pp. 340–344. Ora English rendering.
   // Each entry contains the three troparia and the concluding Theotokion.
+  // Main Resurrection canon only. Lviv Octoechos (1895), PDF pp. 640–648;
+  // Shann (1891), pp. 188–196, except the closing stanzas of Odes 7 and 8.
+  toneSixResurrectionCanon:{
+   1:[
+    'Israel, passing through the deep on foot, as on dry land, saw Pharao their pursuer overwhelmed, and cried, Let us sing a victorious song to God.',
+    'O blessed Jesus, thou didst stretch forth thine hands upon the Cross, and so fulfil thy Father’s will. Therefore we sing a victorious song to thee.',
+    'Death, as a bidden servant, approached thee in fear, O Lord of life, and thou thereby dost grant us endless life and resurrection.',
+    'O pure one, thou hast in truth appeared creation’s Queen, whose unsown womb conceived thine own Creator, when he did will incomprehensibly to be made man.'
+   ],
+   3:[
+    'O Lord, my God, there is none holy like to thee, who dost exalt thy faithful people’s horn, stablishing us, O Blessed One, upon the rock of thy confession.',
+    'Creation saw thee crucified in flesh, O God, and feared; though, by thine upholding hand, who wast crucified for us, it is most firmly stablished.',
+    'Death, slain by death, lieth condemned and prone; for this strong one bore not the divine approach, and died, and resurrection is bestowed on all.',
+    'The wonder of thy divine child-birth, O pure one, surpasseth nature’s way; for thou didst conceive God within thy womb, and bring him forth, and ever remainest Virgin.'
+   ],
+   4:[
+    'Christ is my Might, my God and Lord; and the sacred Church, divinely breaking forth in song, with pure intention keepeth a feast unto the Lord.',
+    'O Christ, the tree doth blossom with true life; for the Cross is raised, and, soaked with blood and water from thine immortal side, it groweth life for us.',
+    'No longer doth the serpent deity by guile suggest to me; for Christ, the divine Maker of human nature, hath now, without forbidding, opened the path of life to me.',
+    'The mystery of thy divine child-bearing, O ever-virgin Mother of God, cannot be told nor understood by those on earth nor those in heaven.'
+   ],
+   5:[
+    'Shine, I pray thee, thy divine light, O blessed and true Word of God, on them that lovingly rise early unto thee, and bid them flee the night of sin.',
+    'Now do the Cherubim retire from me, O Lord, and the flaming sword is turned back, because they saw thee, O true Word of God, shewing the thief the way to Paradise.',
+    'No longer do I fear returning unto earth, O Christ my Lord, for thou, in thy great mercy, hast, through thy Resurrection, called me on high from earth’s forgetfulness to immortality.',
+    'O thou, the world’s most blessed Queen, save them that from their soul confess thee Mother of God; for thou art an invincible mediatress, who truly didst bear God.'
+   ],
+   6:[
+    'Beholding the sea of life swelling with a storm of temptations, I take refuge in thy calm haven, and cry unto thee, Raise up my life from corruption, O most Merciful One.',
+    'O Lord, when thou wast crucified, thou, by the nails, our condemnation didst annul; and, when thy side was pierced with the lance, thou didst tear up the handwriting against Adam, and set the world at liberty.',
+    'Adam was smitten in the heel and borne down to hades’ depths; but the merciful God went down to deliver him, and to carry him on his shoulder, and to raise him with himself.',
+    'O most holy Lady, who didst bring into the world the Lord, the Pilot of mankind; calm the inconstant and evil surgings of my passions, and grant quiet to my heart.'
+   ],
+   7:[
+    'As the Angel made the furnace to bedew the pious Youths, so the command of God burned the Chaldaeans, and bade the tyrant say, Blessed art thou, O God of our fathers.',
+    'At thy Passion, O Lord, the sun lamented and clothed himself with darkness, and at noon the light through all the world grew dim, crying, Blessed art thou, O God of our fathers.',
+    'The lowest depths were filled with light at thy descent, O Christ, and our Forefather there was seen replete with joy, and, keeping festival, with joy he cried, Blessed art thou, O God of our fathers.',
+    'We the faithful sing and cry aloud to the Trinity who rules all things, one nature in three persons, immeasurable goodness and an abyss of light: Blessed are you, O God of our fathers.'
+   ],
+   8:[
+    'In the flame thou didst bedew the faithful ones, and burn with water the just one’s sacrifice; for thou doest all things by thy will alone, O Christ. Thee we set up for ever.',
+    'The Jews, of old a prophet-killing race, through envy now are slayers of God, since they raised thee upon the Cross, O Word of God, whom we set up for ever.',
+    'Thou didst not leave the heavens, yet wentest down to hades, and with thyself, O Christ, didst raise corrupt mankind, and art set up for ever.',
+    'We ever confess in orthodox faith the one nature of the Trinity, of immeasurable power, surpassing every word, nature and thought, and exalt it throughout the ages.'
+   ],
+   9:[
+    'Man cannot look on God, and angel Hosts dare not behold him; but through thee, most pure one, the incarnate Word was seen of men, whom, with the heavenly Hosts, we magnify, and call thee blessed.',
+    'Unpassionate thou didst remain, O Word of God, when thou in flesh wast joined to passions, but thou didst free mankind from passions, dealing with passions by thy Passion; for thou, our Saviour, art alone the Immortal and Almighty One.',
+    'O Lord, when death’s corruption touched thee, thou didst keep thy Body from decay, and thy Spirit, life-giving and divine, was not detained in hades; but as from sleep thou didst arise, and raise us with thyself.',
+    'We glorify God the Father with pure lips, and his co-unbeginning Son, and honour the unspeakable and glorious might of the most Holy Spirit; for thou, O undivided Trinity, art alone almighty.'
+   ]
+  },
   relativesCanon:{
    1:[
     "Let us celebrate the birthday of him who took flesh for our sake. With joy let us sing of James, the brother of the Lord, and David, the forefather of God.",
