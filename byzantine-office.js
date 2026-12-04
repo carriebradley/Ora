@@ -125,6 +125,19 @@
   '2026-12-13':{title:'Sunday of the Holy Forefathers',tone:4,polyeleos:true,source:forefathersSource,sourceName:'Edmonton · December liturgical calendar',citation:'John 20:1–10',gospel:forefathersGospel},
   '2026-12-20':{title:'Sunday before the Nativity of Christ',tone:5,polyeleos:false,source:'https://www.eeparchy.com/calendar/2026-12-20',sourceName:'Edmonton · Sunday before the Nativity',citation:'John 20:11–18',gospel:beforeNativityGospel}
  };
+ const festalMatinsSource='https://stjosaphat.ab.ca/wp-content/uploads/2020/05/PDF-Festal-Matins-Ukr-Eng.pdf';
+ // December 25: the UGCC 2026 calendar assigns Matthew 1:18–25 at Matins.
+ // https://direct.ugcc.org.ua/data/tserkovnyy-kalendar-ugkts-na-2026-rik-8059/
+ const nativityGospel=[
+  'Now the generation of Christ was in this wise. When as his mother Mary was espoused to Joseph, before they came together, she was found with child, of the Holy Ghost.',
+  'Whereupon Joseph her husband, being a just man, and not willing publicly to expose her, was minded to put her away privately.',
+  'But while he thought on these things, behold the angel of the Lord appeared to him in his sleep, saying: Joseph, son of David, fear not to take unto thee Mary thy wife, for that which is conceived in her, is of the Holy Ghost.',
+  'And she shall bring forth a son: and thou shalt call his name JESUS. For he shall save his people from their sins.',
+  'Now all this was done that it might be fulfilled which the Lord spoke by the prophet, saying:',
+  'Behold a virgin shall be with child, and bring forth a son, and they shall call his name Emmanuel, which being interpreted is, God with us.',
+  'And Joseph rising up from sleep, did as the angel of the Lord had commanded him, and took unto him his wife.',
+  'And he knew her not till she brought forth her firstborn son: and he called his name JESUS.'
+ ];
  // Luke 24:36–53, 1582 Rheims. Verse order checked against the CC0 transcription
  // at github.com/janvier-s/original-douay-rheims/blob/main/bible/raw/luke.json.
  const resurrectionGospel=[
@@ -257,7 +270,7 @@
  ];
  const prayer=(title,text,credit)=>({type:'prayer',title,text,credit});
  function gospelPrayer(book,citation,verses,translation){
-  // Sunday Matins PDF p. 16 gives the people’s response before and after the Gospel.
+  // The cathedral’s Sunday and Festal Matins booklets give the same Gospel responses.
   const acclamation='Glory be to You, O Lord, glory be to You!';
   return prayer('Matins Gospel · '+citation,[
    'A reading of the holy Gospel according to '+book+'.',acclamation,...verses,acclamation
@@ -311,8 +324,9 @@
  function edmontonMatins(kind,church,iso,texts){
   const day=dailyMatinsDays[iso];
   const sunday=sundaySelections[iso];
-  if(kind!=='morning'||church!=='ukrainian'||(!day&&!sunday&&iso!=='2026-12-06'))return null;
-  // Both cathedral booklets use the shorter reader formula at opening and dismissal.
+  const nativity=iso==='2026-12-25';
+  if(kind!=='morning'||church!=='ukrainian'||(!day&&!sunday&&!nativity&&iso!=='2026-12-06'))return null;
+  // The cathedral booklets use the shorter reader formula at opening and dismissal.
   const readerFormula=texts.dismissal.replace('have mercy on us and save us.','have mercy on us.');
   const sixPsalmsDoxology=fixed.glory+'\n\n'+Array(3).fill('Alleluia, alleluia, alleluia, glory to Thee, O God.').join('\n');
   const opening=[
@@ -338,6 +352,42 @@
    prayer('Glory and now · final prayers',fixed.glory+'\n\n'+Array(3).fill('Lord, have mercy.').join(' '),'Reader’s service · cathedral dismissal order'),
    prayer('Reader’s dismissal',readerFormula,'Ora · traditional English · cathedral reader’s conclusion')
   ];
+  if(nativity){
+   const credit='St. Josaphat Cathedral · Festal Matins';
+   const [praiseTitle,praiseVerses]=matinsTexts.gospelPraise[0];
+   const [godTheLord]=matinsTexts.opening;
+   const feast=feastTroparia['12-25'];
+   const troparionTitle='Troparion of the Nativity · Tone '+feast.tone;
+   const refrain='From the womb before the day star I begot thee. The Lord hath sworn, and he will not repent.';
+   return {
+    title:'Festal Matins · Nativity of Christ',
+    source:festalMatinsSource,sourceName:credit,
+    steps:[
+     ...opening,
+     prayer('God the Lord · Tone '+feast.tone,godTheLord[1].join('\n\n'),credit+' · Psalm 117'),
+     prayer(troparionTitle,[feast.text,feast.text,fixed.glory,feast.text].join('\n\n'),'G. V. Shann (1891) · '+credit),
+     gap('Appointed psalter readings and sessional hymns','The appointed psalter readings and sessional hymns are not yet included.'),
+     ...matinsPrayers(matinsTexts.polyeleos).map(step=>({...step,credit})),
+     gap('Appointed Exaltation','The Exaltation of the Nativity and its verses are not yet included.'),
+     readerLitany('Small Litany · after the Polyeleos',3),
+     gap('Appointed sessional hymn and antiphon','The sessional hymn and antiphon before the Gospel are not yet included.'),
+     prayer('Prokeimenon of the Nativity · Tone 4',[
+      refrain,'The Lord said to my Lord: Sit thou at my right hand: Until I make thy enemies thy footstool.',refrain
+     ].join('\n\n'),'Douay–Rheims · Psalm 109:1, 3–4'),
+     prayer(praiseTitle,praiseVerses.join('\n\n'),credit),
+     gospelPrayer('Matthew','Matthew 1:18–25',nativityGospel,'Douay–Rheims · 1899 American Edition · UGCC 2026 calendar'),
+     repentance,
+     gap('Appointed verses after Psalm 50','The festal verses after Psalm 50 are not yet included.'),
+     readerLitany('Lytia Litany · reader’s responses',12),
+     gap('Appointed canon and Hymn of Light','The Nativity canons and Hymn of Light are not yet included.'),
+     psalms('The Praises','148;149(1-8)'),
+     gap('Appointed hymns at the Praises','The festal hymns at the Praises are not yet included.'),
+     ...matinsPrayers(matinsTexts.conclusion.slice(0,2)).map(step=>({...step,credit})),
+     prayer(troparionTitle,feast.text,'G. V. Shann (1891) · '+credit),
+     ...closing
+    ]
+   };
+  }
   if(day)return {
    title:'Daily Matins',
    source:dailyMatinsSource,sourceName:'St. Josaphat Cathedral · Daily Matins',

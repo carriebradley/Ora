@@ -146,6 +146,33 @@ test('December 20 distinguishes the Edmonton forefeast Gospel from the Holy Fore
  assert.equal(B.edmontonMatins('morning','melkite',iso,C.TEXTS),null);
 });
 
+test('Christmas Matins uses the festal troparion and assigned Gospel in the reader’s order',()=>{
+ const iso='2026-12-25';
+ const {title,source,steps}=B.edmontonMatins('morning','ukrainian',iso,C.TEXTS);
+ assert.equal(title,'Festal Matins · Nativity of Christ');
+ assert.match(source,/stjosaphat\.ab\.ca\/.*Festal-Matins/);
+ const order=steps.map(s=>s.title);
+ const gospelIndex=order.indexOf('Matins Gospel · Matthew 1:18–25');
+ assert.deepEqual(order.slice(gospelIndex-2,gospelIndex+2),[
+  'Prokeimenon of the Nativity · Tone 4','Let everything that lives',
+  'Matins Gospel · Matthew 1:18–25','Psalm of repentance'
+ ]);
+ const paragraphs=steps[gospelIndex].text.split('\n\n');
+ assert.equal(paragraphs.slice(2,-1).length,8);
+ assert.match(paragraphs[2],/his mother Mary was espoused to Joseph/);
+ assert.match(paragraphs[7],/Emmanuel, which being interpreted is, God with us/);
+ assert.equal(paragraphs[1],paragraphs.at(-1));
+ const troparia=steps.filter(s=>s.title==='Troparion of the Nativity · Tone 4');
+ const hymn=B.feastTroparia['12-25'].text;
+ assert.deepEqual(troparia.map(s=>s.text.split('\n\n')),[[hymn,hymn,B.fixed.glory,hymn],[hymn]]);
+ assert.equal(order[order.indexOf('Trisagion Hymn')+1],troparia[1].title);
+ assert.equal(order.at(-1),'Reader’s dismissal');
+ assert.ok(steps.some(s=>s.type==='matinsgap'&&s.title==='Appointed canon and Hymn of Light'));
+ assert.doesNotMatch(order.join('\n'),/Hymn of Resurrection|Evlogitaria|Magnificat|Matthew 2:/);
+ assert.equal(B.edmontonMatins('morning','melkite',iso,C.TEXTS),null);
+ assert.equal(B.edmontonMatins('evening','ukrainian',iso,C.TEXTS),null);
+});
+
 test('December 6 interleaves the appointed Praises verses and preserves reader-service repetitions',()=>{
  const {steps}=B.edmontonMatins('morning','ukrainian','2026-12-06',C.TEXTS);
  const order=steps.map(step=>step.title);
