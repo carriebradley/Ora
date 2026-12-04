@@ -6,7 +6,7 @@ on:
   schedule:
     - cron: '5 4,5,10,14,18,22 * * *'
   workflow_dispatch:
-permissions: { contents: write }
+permissions: { contents: read }
 concurrency:
   group: ora-daily-imports
   cancel-in-progress: false
@@ -16,9 +16,14 @@ env:
   ORA_READINGS_PUBLICATION_MODE: ${{ vars.ORA_READINGS_PUBLICATION_MODE || 'full' }}
 jobs:
   fetch:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
       - name: Import Mass readings and podcasts
         id: mass
         run: python3 fetch_readings.py
@@ -39,9 +44,10 @@ jobs:
         id: angelus
         run: python3 fetch_angelus.py
         continue-on-error: true
-      - name: Save successful updates
+      - name: Save successful updates through a protected pull request
         id: save
         env:
+          GH_TOKEN: ${{ secrets.ORA_IMPORT_TOKEN }}
           MASS: ${{ steps.mass.outcome }}
           REFERENCES: ${{ steps.references.outcome }}
           OFFICE: ${{ steps.office.outcome }}
@@ -54,7 +60,7 @@ jobs:
           if [[ "$MASS" == success || "$REFERENCES" == success ]]; then git add -- readings.json; else git restore -- readings.json; fi
           if [[ "$OFFICE" == success ]]; then git add -- office_audio.json; else git restore -- office_audio.json; fi
           if [[ "$ANGELUS" == success ]]; then git add -- angelus.json; else git restore -- angelus.json; fi
-          git diff --cached --quiet || (git commit -m "Update readings, office audio and Angelus" && git push)
+          python3 tools/publish_daily_import.py
       - name: Report import results
         if: ${{ !cancelled() }}
         env:
@@ -63,4 +69,6 @@ jobs:
           OFFICE: ${{ steps.office.outcome }}
           ANGELUS: ${{ steps.angelus.outcome }}
           SAVE: ${{ steps.save.outcome }}
+          PUBLICATION: ${{ steps.save.outputs.publication }}
+          IMPORT_PR: ${{ steps.save.outputs.pull_request }}
         run: python3 tools/report_readings_import.py

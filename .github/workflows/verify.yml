@@ -30,6 +30,8 @@ jobs:
         run: python3 -m unittest discover -s tests -p 'test_daily_readings_audio.py'
       - name: Daily import report regression tests
         run: python3 -m unittest discover -s tests -p 'test_readings_import_report.py'
+      - name: Protected import publishing regression tests
+        run: python3 -m unittest discover -s tests -p 'test_publish_daily_import.py'
       - name: Melkite importer regression tests
         run: |
           python3 -m pip install python-docx
