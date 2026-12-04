@@ -696,6 +696,11 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  assert.match(await firstOde.innerText(),/all-wise Creator[\s\S]*bowed the heavens[\s\S]*made us new/);
  const finalOde=christmas.locator('.step').filter({has:page.getByText('First Nativity Canon · Ode 9',{exact:true})}).locator('.tx');
  assert.match(await finalOde.innerText(),/Magnify, O my soul[\s\S]*the Magi[\s\S]*returned to their country/);
+ assert.equal(await christmas.locator('.byz-matins-gap').count(),0);
+ const readerOrder=christmas.locator('.byz-office-guide details');
+ assert.equal(await readerOrder.getAttribute('open'),null);
+ await readerOrder.locator('summary').click();
+ assert.match(await readerOrder.locator('p').innerText(),/omitting the two Psalter readings[\s\S]*Second Nativity Canon is not yet available/);
  assert.doesNotMatch(await christmas.innerText(),/Hymn of Resurrection|Evlogitaria|Matins Gospel · Matthew 2:/);
  await page.goto(`${base}index.html?tab=pray&rite=byz&date=2026-12-27&kind=morning`);
  const afterNativity=page.locator('.divine-office-card');
