@@ -64,6 +64,9 @@
   }
   function renderRoman(section,book,part){
     const target=section.querySelector('.reader-inline-text');target.replaceChildren();
+    const previewNote=document.createElement('p');previewNote.className='muted';
+    previewNote.textContent='Mass preview from your saved Missal. Open the original book for the full Order of Mass.';
+    target.append(previewNote);
     const proper=RomanMissal.propers(part),fixed=type=>{const s=RomanMissal.fixed(book.sections,type);return s?RomanMissal.prayers(s).blocks:null;};
     const ordinary=RomanMissal.ordinaryParts({rank:section.dataset.dayRank,season:section.dataset.daySeason});
     appendMassPart(target,'Entrance Antiphon',proper.entrance);
