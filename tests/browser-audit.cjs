@@ -546,6 +546,7 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  await require('./roman-office-browser.cjs')(page,base,artifacts);
  await require('./roman-calendar-coherence-browser.cjs')(browser,base);
  await require('./roman-pentecost-vigil-browser.cjs')(browser,base);
+ await require('./roman-peter-paul-vigil-browser.cjs')(browser,base);
  await require('./edmonton-gospel-warning-browser.cjs')(browser,base);
  await require('./byzantine-office-browser.cjs')(page,base,artifacts);
  await require('./theme-browser.cjs')(page,base);

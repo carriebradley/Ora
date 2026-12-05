@@ -235,7 +235,44 @@
     }
   };
   const usesFixedEpiphany = iso => EPIPHANY_READINGS_2027[iso] && S.epiphany === 'jan6';
-  const selectedMass = iso => (iso === PENTECOST_DAY_DATE ? PENTECOST_DAY_MASS : null) || ascensionMass(iso) || EPIPHANY_READINGS_2027[iso]?.[usesFixedEpiphany(iso) ? 'jan6' : 'sunday'];
+  // 2027 U.S. calendar and dated USCCB Lectionary pages, second typical edition.
+  const CHECKED_MASS_APPOINTMENTS_2027 = {
+    '2027-05-31': {
+      first:'Zephaniah 3:14-18a or Romans 12:9-16', psalm:'Isaiah 12:2-3, 4bcd, 5-6',
+      acclamation:'See Luke 1:45', gospel:'Luke 1:39-56', preferCompleteText:true,
+      sourceNote:'Visitation of the Blessed Virgin Mary · U.S. Lectionary 572.'
+    },
+    '2027-06-28': {
+      first:'Genesis 18:16-33', psalm:'Psalm 103:1b-2, 3-4, 8-9, 10-11',
+      gospel:'Matthew 8:18-22', verifyAudio:true,
+      sourceNote:'Saint Irenaeus, daytime · U.S. Lectionary 377.'
+    },
+    '2027-06-29': {
+      first:'Acts 12:1-11', psalm:'Psalm 34:2-3, 4-5, 6-7, 8-9',
+      second:'2 Timothy 4:6-8, 17-18', acclamation:'Matthew 16:18', gospel:'Matthew 16:13-19',
+      page:'062927-Day.cfm', verifyAudio:true, audioSuffix:'day',
+      sourceNote:'Saints Peter and Paul, Mass during the Day · U.S. Lectionary 591.'
+    },
+    '2027-07-03': {
+      first:'Ephesians 2:19-22', psalm:'Psalm 117:1bc, 2', gospel:'John 20:24-29',
+      sourceNote:'Saint Thomas, Apostle · U.S. Lectionary 593.'
+    },
+    '2027-08-06': {
+      first:'Daniel 7:9-10, 13-14', psalm:'Psalm 97:1-2, 5-6, 9', second:'2 Peter 1:16-19',
+      acclamation:'Matthew 17:5', gospel:'Mark 9:2-10', verifyAudio:true,
+      sourceNote:'Transfiguration of the Lord, Year B · U.S. Lectionary 614.'
+    },
+    '2027-09-15': {
+      first:'1 Timothy 3:14-16', psalm:'Psalm 111:1-2, 3-4, 5-6',
+      gospel:'John 19:25-27 or Luke 2:33-35', preferCompleteText:true,
+      sourceNote:'Our Lady of Sorrows · weekday reading (445), proper Gospel (639). The Sequence is optional.'
+    },
+    '2027-11-18': {
+      first:'1 Maccabees 2:15-29', psalm:'Psalm 50:1b-2, 5-6, 14-15', gospel:'Luke 19:41-44',
+      verifyAudio:true, sourceNote:'Thursday of the Thirty-third Week in Ordinary Time · U.S. Lectionary 500.'
+    }
+  };
+  const selectedMass = iso => CHECKED_MASS_APPOINTMENTS_2027[iso] || (iso === PENTECOST_DAY_DATE ? PENTECOST_DAY_MASS : null) || ascensionMass(iso) || EPIPHANY_READINGS_2027[iso]?.[usesFixedEpiphany(iso) ? 'jan6' : 'sunday'];
   const romanReadingSource = iso => {
     if (usesFixedEpiphany(iso)) return {
       url: `https://www.vaticannews.va/it/vangelo-del-giorno-e-parola-del-giorno/${iso.replace(/-/g, '/')}.html`,
@@ -260,6 +297,12 @@
       return (record.audio_suffix === 'day' && (!record.sections?.length || readsDay) ||
         !record.audio_suffix && readsDay) ? track : '';
     }
+    const checked = CHECKED_MASS_APPOINTMENTS_2027[iso];
+    if (checked) {
+      const suffix = record.audio_suffix || '';
+      if (suffix !== (checked.audioSuffix || '')) return '';
+      return hasReadingSections(record, iso) || (checked.audioSuffix && !record.sections?.length) ? track : '';
+    }
     if (usesFixedEpiphany(iso)) return '';
     if (EPIPHANY_READINGS_2027[iso]) {
       // The USCCB's dated podcast follows the US Sunday calendar. Reject an
@@ -273,7 +316,7 @@
   };
   const readingRecording = reading => reading?.recording || reading?.full;
   const offerRomanReadingsAudio = (iso, track) => !usesFixedEpiphany(iso) &&
-    (Boolean(track) || (!ascensionMass(iso) && iso !== PENTECOST_DAY_DATE));
+    (Boolean(track) || (!ascensionMass(iso) && iso !== PENTECOST_DAY_DATE && !CHECKED_MASS_APPOINTMENTS_2027[iso]?.verifyAudio));
   const normalizeMassCitation = cite => String(cite || '').toLowerCase().replace(/[–—]/g, '-').replace(/\s+/g, '').replace(/\.$/, '');
   function hasReadingSections(record, iso) {
     const sections = record?.sections;
@@ -289,7 +332,9 @@
         !sections.some(s => pentecostCite(s?.cite).includes('john7:37-39'));
     }
     if (mass) {
-      const matches = (actual, expected) => normalizeMassCitation(actual) === normalizeMassCitation(expected);
+      const options = cite => String(cite || '').split(/\s+or\s+/i).map(normalizeMassCitation);
+      const matches = (actual, expected) => options(actual).every(cite => options(expected).includes(cite));
+      if (mass.preferCompleteText && !completeReadingText(record)) return false;
       return matches(sections[0]?.cite, mass.first) && gospels.length > 0 && gospels.every(s => matches(s.cite, mass.gospel));
     }
     // Older archives can contain a generic December 25 entry. Verify the
@@ -459,7 +504,9 @@
       const incompleteText = !completeReadingText(r.full);
       for (const s of r.full.sections) {
         const passage = String(s.text || '');
-        h += `<div class="step reading-group" style="margin-top:10px"><div class="reading-heading"><div class="reading-label">${esc(s.label)}</div>${s.cite ? `<div class="reading-reference">${esc(s.cite)}</div>` : ''}</div>${passage ? `<div class="tx">${esc(passage)}</div>` : ''}${simple ? '' : speakBtn(`${s.label}. ${s.cite}.${passage ? ' ' + passage.replace(/\bR\.\s*/g, '') : ''}`)}</div>`;
+        const label = iso === '2027-09-15' && /^Sequence\b/i.test(s.label) && !/optional/i.test(s.label)
+          ? s.label + ' (optional)' : s.label;
+        h += `<div class="step reading-group" style="margin-top:10px"><div class="reading-heading"><div class="reading-label">${esc(label)}</div>${s.cite ? `<div class="reading-reference">${esc(s.cite)}</div>` : ''}</div>${passage ? `<div class="tx">${esc(passage)}</div>` : ''}${simple ? '' : speakBtn(`${s.label}. ${s.cite}.${passage ? ' ' + passage.replace(/\bR\.\s*/g, '') : ''}`)}</div>`;
       }
       if (incompleteText) h += `<p class="muted"><a href="${source.url}" target="_blank" rel="noopener">Read the full readings online</a></p>`;
       if (!simple) h += `<div class="row">${speakBtn(readingsSpeech(r))}</div>`;
@@ -2084,11 +2131,20 @@
     </details>`;
   }
 
+  function peterPaulVigilHTML(iso) {
+    if (iso !== '2027-06-28') return '';
+    return `<details class="roman-peter-paul-vigil">
+      <summary>Monday evening: Saints Peter and Paul Vigil</summary>
+      <p>Acts 3:1–10 · Galatians 1:11–20 · John 21:15–19 (U.S. Lectionary 590).</p>
+      <p><a class="btn sm" target="_blank" rel="noopener" href="https://bible.usccb.org/bible/readings/062927-Vigil.cfm">Read the Vigil Mass on USCCB</a></p>
+    </details>`;
+  }
+
   function viewReadings() {
     const v = dayInfo(st.date); loadReadings(st.date);
     const rr = st.readRite === 'byz' ? 'byz' : st.readRite === 'sarum' ? 'sarum' : 'roman';
     const b = (k, t) => `<button data-act="rr" data-v="${k}" class="${rr === k ? 'on' : ''}">${t}</button>`;
-    const body = rr === 'byz' ? byzReadingsHTML(v) : rr === 'sarum' ? sarumMassHTML(v) : pentecostVigilHTML(st.date) +
+    const body = rr === 'byz' ? byzReadingsHTML(v) : rr === 'sarum' ? sarumMassHTML(v) : pentecostVigilHTML(st.date) + peterPaulVigilHTML(st.date) +
       (st.date === PENTECOST_VIGIL_DATE ? '<h3>Saturday morning</h3>' : '') + romanReadingsHTML(st.date);
     return `<section class="card"><div class="office-card-eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C9 4.5 6 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-3-.5-6-.5-9 1.5zM12 6.5v13"/></svg><span>Today’s Readings</span></div><div class="seg">${b('roman', 'Roman')}${b('byz', 'Byzantine')}${b('sarum', 'Traditional')}</div>${body}</section>`;
   }
@@ -2183,7 +2239,7 @@
       <h2 class="simple-liturgy-title">${esc(day.title)}</h2>
       ${byzantine?`<p class="service-summary"><strong>${esc(service.title)}</strong></p>`:''}
       ${manualBooks}
-      ${byzantine?'':pentecostVigilHTML(st.date)}
+      ${byzantine?'':pentecostVigilHTML(st.date)+peterPaulVigilHTML(st.date)}
       ${reader}
       ${byzantine?byzLiturgyDailyChanges(st.date,S.byzLiturgyChurch,day,service):''}
       <button class="btn sm" data-act="goReadings" data-v="${byzantine?'byz':'roman'}">Open the day’s readings</button>
@@ -3115,7 +3171,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v538';
+  const APP_BUILD = 'ora-v547';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
