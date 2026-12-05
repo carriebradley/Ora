@@ -15,7 +15,7 @@ const options={epiphany:'sunday',ascension:'sunday',corpus:'sunday',ladyDayTrans
 const d=L.D(2027,1,11);
 const sandbox={self:{}};
 vm.runInNewContext(bibleIndex,sandbox,{filename:'oor.js'});
-const start=app.indexOf('  function oorHTML(iso) {');
+const start=app.indexOf('  const NAMEW ='); // Include the real optional-memorial name matcher.
 const end=app.indexOf('  function sarumMassHTML(',start);
 assert.ok(start>=0&&end>start,'readings renderer exists');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
