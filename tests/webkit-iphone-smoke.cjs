@@ -331,16 +331,24 @@ function pdf(){
    origin.kill();
    await originClosed;
    await assert.rejects(fetch(base,{cache:'no-store'}));
-   const vespersResponse=await page.goto(base+'index.html?tab=pray&rite=roman&date=2027-01-11&kind=evening');
-   assert.equal(vespersResponse?.status(),200,'the first Vespers visit loads from the cached shell');
-   const canticle=page.locator('#st0 .psalm').filter({has:page.getByText('Canticle · Ephesians 1',{exact:true})});
-   const verses=await canticle.locator(':scope > p').allTextContents();
-   assert.equal(verses.length,8);
-   assert.match(verses[0],/^Blessed be the God and Father.*spiritual blessings in heavenly places, in Christ:$/);
-   assert.match(verses[7],/to re-establish all things in Christ, that are in heaven and on earth, in him\.$/);
-   assert.equal(await canticle.locator('[data-ref]').count(),0,'Ephesians has no remote Scripture placeholder');
-   assert.equal(await page.locator('#st0 .roman-psalmody-credit').textContent(),'Psalms and biblical canticles · Douay–Rheims');
-   console.log('Roman Vespers Ephesians 1:3–10 is available on the first offline visit');
+   const vespersCases=[
+    ['2027-01-11','Ephesians 1',8,/^Blessed be the God and Father.*spiritual blessings in heavenly places, in Christ:$/,/to re-establish all things in Christ, that are in heaven and on earth, in him\.$/],
+    ['2027-01-13','Colossians 1',9,/^Giving thanks to God the Father/,/making peace through the blood of his cross, both as to the things that are on earth, and the things that are in heaven\.$/],
+    ['2027-01-15','Revelation 15',2,/^Great and wonderful are thy works/,/because thy judgments are manifest\.$/],
+    ['2027-01-16','Philippians 2',6,/^Who being in the form of God/,/the Lord Jesus Christ is in the glory of God the Father\.$/]
+   ];
+   for(const [date,title,count,opening,ending] of vespersCases){
+    const vespersResponse=await page.goto(`${base}index.html?tab=pray&rite=roman&date=${date}&kind=evening`);
+    assert.equal(vespersResponse?.status(),200,`${date} loads from the cached shell`);
+    const canticle=page.locator('#st0 .psalm').filter({has:page.getByText(`Canticle · ${title}`,{exact:true})});
+    const verses=await canticle.locator(':scope > p').allTextContents();
+    assert.equal(verses.length,count,title);
+    assert.match(verses[0],opening,title);
+    assert.match(verses.at(-1),ending,title);
+    assert.equal(await canticle.locator('[data-ref]').count(),0,`${title} has no remote Scripture placeholder`);
+    assert.equal(await page.locator('#st0 .roman-psalmody-credit').textContent(),'Psalms and biblical canticles · Douay–Rheims');
+    console.log(`Roman Vespers ${title} canticle is available on the first offline visit for ${date}`);
+   }
    const response=await page.goto(base+'index.html?tab=pray&rite=byz&date=2026-12-27&kind=morning');
    assert.equal(response?.status(),200,'The offline shell must serve the date link');
    const matins=page.locator('.divine-office-card');
