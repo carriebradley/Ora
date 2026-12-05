@@ -2,6 +2,26 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const R=require('../roman-office.js'),H=require('../hours.js'),L=require('../calendar.js');
 const us={epiphany:'sunday',ascension:'sunday',corpus:'sunday'};
 const date=iso=>new Date(iso+'T00:00:00Z');
+test('Friday Week I Roman Lauds renders all of the appointed Isaiah canticle from the bundled Breviary',()=>{
+ const day=date('2027-01-15');
+ const plan=H.modernPsalmody(L,day,'L',us);
+ assert.equal(plan.pw,1);
+ assert.equal(plan.items[1],'b:Canticle · Isaiah 45|Isaiah 45:15-25');
+ const html=H.modern(L,day,'L',us);
+ const canticle=html.match(/Canticle · Isaiah 45:15–25<\/div>(.+?)<div class="muted" style="margin-top:6px">/)?.[1];
+ assert.ok(canticle);
+ assert.match(canticle,/Douay–Rheims \(Roman Breviary\) · Isaiah 45:15–26/);
+ const lines=[...canticle.matchAll(/<p>([^<]+)<\/p>/g)].map(match=>match[1]);
+ assert.equal(lines.length,16);
+ assert.equal(lines[0],'Verily thou art a hidden God, the God of Israel the saviour.');
+ assert.match(lines[2],/with an eternal salvation/);
+ assert.match(lines.at(-2),/all that resist him shall be confounded\.$/);
+ assert.equal(lines.at(-1),'In the Lord shall all the seed of Israel be justified and praised.');
+ assert.doesNotMatch(html,/data-ref="Isaiah 45:/);
+ const thursday=H.modern(L,date('2027-01-14'),'L',us);
+ assert.match(thursday,/data-ref="Jeremias 31:10-14" data-tr="dra"/);
+ assert.doesNotMatch(thursday,/Canticle · Isaiah 45/);
+});
 test('Revelation 11–12 canticle ends at the appointed clause instead of continuing into the woe',()=>{
  const text=R.canticleText('Revelation 11:17-18|Revelation 12:10-12');
  assert.equal(text.paragraphs.length,5);assert.equal(text.rights,'public-domain');
