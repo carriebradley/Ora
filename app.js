@@ -739,7 +739,7 @@
     if (first && first.r) {
       h += cite('First reading', `<a href="${bible(first.r)}" target="_blank" rel="noopener">${esc(first.r)}</a>`);
       // A citation without a verified Douay search range must not hydrate an unrelated passage.
-      if (first.q) h += `<details open style="margin:10px 0 16px"><summary class="muted" style="font-size:.88rem">First reading text · Douay–Rheims translation</summary><div class="asv" data-tr="dra" data-ref="${esc(first.q)}" style="font-family:var(--serif);font-size:1.02rem;line-height:1.55"></div></details>`;
+      if (first.q) h += `<details open style="margin:10px 0 16px"><summary class="muted" style="font-size:.88rem">First reading text · Douay–Rheims translation</summary>${first.draRef ? `<p class="muted" style="font-size:.82rem">In the Douay–Rheims this passage is numbered ${esc(first.draRef)}.</p>` : ''}<div class="asv" data-tr="dra" data-ref="${esc(first.q)}" style="font-family:var(--serif);font-size:1.02rem;line-height:1.55"></div></details>`;
       else h += '<p class="muted office-reading-text-unavailable" style="font-size:.82rem">The Douay–Rheims verse numbers do not match this reading. Use Full office below for the appointed passage online.</p>';
     }
     if (second && second.a) {
@@ -3088,7 +3088,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v533';
+  const APP_BUILD = 'ora-v534';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
