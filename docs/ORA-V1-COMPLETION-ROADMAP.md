@@ -20,6 +20,8 @@ The full year of historical Office of Readings texts and fully bundled copyright
 
 ## Current handoff
 
+- Proposed `ora-v553` bundles Ephesians 1:3–10 for first-visit offline use wherever Roman Vespers appoints that exact range. The U.S. *Liturgy of the Hours* First Edition, Vol. III p. 716, witnesses the Week I Monday appointment. The bundled wording is the public-domain Douay–Rheims 1899 American Edition (Challoner revision), verses 3–10, checked against the verse-numbered chapter. Rollback is `e1f4d7b397c1c9d272c6dd0c8d936c2d640fda31` (`ora-v552`). [First Edition appointment](https://divineoffice.org/ord-w01-mon-ep/) · [1899 American Edition text](https://www.biblegateway.com/passage/?search=Ephesians%201%3A3-10&version=DRA) · [Douay–Rheims chapter](https://www.drbo.org/chapter/56001.htm)
+
 - Proposed `ora-v552` places the shared saved Liturgy of the Hours book beside the Roman Hour controls for Lauds, Vespers and Compline. Daytime Prayer points readers to the same book, and the Office of Readings keeps its existing entry. The reader resumes the last saved page or section. Rollback is `9f5298f33c1f9c48322d765104ae9ab8a26bc636` (`ora-v551`).
 
 - Proposed `ora-v551` applies Ora’s reading-size setting to text in the saved Roman Liturgy of the Hours reader. Synthetic EPUBs exercise the settings UI and verify that the saved Roman Missal retains its own text size when switching books in the shared reader. The production rollback point is `3234f940f334ad11a796fbbd6b1c5d30d1def527` (`ora-v549`).
