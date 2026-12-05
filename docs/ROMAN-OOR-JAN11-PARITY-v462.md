@@ -46,3 +46,18 @@ Ora keeps each appointed citation and dated Full office link, but omits the inli
 The [Monday Week I First Edition witness](https://divineoffice.org/ord-w01-mon-or/) (Vol. III, Psalter p. 702) and [four-week psalter index](https://catholic-resources.org/LoH/Psalter-Hours.html) agree on Psalm 6 and the two parts of Psalm 9A. Direct comparison of their beginnings and endings with Ora's existing Divinum Officium Douay–Rheims psalter verifies 6:2–11, 9:2–11, and 9:12–21. The latter ends before Douay Psalm 9:22, which begins the material numbered Psalm 10 in the Hebrew system. Split verses display as separate lines without expanding the boundary. The preview is limited to January 11, 2027 and opens offline after Ora is installed or cached.
 
 The preview excludes the opening, hymn, antiphons, doxologies, psalm prayers and verse/response. It is not the Grail wording or an approved full Office. The dated Full Office link remains. No source text was added to the repository.
+
+## Follow-up: Tuesday and Wednesday psalm previews (v538)
+
+These date-specific previews use the same bundled Douay–Rheims psalter as Monday. Compare the [Tuesday Week I witness](https://divineoffice.org/ord-w01-tue-or/) (Vol. III, Psalter p. 722), [Wednesday Week I witness](https://divineoffice.org/ord-w01-wed-or/) (p. 744) and [appointment index](https://catholic-resources.org/LoH/Psalter-Hours.html). Verified the start and end of each part against Ora's psalm data.
+
+| Date | Office reference | Douay–Rheims reference | Displayed lines |
+| --- | --- | --- | --- |
+| Jan 12, 2027 | Psalm 10:1–11 | Psalm 9:22–32 | 13 |
+| Jan 12, 2027 | Psalm 10:12–18 | Psalm 9:33–39 | 8 |
+| Jan 12, 2027 | Psalm 12:2–9 | Psalm 11:2–9 | 9 |
+| Jan 13, 2027 | Psalm 18:2–7 | Psalm 17:2–7 | 9 |
+| Jan 13, 2027 | Psalm 18:8–20 | Psalm 17:8–20 | 14 |
+| Jan 13, 2027 | Psalm 18:21–30 | Psalm 17:21–30 | 10 |
+
+Psalm 10 begins at verse 22 of Douay Psalm 9; the Office headings therefore retain “Psalm 10” rather than using the automatic whole-psalm display number. Each part includes all lines of its boundary verses (including 17:7a–b). Antiphons, doxologies and psalm prayers are not included. This is a historical preview, not Grail wording or the complete Office.
