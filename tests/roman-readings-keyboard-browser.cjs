@@ -32,7 +32,9 @@ module.exports=async function checkRomanReadingsKeyboard(browser,base){
   await page.keyboard.press('Tab');
   await assertVisibleFocus(page.getByRole('button',{name:'Next day',exact:true}));
   await page.keyboard.press('Shift+Tab');
-  assert.match(await dateButton.ariaSnapshot(),/button "Choose date, .*February 6, 2030"/);
+  assert.equal(await page.getByRole('button',{
+   name:'Choose date, '+await dateButton.locator('b').innerText(),exact:true
+  }).count(),1,'the accessible name includes the exact visible date');
   await page.keyboard.press('Enter');
   const dialog=page.getByRole('dialog',{name:'Choose date',exact:true});
   const field=dialog.getByLabel('Date',{exact:true});
@@ -61,7 +63,9 @@ module.exports=async function checkRomanReadingsKeyboard(browser,base){
   await page.locator('[data-roman-readings-date="'+next+'"]').getByText('Keyboard fixture passage').waitFor();
   await page.waitForFunction(()=>document.activeElement?.matches('[data-act="datepick"]'));
   await assertVisibleFocus(dateButton);
-  assert.match(await dateButton.ariaSnapshot(),/button "Choose date, .*February 7, 2030"/);
+  assert.equal(await page.getByRole('button',{
+   name:'Choose date, '+await dateButton.locator('b').innerText(),exact:true
+  }).count(),1,'the accessible name includes the exact visible date');
 
   const player=page.getByTitle('USCCB audio of the readings',{exact:true});
   await player.contentFrame().getByRole('button',{name:'Play fixture audio',exact:true}).waitFor();

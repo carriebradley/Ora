@@ -2838,7 +2838,8 @@
   new MutationObserver(() => { hydrateAsv(); hydrateDo(); document.querySelectorAll('.office-readings-text details.oortx[open]:not([data-requested])').forEach(el => { el.dataset.requested='1'; el.dispatchEvent(new Event('toggle', {bubbles:true})); }); }).observe(document.getElementById('app'), { childList: true, subtree: true });
 
   function renderHeader() {
-    $('#hdr').innerHTML = `<button class="ib" data-act="prev" aria-label="Previous day">‹</button><button class="date" data-act="datepick" aria-haspopup="dialog" aria-label="Choose date, ${esc(fmtLong(st.date))}" style="flex:1;text-align:center"><b>${esc(fmtShort(st.date))}</b><span class="muted" style="font-size:.74rem">${st.date === todayISO() ? 'Today' : 'Tap to choose date'}</span></button><button class="ib" data-act="next" aria-label="Next day">›</button>`;
+    const dateLabel = esc(fmtShort(st.date));
+    $('#hdr').innerHTML = `<button class="ib" data-act="prev" aria-label="Previous day">‹</button><button class="date" data-act="datepick" aria-haspopup="dialog" aria-label="Choose date, ${dateLabel}" style="flex:1;text-align:center"><b>${dateLabel}</b><span class="muted" style="font-size:.74rem">${st.date === todayISO() ? 'Today' : 'Tap to choose date'}</span></button><button class="ib" data-act="next" aria-label="Next day">›</button>`;
     if (!$('#date-picker').open) $('#dp').value = st.date;
   }
   function setLitColour() {
@@ -3127,7 +3128,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v544';
+  const APP_BUILD = 'ora-v545';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
