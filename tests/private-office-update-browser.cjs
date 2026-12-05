@@ -73,6 +73,18 @@ module.exports=async function(browser){
   await page.waitForFunction(async()=> (await LiturgyReader.get('roman-office'))?.page===2);
   await reader.getByRole('button',{name:'Close'}).click();
 
+  const companionDate='2027-01-12';
+  const companion=await context.newPage();
+  await companion.goto(base+'index.html?tab=pray&rite=roman&kind=readings&date='+companionDate);
+  await companion.waitForFunction(workerBuild,older);
+  const office=companion.locator('.office-readings-text');
+  await office.waitFor();
+  const before=await office.innerText();
+  assert.ok(before.trim().length>0,'the other tab starts with readable content');
+  const originalDocument=await companion.evaluate(()=>performance.timeOrigin);
+  const originalLink=companion.url();
+  await page.bringToFront();
+
   published=build;
   await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
   const update=page.getByRole('button',{name:'Update now',exact:true});
@@ -83,6 +95,13 @@ module.exports=async function(browser){
   ]);
   assert.ok((await newScript.text()).includes(`const APP_BUILD = '${build}'`),'updated page loaded the new app script');
   await page.waitForFunction(workerBuild,build);
+  // Both tabs can acquire the new worker. Only the accepting tab should reload.
+  await companion.waitForFunction(workerBuild,build);
+  assert.equal(await companion.evaluate(()=>performance.timeOrigin),originalDocument);
+  assert.equal(companion.url(),originalLink);
+  assert.equal(await companion.locator('#dp').inputValue(),companionDate);
+  assert.equal(await office.innerText(),before);
+  assert.ok(await office.isVisible());
   const cacheNames=await page.evaluate(()=>caches.keys());
   assert.ok(cacheNames.includes(build));
   assert.ok(!cacheNames.includes(older),'the previous app shell was retired');
