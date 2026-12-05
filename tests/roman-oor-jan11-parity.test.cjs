@@ -31,7 +31,7 @@ test('January 11 selects appointed Monday Week I Scripture and Clement of Rome',
  assert.equal(L.oorKey(d,options),'o1-1');
  const chosen=sandbox.self.OOR['o1-1'];
  assert.equal(chosen.r,'Sir 1:1-18');
- assert.equal(chosen.q,'sirach 1:1-18');
+ assert.equal(chosen.q,undefined);
  assert.equal(chosen.a,'Clement of Rome');
  assert.match(chosen.w,/Letter to the Corinthians 59, 2/);
  const history=texts[chosen.a+'|'+chosen.w];
@@ -46,12 +46,32 @@ test('actual Ora rendering is an explicitly incomplete readings index',()=>{
  assert.match(html,/class="muted office-readings-limits"/);
  assert.match(html,/Readings index only — not the complete Office of Readings/);
  assert.match(html,/Sir 1:1-18/);
- assert.match(html,/data-ref="sirach 1:1-18"/);
+ assert.doesNotMatch(html,/data-tr="dra"|data-ref=/);
+ assert.match(html,/Douay–Rheims verse numbers do not match/);
  assert.match(html,/Clement of Rome/);
  assert.match(html,/data-k="Clement of Rome\|Letter to the Corinthians 59, 2–60, 4; 61, 3"/);
  assert.match(html,/Full office \(Universalis\)/);
  assert.doesNotMatch(html,/<b>Psalm 6<\/b>|<b>Psalm 9A<\/b>|class="psalmody"|<b>First responsory<\/b>|<b>Second responsory<\/b>/i,
   'do not mistake unrendered full Office material for completed content');
+});
+
+test('the three confirmed mismatches retain citations without hydration; a Deuteronomy preview still renders',()=>{
+ for(const [date,key,citation] of [
+  ['2027-01-11','o1-1','Sir 1:1-18'],
+  ['2027-01-12','o1-2','Sir 11:12-28'],
+  ['2027-01-13','o1-3','Sir 24:1-22']
+ ]){
+  assert.equal(sandbox.self.OOR[key].r,citation);
+  assert.equal(sandbox.self.OOR[key].q,undefined);
+  const html=render(date);
+  assert.ok(html.includes(citation));
+  assert.match(html,/office-reading-text-unavailable/);
+  assert.doesNotMatch(html,/data-ref=/);
+  assert.ok(html.includes('/'+date.replace(/-/g,'')+'/readings.htm'));
+ }
+ const control=render('2027-01-18');
+ assert.match(control,/data-tr="dra" data-ref="deuteronomy 4:1-8\|deuteronomy 4:32-40"/);
+ assert.doesNotMatch(control,/office-reading-text-unavailable/);
 });
 
 test('three measured gaps are recorded without falsely certifying translation fidelity',()=>{

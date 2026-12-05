@@ -194,7 +194,7 @@
       "oraCompared": true,
       "textCompared": false,
       "comparison": "missing-content",
-      "note": "Ora resolves the national U.S. ordinary Monday to OOR key o1-1 and displays the appointed Sirach 1:1-18 reference, with its Douay-Rheims text requested separately. The First Edition witness appoints Sirach 1:1-18, but its associated Sirach 1:7,10,1,9 responsory is absent from Ora's readings index. This is a matching appointment with missing liturgical content, not word-for-word parity."
+      "note": "Ora resolves the national U.S. ordinary Monday to OOR key o1-1 and displays the appointed Sirach 1:1-18 reference, but no longer requests the Douay–Rheims text because the verse numbers select the wrong passage. The dated Full office link remains. The First Edition witness appoints Sirach 1:1-18, but its associated Sirach 1:7,10,1,9 responsory is absent from Ora's readings index. This is a matching appointment with missing liturgical content, not word-for-word parity."
     },
     {
       "id": "oor.reading-two",
