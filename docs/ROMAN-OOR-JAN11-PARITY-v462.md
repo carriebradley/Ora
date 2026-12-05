@@ -28,3 +28,15 @@ The witness gives the first responsory under **Sirach 1:7, 10, 1, 9** and the se
 `tests/roman-oor-jan11-parity.test.cjs` runs the actual date resolver and renders the actual `oorHTML` with the current index; `tests/browser-audit.cjs` checks the real phone-width screen and visible scope notice. The structured worksheet has three source-to-Ora comparisons newly marked `missing-content`, **`oraCompared=true` and `textCompared=false`**. They do **not** constitute a pass for complete prayer content or a claim of approved English word-for-word parity.
 
 Across the first-date worksheet, **21 of 27** rows now have bounded selections or renderer findings; **0 of 27** have certified text identity with the printed approved U.S. First Edition. The remaining six rows include Mass propers/options and the three daytime Hours. Obtain and compare the actual First Edition rubrics and permissioned text before closing issue #163.
+
+## Follow-up: Douay–Rheims preview boundaries (v533)
+
+The weekday First Edition witnesses appoint these references, but the same numeric ranges in the Douay–Rheims–Challoner edition end early. A different endpoint is not enough to prove the full passage aligns verse for verse.
+
+| Office date | Appointed citation and witness | Douay–Rheims comparison |
+| --- | --- | --- |
+| Jan 11, 2027 | [Sirach 1:1–18](https://divineoffice.org/ord-w01-mon-or/) | [Ecclesiasticus 1](https://ccel.org/c/challoner/douayrheims/Ecclesiasticus/01.html): the closing image of wisdom’s root and branches is in verse 25, after the old preview’s verse 18. |
+| Jan 12, 2027 | [Sirach 11:12–28](https://divineoffice.org/ord-w01-tue-or/) | [Ecclesiasticus 11](https://ccel.org/c/challoner/douayrheims/Ecclesiasticus/11.html): at verse 28, the Douay reaches the judgment according to deeds, but the appointed reading continues through the warning against judging a person happy before death. |
+| Jan 13, 2027 | [Sirach 24:1–22](https://divineoffice.org/ord-w01-wed-or/) | [Ecclesiasticus 24](https://ccel.org/c/challoner/douayrheims/Ecclesiasticus/24.html): the final reference to the covenant and Moses’s law appears in verses 32–33, after the old preview’s verse 22. |
+
+Ora keeps each appointed citation and dated Full office link, but omits the inline preview rather than substituting or reconstructing the text. Previously cached snippets are no longer requested by these entries. This is a passage-boundary check, not approved-translation parity. No liturgical text was added; remaining Sirach ranges and responsories are not covered by this change.

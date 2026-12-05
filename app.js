@@ -738,7 +738,9 @@
     h += '<p class="muted office-readings-limits" style="font-size:.82rem;margin:0 0 12px"><b>Readings index only — not the complete Office of Readings.</b> For the full Hour, including the psalms and concluding prayer, use the online links below.</p>';
     if (first && first.r) {
       h += cite('First reading', `<a href="${bible(first.r)}" target="_blank" rel="noopener">${esc(first.r)}</a>`);
-      h += `<details open style="margin:10px 0 16px"><summary class="muted" style="font-size:.88rem">First reading text</summary><div class="asv" data-tr="dra" data-ref="${esc(first.q)}" style="font-family:var(--serif);font-size:1.02rem;line-height:1.55"></div></details>`;
+      // A citation without a verified Douay search range must not hydrate an unrelated passage.
+      if (first.q) h += `<details open style="margin:10px 0 16px"><summary class="muted" style="font-size:.88rem">First reading text · Douay–Rheims translation</summary><div class="asv" data-tr="dra" data-ref="${esc(first.q)}" style="font-family:var(--serif);font-size:1.02rem;line-height:1.55"></div></details>`;
+      else h += '<p class="muted office-reading-text-unavailable" style="font-size:.82rem">The Douay–Rheims verse numbers do not match this reading. Use Full office below for the appointed passage online.</p>';
     }
     if (second && second.a) {
       h += cite('Second reading', `<span style="font-family:var(--serif);font-size:1.02rem">${esc(second.a)}</span> <span class="muted">· <i>${esc(second.w)}</i></span>`);
@@ -750,7 +752,7 @@
     const externalCalendar = S.ascension === 'thursday' ? 'usa.boston' : 'usa';
     const externalBase = `https://universalis.com/${externalCalendar}/${iso.replace(/-/g, '')}/`;
     h += `<div class="row"><a class="btn sm fill" target="_blank" rel="noopener noreferrer" href="${externalBase}readings.htm">Full office (Universalis)</a><a class="btn sm" target="_blank" rel="noopener noreferrer" href="${externalBase}i-readings.htm">First Hour · with Invitatory</a></div>`;
-    h += `<p class="muted" style="font-size:.74rem">Use the Invitatory version if this is your first Hour of the day. External prayers require internet; local observances, translations and available dates may differ. From the <i>Liturgy of the Hours</i> (index by Felix Just, S.J.). Scripture uses the Douay–Rheims. Second readings include historical translations and selected First Edition texts, with their sources shown in the reading.</p>`;
+    h += `<p class="muted" style="font-size:.74rem">Use the Invitatory version if this is your first Hour of the day. External prayers require internet; local observances, translations and available dates may differ. From the <i>Liturgy of the Hours</i> (index by Felix Just, S.J.). In-app Scripture previews use the Douay–Rheims, not the First Edition wording. Second readings include historical translations and selected First Edition texts, with their sources shown in the reading.</p>`;
     return h;
   }
   function sarumMassHTML(v) {
@@ -2790,7 +2792,8 @@
         ?` <a href="${esc(x.sourceUrl)}" target="_blank" rel="noopener noreferrer">View source</a>`:'';
       const provenance=x.src||x.sourceUrl
         ?`<details class="oortx-source"><summary class="muted">Translation and source</summary><p class="muted" style="font-size:.76rem;line-height:1.5">${esc(x.src||'')}${sourceLink}</p></details>`:'';
-      slot.innerHTML = notice+(x.title?`<h4>${esc(x.title)}</h4>`:'')+x.p.map(p => `<p style="font-family:var(--serif);font-size:1.1rem;line-height:1.7;margin:.65em 0">${esc(p).replace(/\\[(\\d+(?::\\d+)?)\\]/g, '<sup class="muted">$1</sup>')}</p>`).join('') + (x.responsory?`<div class="step"><div class="t">Responsory${x.responsoryRef?' · '+esc(x.responsoryRef):''}</div><div class="tx">${esc(x.responsory)}</div></div>`:'') + notice + provenance;
+      const historicalNotice=icel?'':'<p class="muted" style="font-size:.82rem">Historical translation, not the approved First Edition wording.</p>';
+      slot.innerHTML = notice+historicalNotice+(x.title?`<h4>${esc(x.title)}</h4>`:'')+x.p.map(p => `<p style="font-family:var(--serif);font-size:1.1rem;line-height:1.7;margin:.65em 0">${esc(p).replace(/\\[(\\d+(?::\\d+)?)\\]/g, '<sup class="muted">$1</sup>')}</p>`).join('') + (x.responsory?`<div class="step"><div class="t">Responsory${x.responsoryRef?' · '+esc(x.responsoryRef):''}</div><div class="tx">${esc(x.responsory)}</div></div>`:'') + notice + provenance;
     }).catch(() => { slot.innerHTML = '<p class="muted" style="font-size:.8rem">The text could not be loaded. Ora needs to be online the first time you open it.</p>'; });
   }, true);
   /* ---------- Sarum Matins: the texts (matins.json) are loaded the first time Matins is opened ---------- */
@@ -3085,7 +3088,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v532';
+  const APP_BUILD = 'ora-v533';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

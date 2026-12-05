@@ -421,13 +421,21 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  } finally {
   await feastContext.close();
  }
+ // A previously cached, truncated reading must not return in the dated Office.
+ await page.evaluate(() => localStorage.setItem('ora.dra.sirach 1:1-18', JSON.stringify('Stale truncated Sirach fixture')));
  // The Roman Office of Readings is explicitly an incomplete readings index.
  await page.goto(`${base}index.html?tab=pray&kind=readings&date=2027-01-11&rite=roman`);
  const oorLimits=page.locator('.office-readings-limits');
  assert.equal(await oorLimits.count(),1,'dated Roman Office of Readings states its scope');
  assert.match(await oorLimits.innerText(),/Readings index only.*not the complete Office of Readings/i);
  assert.match(await page.locator('.office-readings-text').innerText(),/Sir 1:1-18/);
- assert.match(await page.locator('.office-readings-text').innerText(),/Clement of Rome/);
+ const oorScreen=page.locator('.office-readings-text');
+ await oorScreen.getByText('The Douay–Rheims verse numbers do not match', {exact:false}).waitFor();
+ await oorScreen.getByText('Historical translation, not the approved First Edition wording.',{exact:true}).waitFor();
+ assert.match(await oorScreen.innerText(),/Clement of Rome/);
+ assert.doesNotMatch(await oorScreen.innerText(),/Stale truncated Sirach fixture/);
+ assert.equal(await oorScreen.locator('[data-ref]').count(),0);
+ assert.match(await oorScreen.getByRole('link',{name:'Full office (Universalis)'}).getAttribute('href'),/20270111\/readings\.htm$/);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'dated Roman Office readings fit phone width');
  // Roman daytime access is dated, compact and source-linked; no fake text.
  await page.goto(`${base}index.html?tab=pray&date=2027-01-11&rite=roman&kind=morning`);
