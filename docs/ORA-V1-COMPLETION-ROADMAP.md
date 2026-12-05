@@ -20,7 +20,7 @@ The full year of historical Office of Readings texts and fully bundled copyright
 
 ## Current handoff
 
-- Proposed `ora-v550` applies Ora’s reading-size setting to text in the saved Roman Liturgy of the Hours reader only. The saved Roman Missal, other readers, PDF page rendering, and the Mass and Readings screens are unchanged. Synthetic book fixtures exercise the settings UI and the shared reader’s book switch. Rollback: `694e7b3d79154753469fb1185b2780c9e4c88053` (v549).
+- Proposed `ora-v551` applies Ora’s reading-size setting to text in the saved Roman Liturgy of the Hours reader. Synthetic EPUBs exercise the settings UI and verify that the saved Roman Missal retains its own text size when switching books in the shared reader. The production rollback point is `3234f940f334ad11a796fbbd6b1c5d30d1def527` (`ora-v549`).
 
 - Proposed `ora-v549` labels Roman Ash Wednesday **Fast Day** on Today, preserving its name and the Calendar’s fast-and-abstinence guidance. No other day, calendar rank, or reading text changes. [USCCB fasting and abstinence guidance](https://www.usccb.org/prayer-and-worship/liturgical-year-and-calendar/lent/catholic-information-on-lenten-fast-and-abstinence). Rollback: `5bc56f940288097fc2c74996229b71d4e64ef5fd` (v538).
 
