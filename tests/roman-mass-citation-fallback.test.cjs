@@ -271,3 +271,19 @@ test('Pentecost day rejects Vigil text and audio without hiding a verified Day r
  const mixed={...day,sections:[...day.sections,{label:'Or',cite:'Jn 7:37-39'}]};
  assert.equal((await run(mixed)).reading.full,undefined);
 });
+
+test('Holy Saturday separates daytime from the Vigil and withholds the flattened fallback',async()=>{
+ const date='2027-03-27';
+ const {reading}=await exercise({readings:{
+  firstReading:'Genesis 1:1—2:2',
+  psalm:'Psalm 118:1-2, 16-17, 22-23',
+  secondReading:'Genesis 22:1-18',
+  gospel:'Mark 16:1-7'
+ }},{date});
+ const html=render({...reading,recording:{audio:'12345'}},date);
+ assert.match(html,/Holy Saturday daytime/);
+ assert.match(html,/No Mass is celebrated during the day/);
+ assert.match(html,/Easter Vigil after nightfall/);
+ assert.match(html,/readings\/032727\.cfm">USCCB Easter Vigil readings/);
+ assert.doesNotMatch(html,/Genesis|Psalm 118|<iframe|\/podcasts\/audio\//);
+});
