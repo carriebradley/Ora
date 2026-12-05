@@ -323,6 +323,7 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  await checkLateDailyRecording(browser, base, 'foreground', 'initial-recording');
  await checkLateDailyRecording(browser, base, 'foreground', 'initial-references');
  await checkLateDailyRecording(browser, base, 'reconnect', 'recording-first');
+ await require('./readings-recovery-worker-browser.cjs')(browser);
  await checkLateOfficeRecording(browser, base, 'foreground');
  await checkLateOfficeRecording(browser, base, 'timer');
  await checkLateOfficeRecording(browser, base, 'reconnect');
