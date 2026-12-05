@@ -666,6 +666,15 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  await offlinePsalmPreview.locator('summary').click();
  assert.equal(await offlinePsalmPreview.locator('[data-verse]').count(),33);
  assert.equal(await offlinePsalmPreview.getByText(/Vulgate numbering/).isVisible(),true);
+ for(const [date,total,firstLabel] of [
+  ['2027-01-12',30,'Psalm 10, Part I · 10:1–11'],
+  ['2027-01-13',33,'Psalm 18, Part I · 18:2–7']
+ ]){
+  await page.goto(`${base}index.html?tab=pray&kind=readings&date=${date}&rite=roman`);
+  await offlinePsalmPreview.locator('summary').click();
+  assert.equal(await offlinePsalmPreview.locator('[data-verse]').count(),total);
+  assert.equal(await offlinePsalmPreview.locator('h4').first().innerText(),firstLabel);
+ }
  await page.goto(`${base}index.html?tab=today&rite=sarum&date=2026-11-15`);
  assert.match(await page.locator('.gl[data-v="sarum"]').innerText(),/St. Machutus/);
  assert.doesNotMatch(await page.locator('.glance').innerText(),/St. Martin's Lent/);
