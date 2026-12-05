@@ -275,6 +275,37 @@ function pdf(){
    await context.setOffline(false);
    page.off('request',watchBookWrites);
   }
+  // Force the replacement transaction to abort after the browser stages its put.
+  const beforeQuota=await page.evaluate(async()=>{
+   const book=await LiturgyReader.get('roman-office');
+   const put=IDBObjectStore.prototype.put;
+   IDBObjectStore.prototype.put=function(record,...args){
+    const request=put.call(this,record,...args);
+    if(record?.id==='roman-office'&&record.name==='quota-replacement.epub'){
+     const tx=this.transaction;
+     request.addEventListener('success',()=>{
+      Object.defineProperty(tx,'error',{value:new DOMException('Injected quota failure','QuotaExceededError')});
+      tx.abort();
+     },{once:true});
+    }
+    return request;
+   };
+   return {name:book.name,page:book.page,bytes:Array.from(new Uint8Array(book.bytes))};
+  });
+  const quotaOffice=page.getByRole('region',{name:'Private Office book'});
+  if(!await quotaOffice.locator('details').first().evaluate(element=>element.open))
+   await quotaOffice.locator('summary').click();
+  page.once('dialog',dialog=>dialog.accept());
+  await quotaOffice.getByLabel('Choose a PDF or EPUB').setInputFiles({
+   name:'quota-replacement.epub',mimeType:'application/epub+zip',buffer:epub(false,false,{office:true})
+  });
+  await quotaOffice.getByRole('status').filter({hasText:'Device storage is full. Your previous text is unchanged.'}).waitFor();
+  const afterQuota=await page.evaluate(async()=>{
+   const book=await LiturgyReader.get('roman-office');
+   return {name:book.name,page:book.page,bytes:Array.from(new Uint8Array(book.bytes))};
+  });
+  assert.equal(beforeQuota.page,2);
+  assert.deepEqual(afterQuota,beforeQuota,'quota abort preserves the previous book bytes and bookmark');
   assert.deepEqual(bookWrites,[],'saving and reading the private Office EPUB makes no write requests');
   assert.deepEqual(pageErrors,[],'no uncaught app errors in WebKit');
   if(origin){
