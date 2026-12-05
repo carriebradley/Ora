@@ -327,6 +327,7 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  await checkLateOfficeRecording(browser, base, 'timer');
  await checkLateOfficeRecording(browser, base, 'reconnect');
  await checkTodayRollover(browser, base);
+ await require('./roman-readings-date-race-browser.cjs')(browser,base);
  await require('./private-office-update-browser.cjs')(browser);
  const feastContext = await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
  try {
