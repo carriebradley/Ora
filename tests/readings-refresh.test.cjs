@@ -152,3 +152,25 @@ test('visible retry and five-minute refresh are installed',()=>{
  assert.match(app,/visibilitychange', \(\) => \{ if \(document.visibilityState === 'visible'\) refreshReadingsFeed\(\); \}/);
  assert.match(app,/setInterval\(refreshReadingsFeed, 5 \* 60 \* 1000\)/);
 });
+
+test('An interrupted or empty feed never puts a cached passage or podcast on a different date',async()=>{
+ const savedDay='2027-01-12', otherDay='2027-01-13';
+ const record={sections:[{label:'Gospel',cite:'Mark 1:21-28',text:'Saved dated fixture'}],audio:'111012'};
+ for(const getJSON of [async()=>{throw new Error('Response body interrupted');},async()=>({})]){
+  const records={[savedDay]:record};
+  const writes=[];
+  const st={date:savedDay,tab:'readings',readRite:'roman',readings:{}};
+  const {initial,loadReadings}=execute(async url=>url==='readings.json'
+   ? {ok:true,json:getJSON} : {ok:false},
+   {get:k=>k==='ora.feed'?records:null,set:(k,value)=>writes.push([k,value])},
+   st,()=>{}, {visibilityState:'visible'},()=>{},'https://example.test');
+  assert.deepEqual(await initial,records);
+  await loadReadings(savedDay);
+  assert.equal(st.readings[savedDay].full,record);
+  st.date=otherDay;
+  await loadReadings(otherDay);
+  assert.equal(st.readings[otherDay],null);
+  assert.equal(st.readings[savedDay].full.audio,'111012');
+  assert.deepEqual(writes,[]);
+ }
+});
