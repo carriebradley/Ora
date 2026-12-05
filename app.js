@@ -3115,7 +3115,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v538';
+  const APP_BUILD = 'ora-v546';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
@@ -3177,6 +3177,11 @@
         }
         worker?.removeEventListener('controllerchange', onControllerChange);
         if (activated) {
+          // Date changes leave the original link alone until an accepted update.
+          const url = new URL(location.href);
+          if (st.followToday) url.searchParams.delete('date');
+          else url.searchParams.set('date', st.date);
+          if (url.href !== location.href) history.replaceState(history.state, '', url);
           location.reload();
           return;
         }
