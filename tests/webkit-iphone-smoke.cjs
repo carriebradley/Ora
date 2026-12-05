@@ -38,6 +38,53 @@ function pdf(){
  return Buffer.from(data);
 }
 
+
+async function checkUnavailablePodcast(base){
+ const browser=await webkit.launch({headless:true});
+ try{
+  const context=await browser.newContext({...devices['iPhone 13'],serviceWorkers:'block'});
+  const page=await context.newPage();
+  const iso='2030-02-03';
+  const track='123456789';
+  const officialUrl='https://bible.usccb.org/podcasts/audio/daily-mass-reading-podcast-february-3-2030';
+  const fixtureText='Ora WebKit fixture reading survives an audio failure.';
+  await context.route('**/*',route=>{
+   const url=route.request().url();
+   if(url===base+'readings.json')return route.fulfill({json:{
+    [iso]:{title:'Audio failure fixture',audio:track,sections:[
+     {label:'First Reading',cite:'Test 1:1',text:fixtureText}
+    ]}
+   }});
+   if(url===officialUrl)return route.fulfill({contentType:'text/html',body:'<h1>Official recording fixture</h1>'});
+   // Includes the exact SoundCloud player request: simulate a blocked embed
+   // without contacting either audio provider.
+   return url.startsWith(base)?route.continue():route.abort();
+  });
+  const failedRequest=page.waitForEvent('requestfailed',{predicate:request=>{
+   const url=new URL(request.url());
+   return url.origin==='https://w.soundcloud.com'&&url.searchParams.get('url')==='https://api.soundcloud.com/tracks/'+track;
+  },timeout:10000});
+  await Promise.all([
+   failedRequest,
+   (async()=>{
+    await page.goto(base+'index.html?tab=readings&rite=roman&date='+iso,{waitUntil:'domcontentloaded'});
+    await page.locator('iframe.readings-audio-player').scrollIntoViewIfNeeded();
+   })()
+  ]);
+  const reading=page.getByText(fixtureText,{exact:true});
+  await reading.waitFor();
+  const fallback=page.getByRole('link',{name:'Open official recording',exact:true});
+  assert.equal(await fallback.getAttribute('href'),officialUrl,'failed audio offers the official recording for the selected date');
+  const [popup]=await Promise.all([page.waitForEvent('popup'),fallback.click()]);
+  await popup.getByRole('heading',{name:'Official recording fixture'}).waitFor();
+  assert.equal(popup.url(),officialUrl,'dated fallback opens independently of the player');
+  assert.ok(await reading.isVisible(),'failed audio and the fallback link do not replace or hide the readings');
+  console.log('Blocked Mass podcast iframe leaves the readings and dated official recording usable');
+ }finally{
+  await browser.close();
+ }
+}
+
 (async()=>{
  const profile=fs.mkdtempSync(path.join(os.tmpdir(),'ora-webkit-profile-'));
  let context,page,origin,originClosed,offlineBrowser;
@@ -59,6 +106,7 @@ function pdf(){
     output.close();
    }
   }
+  await checkUnavailablePodcast(base);
   context=await webkit.launchPersistentContext(profile,{...devices['iPhone 13'],viewport:{width:390,height:844},serviceWorkers:'allow',headless:true});
   page=context.pages()[0]||await context.newPage();
   const pageErrors=[];
