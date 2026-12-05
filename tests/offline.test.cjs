@@ -205,3 +205,23 @@ test('First-install readings without dated content fail explicitly instead of ca
   w.context.fetch = async () => Response.json({});
   assert.equal((await w.request('readings.json')).status, 503);
 });
+
+test('A readings download interrupted after its first bytes retains the dated offline feed', async()=>{
+ const w=worker();await w.lifecycle('install');await w.lifecycle('activate');
+ const day='2027-01-12', other='2027-01-13';
+ const good={[day]:{sections:[{label:'Gospel',cite:'Mark 1:21-28',text:'Saved dated fixture'}],audio:'111012'}};
+ w.context.fetch=async()=>Response.json(good);
+ await w.request('readings.json');
+ let chunks=0;
+ w.context.fetch=async()=>new Response(new ReadableStream({
+  pull(controller){
+   if(chunks++===0)controller.enqueue(new TextEncoder().encode('{"'+other+'":{"sections":['));
+   else controller.error(new Error('Connection interrupted halfway through the response body'));
+  }
+ }),{headers:{'content-type':'application/json'}});
+ const fallback=await w.request('readings.json');
+ assert.ok(chunks>=2,'the fixture fails after a body chunk, not before headers');
+ assert.deepEqual(await fallback.json(),good);
+ const saved=await (await w.caches.open('ora-data-v1')).match('readings.json');
+ assert.deepEqual(await saved.json(),good);
+});
