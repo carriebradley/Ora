@@ -19,3 +19,28 @@ test('2027 Ascension follows configured US province',()=>{
  assert.doesNotMatch(title([2027,5,6],{ascension:'sunday'}),/Ascension/i);
  assert.match(title([2027,5,9],{ascension:'sunday'}),/Ascension/i);
 });
+
+test('January 13 offers Saint Hilary without displacing the Ordinary Time weekday',()=>{
+ // USCCB 2027 calendar, printed p. 15, Lectionary 307.
+ const d=L.D(2027,1,13);
+ for(const epiphany of ['sunday','jan6']){
+  const options={epiphany};
+  const day=L.roman(d,options);
+  assert.equal(day.title,'Wednesday of the 1st Week in Ordinary Time');
+  assert.equal(day.temporal,true);
+  assert.equal(day.weekdayCycle,'I');
+  assert.equal(L.oorKey(d,options),'o1-3');
+  assert.deepEqual(day.also.filter(x=>x.title.includes('Hilary')),[
+   {title:'Saint Hilary, Bishop and Doctor of the Church',note:'Optional commemoration'}
+  ]);
+ }
+});
+
+test('Saint Hilary is visible but not available as an option when a Sunday outranks him',()=>{
+ const d=L.D(2030,1,13);
+ const day=L.roman(d);
+ assert.match(day.title,/Sunday|Baptism of the Lord/);
+ assert.deepEqual(day.also.filter(x=>x.title.includes('Hilary')),[
+  {title:'Saint Hilary, Bishop and Doctor of the Church',note:'Outranked — not observed this year'}
+ ]);
+});

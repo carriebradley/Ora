@@ -64,6 +64,7 @@
 1/2|Saints Basil the Great and Gregory Nazianzen|M|w
 1/4|Saint Elizabeth Ann Seton|M|w
 1/5|Saint John Neumann|M|w
+1/13|Saint Hilary, Bishop and Doctor of the Church|O|w
 1/17|Saint Anthony, Abbot|M|w
 1/21|Saint Agnes, Virgin and Martyr|M|r
 1/24|Saint Francis de Sales, Bishop and Doctor|M|w
