@@ -20,6 +20,8 @@ The full year of historical Office of Readings texts and fully bundled copyright
 
 ## Current handoff
 
+- `ora-v537` adds an offline psalmody preview for January 11, 2027 only. The [U.S. First Edition Monday Week I witness](https://divineoffice.org/ord-w01-mon-or/) and [psalter index](https://catholic-resources.org/LoH/Psalter-Hours.html) agree on Psalm 6 and Psalm 9A in two parts; Ora uses its existing Douay–Rheims verses 6:2–11, 9:2–11 and 9:12–21. The preview is labeled historical and omits antiphons, doxologies and psalm prayers. The full Office remains an external link. Rollback: `39c35ad34180ca3327d8acaed31fd10efedf6687` (v536).
+
 - `ora-v536` confirms the 10th Sunday of Ordinary Time assigns Ignatius of Antioch, *To the Romans* 1:1–2:2 (U.S. First Edition, Vol. III p. 320), not the excerpts assigned on Monday and Tuesday. The [Sunday Office witness](https://divineoffice.org/ord-w10-sun-or/) includes the opening greeting and a responsory from Philippians 1:21 and Galatians 6:14. Ora’s existing historical excerpt (Kirsopp Lake, 1912) omits both; its reader now says so and keeps the dated Full Office link. No liturgical text was added. Rollback: `c49cf5749e13633966f2255780d11fc9a645f9c6` (v535).
 
 - `ora-v535` removes five confirmed shortened or misaligned Sirach previews (#163), preserving the appointed citations, date-specific Full Office links, and second-reading selections. See [the comparison with the U.S. First Edition witnesses and live Douay–Rheims responses](ROMAN-OOR-SIRACH-PREVIEWS.md). Complete matching historical ranges are not yet verified. Rollback: `57d661f1899433a787f920ed7f4795e9af8e17bd` (v534).

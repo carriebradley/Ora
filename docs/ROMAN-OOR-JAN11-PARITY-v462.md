@@ -40,3 +40,9 @@ The weekday First Edition witnesses appoint these references, but the same numer
 | Jan 13, 2027 | [Sirach 24:1–22](https://divineoffice.org/ord-w01-wed-or/) | [Ecclesiasticus 24](https://ccel.org/c/challoner/douayrheims/Ecclesiasticus/24.html): the final reference to the covenant and Moses’s law appears in verses 32–33, after the old preview’s verse 22. |
 
 Ora keeps each appointed citation and dated Full office link, but omits the inline preview rather than substituting or reconstructing the text. Previously cached snippets are no longer requested by these entries. This is a passage-boundary check, not approved-translation parity. No liturgical text was added; remaining Sirach ranges and responsories are not covered by this change.
+
+## Follow-up: dated offline psalm preview (v537)
+
+The [Monday Week I First Edition witness](https://divineoffice.org/ord-w01-mon-or/) (Vol. III, Psalter p. 702) and [four-week psalter index](https://catholic-resources.org/LoH/Psalter-Hours.html) agree on Psalm 6 and the two parts of Psalm 9A. Direct comparison of their beginnings and endings with Ora's existing Divinum Officium Douay–Rheims psalter verifies 6:2–11, 9:2–11, and 9:12–21. The latter ends before Douay Psalm 9:22, which begins the material numbered Psalm 10 in the Hebrew system. Split verses display as separate lines without expanding the boundary. The preview is limited to January 11, 2027 and opens offline after Ora is installed or cached.
+
+The preview excludes the opening, hymn, antiphons, doxologies, psalm prayers and verse/response. It is not the Grail wording or an approved full Office. The dated Full Office link remains. No source text was added to the repository.
