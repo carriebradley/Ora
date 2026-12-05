@@ -271,3 +271,26 @@ test('Pentecost day rejects Vigil text and audio without hiding a verified Day r
  const mixed={...day,sections:[...day.sections,{label:'Or',cite:'Jn 7:37-39'}]};
  assert.equal((await run(mixed)).reading.full,undefined);
 });
+
+test('audited 2027 Mass citation fallbacks retain the acclamations and St. Joseph’s alternate Gospel',async()=>{
+ const cases=[
+  ['2027-02-10','Psalm 95:8','Matthew 6:1-6, 16-18','february-10'],
+  ['2027-02-11','Matthew 4:17','Luke 9:22-25','february-11'],
+  ['2027-03-19','Psalm 84:5','Matthew 1:16, 18-21, 24a or Luke 2:41-51a','march-19'],
+  ['2027-04-05','John 1:14ab','Luke 1:26-38','april-5'],
+  ['2027-11-27','Luke 21:36','Luke 21:34-36','november-27'],
+  ['2027-11-28','Psalm 85:8','Luke 21:25-28, 34-36','november-28']
+ ];
+ for(const [date,acclamation,gospel,podcast] of cases){
+  const {reading,requests}=await exercise({
+   readings:{gospel:gospel.split(' or ')[0]}
+  },{date});
+  assert.equal(reading?.acclamation,acclamation,date);
+  assert.equal(reading?.gospel,gospel,date);
+  assert.equal(requests,0,date+' has verified local citations');
+  const html=render(reading,date);
+  assert.ok(html.includes('Gospel Acclamation</span><span>'+acclamation),date);
+  assert.ok(html.includes('/daily-mass-reading-podcast-'+podcast+'-2027"'),date);
+  assert.doesNotMatch(html,/<iframe/,date);
+ }
+});
