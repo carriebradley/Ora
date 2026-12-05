@@ -733,9 +733,23 @@
     const cite = (lab, val) => `<div style="margin:8px 0 2px"><div class="muted" style="font-size:.78rem;text-transform:uppercase;letter-spacing:.04em">${lab}</div><div>${val}</div></div>`;
     const textDetails = entry => entry && entry.a && entry.w ? `<details class="oortx" open style="margin:10px 0 16px"><summary class="muted" style="font-size:.88rem">Second reading text</summary>${entry.scope ? `<p class="muted office-reading-excerpt-note" style="font-size:.82rem">${esc(entry.scope)}</p>` : ''}<div class="oortx-slot" data-k="${esc(entry.a + '|' + entry.w)}"><p class="muted" style="font-size:.8rem">Loading…</p></div></details>` : '';
     let h = `<p class="muted" style="margin:.2em 0 .6em">${esc(displayTitle(r.title))}</p>`;
-    // This screen supplies a calendar-matched readings index, not the full
-    // First Edition Hour. Never imply that omitted parts have been verified.
-    h += '<p class="muted office-readings-limits" style="font-size:.82rem;margin:0 0 12px"><b>Readings index only — not the complete Office of Readings.</b> For the full Hour, including the psalms and concluding prayer, use the online links below.</p>';
+    // Only this dated appointment has been checked for the historical psalm preview.
+    const psalmRefs = iso === '2027-01-11' && k === 'o1-1' && r.temporal ? [
+      ['Psalm 6', '6:2–11', '6(2-11)'],
+      ['Psalm 9A, Part I', '9:2–11', '9(2-11)'],
+      ['Psalm 9A, Part II', '9:12–21', '9(12-21)']
+    ] : [];
+    const psalmBlocks = psalmRefs.map(([title, range, ref]) => ({
+      title, range, rows: Hours.modernPsalm(ref)[0]?.rows
+    }));
+    const hasPreview = psalmBlocks.length > 0 && psalmBlocks.every(p => p.rows?.length);
+    // Neither the readings index nor the dated historical preview is the full Hour.
+    h += `<p class="muted office-readings-limits" style="font-size:.82rem;margin:0 0 12px"><b>${hasPreview ? 'Readings index and psalm preview' : 'Readings index only'} — not the complete Office of Readings.</b> For the full Hour, use the online links below.</p>`;
+    if (hasPreview) h += `<details class="sec office-psalmody-preview">
+      <summary>Psalmody preview · Douay–Rheims</summary>
+      <p class="muted" style="font-size:.82rem">Psalms only, in Vulgate numbering. This is not the approved First Edition translation. Antiphons, doxologies and psalm prayers are not included.</p>
+      ${psalmBlocks.map(p => `<section class="office-preview-psalm"><h4>${esc(p.title)} · ${esc(p.range)}</h4><p class="tx">${p.rows.map(row => `<span data-verse="${esc(row[0])}">${esc(row[2]).replace(/\s*\*\s*/g, ' ')}</span>`).join('<br>')}</p></section>`).join('')}
+    </details>`;
     if (first && first.r) {
       h += cite('First reading', `<a href="${bible(first.r)}" target="_blank" rel="noopener">${esc(first.r)}</a>`);
       // A citation without a verified Douay search range must not hydrate an unrelated passage.
@@ -3088,7 +3102,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v536';
+  const APP_BUILD = 'ora-v537';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

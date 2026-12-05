@@ -5,6 +5,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const L=require('../calendar.js');
+const Hours=require('../hours.js');
 L.setData(require('../data.js'));
 const app=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8');
 const bibleIndex=fs.readFileSync(path.join(__dirname,'../oor.js'),'utf8');
@@ -18,11 +19,11 @@ const start=app.indexOf('  function oorHTML(iso) {');
 const end=app.indexOf('  function sarumMassHTML(',start);
 assert.ok(start>=0&&end>start,'readings renderer exists');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const render=new Function('self','L','S','P','esc','bible','displayTitle',
+const render=new Function('self','L','S','P','esc','bible','displayTitle','Hours',
  app.slice(start,end)+'\nreturn oorHTML;')(
  sandbox.self,L,options,
  s=>L.D(+s.slice(0,4),+s.slice(5,7),+s.slice(8,10)),
- esc, ref=>'https://www.drbo.org/?q='+encodeURIComponent(ref),s=>s
+ esc, ref=>'https://www.drbo.org/?q='+encodeURIComponent(ref),s=>s,Hours
 );
 const rows=Object.fromEntries(worksheet.sections.map(row=>[row.id,row]));
 
@@ -44,7 +45,7 @@ test('January 11 selects appointed Monday Week I Scripture and Clement of Rome',
 test('actual Ora rendering is an explicitly incomplete readings index',()=>{
  const html=render('2027-01-11');
  assert.match(html,/class="muted office-readings-limits"/);
- assert.match(html,/Readings index only — not the complete Office of Readings/);
+ assert.match(html,/Readings index and psalm preview — not the complete Office of Readings/);
  assert.match(html,/Sir 1:1-18/);
  assert.doesNotMatch(html,/data-tr="dra"|data-ref=/);
  assert.match(html,/Douay–Rheims verse numbers do not match/);
@@ -53,6 +54,24 @@ test('actual Ora rendering is an explicitly incomplete readings index',()=>{
  assert.match(html,/Full office \(Universalis\)/);
  assert.doesNotMatch(html,/<b>Psalm 6<\/b>|<b>Psalm 9A<\/b>|class="psalmody"|<b>First responsory<\/b>|<b>Second responsory<\/b>/i,
   'do not mistake unrendered full Office material for completed content');
+});
+
+test('the dated offline historical preview contains only the three appointed psalm parts',()=>{
+ const html=render('2027-01-11');
+ const sections=[...html.matchAll(/<section class="office-preview-psalm">([\s\S]*?)<\/section>/g)];
+ assert.deepEqual(sections.map(s=>s[1].match(/<h4>([^<]+)/)[1]),[
+  'Psalm 6 · 6:2–11','Psalm 9A, Part I · 9:2–11','Psalm 9A, Part II · 9:12–21'
+ ]);
+ assert.deepEqual(sections.map(s=>{
+  const verses=[...s[1].matchAll(/data-verse="([^"]+)"/g)].map(v=>v[1]);
+  return [verses[0],verses.at(-1),verses.length];
+ }),[['2','11',10],['2','11',12],['12','21',11]]);
+ assert.match(html,/Psalmody preview · Douay–Rheims/);
+ assert.match(html,/not the approved First Edition translation/);
+ assert.match(html,/Antiphons, doxologies and psalm prayers are not included/);
+ for(const day of ['2027-01-12','2027-02-15','2026-01-12']){
+  assert.doesNotMatch(render(day),/office-psalmody-preview/);
+ }
 });
 
 test('the three confirmed mismatches retain citations without hydration; a Deuteronomy preview still renders',()=>{

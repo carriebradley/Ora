@@ -181,7 +181,7 @@
       "oraCompared": true,
       "textCompared": false,
       "comparison": "missing-content",
-      "note": "Compared the actual Ora Office of Readings renderer on 2027-01-11 with the Monday Week I First Edition Psalter witness (Vol III p 702) at DivineOffice.org. The witness lists opening, hymn, Psalm 6 and Psalm 9A divided into two parts, with appointed antiphons. Ora only renders a readings index; those opening, hymn, psalmody, antiphons and psalm-prayers are not bundled. The interface now labels this limitation prominently. No source text was reproduced or approved wording certified."
+      "note": "Compared the actual Ora Office of Readings renderer on 2027-01-11 with the Monday Week I First Edition Psalter witness (Vol III p 702) at DivineOffice.org. The witness lists opening, hymn, Psalm 6 and Psalm 9A divided into two parts, with appointed antiphons. Ora offers a readings index and an explicitly historical Douay–Rheims psalm preview (6:2–11, 9:2–11 and 9:12–21), using its bundled psalter. The approved Grail wording, opening, hymn, antiphons, doxologies and psalm prayers are not included in this preview. No new liturgical text or approved wording was added or certified."
     },
     {
       "id": "oor.reading-one",

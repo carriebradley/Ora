@@ -427,9 +427,16 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  await page.goto(`${base}index.html?tab=pray&kind=readings&date=2027-01-11&rite=roman`);
  const oorLimits=page.locator('.office-readings-limits');
  assert.equal(await oorLimits.count(),1,'dated Roman Office of Readings states its scope');
- assert.match(await oorLimits.innerText(),/Readings index only.*not the complete Office of Readings/i);
+ assert.match(await oorLimits.innerText(),/Readings index and psalm preview.*not the complete Office of Readings/i);
  assert.match(await page.locator('.office-readings-text').innerText(),/Sir 1:1-18/);
  const oorScreen=page.locator('.office-readings-text');
+ const psalmPreview=oorScreen.locator('.office-psalmody-preview');
+ await psalmPreview.locator('summary').click();
+ assert.deepEqual(await psalmPreview.locator('h4').allTextContents(),[
+  'Psalm 6 · 6:2–11','Psalm 9A, Part I · 9:2–11','Psalm 9A, Part II · 9:12–21'
+ ]);
+ assert.equal(await psalmPreview.locator('[data-verse]').count(),33);
+ assert.equal(await psalmPreview.locator('[data-verse="22"]').count(),0);
  await oorScreen.getByText('The Douay–Rheims verse numbers do not match', {exact:false}).waitFor();
  await oorScreen.getByText('Historical translation, not the approved First Edition wording.',{exact:true}).waitFor();
  assert.match(await oorScreen.innerText(),/Clement of Rome/);
@@ -654,6 +661,11 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  // Store the large texts once, then verify deep links and prayer data with the network disabled.
  await page.evaluate(async()=>{for(const file of ['matins.json','fathers.json','oortext.json']){const r=await fetch(file);if(!r.ok)throw new Error(file);await r.json();}});
  await context.setOffline(true);
+ await page.goto(`${base}index.html?tab=pray&kind=readings&date=2027-01-11&rite=roman`);
+ const offlinePsalmPreview=page.locator('.office-psalmody-preview');
+ await offlinePsalmPreview.locator('summary').click();
+ assert.equal(await offlinePsalmPreview.locator('[data-verse]').count(),33);
+ assert.equal(await offlinePsalmPreview.getByText(/Vulgate numbering/).isVisible(),true);
  await page.goto(`${base}index.html?tab=today&rite=sarum&date=2026-11-15`);
  assert.match(await page.locator('.gl[data-v="sarum"]').innerText(),/St. Machutus/);
  assert.doesNotMatch(await page.locator('.glance').innerText(),/St. Martin's Lent/);
