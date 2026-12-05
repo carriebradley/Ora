@@ -97,6 +97,7 @@
 6/11|Saint Barnabas, Apostle|M|r
 6/13|Saint Anthony of Padua, Priest and Doctor of the Church|M|w
 6/24|Nativity of Saint John the Baptist|S|w
+6/28|Saint Irenaeus, Bishop, Martyr, and Doctor of the Church|M|r
 6/29|Saints Peter and Paul, Apostles|S|r
 7/3|Saint Thomas, Apostle|F|r
 7/11|Saint Benedict, Abbot|M|w
@@ -149,6 +150,7 @@
 11/11|Saint Martin of Tours, Bishop|M|w
 11/12|Saint Josaphat, Bishop and Martyr|M|r
 11/13|Saint Frances Xavier Cabrini, Virgin|M|w
+11/18|Dedication of the Basilicas of Saints Peter and Paul, Apostles|O|w
 11/21|Presentation of the Blessed Virgin Mary|M|w
 11/22|Saint Cecilia, Virgin and Martyr|M|r
 11/23|Saint Clement I, Pope and Martyr|O|r
@@ -349,6 +351,8 @@
     const w = cands[0], also = [];
     for (const c of cands.slice(1)) if (c.p <= 11 || c.kind==='O')
       also.push({ title: c.title, note: (w.p >= 9 && c.p >= 10) ? 'Optional commemoration' : 'Outranked — not observed this year' });
+    if (w.temporal && w.rank === 'Weekday' && w.season === 'Ordinary Time' && dow(d) === 6)
+      also.push({title:'Saturday Memorial of the Blessed Virgin Mary',note:'Optional commemoration'});
     const fast = [];
     if (dow(d) !== 0 && (w.title === 'Ash Wednesday' || /^Good Friday/.test(w.title))) fast.push('Day of fast and abstinence');
     else if (dow(d) === 5 && t.season === 'Lent' && w.kind !== 'S') fast.push('Friday of Lent — abstinence from meat');
