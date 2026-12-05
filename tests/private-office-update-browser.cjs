@@ -39,10 +39,7 @@ module.exports=async function(browser){
   await context.route(url=>!url.href.startsWith(base),route=>route.abort());
   const page=await context.newPage();
   const saved=page.locator('[data-text-id="roman-office"]');
-  const openSaved=async(kind)=>{
-   if(kind==='morning')await page.locator('.roman-daytime-access > summary').click();
-   await saved.locator('.reader-offline > summary').click();
-  };
+  const openSaved=()=>saved.locator('.reader-offline > summary').click();
   const workerBuild=async expected=>{
    const controller=navigator.serviceWorker.controller;
    if(!controller)return false;
@@ -58,12 +55,12 @@ module.exports=async function(browser){
   };
   await page.goto(base+'index.html?tab=pray&rite=roman&kind=readings&date=2027-01-11');
   await page.waitForFunction(workerBuild,older);
-  await openSaved('readings');
+  await openSaved();
   const fixture=epub(false,false,{office:true});
   await saved.getByLabel('Choose a PDF or EPUB').setInputFiles({
    name:'ora-update-test.epub',mimeType:'application/epub+zip',buffer:fixture
   });
-  const open=saved.getByRole('button',{name:'Open saved Office book'});
+  const open=saved.getByRole('button',{name:'Resume saved Office book'});
   await open.click();
   const reader=page.locator('#liturgical-reader');
   const section=reader.locator('#reader-section');
@@ -108,7 +105,7 @@ module.exports=async function(browser){
 
   await context.setOffline(true);
   await page.goto(base+'index.html?tab=pray&rite=roman&kind=morning&date=2027-01-11');
-  await openSaved('morning');
+  await openSaved();
   await open.click();
   await midday.waitFor();
   const restored=await page.evaluate(async()=>{

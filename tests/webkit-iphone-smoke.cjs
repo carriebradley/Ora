@@ -207,11 +207,13 @@ function pdf(){
   await page.goto(officeUrl);
   const office=page.getByRole('region',{name:'Private Office book'});
   const daytime=page.locator('.roman-daytime-access');
-  await daytime.locator(':scope > summary').click();
-  assert.equal(await daytime.getByRole('region',{name:'Private Office book',includeHidden:true}).count(),1);
-  await office.locator('summary').click();
-  assert.match(await office.innerText(),/choose the Daytime Hour for the selected date/);
-  const openOffice=office.getByRole('button',{name:'Open saved Office book'});
+  const officeSummary=office.locator('summary').filter({hasText:'Saved Liturgy of the Hours book'});
+  assert.equal(await daytime.getAttribute('open'),null);
+  assert.equal(await officeSummary.isVisible(),true,'Lauds exposes the saved book while Daytime Prayer is collapsed');
+  assert.equal(await page.locator('[data-text-id="roman-office"]').count(),1);
+  await officeSummary.click();
+  assert.match(await office.innerText(),/opens at your last saved place/);
+  const openOffice=office.getByRole('button',{name:'Resume saved Office book'});
   assert.equal(await openOffice.isDisabled(),true);
   const bookWrites=[];
   const watchBookWrites=request=>{if(['POST','PUT','PATCH','DELETE'].includes(request.method()))bookWrites.push(request.url());};
@@ -233,8 +235,7 @@ function pdf(){
   await page.waitForFunction(async()=> (await LiturgyReader.get('roman-office'))?.page===2);
   await reader.getByRole('button',{name:'Close'}).click();
   await page.reload();
-  await daytime.locator(':scope > summary').click();
-  await office.locator('summary').click();
+  await officeSummary.click();
   await office.getByRole('status').filter({hasText:'webkit-office-test.epub'}).waitFor();
   await context.setOffline(true);
   try{
@@ -258,14 +259,19 @@ function pdf(){
     assert.equal(await reader.evaluate(el=>el.scrollWidth>el.clientWidth),false,`Saved Office book fits ${width}px`);
    }
    await reader.getByRole('button',{name:'Close'}).click();
-   await page.waitForFunction(()=>document.activeElement?.matches('.roman-daytime-access [data-reader="open"]'));
-   await page.locator('[data-act="kind"][data-v="readings"]').click();
-   assert.equal(await page.locator('.roman-daytime-access [data-text-id="roman-office"]').count(),0);
-   assert.equal(await page.locator('[data-text-id="roman-office"]').count(),1);
-   await office.locator('summary').click();
-   await openOffice.click();
-   await middayText.waitFor({timeout:8000});
-   await reader.getByRole('button',{name:'Close'}).click();
+   await page.waitForFunction(()=>document.activeElement?.matches('[data-text-id="roman-office"] [data-reader="open"]'));
+   await page.setViewportSize({width:390,height:844});
+   for(const kind of ['evening','night','readings']){
+    await page.locator(`[data-act="kind"][data-v="${kind}"]`).click();
+    assert.equal(await daytime.getAttribute('open'),null);
+    assert.equal(await page.locator('[data-text-id="roman-office"]').count(),1,kind+' has one saved Office book entry');
+    assert.equal(await officeSummary.isVisible(),true,kind+' exposes the book while Daytime Prayer is collapsed');
+    await officeSummary.click();
+    await openOffice.click();
+    await middayText.waitFor({timeout:8000});
+    assert.equal(await section.inputValue(),'2',kind+' resumes the shared bookmark');
+    await reader.getByRole('button',{name:'Close'}).click();
+   }
    const otherBooks=await page.evaluate(async()=>[
     (await LiturgyReader.get('chrysostom'))?.name,
     (await LiturgyReader.get('basil'))?.name
@@ -394,7 +400,7 @@ function pdf(){
    }
    console.log('Edmonton Matins opens offline from its date link and fits phone and tablet widths');
   }
-  console.log('Private Roman Office EPUB shares its Midday bookmark offline from Daytime Prayer and Office of Readings at phone and tablet widths');
+  console.log('Private Roman Office EPUB resumes its shared Midday bookmark offline across Roman Hours and fits phone and tablet widths');
   console.log('WebKit iPhone-emulation: tabs, 320px large text, PDF, EPUB, offline IndexedDB reads, bookmarks and reload passed');
  }catch(error){
   if(page)await page.screenshot({path:path.join(out,'webkit-failure.png'),fullPage:true}).catch(()=>{});

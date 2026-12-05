@@ -10,18 +10,18 @@
     return prayerPreviews.get(saved.id).promise;
   }
   function inlinePanel(roman){return `<div class="reader-inline-panel" ${roman?'data-roman="true"':''}><div class="reader-inline-text" aria-label="Prayers of the day" hidden></div>${roman?'':'<div class="row reader-inline-controls" hidden><button class="btn" data-reader="inline-prev">Previous</button><span class="reader-inline-page muted"></span><button class="btn" data-reader="inline-next">Next</button></div>'}</div>`;}
-  function card(id,{church='ukrainian',date='',dayTitle='',dayRank='',daySeason='',manual=false,daytime=false}={}){
+  function card(id,{church='ukrainian',date='',dayTitle='',dayRank='',daySeason='',manual=false}={}){
     if(!labels[id])return '<p class="muted">No service book for this date.</p>';
     const roman=id==='roman', office=id==='roman-office';
-    const manageLabel=office?'Use a saved Office book':roman?'Manage saved Missal':
+    const manageLabel=office?'Saved Liturgy of the Hours book':roman?'Manage saved Missal':
       id==='melkite-chrysostom'?'Manage Melkite Divine Liturgy PDF':'Manage saved Divine Liturgy book';
     return `<section class="liturgical-text simple-liturgical-text" data-text-id="${id}" data-day-title="${escape(dayTitle)}" data-day-date="${escape(date)}" data-day-rank="${escape(dayRank)}" data-day-season="${escape(daySeason)}" ${manual?'data-manual-book="true"':''} aria-label="${office?'Private Office book':manual?'Selected service book':'Prayers of the day'}">
       ${roman||office?'':`<div class="step liturgy-opening"><div class="t">Sign of the Cross</div><div class="tx">${escape(CONTENT.TEXTS.cross)}</div></div>`}
       ${office?'':inlinePanel(roman)}
       <details class="reader-offline"><summary>${manageLabel}</summary>
-        ${office?'<p class="muted">Save your Liturgy of the Hours PDF or EPUB for offline reading. '+(daytime?'In your book, choose the Daytime Hour for the selected date.':'In the book, go to the page or section for the day you want to pray.')+'</p>':''}
+        ${office?'<p class="muted">Save your Liturgy of the Hours PDF or EPUB for offline reading. The book opens at your last saved place. Use the book’s navigation to find the Hour for your selected date.</p>':''}
         <p class="reader-status" role="status">Checking saved book…</p>
-        <button class="btn" data-reader="open" disabled>${office?'Open saved Office book':'Open original book'}</button>
+        <button class="btn" data-reader="open" disabled>${office?'Resume saved Office book':'Open original book'}</button>
         <label for="liturgical-file">Choose a PDF or EPUB</label>
         <input class="reader-file" id="liturgical-file" type="file" accept="application/pdf,application/epub+zip,.pdf,.epub" aria-describedby="reader-storage-note">
         <p class="muted" id="reader-storage-note" style="font-size:.78rem;line-height:1.45;margin:8px 0">Books and bookmarks stay on this device. Keep the original PDF or EPUB elsewhere: clearing Safari website data or reinstalling Ora may erase the saved copy.</p>
