@@ -141,10 +141,10 @@
   }
   // Public-domain Scripture excerpts following the First Edition canticle's
   // biblical selection. These are not the copyrighted ICEL/NAB wording.
+  // Ephesians, Colossians, Philippians and Revelation 15 use the 1899 American Edition of the Douay–Rheims.
   const canticles={
     'Ephesians 1:3-10':{
       ref:'Ephesians 1:3–10',translation:'Douay-Rheims',rights:'public-domain',
-      // Douay–Rheims 1899 American Edition (Challoner revision), verses 3–10.
       paragraphs:[
         'Blessed be the God and Father of our Lord Jesus Christ, who hath blessed us with spiritual blessings in heavenly places, in Christ:',
         'As he chose us in him before the foundation of the world, that we should be holy and unspotted in his sight in charity.',
@@ -154,6 +154,39 @@
         'Which hath superabounded in us in all wisdom and prudence,',
         'That he might make known unto us the mystery of his will, according to his good pleasure, which he hath purposed in him,',
         'In the dispensation of the fulness of times, to re-establish all things in Christ, that are in heaven and on earth, in him.'
+      ]
+    },
+    'Colossians 1:12-20':{
+      ref:'Colossians 1:12–20',translation:'Douay-Rheims',rights:'public-domain',
+      paragraphs:[
+        'Giving thanks to God the Father, who hath made us worthy to be partakers of the lot of the saints in light:',
+        'Who hath delivered us from the power of darkness, and hath translated us into the kingdom of the Son of his love,',
+        'In whom we have redemption through his blood, the remission of sins;',
+        'Who is the image of the invisible God, the firstborn of every creature:',
+        'For in him were all things created in heaven and on earth, visible and invisible, whether thrones, or dominations, or principalities, or powers: all things were created by him and in him.',
+        'And he is before all, and by him all things consist.',
+        'And he is the head of the body, the church, who is the beginning, the firstborn from the dead; that in all things he may hold the primacy:',
+        'Because in him, it hath well pleased the Father, that all fullness should dwell;',
+        'And through him to reconcile all things unto himself, making peace through the blood of his cross, both as to the things that are on earth, and the things that are in heaven.'
+      ]
+    },
+    'Philippians 2:6-11':{
+      ref:'Philippians 2:6–11',translation:'Douay-Rheims',rights:'public-domain',
+      paragraphs:[
+        'Who being in the form of God, thought it not robbery to be equal with God:',
+        'But emptied himself, taking the form of a servant, being made in the likeness of men, and in habit found as a man.',
+        'He humbled himself, becoming obedient unto death, even to the death of the cross.',
+        'For which cause God also hath exalted him, and hath given him a name which is above all names:',
+        'That in the name of Jesus every knee should bow, of those that are in heaven, on earth, and under the earth:',
+        'And that every tongue should confess that the Lord Jesus Christ is in the glory of God the Father.'
+      ]
+    },
+    'Revelation 15:3-4':{
+      ref:'Revelation 15:3b–4',translation:'Douay-Rheims',rights:'public-domain',
+      // The Office heading includes verse 3; its canticle starts after the narration.
+      paragraphs:[
+        'Great and wonderful are thy works, O Lord God Almighty; just and true are thy ways, O King of ages.',
+        'Who shall not fear thee, O Lord, and magnify thy name? For thou only art holy: for all nations shall come, and shall adore in thy sight, because thy judgments are manifest.'
       ]
     },
     'Revelation 11:17-18|Revelation 12:10-12':{

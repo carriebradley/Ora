@@ -60,3 +60,54 @@ test('ordinary Monday Vespers uses the bundled Ephesians canticle in all four Ps
   assert.doesNotMatch(html,/data-ref="Ephesians 1:3-10"/,iso);
  });
 });
+
+test('Colossians canticle includes the end of verse 18 and all of verses 19–20',()=>{
+ const text=R.canticleText('Colossians 1:12-20');
+ assert.ok(text);
+ assert.equal(text.paragraphs.length,9);
+ assert.match(text.paragraphs[0],/^Giving thanks to God the Father.*saints in light:$/);
+ assert.match(text.paragraphs[6],/the firstborn from the dead; that in all things he may hold the primacy:$/);
+ assert.equal(text.paragraphs[7],'Because in him, it hath well pleased the Father, that all fullness should dwell;');
+ assert.equal(text.paragraphs[8],'And through him to reconcile all things unto himself, making peace through the blood of his cross, both as to the things that are on earth, and the things that are in heaven.');
+});
+
+test('Philippians canticle runs from verse 6 through verse 11',()=>{
+ const text=R.canticleText('Philippians 2:6-11');
+ assert.ok(text);
+ assert.equal(text.paragraphs.length,6);
+ assert.match(text.paragraphs[0],/^Who being in the form of God, thought it not robbery to be equal with God:$/);
+ assert.match(text.paragraphs.at(-1),/^And that every tongue should confess.*in the glory of God the Father\.$/);
+ assert.doesNotMatch(text.paragraphs.join(' '),/For let this mind be in you/);
+});
+
+test('Revelation 15 keeps the appointed lookup and starts at the sung praise in verse 3',()=>{
+ const text=R.canticleText('Revelation 15:3-4');
+ assert.ok(text);
+ assert.equal(text.ref,'Revelation 15:3b–4');
+ assert.deepEqual(text.paragraphs,[
+  'Great and wonderful are thy works, O Lord God Almighty; just and true are thy ways, O King of ages.',
+  'Who shall not fear thee, O Lord, and magnify thy name? For thou only art holy: for all nations shall come, and shall adore in thy sight, because thy judgments are manifest.'
+ ]);
+});
+
+test('dated Roman Vespers renders the bundled selections and retains the fallback for other canticles',()=>{
+ const cases=[
+  ['2027-01-13','Colossians 1','Colossians 1:12-20','Giving thanks to God the Father',false],
+  ['2027-01-15','Revelation 15','Revelation 15:3-4','Great and wonderful are thy works',false],
+  ['2027-01-16','Philippians 2','Philippians 2:6-11','Who being in the form of God',true]
+ ];
+ for(const [iso,label,ref,opening,first] of cases){
+  const day=date(iso);
+  assert.equal(R.evening(L,day,us).first,first,iso);
+  assert.ok(H.modernPsalmody(L,day,'V',us).items.includes(`b:Canticle · ${label}|${ref}`),iso);
+  const text=R.canticleText(ref);
+  assert.equal(text.translation,'Douay-Rheims');
+  assert.equal(text.rights,'public-domain');
+  const html=H.modern(L,day,'V',us);
+  assert.ok(html.includes(`Canticle · ${label}</div><p>${opening}`),iso);
+  assert.ok(!html.includes(`data-ref="${ref}"`),iso);
+ }
+ const other='Revelation 4:11|Revelation 5:9-10|Revelation 5:12';
+ assert.equal(R.canticleText(other),null);
+ assert.ok(H.modern(L,date('2027-01-19'),'V',us).includes(`data-ref="${other}" data-tr="dra"`));
+});
