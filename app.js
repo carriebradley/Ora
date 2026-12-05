@@ -749,6 +749,11 @@
         ['Psalm 18, Part I', '18:2–7', '17(2-7)', '17:2–7'],
         ['Psalm 18, Part II', '18:8–20', '17(8-20)', '17:8–20'],
         ['Psalm 18, Part III', '18:21–30', '17(21-30)', '17:21–30']
+      ]],
+      '2027-01-17': ['o2-0', [
+        ['Psalm 104, Part I', '104:1–12', '103(1-12)', '103:1–12'],
+        ['Psalm 104, Part II', '104:13–23', '103(13-23)', '103:13–23'],
+        ['Psalm 104, Part III', '104:24–35', '103(24-35)', '103:24–35']
       ]]
     }[iso];
     const psalmRefs = psalmPlan?.[0] === k && r.temporal ? psalmPlan[1] : [];
@@ -3117,7 +3122,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v554';
+  const APP_BUILD = 'ora-v555';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

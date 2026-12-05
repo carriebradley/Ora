@@ -349,6 +349,21 @@ function pdf(){
     assert.equal(await page.locator('#st0 .roman-psalmody-credit').textContent(),'Psalms and biblical canticles · Douay–Rheims');
     console.log(`Roman Vespers ${title} canticle is available on the first offline visit for ${date}`);
    }
+   const jan17Response=await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-01-17&kind=readings`);
+   assert.equal(jan17Response?.status(),200,'January 17 Office of Readings opens from the cached shell');
+   const psalmPreview=page.locator('.office-psalmody-preview');
+   await psalmPreview.getByText('Psalmody preview · Douay–Rheims',{exact:true}).click();
+   assert.deepEqual(await psalmPreview.locator('h4').allTextContents(),[
+    'Psalm 104, Part I · 104:1–12','Psalm 104, Part II · 104:13–23','Psalm 104, Part III · 104:24–35'
+   ]);
+   assert.equal(await psalmPreview.locator('h4').last().isVisible(),true);
+   assert.deepEqual(await psalmPreview.locator('.office-preview-psalm').evaluateAll(parts=>
+    parts.map(part=>part.querySelectorAll('[data-verse]').length)),[13,11,12]);
+   assert.equal(await psalmPreview.locator('[data-ref], .asv').count(),0);
+   await page.locator('#hdr [data-act="next"]').click();
+   assert.equal(await page.locator('#dp').inputValue(),'2027-01-18');
+   assert.equal(await psalmPreview.count(),0,'January 17 psalmody does not carry into Monday');
+   console.log('January 17 Office of Readings renders all three Psalm 104 parts on the first offline visit');
    const response=await page.goto(base+'index.html?tab=pray&rite=byz&date=2026-12-27&kind=morning');
    assert.equal(response?.status(),200,'The offline shell must serve the date link');
    const matins=page.locator('.divine-office-card');
