@@ -271,3 +271,41 @@ test('Pentecost day rejects Vigil text and audio without hiding a verified Day r
  const mixed={...day,sections:[...day.sections,{label:'Or',cite:'Jn 7:37-39'}]};
  assert.equal((await run(mixed)).reading.full,undefined);
 });
+
+test('the 2027 Roman appointments reject mismatched services, cycles and memorials',async()=>{
+ for(const [date,first,gospel,wrongFirst,wrongGospel,suffix] of [
+  ['2027-06-28','Genesis 18:16-33','Matthew 8:18-22','Acts 3:1-10','John 21:15-19','vigil'],
+  ['2027-06-29','Acts 12:1-11','Matthew 16:13-19','Acts 3:1-10','John 21:15-19','vigil'],
+  ['2027-08-06','Daniel 7:9-10, 13-14','Mark 9:2-10','Daniel 7:9-10, 13-14','Matthew 17:1-9',''],
+  ['2027-09-15','1 Timothy 3:14-16','John 19:25-27 or Luke 2:33-35','Hebrews 5:7-9','John 19:25-27',''],
+  ['2027-11-18','1 Maccabees 2:15-29','Luke 19:41-44','Acts 28:11-16, 30-31','Matthew 14:22-33','']
+ ]){
+  const wrong={sections:[{label:'Reading I',cite:wrongFirst,text:'Wrong appointment fixture'},{label:'Gospel',cite:wrongGospel}],audio:'9988',audio_suffix:suffix};
+  const {reading,requests}=await exercise({readings:{firstReading:wrongFirst,gospel:wrongGospel}},{date,feed:{[date]:wrong}});
+  assert.equal(reading.first,first,date);
+  assert.equal(reading.gospel,gospel,date);
+  assert.equal(requests,0,date);
+  assert.doesNotMatch(render(reading,date),/Wrong appointment fixture|tracks%2F9988/);
+ }
+});
+
+test('the Peter and Paul Day player needs a matching day recording and source',async()=>{
+ const date='2027-06-29';
+ const actual={sections:[{label:'Reading I',cite:'Acts 12:1-11'},{label:'Gospel',cite:'Matthew 16:13-19'}],audio:'929',audio_suffix:'day'};
+ const {reading}=await exercise(null,{date,feed:{[date]:actual}});
+ const html=render(reading,date);
+ assert.match(html,/062927-Day\.cfm/);
+ assert.match(html,/june-29-2027-day/);
+ assert.match(html,/tracks%2F929/);
+ const dubious=render({full:{...actual,audio_suffix:'vigil'}},date);
+ assert.doesNotMatch(dubious,/vigil|<iframe/);
+});
+
+test('Visitation citation-only mode keeps Romans as a first-reading alternative',async()=>{
+ const date='2027-05-31';
+ const partial={sections:[{label:'Reading I',cite:'Zephaniah 3:14-18a'},{label:'Gospel',cite:'Luke 1:39-56'}]};
+ const {reading}=await exercise(null,{date,feed:{[date]:partial}});
+ assert.equal(reading.first,'Zephaniah 3:14-18a or Romans 12:9-16');
+ assert.doesNotMatch(render(reading,date),/Second Reading/);
+ assert.match(render(reading,date),/First Reading<\/span><span>Zephaniah.*or Romans 12:9-16/);
+});
