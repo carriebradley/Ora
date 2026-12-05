@@ -50,7 +50,58 @@ function epub(encrypted=false,missal=false,{office=false}={}){
  const directory=Buffer.concat(central),end=Buffer.alloc(22);end.writeUInt32LE(0x06054b50);end.writeUInt16LE(Object.keys(files).length,8);end.writeUInt16LE(Object.keys(files).length,10);end.writeUInt32LE(directory.length,12);end.writeUInt32LE(offset,16);
  return Buffer.concat([...chunks,directory,end]);
 }
+// Verify the real setting, and ensure the shared reader still leaves the Missal alone.
+async function checkSavedOfficeTextSize(browser,base){
+ const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+ try{
+  await context.route(url=>!url.href.startsWith(base),route=>route.abort());
+  const page=await context.newPage();
+  const reader=page.locator('#liturgical-reader');
+  const text=reader.locator('#reader-text');
+  const size=()=>text.evaluate(node=>parseFloat(getComputedStyle(node).fontSize));
+  const close=()=>reader.getByRole('button',{name:'Close',exact:true}).click();
+  const openBook=async(slot,fixture)=>{
+   const panel=page.locator(`[data-text-id="${slot}"] .reader-offline`);
+   await panel.locator('summary').click();
+   if(fixture)await panel.locator('input[type=file]').setInputFiles(fixture);
+   await panel.locator('[data-reader="open"]').click();
+   await text.waitFor({state:'visible'});
+  };
+  const officeURL=base+'index.html?tab=pray&kind=readings&rite=roman&date=2027-01-11';
+  const missalURL=base+'index.html?tab=liturgy&rite=roman&date=2027-01-11';
+  const office={name:'fixture-hours.epub',mimeType:'application/epub+zip',buffer:epub(false,false,{office:true})};
+  const missal={name:'fixture-missal.epub',mimeType:'application/epub+zip',buffer:epub(false,true)};
+
+  await page.goto(officeURL);
+  await openBook('roman-office',office);
+  const officeNormal=await size();
+  await close();
+  await page.goto(missalURL);
+  await page.locator('[data-act="liturgyview"][data-v="mass"]').click();
+  await openBook('roman',missal);
+  const missalNormal=await size();
+  await close();
+
+  await page.locator('#nav [data-tab="more"]').click();
+  await page.getByRole('button',{name:'Open settings',exact:true}).click();
+  await page.selectOption('#s_reading','large');
+  await page.locator('[data-act="savesettings"]').click();
+  await page.goto(officeURL);
+  await openBook('roman-office');
+  assert.ok(Math.abs(await size()-officeNormal*1.18)<0.5,'saved Office text grows with Large');
+  await close();
+  // Switch within the same document: the shared dialog must reset its book scope.
+  await page.locator('#nav [data-tab="more"]').click();
+  await page.locator('.more-liturgy > summary').click();
+  await page.locator('[data-act="liturgyview"][data-v="mass"]').click();
+  if(!await page.locator('.more-liturgy[open]').count())await page.locator('.more-liturgy > summary').click();
+  await openBook('roman');
+  assert.equal(await size(),missalNormal,'saved Missal text size is unchanged');
+ }finally{await context.close();}
+}
+
 module.exports=async(page,context,base,artifacts,violations)=>{
+ await checkSavedOfficeTextSize(context.browser(),base);
  const uploads=[],remote=[];const watch=r=>{if(['POST','PUT','PATCH'].includes(r.method()))uploads.push(r.url());if(r.url().includes('epub-invalid.example'))remote.push(r.url());};page.on('request',watch);
  await page.goto(`${base}index.html?tab=liturgy&date=2026-11-12&rite=byz`);
  await page.locator('[data-act="liturgyview"][data-v="byz"]').click();
@@ -87,3 +138,5 @@ module.exports=async(page,context,base,artifacts,violations)=>{
 };
 
 module.exports.epub=epub;
+
+module.exports.checkSavedOfficeTextSize=checkSavedOfficeTextSize;
