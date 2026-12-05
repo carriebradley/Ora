@@ -20,7 +20,9 @@ The full year of historical Office of Readings texts and fully bundled copyright
 
 ## Current handoff
 
-- Proposed `ora-v550` applies Ora’s reading-size setting to text in the saved Roman Liturgy of the Hours reader only. The saved Roman Missal, other readers, PDF page rendering, and the Mass and Readings screens are unchanged. Synthetic book fixtures exercise the settings UI and the shared reader’s book switch. Rollback: `5bc56f940288097fc2c74996229b71d4e64ef5fd` (v538).
+- Proposed `ora-v550` applies Ora’s reading-size setting to text in the saved Roman Liturgy of the Hours reader only. The saved Roman Missal, other readers, PDF page rendering, and the Mass and Readings screens are unchanged. Synthetic book fixtures exercise the settings UI and the shared reader’s book switch. Rollback: `694e7b3d79154753469fb1185b2780c9e4c88053` (v549).
+
+- Proposed `ora-v549` labels Roman Ash Wednesday **Fast Day** on Today, preserving its name and the Calendar’s fast-and-abstinence guidance. No other day, calendar rank, or reading text changes. [USCCB fasting and abstinence guidance](https://www.usccb.org/prayer-and-worship/liturgical-year-and-calendar/lent/catholic-information-on-lenten-fast-and-abstinence). Rollback: `5bc56f940288097fc2c74996229b71d4e64ef5fd` (v538).
 
 - `ora-v538` extends the offline historical psalmody preview to January 12 and 13, 2027. The [Tuesday](https://divineoffice.org/ord-w01-tue-or/) and [Wednesday](https://divineoffice.org/ord-w01-wed-or/) U.S. First Edition witnesses (Vol. III pp. 722 and 744) were compared with Ora’s bundled Douay–Rheims psalter. Office headings and alternate Vulgate verse numbers are both shown; no new liturgical text is bundled. See [the exact ranges](ROMAN-OOR-JAN11-PARITY-v462.md#follow-up-tuesday-and-wednesday-psalm-previews-v538). Rollback: `283db652d34214080cec710750ce42a4cd0f6d6d` (v537).
 

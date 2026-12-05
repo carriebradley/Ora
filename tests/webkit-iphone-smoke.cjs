@@ -160,7 +160,17 @@ function pdf(){
     console.error('WEBKIT_PDF_TEXTVIEW_DIAGNOSTICS',JSON.stringify(detail));
     throw error;
    });
-  await page.locator('[data-reader="close"]').click();
+  // Turning a PDF page through the reader must update the bookmark offline.
+  const pdfReader=page.locator('#liturgical-reader');
+  await context.setOffline(true);
+  try{
+   await pdfReader.getByRole('button',{name:'Previous page'}).click();
+   await pdfReader.locator('#reader-text').filter({hasText:'Ora WebKit fixture page one'}).waitFor();
+   await page.waitForFunction(async()=> (await LiturgyReader.get('chrysostom'))?.page===1);
+   await pdfReader.getByRole('button',{name:'Close'}).click();
+  }finally{
+   await context.setOffline(false);
+  }
   // A second book must not overwrite the first book's IndexedDB record.
   await page.evaluate(async data=>{
    const bytes=Uint8Array.from(data);
@@ -175,7 +185,7 @@ function pdf(){
    return {pdf:pdf&&{page:pdf.page,bytes:pdf.blob.size},epub:epub&&{
     page:epub.page,bytes:epub.blob.size,format:epub.format}};
   });
-  assert.equal(offline.pdf.page,2,'WebKit offline PDF record');
+  assert.equal(offline.pdf.page,1,'WebKit offline PDF bookmark survives closing the reader');
   assert.equal(offline.epub.page,2,'WebKit offline EPUB bookmark');
   assert.equal(offline.epub.format,'epub');
   await context.setOffline(false);
@@ -265,6 +275,37 @@ function pdf(){
    await context.setOffline(false);
    page.off('request',watchBookWrites);
   }
+  // Force the replacement transaction to abort after the browser stages its put.
+  const beforeQuota=await page.evaluate(async()=>{
+   const book=await LiturgyReader.get('roman-office');
+   const put=IDBObjectStore.prototype.put;
+   IDBObjectStore.prototype.put=function(record,...args){
+    const request=put.call(this,record,...args);
+    if(record?.id==='roman-office'&&record.name==='quota-replacement.epub'){
+     const tx=this.transaction;
+     request.addEventListener('success',()=>{
+      Object.defineProperty(tx,'error',{value:new DOMException('Injected quota failure','QuotaExceededError')});
+      tx.abort();
+     },{once:true});
+    }
+    return request;
+   };
+   return {name:book.name,page:book.page,bytes:Array.from(new Uint8Array(book.bytes))};
+  });
+  const quotaOffice=page.getByRole('region',{name:'Private Office book'});
+  if(!await quotaOffice.locator('details').first().evaluate(element=>element.open))
+   await quotaOffice.locator('summary').click();
+  page.once('dialog',dialog=>dialog.accept());
+  await quotaOffice.getByLabel('Choose a PDF or EPUB').setInputFiles({
+   name:'quota-replacement.epub',mimeType:'application/epub+zip',buffer:epub(false,false,{office:true})
+  });
+  await quotaOffice.getByRole('status').filter({hasText:'Device storage is full. Your previous text is unchanged.'}).waitFor();
+  const afterQuota=await page.evaluate(async()=>{
+   const book=await LiturgyReader.get('roman-office');
+   return {name:book.name,page:book.page,bytes:Array.from(new Uint8Array(book.bytes))};
+  });
+  assert.equal(beforeQuota.page,2);
+  assert.deepEqual(afterQuota,beforeQuota,'quota abort preserves the previous book bytes and bookmark');
   assert.deepEqual(bookWrites,[],'saving and reading the private Office EPUB makes no write requests');
   assert.deepEqual(pageErrors,[],'no uncaught app errors in WebKit');
   if(origin){
