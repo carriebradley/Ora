@@ -20,7 +20,7 @@ The full year of historical Office of Readings texts and fully bundled copyright
 
 ## Current handoff
 
-- Proposed `ora-v543` makes the header date button the single tab stop for choosing a date. It opens a labelled dialog with a visible native date input and returns focus to the date button after applying or dismissing the dialog. The Chromium regression covers keyboard focus, accessible names and the Roman podcast fallback link. Installed-iPhone VoiceOver verification remains open. Rollback: `5bc56f940288097fc2c74996229b71d4e64ef5fd` (v538).
+- Proposed `ora-v544` makes the header date button the single tab stop for choosing a date. It opens a labelled dialog with a visible native date input and returns focus to the date button after applying or dismissing the dialog. The Chromium regression covers keyboard focus, accessible names and the Roman podcast fallback link. Installed-iPhone VoiceOver verification remains open. Rollback: `5bc56f940288097fc2c74996229b71d4e64ef5fd` (v538).
 
 - `ora-v538` extends the offline historical psalmody preview to January 12 and 13, 2027. The [Tuesday](https://divineoffice.org/ord-w01-tue-or/) and [Wednesday](https://divineoffice.org/ord-w01-wed-or/) U.S. First Edition witnesses (Vol. III pp. 722 and 744) were compared with Ora’s bundled Douay–Rheims psalter. Office headings and alternate Vulgate verse numbers are both shown; no new liturgical text is bundled. See [the exact ranges](ROMAN-OOR-JAN11-PARITY-v462.md#follow-up-tuesday-and-wednesday-psalm-previews-v538). Rollback: `283db652d34214080cec710750ce42a4cd0f6d6d` (v537).
 
