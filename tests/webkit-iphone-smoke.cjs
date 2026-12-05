@@ -371,6 +371,23 @@ function pdf(){
     assert.equal(await page.locator('#st0 .roman-psalmody-credit').textContent(),'Psalms and biblical canticles · Douay–Rheims');
     console.log(`Roman Vespers ${title} canticle is available on the first offline visit for ${date}`);
    }
+   const mondayRanges=['deuteronomy 4:1-8','deuteronomy 4:32-40'];
+   await page.addInitScript(ranges=>{
+    // Keep the remote fixture at the fetch boundary after the local origin shuts down.
+    const fetchFromBrowser=window.fetch.bind(window);
+    window.scriptureRequests=[];
+    window.fetch=async (input,options)=>{
+     const url=new URL(input instanceof Request?input.url:input,location.href);
+     if(url.hostname!=='bible-api.com')return fetchFromBrowser(input,options);
+     const ref=decodeURIComponent(url.pathname.slice(1));
+     window.scriptureRequests.push(ref);
+     const index=ranges.indexOf(ref);
+     if(index===-1||url.searchParams.get('translation')!=='dra')return new Response('',{status:404});
+     return Response.json({verses:[
+      {verse:index===0?1:32,text:index===0?'Monday first range fixture.':'Monday second range fixture.'}
+     ]});
+    };
+   },mondayRanges);
    const jan17Response=await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-01-17&kind=readings`);
    assert.equal(jan17Response?.status(),200,'January 17 Office of Readings opens from the cached shell');
    const psalmPreview=page.locator('.office-psalmody-preview');
@@ -382,10 +399,25 @@ function pdf(){
    assert.deepEqual(await psalmPreview.locator('.office-preview-psalm').evaluateAll(parts=>
     parts.map(part=>part.querySelectorAll('[data-verse]').length)),[13,11,12]);
    assert.equal(await psalmPreview.locator('[data-ref], .asv').count(),0);
+   const firstReading=page.locator('.office-first-reading-preview');
+   assert.equal(await firstReading.locator('summary').textContent(),'First reading text · Douay–Rheims');
+   await firstReading.getByText('1899 American Edition · Historical translation. The approved First Edition uses different wording.',{exact:true}).waitFor();
+   assert.deepEqual(await firstReading.locator('h4').allTextContents(),['Deuteronomy 1:1','Deuteronomy 1:6–18']);
+   assert.deepEqual(await firstReading.locator('section').evaluateAll(parts=>parts.map(part=>
+    Array.from(part.querySelectorAll('sup'),verse=>Number(verse.textContent)))),[[1],[6,7,8,9,10,11,12,13,14,15,16,17,18]]);
+   assert.match(await firstReading.locator('section .tx').first().innerText(),/very much gold:$/);
+   assert.match(await firstReading.locator('section .tx').last().innerText(),/And I commanded you all things that you were to do\.$/);
+   assert.equal(await page.locator('[data-ref="deuteronomy 1:1|deuteronomy 1:6-18"]').count(),0);
+   assert.deepEqual(await page.evaluate(()=>window.scriptureRequests),[],'January 17 does not request the bundled reading');
    await page.locator('#hdr [data-act="next"]').click();
    assert.equal(await page.locator('#dp').inputValue(),'2027-01-18');
    assert.equal(await psalmPreview.count(),0,'January 17 psalmody does not carry into Monday');
+   assert.equal(await firstReading.count(),0,'January 17 first reading does not carry into Monday');
+   const mondayReading=page.locator('[data-ref="deuteronomy 4:1-8|deuteronomy 4:32-40"]');
+   await mondayReading.filter({hasText:/Monday first range fixture\..*Monday second range fixture\./}).waitFor();
+   assert.deepEqual(await page.evaluate(()=>window.scriptureRequests),mondayRanges,'Monday still hydrates both requested ranges');
    console.log('January 17 Office of Readings renders all three Psalm 104 parts on the first offline visit');
+   console.log('January 17 Deuteronomy renders in two parts on the first offline visit without a Scripture request');
    const response=await page.goto(base+'index.html?tab=pray&rite=byz&date=2026-12-27&kind=morning');
    assert.equal(response?.status(),200,'The offline shell must serve the date link');
    const matins=page.locator('.divine-office-card');

@@ -770,8 +770,35 @@
     </details>`;
     if (first && first.r) {
       h += cite('First reading', `<a href="${bible(first.r)}" target="_blank" rel="noopener">${esc(first.r)}</a>`);
+      if (iso === '2027-01-17' && k === 'o2-0' && r.temporal && first.q === 'deuteronomy 1:1|deuteronomy 1:6-18') {
+        // Public-domain Douay–Rheims 1899 American Edition, checked against the pinned source in the roadmap.
+        const parts = [
+          ['Deuteronomy 1:1', 1, [
+            'These are the words, which Moses spoke to all Israel beyond the Jordan, in the plain wilderness, over against the Red Sea, between Pharan and Thophel and Laban and Haseroth, where there is very much gold:'
+          ]],
+          ['Deuteronomy 1:6–18', 6, [
+            'The Lord our God spoke to us in Horeb, saying: You have stayed long enough in this mountain:',
+            'Turn you, and come to the mountain of the Amorrhites, and to the other places that are next to it, the plains and the hills and the vales towards the south, and by the sea shore, the land of the Chanaanites, and of Libanus, as far as the great river Euphrates.',
+            'Behold, said he, I have delivered it to you: go in and possess it, concerning which the Lord swore to your fathers Abraham, Isaac, and Jacob, that he would give it to them, and to their seed after them.',
+            'And I said to you at that time:',
+            'I alone am not able to bear you: for the Lord your God hath multiplied you, and you are this day as the stars of heaven, for multitude.',
+            '(The Lord God of your fathers add to this number many thousands, and bless you as he hath spoken.)',
+            'I alone am not able to bear your business, and the charge of you and your differences.',
+            'Let me have from among you wise and understanding men, and such whose conversation is approved among your tribes, that I may appoint them your rulers.',
+            'Then you answered me: The thing is good which thou meanest to do.',
+            'And I took out of your tribes men wise and honourable, and appointed them rulers, tribunes, and centurions, and officers over fifties, and over tens, who might teach you all things.',
+            'And I commanded them, saying: Hear them, and judge that which is just: whether he be one of your country, or a stranger.',
+            'There shall be no difference of persons, you shall hear the little as well as the great: neither shall you respect any man’s person, because it is the judgment of God. And if any thing seem hard to you, refer it to me, and I will hear it.',
+            'And I commanded you all things that you were to do.'
+          ]]
+        ];
+        h += `<details class="office-first-reading-preview" open style="margin:10px 0 16px">
+          <summary class="muted" style="font-size:.88rem">First reading text · Douay–Rheims</summary>
+          <p class="muted" style="font-size:.82rem">1899 American Edition · Historical translation. The approved First Edition uses different wording.</p>
+          ${parts.map(([ref, start, verses]) => `<section><h4>${esc(ref)}</h4><p class="tx">${verses.map((verse, i) => `<sup>${start + i}</sup>${esc(verse)}`).join(' ')}</p></section>`).join('')}
+        </details>`;
+      } else if (first.q) h += `<details open style="margin:10px 0 16px"><summary class="muted" style="font-size:.88rem">First reading text · Douay–Rheims translation</summary>${first.draRef ? `<p class="muted" style="font-size:.82rem">In the Douay–Rheims this passage is numbered ${esc(first.draRef)}.</p>` : ''}<div class="asv" data-tr="dra" data-ref="${esc(first.q)}" style="font-family:var(--serif);font-size:1.02rem;line-height:1.55"></div></details>`;
       // A citation without a verified Douay search range must not hydrate an unrelated passage.
-      if (first.q) h += `<details open style="margin:10px 0 16px"><summary class="muted" style="font-size:.88rem">First reading text · Douay–Rheims translation</summary>${first.draRef ? `<p class="muted" style="font-size:.82rem">In the Douay–Rheims this passage is numbered ${esc(first.draRef)}.</p>` : ''}<div class="asv" data-tr="dra" data-ref="${esc(first.q)}" style="font-family:var(--serif);font-size:1.02rem;line-height:1.55"></div></details>`;
       else h += '<p class="muted office-reading-text-unavailable" style="font-size:.82rem">The Douay–Rheims verse numbers do not match this reading. Use Full office below for the appointed passage online.</p>';
     }
     if (second && second.a) {
