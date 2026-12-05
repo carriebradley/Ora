@@ -135,11 +135,15 @@
   function psalterWeek(L, date, options) {
     return RO.psalterWeek(L,date,options);
   }
-  function canticleBlock(label, refs) {
-    const bundled=RO.canticleText(refs);
-    const body=bundled?bundled.paragraphs.map(text=>`<p>${esc(text).replace(/\n/g,'<br>')}</p>`).join('')
+  function canticleBlock(label, refs, which) {
+    const isaiahLauds=which==='L' && refs==='Isaiah 45:15-25';
+    // The Office's last line is Douay verse 26, at chant line 30.
+    const paragraphs=isaiahLauds?psalm('215(15-30)',true)[0].rows.map(row=>row[2]):RO.canticleText(refs)?.paragraphs;
+    const heading=isaiahLauds?'Canticle · Isaiah 45:15–25':label;
+    const credit=isaiahLauds?'<div class="muted roman-reading-credit">Douay–Rheims (Roman Breviary) · Isaiah 45:15–26</div>':'';
+    const body=paragraphs?paragraphs.map(text=>`<p>${esc(text).replace(/\n/g,'<br>')}</p>`).join('')
       : `<div class="asv" data-ref="${esc(refs)}" data-tr="dra"></div>`;
-    return `<div class="psalm"><div class="muted" style="font-size:.78rem">${esc(label)}</div>${body}<div class="muted" style="margin-top:6px">${esc(RT.ordinary.gloria).replace(/\n/g, '<br>')}</div></div>`;
+    return `<div class="psalm"><div class="muted" style="font-size:.78rem">${esc(heading)}</div>${credit}${body}<div class="muted" style="margin-top:6px">${esc(RT.ordinary.gloria).replace(/\n/g, '<br>')}</div></div>`;
   }
   function modernPsalmody(L, date, which, options) {
     const context=which==='V'?RO.evening(L,date,options):{d:date,first:false,observance:L.roman(date,options)};
@@ -193,7 +197,7 @@
       let body='';
       if (it[0] === 'p') { const pp = psalm(it.slice(1),true)[0], fallback = pp && pp.rows[0] ? vclean(pp.rows[0][2]).replace(/\s*\*\s*/g, ' ') : ''; body=psalmHTML(it.slice(1),true); if(!ant&&fallback)return `<div class="ant"><i>Scriptural refrain:</i> ${esc(fallback)}</div>`+body+`<div class="ant"><i>Scriptural refrain:</i> ${esc(fallback)}</div>`; }
       else if (it[0] === 'c') body=canticle(it.slice(1),true);
-      else { const [label,...refs]=it.slice(2).split('|');body=canticleBlock(label,refs.join('|')); }
+      else { const [label,...refs]=it.slice(2).split('|');body=canticleBlock(label,refs.join('|'),which); }
       const prayer=official?.psalmPrayers?.[index];
       return refrain+body+(prayer?`<details class="roman-psalm-prayer"><summary>Psalm-prayer</summary>${RT.html(prayer)}</details>`:'')+refrain;
     }).join('') + '</div>';

@@ -331,6 +331,28 @@ function pdf(){
    origin.kill();
    await originClosed;
    await assert.rejects(fetch(base,{cache:'no-store'}));
+   const isaiahRequests=[];
+   page.on('request',request=>{
+    const url=new URL(request.url());
+    if(url.hostname==='bible-api.com' && decodeURIComponent(url.pathname).startsWith('/Isaiah 45:'))
+     isaiahRequests.push(request.url());
+   });
+   const laudsResponse=await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-01-15&kind=morning`);
+   assert.equal(laudsResponse?.status(),200,'January 15 Lauds opens from the cached shell');
+   const isaiah=page.locator('#st0 .psalm').filter({has:page.getByText('Canticle · Isaiah 45:15–25',{exact:true})});
+   await isaiah.getByText('Douay–Rheims (Roman Breviary) · Isaiah 45:15–26',{exact:true}).waitFor();
+   const isaiahLines=await isaiah.locator(':scope > p').allTextContents();
+   assert.equal(isaiahLines.length,16);
+   assert.equal(isaiahLines[0],'Verily thou art a hidden God, the God of Israel the saviour.');
+   assert.equal(isaiahLines.at(-1),'In the Lord shall all the seed of Israel be justified and praised.');
+   assert.equal(await isaiah.locator('[data-ref]').count(),0);
+   await page.locator('#hdr [data-act="prev"]').click();
+   assert.equal(await page.locator('#dp').inputValue(),'2027-01-14');
+   assert.equal(await isaiah.count(),0);
+   const jeremiah=page.locator('#st0 .psalm').filter({has:page.getByText('Canticle · Jeremiah 31',{exact:true})});
+   assert.equal(await jeremiah.locator('[data-ref="Jeremias 31:10-14"]').count(),1);
+   assert.deepEqual(isaiahRequests,[],'Lauds does not request Isaiah 45 from the Scripture service');
+   console.log('January 15 Roman Lauds renders the complete Isaiah 45 canticle from the cached shell without fetching it');
    const vespersCases=[
     ['2027-01-11','Ephesians 1',8,/^Blessed be the God and Father.*spiritual blessings in heavenly places, in Christ:$/,/to re-establish all things in Christ, that are in heaven and on earth, in him\.$/],
     ['2027-01-13','Colossians 1',9,/^Giving thanks to God the Father/,/making peace through the blood of his cross, both as to the things that are on earth, and the things that are in heaven\.$/],
