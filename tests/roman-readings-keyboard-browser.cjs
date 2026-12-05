@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 
 module.exports=async function checkRomanReadingsKeyboard(browser,base){
- const context=await browser.newContext({serviceWorkers:'block'});
+ const context=await browser.newContext({serviceWorkers:'block',viewport:{width:390,height:844}});
  try{
   const first='2030-02-06',next='2030-02-07';
   const fixture={sections:[{label:'Gospel',cite:'Fixture 6:1',text:'Keyboard fixture passage'}],audio:'987654321'};
@@ -38,6 +38,7 @@ module.exports=async function checkRomanReadingsKeyboard(browser,base){
   const field=dialog.getByLabel('Date',{exact:true});
   await field.waitFor();
   await assertVisibleFocus(field);
+  assert.equal(await dialog.evaluate(el=>el.scrollWidth>el.clientWidth),false,'date dialog fits a phone-width viewport');
   await page.keyboard.press('Escape');
   await dialog.waitFor({state:'hidden'});
   await page.waitForFunction(()=>document.activeElement?.matches('[data-act="datepick"]'));
