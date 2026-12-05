@@ -116,6 +116,40 @@ test('the three confirmed mismatches retain citations without hydration; a Deute
  assert.doesNotMatch(control,/office-reading-text-unavailable/);
 });
 
+test('January 17 shows only the three appointed Psalm 104 parts in the offline preview',()=>{
+ assert.equal(L.oorKey(L.D(2027,1,17),options),'o2-0');
+ const html=render('2027-01-17');
+ const preview=html.match(/<details class="sec office-psalmody-preview">([\s\S]*?)<\/details>/)?.[1];
+ assert.ok(preview,'January 17 has a dated psalmody preview');
+ assert.match(preview,/Psalmody preview · Douay–Rheims/);
+ assert.match(preview,/not the approved First Edition translation/);
+ assert.doesNotMatch(preview,/data-ref=|class="asv"/);
+ const sections=[...preview.matchAll(/<section class="office-preview-psalm">([\s\S]*?)<\/section>/g)];
+ assert.equal(sections.length,3);
+ const expected=[
+  ['I','1–12','1','12',13,/^Bless the Lord, O my soul/,/give forth their voices\.$/],
+  ['II','13–23','13','23',11,/^Thou waterest the hills/,/labour until the evening\.$/],
+  ['III','24–35','24','35',12,/^How great are thy works/,/O my soul, bless thou the Lord\.$/]
+ ];
+ sections.forEach(([,section],i)=>{
+  const [part,range,first,last,count,opening,ending]=expected[i];
+  assert.ok(section.includes(`<h4>Psalm 104, Part ${part} · 104:${range}</h4>`));
+  assert.ok(section.includes(`Douay–Rheims: 103:${range}`));
+  const verses=[...section.matchAll(/data-verse="([^"]+)">([^<]+)<\/span>/g)];
+  assert.deepEqual([verses[0][1],verses.at(-1)[1],verses.length],[first,last,count]);
+  assert.match(verses[0][2],opening);
+  assert.match(verses.at(-1)[2],ending);
+ });
+ assert.match(sections[1][1],/data-verse="17">[^<]*The high hills are a refuge for the harts, the rock for the irchins\./);
+ assert.match(html,/data-tr="dra" data-ref="deuteronomy 1:1\|deuteronomy 1:6-18"/);
+ assert.match(html,/Ignatius of Antioch/);
+ assert.match(html,/20270117\/readings\.htm/);
+ for(const day of ['2027-01-16','2027-01-18','2028-01-16']){
+  assert.doesNotMatch(render(day),/office-psalmody-preview/,day);
+ }
+ assert.equal(L.oorKey(L.D(2028,1,16),options),'o2-0','the same appointment key on another date does not enable the preview');
+});
+
 test('three measured gaps are recorded without falsely certifying translation fidelity',()=>{
  for(const id of ['oor.psalmody','oor.reading-one','oor.reading-two']){
   const row=rows[id];
