@@ -441,7 +441,19 @@
     const player = track ? `<iframe class="readings-audio-player" title="USCCB audio of the readings" width="100%" height="88" scrolling="no" frameborder="0" loading="lazy" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F${track}&visual=false&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_reposts=false"></iframe>` : '';
     return player + link;
   }
+  function holySaturdayServicesHTML() {
+    // U.S. 2027 calendar, printed p. 22, and the dated USCCB Lectionary 41.
+    // The daily citation API flattens the Vigil and puts its final psalm first.
+    return `<section aria-label="Holy Saturday services">
+      <h3>Holy Saturday daytime</h3>
+      <p class="muted">No Mass is celebrated during the day.</p>
+      <h3>Easter Vigil after nightfall</h3>
+      <p class="muted">Use the USCCB page for the readings and psalms in Vigil order.</p>
+      <a class="btn fill" target="_blank" rel="noopener" href="https://bible.usccb.org/bible/readings/032727.cfm">USCCB Easter Vigil readings</a>
+    </section>`;
+  }
   function romanReadingsHTML(iso, showAudio = true, simple = false) {
+    if (iso === '2027-03-27') return holySaturdayServicesHTML();
     const r = st.readings[iso];
     const title = `<div class="roman-readings-title">${romanReadingsTitleHTML(r, simple)}</div>`;
     const audio = showAudio ? romanReadingsAudioHTML(iso, readingRecording(r)) : '';
@@ -2183,7 +2195,7 @@
       <h2 class="simple-liturgy-title">${esc(day.title)}</h2>
       ${byzantine?`<p class="service-summary"><strong>${esc(service.title)}</strong></p>`:''}
       ${manualBooks}
-      ${byzantine?'':pentecostVigilHTML(st.date)}
+      ${byzantine?'':st.date==='2027-03-27'?holySaturdayServicesHTML():pentecostVigilHTML(st.date)}
       ${reader}
       ${byzantine?byzLiturgyDailyChanges(st.date,S.byzLiturgyChurch,day,service):''}
       <button class="btn sm" data-act="goReadings" data-v="${byzantine?'byz':'roman'}">Open the day’s readings</button>
@@ -3115,7 +3127,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v538';
+  const APP_BUILD = 'ora-v540';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
