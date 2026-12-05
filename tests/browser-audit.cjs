@@ -58,6 +58,58 @@ async function checkTodayRollover(browser, base) {
  }
 }
 
+async function checkBackgroundReadingRollover(browser, base) {
+ const context = await browser.newContext({viewport:{width:390,height:844},timezoneId:'America/New_York',serviceWorkers:'block'});
+ try {
+  const page = await context.newPage();
+  const old='2027-01-12', current='2027-01-13', next='2027-01-14';
+  const tracks={[old]:'111012',[current]:'111013',[next]:'111014'};
+  const marker=iso=>'Dated Gospel fixture '+iso;
+  const feed=Object.fromEntries(Object.entries(tracks).map(([iso,audio])=>[iso,{
+   title:'Weekday fixture '+iso, sections:[{label:'Gospel',cite:'Mark 1:1',text:marker(iso)}], audio
+  }]));
+  await context.route('**/*',route=>{
+   const url=route.request().url();
+   if(url.startsWith(base+'readings.json'))return route.fulfill({json:feed});
+   return url.startsWith(base)?route.continue():route.abort();
+  });
+  await page.clock.install({time:new Date(old+'T23:58:00-05:00')});
+  const show=state=>page.evaluate(value=>{
+   Object.defineProperty(document,'visibilityState',{configurable:true,value});
+   document.dispatchEvent(new Event('visibilitychange'));
+  },state);
+  const date=page.locator('#dp');
+  const open=tab=>page.locator(`#nav [data-tab="${tab}"]`).click();
+  const checkReading=async iso=>{
+   assert.equal(await date.inputValue(),iso);
+   const pane=page.locator(`[data-roman-readings-date="${iso}"]`);
+   await pane.getByText(marker(iso),{exact:true}).waitFor();
+   assert.match(await pane.locator('iframe.readings-audio-player').getAttribute('src'),new RegExp('tracks%2F'+tracks[iso]+'(?:&|$)'));
+   assert.match(await pane.getByRole('link',{name:'Open official recording'}).getAttribute('href'),new RegExp('podcast-january-'+Number(iso.slice(-2))+'-2027$'));
+   assert.equal(await page.locator('[data-roman-readings-date]').count(),1);
+  };
+  await page.goto(`${base}index.html?tab=today&rite=roman`);
+  assert.equal(await date.inputValue(),old);
+  await show('hidden');
+  // Simulate a suspended page: only the wall clock advances, not its timers.
+  await page.clock.setSystemTime(new Date(current+'T07:00:00-05:00'));
+  assert.equal(await date.inputValue(),old);
+  await show('visible');
+  assert.equal(await date.inputValue(),current);
+  await open('readings'); await checkReading(current);
+
+  await open('calendar');
+  await page.locator(`.cell[data-d="${old}"]`).click();
+  await open('readings'); await checkReading(old);
+  await show('hidden');
+  await page.clock.setSystemTime(new Date(next+'T07:00:00-05:00'));
+  await show('visible');
+  await checkReading(old);
+ } finally {
+  await context.close();
+ }
+}
+
 async function checkLateOfficeRecording(browser, base, trigger) {
  const context = await browser.newContext({viewport: {width: 390, height: 844}, serviceWorkers: 'block'});
  try {
@@ -327,6 +379,7 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  await checkLateOfficeRecording(browser, base, 'timer');
  await checkLateOfficeRecording(browser, base, 'reconnect');
  await checkTodayRollover(browser, base);
+ await checkBackgroundReadingRollover(browser, base);
  await require('./private-office-update-browser.cjs')(browser);
  const feastContext = await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
  try {
