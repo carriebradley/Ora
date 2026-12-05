@@ -122,6 +122,29 @@ test('Christmas pairs the daytime recording and official page with daytime citat
  }
 });
 
+test('Advent Monday in Year C rejects the dated Year A reading and unverified audio',async()=>{
+ const date='2027-11-29';
+ const otherCycle={sections:[{label:'Reading 1',cite:'Isaiah 4:2-6',text:'Synthetic Year A passage'},
+  {label:'Gospel',cite:'Matthew 8:5-11'}],audio:'99029'};
+ const payload={readings:{firstReading:'Isaiah 4:2-6',gospel:'Matthew 8:5-11'}};
+ for(const feed of [{},{[date]:otherCycle},{[date]:{sections:[],audio:'99029'}}]){
+  const {reading,requests}=await exercise(payload,{date,feed});
+  assert.equal(reading?.first,'Isaiah 2:1-5');
+  assert.equal(requests,0);
+  const html=render(reading,date);
+  assert.match(html,/Isaiah 2:1-5/);
+  assert.match(html,/112927\.cfm/);
+  assert.match(html,/120224\.cfm/);
+  assert.doesNotMatch(html,/Synthetic Year A passage|<iframe|\/podcasts\/audio\//);
+ }
+ const correct={...otherCycle,sections:[{label:'Reading 1',cite:'Isaiah 2:1-5',text:'Synthetic Year C passage'},
+  {label:'Gospel',cite:'Matthew 8:5-11'}]};
+ const {reading}=await exercise(payload,{date,feed:{[date]:correct}});
+ assert.equal(reading.full,correct);
+ assert.match(render(reading,date),/Synthetic Year C passage/);
+ assert.doesNotMatch(render(reading,date),/<iframe|\/podcasts\/audio\//);
+});
+
 test('the 2027 Ascension setting selects the correct Mass on Thursday and Sunday',async()=>{
  for(const [date,ascension,gospel,page] of [
   ['2027-05-06','thursday','Mark 16:15-20','050627-Ascension'],
