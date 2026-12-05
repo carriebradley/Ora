@@ -177,6 +177,13 @@
     sourceNote: 'Pentecost Mass during the Day · U.S. Lectionary 63. Follow the USCCB link for the Sequence and full readings.',
     page: '051627-Day.cfm'
   };
+  // 2027 U.S. calendar, printed p. 46, and the Year C example at 120224.cfm.
+  const ADVENT_MONDAY_2027 = '2027-11-29';
+  const ADVENT_MONDAY_2027_MASS = {
+    first: 'Isaiah 2:1-5', psalm: 'Psalm 122:1-2, 3-4b, 4cd-5, 6-7, 8-9',
+    acclamation: 'See Psalm 80:4', gospel: 'Matthew 8:5-11',
+    sourceNote: 'Monday of the First Week of Advent · U.S. Lectionary 175. The U.S. calendar appoints Isaiah 2:1-5. The dated USCCB page currently shows the Year A first reading.'
+  };
   const EPIPHANY_MASS = {
     first: 'Isaiah 60:1-6', psalm: 'Psalm 72:1-2, 7-8, 10-11, 12-13', second: 'Ephesians 3:2-3a, 5-6',
     acclamation: 'Matthew 2:2', gospel: 'Matthew 2:1-12', sourceNote: 'Epiphany of the Lord · Roman Lectionary 20.'
@@ -235,7 +242,8 @@
     }
   };
   const usesFixedEpiphany = iso => EPIPHANY_READINGS_2027[iso] && S.epiphany === 'jan6';
-  const selectedMass = iso => (iso === PENTECOST_DAY_DATE ? PENTECOST_DAY_MASS : null) || ascensionMass(iso) || EPIPHANY_READINGS_2027[iso]?.[usesFixedEpiphany(iso) ? 'jan6' : 'sunday'];
+  const selectedMass = iso => (iso === PENTECOST_DAY_DATE ? PENTECOST_DAY_MASS : null) ||
+    (iso === ADVENT_MONDAY_2027 ? ADVENT_MONDAY_2027_MASS : null) || ascensionMass(iso) || EPIPHANY_READINGS_2027[iso]?.[usesFixedEpiphany(iso) ? 'jan6' : 'sunday'];
   const romanReadingSource = iso => {
     if (usesFixedEpiphany(iso)) return {
       url: `https://www.vaticannews.va/it/vangelo-del-giorno-e-parola-del-giorno/${iso.replace(/-/g, '/')}.html`,
@@ -253,7 +261,8 @@
   };
   const officialTrack = (iso, record) => {
     const track = String(record?.audio || '');
-    if (!/^\d+$/.test(track)) return '';
+    // The dated source carries the wrong first reading. Wait for a verified recording.
+    if (iso === ADVENT_MONDAY_2027 || !/^\d+$/.test(track)) return '';
     if (christmasMass(iso)) return record.audio_suffix === 'day' ? track : '';
     if (iso === PENTECOST_DAY_DATE) {
       const readsDay = hasReadingSections(record, iso);
@@ -272,7 +281,7 @@
     return !record.audio_suffix && hasReadingSections(record, iso) ? track : '';
   };
   const readingRecording = reading => reading?.recording || reading?.full;
-  const offerRomanReadingsAudio = (iso, track) => !usesFixedEpiphany(iso) &&
+  const offerRomanReadingsAudio = (iso, track) => iso !== ADVENT_MONDAY_2027 && !usesFixedEpiphany(iso) &&
     (Boolean(track) || (!ascensionMass(iso) && iso !== PENTECOST_DAY_DATE));
   const normalizeMassCitation = cite => String(cite || '').toLowerCase().replace(/[–—]/g, '-').replace(/\s+/g, '').replace(/\.$/, '');
   function hasReadingSections(record, iso) {
@@ -469,6 +478,7 @@
       if (r.sourceNote) h += `<p class="muted mass-citation-provenance" style="font-size:.8rem">${esc(r.sourceNote)}</p>`;
     } else h += '<p class="muted">Readings aren’t available offline or for this date yet — use the links below.</p>';
     if (!simple) h += `<div class="row"><a class="btn fill" target="_blank" rel="noopener" href="${source.url}">${source.label}</a>${!showAudio && offerRomanReadingsAudio(iso, officialTrack(iso, recording)) ? `<a class="btn" target="_blank" rel="noopener" href="${usccbAudio(iso, recording?.audio_suffix)}">USCCB audio</a>` : ''}<a class="btn" target="_blank" rel="noopener" href="https://universalis.com/">Universalis</a></div>`;
+    if (!simple && iso === ADVENT_MONDAY_2027) h += '<div class="row"><a class="btn" target="_blank" rel="noopener" href="https://bible.usccb.org/bible/readings/120224.cfm">USCCB Year C reading reference (2024)</a></div>';
     if (r && r.full && !simple) h += `<p class="muted" style="font-size:.75rem">${esc(r.copyright || '')} Lectionary for Mass for Use in the Dioceses of the United States, second typical edition, © 2001, 1998, 1997, 1986, 1970 Confraternity of Christian Doctrine, Inc., Washington, DC. All rights reserved. Ora has not verified separate digital-application reproduction permission. Follow the source link for the approved readings.</p>`;
     return h;
   }
@@ -3115,7 +3125,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v538';
+  const APP_BUILD = 'ora-v542';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
