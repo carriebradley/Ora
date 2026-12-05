@@ -20,6 +20,8 @@ The full year of historical Office of Readings texts and fully bundled copyright
 
 ## Current handoff
 
+- `ora-v534` restores the Monday Week 33 Joel preview (#163). The [U.S. Office witness](https://divineoffice.org/ord-w33-mon-or/) appoints [Joel 4:1–3, 9–21](https://bible.usccb.org/bible/joel/4); the corresponding [Douay–Rheims–Challoner passage](https://ccel.org/c/challoner/douayrheims/Joel/03.html) is Joel 3:1–3, 9–21. Verified both endpoints and the split against the online editions; the old Douay chapter 4 request returned 404, and the corrected chapter 3 queries returned all 16 verses in the 1899 American Edition. Ora keeps the appointed citation, labels the historical numbering and preserves the dated Full Office link. No new text is bundled. Rollback: `7185d83f5bb7155afc6bc71e132deae0f241b721` (v533).
+
 - `ora-v533` preserves the appointed Sirach citations for January 11–13, 2027 and withholds three known mismatched Douay–Rheims previews (#163). The dated Full office links and the second readings remain, with historical translations visibly identified. See [the passage comparison](ROMAN-OOR-JAN11-PARITY-v462.md#follow-up-douayrheims-preview-boundaries-v533). Other ranges, complete First Edition wording and rights remain open. Rollback: `a62acd06f716d23c4b55fb27fb74705b0b4d293c` (v532).
 
 - The [Daytime Prayer follow-up](ROMAN-DAYTIME-ACCESS-v463.md) makes the private Roman Office book available from the Daytime disclosure, sharing the original file and bookmark with Office of Readings. Bundled Daytime text and approved-edition comparison remain open under #162 and #166. Owner-device acceptance remains pending under #171.
