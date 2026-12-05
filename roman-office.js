@@ -139,9 +139,23 @@
     if(day.rank==='Memorial'&&/^Saint Josaphat,/.test(day.title))return readings.peter;
     return null;
   }
-  // Public-domain clause excerpts following the First Edition canticle's
+  // Public-domain Scripture excerpts following the First Edition canticle's
   // biblical selection. These are not the copyrighted ICEL/NAB wording.
   const canticles={
+    'Ephesians 1:3-10':{
+      ref:'Ephesians 1:3–10',translation:'Douay-Rheims',rights:'public-domain',
+      // Douay–Rheims 1899 American Edition (Challoner revision), verses 3–10.
+      paragraphs:[
+        'Blessed be the God and Father of our Lord Jesus Christ, who hath blessed us with spiritual blessings in heavenly places, in Christ:',
+        'As he chose us in him before the foundation of the world, that we should be holy and unspotted in his sight in charity.',
+        'Who hath predestinated us unto the adoption of children through Jesus Christ unto himself: according to the purpose of his will:',
+        'Unto the praise of the glory of his grace, in which he hath graced us in his beloved son.',
+        'In whom we have redemption through his blood, the remission of sins, according to the riches of his grace,',
+        'Which hath superabounded in us in all wisdom and prudence,',
+        'That he might make known unto us the mystery of his will, according to his good pleasure, which he hath purposed in him,',
+        'In the dispensation of the fulness of times, to re-establish all things in Christ, that are in heaven and on earth, in him.'
+      ]
+    },
     'Revelation 11:17-18|Revelation 12:10-12':{
       ref:'Revelation 11:17–18; 12:10b–12a',translation:'Douay-Rheims',rights:'public-domain',
       paragraphs:[
