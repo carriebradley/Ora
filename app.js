@@ -770,9 +770,10 @@
     </details>`;
     if (first && first.r) {
       h += cite('First reading', `<a href="${bible(first.r)}" target="_blank" rel="noopener">${esc(first.r)}</a>`);
+      let parts = first.firstReadingPreview;
       if (iso === '2027-01-17' && k === 'o2-0' && r.temporal && first.q === 'deuteronomy 1:1|deuteronomy 1:6-18') {
         // Public-domain Douay–Rheims 1899 American Edition, checked against the pinned source in the roadmap.
-        const parts = [
+        parts = [
           ['Deuteronomy 1:1', 1, [
             'These are the words, which Moses spoke to all Israel beyond the Jordan, in the plain wilderness, over against the Red Sea, between Pharan and Thophel and Laban and Haseroth, where there is very much gold:'
           ]],
@@ -792,9 +793,12 @@
             'And I commanded you all things that you were to do.'
           ]]
         ];
+      }
+      if (parts) {
         h += `<details class="office-first-reading-preview" open style="margin:10px 0 16px">
           <summary class="muted" style="font-size:.88rem">First reading text · Douay–Rheims</summary>
           <p class="muted" style="font-size:.82rem">1899 American Edition · Historical translation. The approved First Edition uses different wording.</p>
+          ${first.firstReadingPreview ? '<p class="muted" style="font-size:.82rem">The final verse ends at the Office’s closing clause.</p>' : ''}
           ${parts.map(([ref, start, verses]) => `<section><h4>${esc(ref)}</h4><p class="tx">${verses.map((verse, i) => `<sup>${start + i}</sup>${esc(verse)}`).join(' ')}</p></section>`).join('')}
         </details>`;
       } else if (first.q) h += `<details open style="margin:10px 0 16px"><summary class="muted" style="font-size:.88rem">First reading text · Douay–Rheims translation</summary>${first.draRef ? `<p class="muted" style="font-size:.82rem">In the Douay–Rheims this passage is numbered ${esc(first.draRef)}.</p>` : ''}<div class="asv" data-tr="dra" data-ref="${esc(first.q)}" style="font-family:var(--serif);font-size:1.02rem;line-height:1.55"></div></details>`;
@@ -3149,7 +3153,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v558';
+  const APP_BUILD = 'ora-v559';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
