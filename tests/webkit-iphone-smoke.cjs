@@ -160,7 +160,17 @@ function pdf(){
     console.error('WEBKIT_PDF_TEXTVIEW_DIAGNOSTICS',JSON.stringify(detail));
     throw error;
    });
-  await page.locator('[data-reader="close"]').click();
+  // Turning a PDF page through the reader must update the bookmark offline.
+  const pdfReader=page.locator('#liturgical-reader');
+  await context.setOffline(true);
+  try{
+   await pdfReader.getByRole('button',{name:'Previous page'}).click();
+   await pdfReader.locator('#reader-text').filter({hasText:'Ora WebKit fixture page one'}).waitFor();
+   await page.waitForFunction(async()=> (await LiturgyReader.get('chrysostom'))?.page===1);
+   await pdfReader.getByRole('button',{name:'Close'}).click();
+  }finally{
+   await context.setOffline(false);
+  }
   // A second book must not overwrite the first book's IndexedDB record.
   await page.evaluate(async data=>{
    const bytes=Uint8Array.from(data);
@@ -175,7 +185,7 @@ function pdf(){
    return {pdf:pdf&&{page:pdf.page,bytes:pdf.blob.size},epub:epub&&{
     page:epub.page,bytes:epub.blob.size,format:epub.format}};
   });
-  assert.equal(offline.pdf.page,2,'WebKit offline PDF record');
+  assert.equal(offline.pdf.page,1,'WebKit offline PDF bookmark survives closing the reader');
   assert.equal(offline.epub.page,2,'WebKit offline EPUB bookmark');
   assert.equal(offline.epub.format,'epub');
   await context.setOffline(false);
