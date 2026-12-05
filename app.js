@@ -2838,7 +2838,8 @@
   new MutationObserver(() => { hydrateAsv(); hydrateDo(); document.querySelectorAll('.office-readings-text details.oortx[open]:not([data-requested])').forEach(el => { el.dataset.requested='1'; el.dispatchEvent(new Event('toggle', {bubbles:true})); }); }).observe(document.getElementById('app'), { childList: true, subtree: true });
 
   function renderHeader() {
-    $('#hdr').innerHTML = `<button class="ib" data-act="prev" aria-label="Previous day">‹</button><button class="date" data-act="datepick" style="flex:1;text-align:center"><b>${esc(fmtShort(st.date))}</b><span class="muted" style="font-size:.74rem">${st.date === todayISO() ? 'Today' : 'Tap to choose date'}</span></button><input type="date" id="dp" aria-label="Choose date" min="1000-01-01" value="${st.date}"><button class="ib" data-act="next" aria-label="Next day">›</button>`;
+    $('#hdr').innerHTML = `<button class="ib" data-act="prev" aria-label="Previous day">‹</button><button class="date" data-act="datepick" aria-haspopup="dialog" aria-label="Choose date, ${esc(fmtLong(st.date))}" style="flex:1;text-align:center"><b>${esc(fmtShort(st.date))}</b><span class="muted" style="font-size:.74rem">${st.date === todayISO() ? 'Today' : 'Tap to choose date'}</span></button><button class="ib" data-act="next" aria-label="Next day">›</button>`;
+    if (!$('#date-picker').open) $('#dp').value = st.date;
   }
   function setLitColour() {
     try {
@@ -3042,7 +3043,7 @@
       case 'prev': selectDate(addISO(st.date, -1)); st.month = null; break;
       case 'next': selectDate(addISO(st.date, 1)); st.month = null; break;
       case 'today': selectDate(todayISO()); st.month = null; break;
-      case 'datepick': { const dp = $('#dp'); if (dp.showPicker) dp.showPicker(); else dp.click(); return; }
+      case 'datepick': $('#date-picker').showModal(); return;
       case 'byzchoice': if (!['ukrainian','melkite'].includes(v)) return; S.byzChurch = v; S.byzLiturgyChurch = v; save(); infoCache.clear(); break;
       case 'rr': st.readRite = v; break;
       case 'goReadings': st.readRite=v==='byz'?'byz':'roman'; openTab('readings'); return;
@@ -3084,7 +3085,18 @@
     render();
   });
   document.addEventListener('keydown', e => { const el = e.target.closest('.glance .gl[role="button"]'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); el.click(); } });
-  document.addEventListener('change', e => { if (e.target.id === 'dp' && e.target.value) { selectDate(e.target.value); st.month = null; render(); } });
+  const datePicker = $('#date-picker');
+  datePicker.addEventListener('submit', e => {
+    const date = $('#dp').value;
+    if (e.submitter?.value !== 'apply' || date === st.date) return;
+    selectDate(date);
+    st.month = null;
+    render();
+  });
+  datePicker.addEventListener('close', () => {
+    $('#dp').value = st.date;
+    $('#hdr [data-act="datepick"]').focus({preventScroll:true});
+  });
   if (hasTTS) speechSynthesis.onvoiceschanged = () => { };
 
   // Refresh Today at local midnight. Other open tabs can finish what they
@@ -3115,7 +3127,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v538';
+  const APP_BUILD = 'ora-v543';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
