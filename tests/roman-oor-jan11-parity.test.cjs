@@ -69,8 +69,31 @@ test('the dated offline historical preview contains only the three appointed psa
  assert.match(html,/Psalmody preview · Douay–Rheims/);
  assert.match(html,/not the approved First Edition translation/);
  assert.match(html,/Antiphons, doxologies and psalm prayers are not included/);
- for(const day of ['2027-01-12','2027-02-15','2026-01-12']){
+ for(const day of ['2027-01-14','2027-02-15','2026-01-12']){
   assert.doesNotMatch(render(day),/office-psalmody-preview/);
+ }
+});
+
+test('Tuesday and Wednesday show Office numbering and the exact Douay sections',()=>{
+ for(const [iso,key,expected] of [
+  ['2027-01-12','o1-2',[
+   ['Psalm 10, Part I · 10:1–11','9:22–32','22','32',13],
+   ['Psalm 10, Part II · 10:12–18','9:33–39','33','39',8],
+   ['Psalm 12 · 12:2–9','11:2–9','2','9',9]
+  ]],
+  ['2027-01-13','o1-3',[
+   ['Psalm 18, Part I · 18:2–7','17:2–7','2','7',9],
+   ['Psalm 18, Part II · 18:8–20','17:8–20','8','20',14],
+   ['Psalm 18, Part III · 18:21–30','17:21–30','21','30',10]
+  ]]
+ ]){
+  assert.equal(L.oorKey(L.D(2027,1,+iso.slice(-2)),options),key);
+  const html=render(iso);
+  const sections=[...html.matchAll(/<section class="office-preview-psalm">([\s\S]*?)<\/section>/g)];
+  assert.deepEqual(sections.map(s=>{
+   const v=[...s[1].matchAll(/data-verse="([^"]+)"/g)].map(m=>m[1]);
+   return [s[1].match(/<h4>([^<]+)/)[1],s[1].match(/Douay–Rheims: ([^<]+)/)[1],v[0],v.at(-1),v.length];
+  }),expected);
  }
 });
 
