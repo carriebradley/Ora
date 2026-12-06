@@ -2598,8 +2598,8 @@
   }
   async function hydrateAsv() {
     for (const el of document.querySelectorAll('.asv[data-ref]:not([data-done])')) {
-      el.dataset.done = '1'; el.textContent = 'Loading text…';
-      const tr = el.dataset.tr || 'asv';
+      el.dataset.done = '1'; delete el.dataset.asvOffline; el.textContent = 'Loading text…';
+      const tr = el.dataset.tr || 'asv', office = !!el.closest('.divine-office-card');
       try {
         const parts = [];
         for (const reference of el.dataset.ref.split('|')) {
@@ -2614,9 +2614,37 @@
           }
         }
         el.innerHTML = parts.join(' ') + `<div class="muted" style="font-size:.74rem;margin-top:4px">${tr === 'dra' ? 'Douay-Rheims (public domain). Verse numbers can differ slightly from the Liturgy of the Hours.' : 'American Standard Version (1901, public domain) — close to the RSV but not identical.'}</div>`;
-      } catch (e) { el.innerHTML = '<span class="muted">Text unavailable offline — it loads and is saved the first time you open this day online.</span>'; }
+      } catch (e) {
+        if (office && navigator.onLine === false) {
+          el.dataset.asvOffline = '1';
+          el.innerHTML = '<span class="muted">Text unavailable offline. Reconnect to try loading this passage again.</span>';
+        } else if (office) {
+          el.innerHTML = '<span class="muted">This text could not be loaded just now, so none of it is shown. Tap Retry, or reopen this day later.</span> <button type="button" class="btn" data-asv-retry>Retry</button>';
+        } else {
+          el.innerHTML = '<span class="muted">Text unavailable offline — it loads and is saved the first time you open this day online.</span>';
+        }
+      }
     }
   }
+  // Retrying a failed Office reading does not discard already saved parts.
+  document.addEventListener('click',e=>{
+    const button=e.target.closest('[data-asv-retry]'); if(!button)return;
+    const el=button.closest('.asv[data-ref]'); if(!el)return;
+    delete el.dataset.done;
+    hydrateAsv().then(()=>{
+      if(!el.isConnected)return;
+      const next=el.querySelector('[data-asv-retry]');
+      if(next) next.focus();
+      else {el.setAttribute('tabindex','-1');el.focus({preventScroll:true});}
+    }).catch(error=>console.warn('Office text Retry failed',error));
+  });
+  // Only texts that failed while offline refresh on reconnect. An online
+  // failure remains deliberate until the reader taps Retry.
+  window.addEventListener('online',()=>{
+    const waiting=document.querySelectorAll('.divine-office-card .asv[data-asv-offline]');
+    for(const el of waiting){delete el.dataset.asvOffline;delete el.dataset.done;}
+    if(waiting.length)hydrateAsv();
+  });
   /* ---------- Divine Office recordings (DivineOffice.org podcast). office_audio.json holds only the links,
      refreshed twice a day by tools/fetch_divineoffice.py; the audio streams from Divine Office's own podcast host. ---------- */
   let doAudio = store.get('ora.doaudio', {}) || {};
@@ -3153,7 +3181,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v559';
+  const APP_BUILD = 'ora-v560';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

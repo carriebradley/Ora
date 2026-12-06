@@ -600,6 +600,7 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  await require('./liturgical-format-browser.cjs')(page,base,artifacts,violations);
  await require('./liturgy-reader-browser.cjs')(page,context,base,artifacts,violations);
  await require('./epub-reader-browser.cjs')(page,context,base,artifacts,violations);
+ await require('./saved-book-search-browser.cjs')(browser,base);
  await require('./roman-missal-browser.cjs')(page,context,base,artifacts,violations);
  await page.goto(`${base}index.html?tab=more`);await page.locator('[data-act="settings"]').click();
  await page.selectOption('#s_reading','large');await page.locator('[data-act="savesettings"]').click();
