@@ -86,6 +86,7 @@ The full year of historical Office of Readings texts and fully bundled copyright
 ### P1 — Calendar and source correctness
 1. Validate a representative date matrix across the 2026–2027 transitions, fasts, seasonal Sundays, Marian feasts, Great Lent, Pascha, Easter, first/second Vespers, Christmas Eve, transfer options, and December/January year boundaries.
 2. Check Edmonton primary dated entries and New Westminster fallback against available official references, explicitly flagging the missing/quarantined dates; do not silently impose Canada-specific obligation rules on an American user.
+   - The January 5, 2027 eparchy page names the Eve of Theophany and shows a Divine Liturgy panel with a Troparia and Kontakia section. A dated Edmonton source for the readings and full service appointment is still needed. The importer rollover correction keeps scheduled inputs on 2026 pending review of the 2027 bundle. [Dated eparchy page](https://www.eeparchy.com/calendar/2027-01-05)
 3. Check Melkite Newton monthly typika against the dated selector before claiming daily service appointments are independently verified.
 4. Keep the Edmonton December 24, 2026 no-liturgy/Basil conflict flagged until a revised eparchial source or direct authoritative confirmation resolves it.
 5. Add regression tests for gaps found, not duplicated test suites for every completed feature.
