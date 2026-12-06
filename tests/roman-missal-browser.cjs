@@ -1,4 +1,5 @@
 const assert=require('node:assert/strict'),path=require('node:path');
+const {waitForAsyncBrowserState}=require('./wait-for-async-browser-state.cjs');
 module.exports=async(page,context,base,artifacts,violations)=>{
  const uploads=[],watch=r=>{if(['POST','PUT','PATCH'].includes(r.method()))uploads.push(r.url());};page.on('request',watch);
  await page.goto(`${base}index.html?tab=liturgy&date=2026-11-12&rite=roman`);
@@ -112,7 +113,7 @@ module.exports=async(page,context,base,artifacts,violations)=>{
  await section.selectOption(chosen);
  await book.getByText('Fixture Christmas day collect.',{exact:true}).waitFor();
  assert.doesNotMatch(await book.locator('#reader-text').innerText(),/Fixture Christmas vigil collect/);
- await page.waitForFunction(async selected=>(await LiturgyReader.get('roman'))?.page===Number(selected),chosen);
+ await waitForAsyncBrowserState(page,async selected=>(await LiturgyReader.get('roman'))?.page===Number(selected),chosen,{description:'saved Roman Missal bookmark'});
  assert.equal(await book.getByRole('link',{name:'Download original EPUB'}).getAttribute('download'),'fictional-fixture.epub');
  await book.getByRole('button',{name:'Close'}).click();
  await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
