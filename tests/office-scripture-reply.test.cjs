@@ -41,6 +41,23 @@ const refused=(a,message)=>{
  assert.doesNotMatch(a.el.innerHTML,/Fictional/,message+': none of the reply is shown');
 };
 
+test('Saturday Week IV Lauds fetches all five Ezekiel verses under the supported book name',async()=>{
+ const H=require('../hours.js'),L=require('../calendar.js');
+ const date=new Date('2027-05-29T00:00:00Z');
+ const options={epiphany:'sunday',ascension:'sunday',corpus:'sunday'};
+ const psalmody=H.modernPsalmody(L,date,'L',options);
+ assert.equal(psalmody.pw,4);
+ assert.equal(psalmody.items[1],'b:Canticle · Ezekiel 36|Ezekiel 36:24-28');
+ const lauds=H.modern(L,date,'L',options);
+ const ref=lauds.match(/Canticle · Ezekiel 36<\/div><div class="asv" data-ref="([^"]+)" data-tr="dra"/)?.[1];
+ assert.equal(ref,'Ezekiel 36:24-28');
+ const reply=verses('EZK',[36,24,28]);
+ const a=office(ref,{[ref]:[reply]});
+ await a.load();
+ assert.deepEqual(a.requests,['Ezekiel 36:24-28']);
+ assert.equal(a.el.innerHTML.split('<div')[0],html(reply));
+});
+
 test('a cross-chapter reply missing its final chapter is refused, not saved, and Retry recovers',async()=>{
  const ref='1 peter 1:22-2:10',a=office(ref,{[ref]:[verses('1PE',[1,22,25]),verses('1PE',[1,22,25],[2,1,10])]});
  await a.load();
