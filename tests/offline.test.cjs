@@ -7,13 +7,19 @@ function worker() {
   const origin = 'https://example.test/Ora/';
   const handlers = {}, stores = new Map();
   const key = r => new URL(typeof r === 'string' ? r : r.url, origin).href;
+  const Request = class {
+    constructor(url,options={}){this.url=key(url);this.cache=options.cache;}
+  };
   const cache = () => {
     const entries = new Map();
     return {
       match: async r => entries.get(key(r))?.clone(),
       put: async (r, value) => entries.set(key(r), value.clone()),
       keys: async () => [...entries.keys()].map(url => ({ url })),
-      addAll: async list => { for (const path of list) entries.set(key(path), new Response(['oortext.json','ukrainian-propers.json','melkite-propers-2026.json'].includes(path) ? fs.readFileSync(require.resolve('../'+path)) : '<html>Ora</html>')); }
+      addAll: async list => { for (const request of list) {
+        const file=new URL(request.url).pathname.split('/').pop();
+        entries.set(key(request), new Response(['oortext.json','ukrainian-propers.json','melkite-propers-2026.json'].includes(file) ? fs.readFileSync(require.resolve('../'+file)) : '<html>Ora</html>'));
+      } }
     };
   };
   const caches = {
@@ -23,7 +29,7 @@ function worker() {
     match: async request => { for (const c of stores.values()) { const found = await c.match(request); if (found) return found; } }
   };
   const context = {
-    URL, Response, caches,
+    URL, Response, Request, caches,
     fetch: async () => { throw new Error('offline'); },
     self: { location: new URL(origin), addEventListener: (name, fn) => { handlers[name] = fn; }, skipWaiting: async () => {}, clients: { claim: async () => {} } }
   };
@@ -204,4 +210,20 @@ test('First-install readings without dated content fail explicitly instead of ca
   const w = worker(); await w.lifecycle('install'); await w.lifecycle('activate');
   w.context.fetch = async () => Response.json({});
   assert.equal((await w.request('readings.json')).status, 503);
+});
+
+test('new installations bypass HTTP cache for every application shell asset',async()=>{
+  const w=worker();
+  const build=fs.readFileSync(require.resolve('../sw.js'),'utf8').match(/const V = '(ora-v\\d+)'/)[1];
+  const shell=await w.caches.open(build);
+  let requested=null;
+  const originalAddAll=shell.addAll;
+  shell.addAll=async files=>{requested=files;return originalAddAll(files);};
+  await w.lifecycle('install');
+  assert.ok(requested?.length>=30,'all app-shell assets are included');
+  assert.ok(requested.every(item=>item.url.startsWith('https://example.test/Ora/')&&item.cache==='reload'),
+    'each shell asset must bypass the browser HTTP cache during install');
+  const names=requested.map(item=>new URL(item.url).pathname.split('/').pop());
+  assert.ok(names.includes('app.js')&&names.includes('hours.js')&&names.includes('index.html'));
+  assert.equal((await shell.match('app.js')).status,200,'fresh app script is cached for offline use');
 });
