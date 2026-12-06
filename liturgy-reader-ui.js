@@ -21,6 +21,7 @@
       id==='melkite-chrysostom'?'Manage Melkite Divine Liturgy PDF':'Manage saved Divine Liturgy book';
     return `<section class="liturgical-text simple-liturgical-text" data-text-id="${id}" data-day-title="${escape(dayTitle)}" data-day-date="${escape(date)}" data-day-rank="${escape(dayRank)}" data-day-season="${escape(daySeason)}" ${office&&hour?`data-hour="${escape(hour)}"${first?' data-first-vespers="true"':''}`:''} ${manual?'data-manual-book="true"':''} aria-label="${office?'Private Office book':manual?'Selected service book':'Prayers of the day'}">
       ${roman||office?'':`<div class="step liturgy-opening"><div class="t">Sign of the Cross</div><div class="tx">${escape(CONTENT.TEXTS.cross)}</div></div>`}
+      ${roman?`<div class="row"><button class="btn" type="button" data-reader="mass-ordinary">Open the Ordinary of Mass</button><a class="btn sm" href="https://www.usccb.org/prayer-and-worship/the-mass/order-of-mass" target="_blank" rel="noopener noreferrer">USCCB outline</a></div><p class="muted reader-mass-ordinary-status" role="status"></p>`:''}
       ${office?'':inlinePanel(roman)}
       <details class="reader-offline"><summary>${manageLabel}</summary>
         ${office?'<p class="muted">Save your Liturgy of the Hours PDF or EPUB for offline reading. The book opens at your last saved place. Use the book’s navigation to find the Hour for your selected date.</p>':''}
@@ -634,6 +635,32 @@
       await showPage(page||saved.page||1,{bookmark:!page});
     }catch(_){if(token===session)d.querySelector('#reader-status').textContent='This book could not be opened. Use an unencrypted PDF or EPUB with readable text.';}
   }
+  async function openMassOrdinary(section,button){
+    const status=section?.querySelector('.reader-mass-ordinary-status');
+    if(!status||section.dataset.textId!=='roman'||button.getAttribute('aria-disabled')==='true')return;
+    button.setAttribute('aria-disabled','true');status.textContent='';
+    try{
+      const saved=await LiturgyReader.get('roman');
+      if(!section.isConnected)return;
+      if(!saved){
+        status.textContent='No Missal is saved here. The Ordinary uses your private Missal; the USCCB outline is available without a book.';
+        return;
+      }
+      if(saved.format!=='epub'){
+        status.textContent='Ora cannot find an automatic section in a PDF. Open the original book and use its contents to find the Order of Mass.';
+        section.querySelector('.reader-offline').open=true;
+        section.querySelector('[data-reader="open"]').focus();
+        return;
+      }
+      const loaded=await LiturgyReader.load(saved.bytes??saved.blob,saved.format);
+      if(!section.isConnected){await loaded.destroy();return;}
+      const [match]=RomanMissal.order(loaded.sections);
+      if(match){await open('roman',button,{page:match.page,saved,loaded});return;}
+      await loaded.destroy();
+      if(section.isConnected)status.textContent='Ora could not identify a unique Order of Mass in your Missal. Open the original book and search for it there.';
+    }catch(_){if(section.isConnected)status.textContent='The saved Missal could not be read.';}
+    finally{button.removeAttribute('aria-disabled');}
+  }
   // Open the selected date's Hour only when the book's headings name exactly one section for it.
   async function openDateHour(section,button){
     const status=section.querySelector('.reader-hour-status'),{dayDate:date,hour}=section.dataset,first=section.dataset.firstVespers==='true';
@@ -676,6 +703,7 @@
     if(action==='inline-prev'||action==='inline-next'){if(!section)return;const current=Number(section.dataset.inlinePage)||1;section.dataset.inlinePage=Math.max(1,current+(action==='inline-next'?1:-1));section.querySelector('.reader-inline-text').textContent='Loading page…';await LiturgyReader.bookmark(id,Number(section.dataset.inlinePage));await hydrate();return;}
     if(action==='open'){await open(id,b);return;}
     if(action==='date-hour'){await openDateHour(section,b);return;}
+    if(action==='mass-ordinary'){await openMassOrdinary(section,b);return;}
     if(action==='remove'){
       if(!confirm('Remove this service’s saved book from this device?'))return;
       try{await LiturgyReader.remove(id);await hydrate();}catch(_){section.querySelector('.reader-status').textContent='The text could not be removed. Please try again.';}return;
