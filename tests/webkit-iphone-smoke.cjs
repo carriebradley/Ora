@@ -332,6 +332,31 @@ function pdf(){
    origin.kill();
    await originClosed;
    await assert.rejects(fetch(base,{cache:'no-store'}));
+   const redemptionRequests=[];
+   page.on('request',request=>{
+    const url=new URL(request.url());
+    if(url.hostname==='bible-api.com' && /^\/Revelation [45]:/i.test(decodeURIComponent(url.pathname)))
+     redemptionRequests.push(request.url());
+   });
+   const redemption=page.locator('#st0 .psalm').filter({has:page.getByText('Canticle · Revelation 4:11; 5:9–10, 12',{exact:true})});
+   for(const date of ['2027-01-12','2027-04-20']){
+    const response=await page.goto(`${base}index.html?tab=pray&rite=roman&date=${date}&kind=evening`);
+    assert.equal(response?.status(),200,`${date} Vespers opens from the cached shell`);
+    await redemption.getByText('Douay–Rheims (1899 American Edition)',{exact:true}).waitFor();
+    const stanzas=await redemption.locator(':scope > p').allTextContents();
+    assert.equal(stanzas.length,6);
+    assert.match(stanzas[0],/^Thou art worthy, O Lord our God/);
+    assert.match(stanzas[2],/^Thou art worthy, O Lord, to take the book/);
+    assert.match(stanzas[4],/we shall reign on the earth\.$/);
+    assert.match(stanzas[5],/^The Lamb that was slain.*glory, and benediction\.$/);
+    assert.equal(await redemption.locator('[data-ref]').count(),0);
+   }
+   await page.getByRole('button',{name:'Lauds',exact:true}).click();
+   assert.equal(await page.locator('#dp').inputValue(),'2027-04-20');
+   assert.equal(await redemption.count(),0);
+   assert.equal(await page.locator('#st0 [data-ref="Daniel 3:26-27|Daniel 3:29|Daniel 3:34-41"][data-tr="dra"]').count(),1);
+   assert.deepEqual(redemptionRequests,[],'Vespers does not request Revelation 4–5 from the Scripture service');
+   console.log('January 12 and April 20 Tuesday Vespers render the complete Redemption hymn from the cached shell without fetching it');
    const jeremiahRequests=[];
    page.on('request',request=>{
     const url=new URL(request.url());
