@@ -116,3 +116,10 @@ The full year of historical Office of Readings texts and fully bundled copyright
 
 ## Status discipline
 Every subsequent work session should report: (1) changes actually committed; (2) verification and deployment status separately; (3) remaining release blockers; and (4) the next highest-priority task. Avoid claiming background progress. Do not say a source is verified merely because a URL exists. Prefer fewer comprehensive releases to a stream of microscopic commits.
+
+### Daily sacred art: Western Advent
+
+- Use curated museum records with pinned images, reuse terms, artist, date, origin, and a short original viewing note. Thirty added works are from The Metropolitan Museum of Art (Public Domain) and the Cleveland Museum of Art (CC0); object IDs and canonical pages are in `content.js`.
+- Roman has 32 Advent works and Traditional has 28. The daily selection works through promise and prophecy, John the Baptist, the Visitation, and the Incarnation without repeats in a season. This is an editorial sequence, not a feast-day or lectionary appointment. The wider catalog stays available under Another.
+- Traditional eligibility is explicit for period-appropriate Western works. None is represented as Irish or Sarum. Keep Byzantine eligibility and rotation unchanged until a separate 40-day Nativity Fast collection is ready.
+- Feast-specific scheduling, museum lecture links, and installed-device acceptance are still open. Rollback baseline for this proposed change is `acb2329d0a8d87cad69121227ba560d158f8fe1e` (`ora-v561`).
