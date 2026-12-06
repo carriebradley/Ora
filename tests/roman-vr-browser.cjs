@@ -18,7 +18,10 @@ module.exports=async function(browser,base,artifacts){
    await page.emulateMedia({colorScheme});
    // The Traditional label colour under the same scheme, from the Traditional (Sarum) Lauds.
    await page.goto(`${base}index.html?tab=pray&rite=sarum&kind=morning&date=2026-12-09`);
-   const traditional=await page.locator('.sec > div > b').first().evaluate(b=>({
+   // Sarum defaults to a different Hour depending on local time. Select Lauds explicitly.
+   await page.getByRole('button',{name:'Lauds',exact:true}).click();
+   await page.locator('.prayer-rite-title').filter({hasText:/^Lauds$/}).waitFor();
+   const traditional=await page.locator('.sec > div > b').filter({hasText:/^V\.$/}).first().evaluate(b=>({
     text:b.textContent,color:getComputedStyle(b).color,weight:getComputedStyle(b).fontWeight,
     rubric:getComputedStyle(document.documentElement).getPropertyValue('--rubric').trim(),theme:document.documentElement.dataset.theme||''}));
    assert.equal(traditional.text,'V.');
