@@ -106,7 +106,15 @@ module.exports=async function(browser){
   await assertBook('saved private book during failed update');
   await context.setOffline(false);
   failing=null;
-  await reopen();await waitForWorker(build);
+  await reopen();
+  // Background retry timing is browser-dependent. Trigger the actual update
+  // check once availability returns, as the in-app Update button does.
+  await page.evaluate(async()=>{
+   const registration=await navigator.serviceWorker.getRegistration();
+   if(!registration)throw new Error('No installed Ora registration');
+   await registration.update();
+  });
+  await waitForWorker(build);
   await reopen();assertOneBuild('new','recovered update online');
   await context.setOffline(true);
   await reopen();assertOneBuild('new','recovered update offline');
