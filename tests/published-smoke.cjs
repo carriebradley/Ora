@@ -1,6 +1,22 @@
 // Runs only for main-branch pushes in the original repository (see caller).
 // Verify the actual Pages deployment after its independently running build.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+
+// A newer, consistently deployed app/worker pair can supersede an older
+// main-branch push while its published Pages smoke test is still running.
+// That older run cannot meaningfully assert that Pages serves its exact build.
+// Never skip for a missing, mixed, failed, equal, or older deployment.
+const buildNumber=build=>{
+ if(typeof build!=='string'||!/^ora-v[0-9]+$/.test(build))return null;
+ const number=Number(build.slice(5));
+ return Number.isSafeInteger(number)?number:null;
+};
+function isSupersededDeployment(deployment,expected){
+ if(!deployment||deployment.workerStatus!==200||deployment.appStatus!==200||
+    deployment.workerBuild!==deployment.appBuild)return false;
+ const published=buildNumber(deployment.workerBuild),required=buildNumber(expected);
+ return published!==null&&required!==null&&published>required;
+}
 module.exports=async function(browser,artifacts){
   const base='https://carriebradley.github.io/Ora/';
   const expected=fs.readFileSync(require.resolve('../sw.js'),'utf8').match(/const V = '(ora-v\d+)'/)[1];
@@ -24,7 +40,7 @@ module.exports=async function(browser,artifacts){
   try{
     checkpoint('waiting for published build',base);
     await context.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());
-    let ready=false;
+    let ready=false,superseded=false;
     for(let attempt=0;attempt<18;attempt++){
       try{
         const response=await context.request.get(base+'sw.js?audit='+Date.now(),{timeout:10000,headers:{'Cache-Control':'no-cache'}});
@@ -36,10 +52,20 @@ module.exports=async function(browser,artifacts){
           appBuild:appText.match(/const APP_BUILD = '(ora-v\d+)'/)?.[1]||null
         };
         ready=response.ok()&&app.ok()&&lastDeployment.workerBuild===expected&&lastDeployment.appBuild===expected;
+        superseded=isSupersededDeployment(lastDeployment,expected);
       }catch(e){lastDeployment={attempt:attempt+1,error:String(e)};}
-      if(ready)break;
+      if(ready||superseded)break;
       if(attempt%3===0)checkpoint(`waiting for published ${expected}, attempt ${attempt+1}/18`,base);
       await new Promise(resolve=>setTimeout(resolve,10000));
+    }
+    if(superseded){
+      checkpoint(`published build ${lastDeployment.workerBuild} supersedes ${expected}`,base);
+      fs.writeFileSync(path.join(artifacts,'published-superseded.json'),JSON.stringify({
+        expected,sha:process.env.GITHUB_SHA||null,published:lastDeployment.workerBuild,
+        status:'superseded',deployment:lastDeployment,at:new Date().toISOString()
+      },null,2));
+      console.log(`[published-smoke] ${expected} superseded by ${lastDeployment.workerBuild}; obsolete run skipped, not certified.`);
+      return;
     }
     assert.ok(ready,'Pages must serve this build before the published mobile check');
     checkpoint('published build ready',base);
@@ -177,3 +203,4 @@ module.exports=async function(browser,artifacts){
     throw err;
   }finally{await context.close();}
 };
+module.exports.isSupersededDeployment=isSupersededDeployment;
