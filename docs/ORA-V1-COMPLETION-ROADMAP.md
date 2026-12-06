@@ -123,3 +123,8 @@ Every subsequent work session should report: (1) changes actually committed; (2)
 - Roman has 32 Advent works and Traditional has 28. The daily selection works through promise and prophecy, John the Baptist, the Visitation, and the Incarnation without repeats in a season. This is an editorial sequence, not a feast-day or lectionary appointment. The wider catalog stays available under Another.
 - Traditional eligibility is explicit for period-appropriate Western works. None is represented as Irish or Sarum. Keep Byzantine eligibility and rotation unchanged until a separate 40-day Nativity Fast collection is ready.
 - Feast-specific scheduling, museum lecture links, and installed-device acceptance are still open. Rollback baseline for this proposed change is `acb2329d0a8d87cad69121227ba560d158f8fe1e` (`ora-v561`).
+
+### Roman Lauds: late Advent Isaiah canticles
+
+- The December 17 Thursday Lauds appointment is [Isaiah 40:10–17](https://divineoffice.org/1217-adv-w03-thu-mp/). The December 24 Thursday Lauds appointment is [Isaiah 66:10–14a](https://divineoffice.org/1224-adv-w04-thu-mp/), with the same endpoint as [Thursday Week IV](https://divineoffice.org/ord-w04-thu-mp/). These are online U.S. Office witnesses, not a printed First Edition comparison.
+- Ora bundles the public-domain [Douay–Rheims 1899 American Edition](https://github.com/seven1m/open-bibles/blob/3c3298f0e12b14f279c3080851e07745d8403d0a/eng-dra.usfx.xml), not the publishers’ Office translation. Isaiah 66:14a stops after the bones flourish, before the clause about the Lord’s hand. This does not fill the remaining Office of Readings or Daytime Prayer gaps.

@@ -138,9 +138,10 @@
   function canticleBlock(label, refs, which) {
     const isaiahLauds=which==='L' && refs==='Isaiah 45:15-25';
     // The Office's last line is Douay verse 26, at chant line 30.
-    const paragraphs=isaiahLauds?psalm('215(15-30)',true)[0].rows.map(row=>row[2]):RO.canticleText(refs)?.paragraphs;
-    const heading=isaiahLauds?'Canticle · Isaiah 45:15–25':label;
-    const credit=isaiahLauds?'<div class="muted roman-reading-credit">Douay–Rheims (Roman Breviary) · Isaiah 45:15–26</div>':'';
+    const bundled=RO.canticleText(refs);
+    const paragraphs=isaiahLauds?psalm('215(15-30)',true)[0].rows.map(row=>row[2]):bundled?.paragraphs;
+    const heading=isaiahLauds?'Canticle · Isaiah 45:15–25':bundled?.edition?'Canticle · '+bundled.ref:label;
+    const credit=isaiahLauds?'<div class="muted roman-reading-credit">Douay–Rheims (Roman Breviary) · Isaiah 45:15–26</div>':bundled?.edition?'<div class="muted roman-reading-credit">Douay–Rheims ('+esc(bundled.edition)+')</div>':'';
     const body=paragraphs?paragraphs.map(text=>`<p>${esc(text).replace(/\n/g,'<br>')}</p>`).join('')
       : `<div class="asv" data-ref="${esc(refs)}" data-tr="dra"></div>`;
     return `<div class="psalm"><div class="muted" style="font-size:.78rem">${esc(heading)}</div>${credit}${body}<div class="muted" style="margin-top:6px">${esc(RT.ordinary.gloria).replace(/\n/g, '<br>')}</div></div>`;
