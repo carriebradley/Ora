@@ -227,3 +227,59 @@ test('new installations bypass HTTP cache for every application shell asset',asy
   assert.ok(names.includes('app.js')&&names.includes('hours.js')&&names.includes('index.html'));
   assert.equal((await shell.match('app.js')).status,200,'fresh app script is cached for offline use');
 });
+
+test('Interrupted publication keeps the installed shell intact online and offline', async () => {
+  const w=worker(); await w.lifecycle('install'); await w.lifecycle('activate');
+  const current=fs.readFileSync(require.resolve('../sw.js'),'utf8').match(/const V = '(ora-v\d+)'/)[1];
+  const shell=await w.caches.open(current);
+  const calls=[];
+  w.context.fetch=async (request, options)=>{
+    calls.push(String(request));
+    if(String(request).includes('sw.js?build-check='))
+      return new Response("const V = 'ora-v9999', DATA = 'ora-data-v1';");
+    return new Response('uninstalled newer script');
+  };
+  assert.equal(await (await w.request('index.html','navigate')).text(),'<html>Ora</html>');
+  for(const file of ['app.js','hours.js','vendor/pdfjs/pdf.mjs']){
+    assert.equal(await (await w.request(file)).text(),'<html>Ora</html>');
+    assert.equal(await (await shell.match(file)).text(),'<html>Ora</html>');
+  }
+  assert.equal(calls.filter(value=>value.includes('uninstalled newer script')).length,0);
+  const library=await w.request('oortext.json');
+  assert.equal(Object.keys(await library.json()).length,require('../docs/office-of-readings-availability.json').bundled);
+  w.context.fetch=async()=>{throw new Error('offline');};
+  assert.equal(await (await w.request('hours.js')).text(),'<html>Ora</html>');
+});
+
+test('Unverifiable build and missing cached asset fail closed instead of mixing releases',async()=>{
+  const w=worker();await w.lifecycle('install');await w.lifecycle('activate');
+  let networkResources=0;
+  w.context.fetch=async request=>{
+    if(String(request).includes('sw.js?build-check='))return new Response('invalid version response');
+    networkResources++;return new Response('potentially incompatible online asset');
+  };
+  assert.equal(await (await w.request('app.js')).text(),'<html>Ora</html>');
+  assert.equal((await w.request('not-in-this-shell.js')).status,503);
+  assert.equal(networkResources,0,'no unverified newer scripts were served');
+});
+
+test('Verified current build continues refreshing shell assets online',async()=>{
+  const w=worker();await w.lifecycle('install');await w.lifecycle('activate');
+  const current=fs.readFileSync(require.resolve('../sw.js'),'utf8').match(/const V = '(ora-v\d+)'/)[1];
+  w.context.fetch=async request=>String(request).includes('sw.js?build-check=')
+    ? new Response("const V = '"+current+"', DATA = 'ora-data-v1';")
+    : new Response('refreshed current build asset');
+  assert.equal(await (await w.request('hours.js')).text(),'refreshed current build asset');
+  w.context.fetch=async()=>{throw new Error('offline');};
+  assert.equal(await (await w.request('hours.js')).text(),'refreshed current build asset');
+});
+
+test('Dynamic reading feeds remain refreshable during a shell update',async()=>{
+  const w=worker();await w.lifecycle('install');await w.lifecycle('activate');
+  const feed={'2030-02-04':{sections:[{label:'Gospel',text:'Synthetic new reading'}]}};
+  w.context.fetch=async request=>String(request).includes('sw.js?build-check=')
+    ? new Response("const V = 'ora-v9999';") : Response.json(feed);
+  assert.deepEqual(await (await w.request('readings.json')).json(),feed);
+  w.context.fetch=async()=>{throw new Error('offline');};
+  assert.deepEqual(await (await w.request('readings.json')).json(),feed);
+});
