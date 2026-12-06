@@ -189,7 +189,7 @@
     const hymn = (seasonal && H.seas[seasonal][which]) || D.hymn, coll = tmp.O || sun.O || '';
     const name = which === 'L' ? 'Morning Prayer (Lauds)' : 'Evening Prayer (Vespers)';
     let h = `<p class="roman-office-heading muted" style="font-size:.82rem">${first ? 'Evening Prayer I · ' : ''}${name} · Psalter Week ${['', 'I', 'II', 'III', 'IV'][pw]}</p>`;
-    h += `<div class="sec"><b>Opening</b>${RT.html(RT.ordinary.opening)}${RT.html(RT.ordinary.gloria + (RO.night(L,d,options).alleluia ? ' Alleluia.' : ''))}</div>`;
+    h += `<div class="sec"><b>Opening</b>${RT.vr(RT.ordinary.opening)}${RT.vr(RT.ordinary.gloria + (RO.night(L,d,options).alleluia ? ' Alleluia.' : ''))}</div>`;
     if (hymn) h += `<div class="sec"><b>Hymn · historical English</b>${lines(hymn)}</div>`;
     h += '<div class="sec"><b>Psalmody</b>' + items.map((it,index) => {
       const ant=official?.antiphons?.[index];
@@ -205,7 +205,7 @@
     const properReading=RO.properReading(L,d,which,options,first) || SR.records[official?.readingRef];
     if(properReading)h += `<div class="sec"><b>Short reading · ${esc(properReading.ref)}</b><div>${esc(properReading.text)}</div>${properReading.translation==='LXX2012'?'<p class="muted roman-reading-credit">LXX2012 · public-domain Septuagint.</p>':(properReading.translation||'').startsWith('Douay-Rheims')?'<p class="muted roman-reading-credit">Douay–Rheims (alternative translation) · '+(properReading.boundedOfficeExcerpt?'appointed excerpt':properReading.wholeVerses?'whole verses':'biblical passage')+'.</p>':''}</div>`;
     else if (cap) h += `<div class="sec"><b>Short reading (traditional chapter)</b>${lines(cap)}</div>`;
-    if (official?.responsory) h += `<div class="sec"><b>Responsory</b>${RT.html(official.responsory)}</div>`;
+    if (official?.responsory) h += `<div class="sec"><b>Responsory</b>${RT.vr(official.responsory)}</div>`;
     else if (D.resp) h += `<div class="sec"><b>Short responsory (traditional)</b>${lines(D.resp)}</div>`;
     const gospelAnt=official?.gospelAntiphon?`<div class="ant"><i>Ant.</i> ${esc(official.gospelAntiphon)}</div>`:'';
     h += `<div class="sec"><b>${which === 'L' ? 'Benedictus' : 'Magnificat'}</b>${gospelAnt}${RT.html(which==='L'?RT.ordinary.benedictus:RT.ordinary.magnificat)}${RT.html(RT.ordinary.gloria)}${gospelAnt}</div>`;

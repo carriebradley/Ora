@@ -148,6 +148,10 @@ h3::before{content:"";width:4px;height:1em;border-radius:2px;background:var(--li
 /* Keep the selected icon in the day's colour, tempered for contrast. */
 nav button.on b{color:color-mix(in srgb,var(--lit) 50%,var(--ink))}
 .sec b,.sec>div>b{color:var(--rubric)}
+/* Roman V./R. rows: a small gap where the source starts a new part, as its paragraphs had. */
+.sec>div+div.roman-vr-start{margin-top:6px}
+/* Text for screen readers only, such as "Verse" and "Response" beside the V. and R. marks. */
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .sec>b{color:var(--muted)}
 .cell.today{border-color:var(--lit);box-shadow:inset 0 0 0 1px var(--lit)}
 .tab-heading{padding:6px 4px 16px}.tab-heading h1{font-family:var(--serif);font-size:1.5rem;line-height:1.2;margin:0 0 6px;font-weight:600}.tab-heading p{font-size:.9rem;line-height:1.45;color:var(--muted);margin:0}
