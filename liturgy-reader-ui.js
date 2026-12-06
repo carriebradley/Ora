@@ -30,10 +30,12 @@
       </details>
     </section>`;
   }
+  // Search the displayed book text independent of case and composed accents.
+  const searchKey=text=>String(text).normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase();
   function bookOptions(section,book,query=''){
     const select=section.querySelector('#inline-book-section');if(!select)return;select.replaceChildren();
-    const term=query.trim().toLocaleLowerCase();
-    book.sections.forEach((part,i)=>{if(term&&![part.title,...part.blocks.map(b=>b.text)].join(' ').toLocaleLowerCase().includes(term))return;const option=document.createElement('option');option.value=i+1;option.textContent=(i+1)+'. '+part.title;select.append(option);});
+    const term=searchKey(query.trim());
+    book.sections.forEach((part,i)=>{if(term&&!searchKey([part.title,...part.blocks.map(b=>b.text)].join(' ')).includes(term))return;const option=document.createElement('option');option.value=i+1;option.textContent=(i+1)+'. '+part.title;select.append(option);});
     select.value=section.dataset.inlinePage;
   }
   function bookText(target,part,action,showLinks=true,clear=true){
@@ -624,9 +626,9 @@
   function fillSections(query=''){
     if(!doc||doc.kind!=='epub')return;
     const select=dialog().querySelector('#reader-section');select.replaceChildren();
-    const term=query.trim().toLocaleLowerCase();let found=0;
+    const term=searchKey(query.trim());let found=0;
     doc.sections.forEach((section,i)=>{
-      if(term&&!([section.title,...section.blocks.map(b=>b.text)].join(' ').toLocaleLowerCase().includes(term)))return;
+      if(term&&!(searchKey([section.title,...section.blocks.map(b=>b.text)].join(' ')).includes(term)))return;
       const option=document.createElement('option');option.value=i+1;option.textContent=(i+1)+'. '+section.title;select.append(option);found++;
     });
     select.value=String(pageNumber);dialog().querySelector('#reader-search-status').textContent=term?found+' matching sections':'';
