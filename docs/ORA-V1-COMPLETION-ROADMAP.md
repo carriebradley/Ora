@@ -116,3 +116,9 @@ The full year of historical Office of Readings texts and fully bundled copyright
 
 ## Status discipline
 Every subsequent work session should report: (1) changes actually committed; (2) verification and deployment status separately; (3) remaining release blockers; and (4) the next highest-priority task. Avoid claiming background progress. Do not say a source is verified merely because a URL exists. Prefer fewer comprehensive releases to a stream of microscopic commits.
+
+### Daily sacred art: Western Advent pilot
+
+- Use curated museum records with a pinned image, reuse terms, artist, date, origin, and a short original viewing note. These first seven works are from The Metropolitan Museum of Art (Public Domain) and the Cleveland Museum of Art (CC0); their object IDs and canonical pages are in `content.js`.
+- Traditional eligibility is explicit for the new medieval Western works. None is represented as Irish or Sarum. Keep Byzantine eligibility and the current Eastern rotation unchanged until a separate Nativity Fast collection is ready.
+- Western Advent starts with its seasonal deck and moves through it and general works before cycling. The wider catalog stays available under Another. Feast-specific scheduling, museum lecture links, full 28-day Western coverage, a complete Nativity Fast deck, and real-device acceptance are still open.

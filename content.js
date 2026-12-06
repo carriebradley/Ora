@@ -594,6 +594,125 @@ const CONTENT = (() => {
     "credit": "Cleveland Museum of Art",
     "license": "CC0",
     "p": "Mary and Christ touch cheeks in a painted icon of tenderness, with rich gold details against the dark robes."
+  },
+  {
+    "t": "The Annunciation",
+    "a": "Sandro Botticelli",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "q": "met-artwork-459016",
+    "created": "ca. 1490",
+    "origin": "Florence, Italy",
+    "source": "https://www.metmuseum.org/art/collection/search/459016",
+    "image": "https://images.metmuseum.org/CRDImages/rl/web-large/DP267397.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "The row of columns draws your eye from Gabriel to Mary’s quiet room."
+  },
+  {
+    "t": "The Visitation",
+    "a": "Attributed to Master Heinrich of Constance",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "q": "met-artwork-464596",
+    "created": "ca. 1310–1320",
+    "origin": "German",
+    "source": "https://www.metmuseum.org/art/collection/search/464596",
+    "image": "https://images.metmuseum.org/CRDImages/md/web-large/DP344571.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "Notice how Mary and Elizabeth greet each other with the smallest gestures."
+  },
+  {
+    "t": "The Annunciation from a Psalter",
+    "a": "Unknown German illuminator",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "q": "met-artwork-466622",
+    "created": "Mid-13th century",
+    "origin": "German",
+    "source": "https://www.metmuseum.org/art/collection/search/466622",
+    "image": "https://images.metmuseum.org/CRDImages/md/web-large/sf25-204-1s1at.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "An Annunciation on a psalter leaf puts the Gospel scene beside a book of prayer."
+  },
+  {
+    "t": "The Visitation in an Initial A",
+    "a": "Unknown Italian illuminator",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "q": "met-artwork-468975",
+    "created": "ca. 1400",
+    "origin": "Italy",
+    "source": "https://www.metmuseum.org/art/collection/search/468975",
+    "image": "https://images.metmuseum.org/CRDImages/md/web-large/DP158501.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "Find Mary and Elizabeth inside the illuminated initial of this choir book."
+  },
+  {
+    "t": "The Prophet Ezechiel, from a Tree of Jesse Window",
+    "a": "Unknown British glassmaker",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "q": "met-artwork-467934",
+    "created": "Mid-15th century",
+    "origin": "Britain",
+    "source": "https://www.metmuseum.org/art/collection/search/467934",
+    "image": "https://images.metmuseum.org/CRDImages/md/web-large/cdi41-170-94.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "A prophet in stained glass survives from a larger window of Christ’s ancestry."
+  },
+  {
+    "t": "The Tree of Jesse",
+    "a": "Unknown illuminator",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "q": "cleveland-artwork-1949.202",
+    "created": "ca. 1115–1125",
+    "origin": "Meuse Valley",
+    "source": "https://www.clevelandart.org/art/1949.202",
+    "image": "https://openaccess-cdn.clevelandart.org/1949.202/1949.202_web.jpg",
+    "credit": "Cleveland Museum of Art",
+    "license": "CC0",
+    "p": "Follow the tendrils linking the figures in this illuminated choir-book initial."
+  },
+  {
+    "t": "St. John the Baptist Preaching",
+    "a": "Master of the First Prayerbook of Maximilian and associates",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "q": "cleveland-artwork-1963.256.169.b",
+    "created": "ca. 1500",
+    "origin": "Ghent and Bruges, Flanders",
+    "source": "https://www.clevelandart.org/art/1963.256.169.b",
+    "image": "https://openaccess-cdn.clevelandart.org/1963.256.169.b/1963.256.169.b_web.jpg",
+    "credit": "Cleveland Museum of Art",
+    "license": "CC0",
+    "p": "Look at the listeners gathered around John in this Book of Hours."
   }
 ];
 

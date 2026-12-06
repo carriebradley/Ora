@@ -27,6 +27,20 @@ module.exports=async(page,base,artifacts)=>{
   await page.goto(`${base}index.html?tab=today&rite=${rite}&date=2026-11-13`);
   assert.equal(await page.locator('.artwork-facts dd').count(),2);
  }
+ for(const rite of ['roman','sarum']){
+  const seen=new Set();
+  for(const date of ['2026-12-04','2026-12-05','2026-12-06']){
+   await page.goto(`${base}index.html?tab=today&rite=${rite}&date=${date}`);
+   const key=await page.locator('.art').getAttribute('data-art-key');
+   assert.ok(key&&!seen.has(key),rite+' shows a different Advent artwork on '+date);
+   seen.add(key);
+   await page.reload();
+   assert.equal(await page.locator('.art').getAttribute('data-art-key'),key,'reload keeps today’s selection');
+  }
+  const key=await page.locator('.art').getAttribute('data-art-key');
+  await page.locator('.art [data-act="artnext"]').click();
+  assert.notEqual(await page.locator('.art').getAttribute('data-art-key'),key);
+ }
  await page.goto(`${base}index.html?tab=today&rite=byz&date=2026-11-13`);
  // The longest preserved-site origin and two-line uncertain date must wrap.
  const target=await page.evaluate(()=>CONTENT.ART.find(a=>a.t==='Christ Pantocrator').q);
