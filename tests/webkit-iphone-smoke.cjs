@@ -334,8 +334,9 @@ function pdf(){
    const record=await page.evaluate(async()=>{const r=await LiturgyReader.get('roman');return {page:r?.page,size:r?.bytes?.byteLength};});
    assert.deepEqual(record,{page:2,size:pdf().length});
    await roman.getByRole('button',{name:'Open original book'}).click();
-   await romanReader.getByRole('button',{name:'Text view'}).click();
-   await romanReader.getByText('Ora WebKit fixture page two',{exact:true}).waitFor();
+   const originalRomanPDF=romanReader.getByRole('link',{name:'Open original PDF'});
+   await originalRomanPDF.waitFor();
+   assert.match(await originalRomanPDF.getAttribute('href'),/^blob:/,'the original is offered without a rendering worker');
    await romanReader.getByRole('button',{name:'Close'}).click();
   }finally{await context.setOffline(false);}
   assert.deepEqual(pageErrors,[],'no uncaught app errors in WebKit');

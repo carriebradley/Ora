@@ -623,17 +623,24 @@
     d.showModal();
     try{
       const saved=found||await LiturgyReader.get(id);if(token!==session)return;if(!saved)throw new Error('No saved text.');
+      d.querySelector('h2').textContent='Liturgical Text · '+labels[id];
+      // Keep the user’s original available even if PDF.js cannot start its
+      // rendering worker offline. Prefer bytes over an unreadable legacy Blob.
+      const originalFile=saved.bytes?new Blob([saved.bytes],{
+        type:saved.format==='epub'?'application/epub+zip':'application/pdf'
+      }):saved.blob;
+      const original=d.querySelector('#reader-original');
+      if(originalFile){
+        objectURL=URL.createObjectURL(originalFile);original.href=objectURL;original.hidden=false;
+        if(saved.format==='epub'){original.textContent='Download original EPUB';original.download=saved.name;}
+      }
       const loaded=ready||await LiturgyReader.load(saved.bytes??saved.blob,saved.format);
       if(token!==session){await loaded.destroy();return;}
-      doc=loaded;record=saved;d.querySelector('h2').textContent='Liturgical Text · '+labels[id];
-      const originalFile=saved.blob??new Blob([saved.bytes],{
-        type:saved.format==='epub'?'application/epub+zip':'application/pdf'
-      });
-      d.querySelector('#reader-number').max=loaded.numPages;objectURL=URL.createObjectURL(originalFile);const original=d.querySelector('#reader-original');original.href=objectURL;original.hidden=false;
-      if(loaded.kind==='epub'){d.querySelector('[data-reader="mode"]').hidden=true;d.querySelector('#reader-unit').textContent='Section';d.querySelector('#reader-chapters').hidden=false;original.textContent='Download original EPUB';original.download=saved.name;fillSections();}
+      doc=loaded;record=saved;d.querySelector('#reader-number').max=loaded.numPages;
+      if(loaded.kind==='epub'){d.querySelector('[data-reader="mode"]').hidden=true;d.querySelector('#reader-unit').textContent='Section';d.querySelector('#reader-chapters').hidden=false;fillSections();}
       // The date's Hour opens without replacing the saved place; turning a section saves it as usual.
       await showPage(page||saved.page||1,{bookmark:!page});
-    }catch(_){if(token===session)d.querySelector('#reader-status').textContent='This book could not be opened. Use an unencrypted PDF or EPUB with readable text.';}
+    }catch(_){if(token===session)d.querySelector('#reader-status').textContent=objectURL?'The preview could not open. Your original saved book is still available above.':'This book could not be opened. Use an unencrypted PDF or EPUB with readable text.';}
   }
   async function openMassOrdinary(section,button){
     const status=section?.querySelector('.reader-mass-ordinary-status');
