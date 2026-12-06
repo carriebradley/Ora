@@ -185,7 +185,10 @@ test('Fresh Byzantine hymns update the installed shell and remain available offl
   const w = worker(); await w.lifecycle('install'); await w.lifecycle('activate');
   for (const file of ['ukrainian-propers.json', 'melkite-propers-2026.json']) {
     const fresh = { schema: 1, days: { fresh: {} } };
-    w.context.fetch = async () => Response.json(fresh);
+    const current=fs.readFileSync(require.resolve('../sw.js'),'utf8').match(/const V = '(ora-v\d+)'/)[1];
+    w.context.fetch = async request => String(request).includes('sw.js?build-check=')
+      ? new Response("const V = '"+current+"', DATA = 'ora-data-v1';")
+      : Response.json(fresh);
     assert.deepEqual(await (await w.request(file)).json(), fresh);
     w.context.fetch = async () => { throw new Error('offline'); };
     assert.deepEqual(await (await w.request(file)).json(), fresh, file + ' should retain the online refresh');
@@ -244,7 +247,8 @@ test('Interrupted publication keeps the installed shell intact online and offlin
     assert.equal(await (await w.request(file)).text(),'<html>Ora</html>');
     assert.equal(await (await shell.match(file)).text(),'<html>Ora</html>');
   }
-  assert.equal(calls.filter(value=>value.includes('uninstalled newer script')).length,0);
+  assert.deepEqual(calls.filter(value=>!value.includes('sw.js?build-check=')),[],
+    'no new shell files may be fetched while the published build differs');
   const library=await w.request('oortext.json');
   assert.equal(Object.keys(await library.json()).length,require('../docs/office-of-readings-availability.json').bundled);
   w.context.fetch=async()=>{throw new Error('offline');};
