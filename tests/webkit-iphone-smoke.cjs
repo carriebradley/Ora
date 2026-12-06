@@ -332,6 +332,27 @@ function pdf(){
    origin.kill();
    await originClosed;
    await assert.rejects(fetch(base,{cache:'no-store'}));
+   const jeremiahRequests=[];
+   page.on('request',request=>{
+    const url=new URL(request.url());
+    if(url.hostname==='bible-api.com' && /^\/(?:Jeremias|Jeremiah) 31:/i.test(decodeURIComponent(url.pathname)))
+     jeremiahRequests.push(request.url());
+   });
+   const jeremiahLaudsResponse=await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-01-14&kind=morning`);
+   assert.equal(jeremiahLaudsResponse?.status(),200,'January 14 Lauds opens from the cached shell');
+   const jeremiahCanticle=page.locator('#st0 .psalm').filter({has:page.getByText('Canticle · Jeremiah 31:10–14',{exact:true})});
+   await jeremiahCanticle.getByText('Douay–Rheims (1899 American Edition)',{exact:true}).waitFor();
+   const verses=await jeremiahCanticle.locator(':scope > p').allTextContents();
+   assert.equal(verses.length,5);
+   assert.match(verses[0],/^Hear the word of the Lord, O ye nations/);
+   assert.match(verses.at(-1),/my people shall be filled with my good things, saith the Lord\.$/);
+   assert.equal(await jeremiahCanticle.locator('[data-ref]').count(),0);
+   await page.getByRole('button',{name:'Previous day'}).click();
+   assert.equal(await page.locator('#dp').inputValue(),'2027-01-13');
+   assert.equal(await jeremiahCanticle.count(),0);
+   assert.equal(await page.locator('#st0 [data-ref="Judith 16:2-3|Judith 16:13-15"]').count(),1);
+   assert.deepEqual(jeremiahRequests,[],'Lauds does not request Jeremiah 31 from the Scripture service');
+   console.log('January 14 Roman Lauds renders all five Jeremiah verses from the cached shell without fetching them');
    const isaiahRequests=[];
    page.on('request',request=>{
     const url=new URL(request.url());
@@ -347,11 +368,11 @@ function pdf(){
    assert.equal(isaiahLines[0],'Verily thou art a hidden God, the God of Israel the saviour.');
    assert.equal(isaiahLines.at(-1),'In the Lord shall all the seed of Israel be justified and praised.');
    assert.equal(await isaiah.locator('[data-ref]').count(),0);
-   await page.locator('#hdr [data-act="prev"]').click();
-   assert.equal(await page.locator('#dp').inputValue(),'2027-01-14');
+   await page.getByRole('button',{name:'Next day'}).click();
+   assert.equal(await page.locator('#dp').inputValue(),'2027-01-16');
    assert.equal(await isaiah.count(),0);
-   const jeremiah=page.locator('#st0 .psalm').filter({has:page.getByText('Canticle · Jeremiah 31',{exact:true})});
-   assert.equal(await jeremiah.locator('[data-ref="Jeremias 31:10-14"]').count(),1);
+   const exodus=page.locator('#st0 .psalm').filter({has:page.getByText('Canticle · Exodus 15',{exact:true})});
+   assert.equal(await exodus.locator('[data-ref="Exodus 15:1-4|Exodus 15:8-13|Exodus 15:17-18"][data-tr="dra"]').count(),1);
    assert.deepEqual(isaiahRequests,[],'Lauds does not request Isaiah 45 from the Scripture service');
    console.log('January 15 Roman Lauds renders the complete Isaiah 45 canticle from the cached shell without fetching it');
    for(const [date,citation,count,last] of [

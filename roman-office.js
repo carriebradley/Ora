@@ -143,6 +143,16 @@
   // biblical selection. These are not the copyrighted ICEL/NAB wording.
   // Ephesians, Colossians, Philippians and Revelation 15 use the 1899 American Edition of the Douay–Rheims.
   const canticles={
+    'Jeremias 31:10-14':{
+      ref:'Jeremiah 31:10–14',translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      paragraphs:[
+        'Hear the word of the Lord, O ye nations, and declare it in the islands that are afar off, and say: He that scattered Israel will gather him: and he will keep him as the shepherd doth his flock.',
+        'For the Lord hath redeemed Jacob, and delivered him out of the hand of one that was mightier than he.',
+        'And they shall come, and shall give praise in mount Sion: and they shall flow together to the good things of the Lord, for the corn, and wine, and oil, and the increase of cattle and herds, and their soul shall be as a watered garden, and they shall be hungry no more.',
+        'Then shall the virgin rejoice in the dance, the young men and old men together: and I will turn their mourning into joy, and will comfort them, and make them joyful after their sorrow.',
+        'And I will fill the soul of the priests with fatness: and my people shall be filled with my good things, saith the Lord.'
+      ]
+    },
     // Text: seven1m/open-bibles, eng-dra.usfx.xml, 3c3298f0e12b14f279c3080851e07745d8403d0a.
     // The Office ends Isaiah 66:14a after the flourishing bones, before the Lord’s hand.
     'Isaiah 40:10-17':{
