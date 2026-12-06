@@ -169,7 +169,26 @@
       ...(plan.octave?{responsory:'This is the day the Lord has made;\nlet us rejoice and be glad, alleluia.'}:{})};
   }
   const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  // Versicles and responses laid out as in Traditional Hours: each on its own line after an
+  // accent-coloured V. or R., which screen readers say as "Verse" or "Response". A line
+  // beginning with a dash is a response. An unmarked line continues the verse above it; after
+  // a response, it starts the next verse unless it begins in lower case, which continues the
+  // response. Every word and repetition of the text is kept, with its line breaks.
+  function vr(text){
+    const label=(mark,spoken)=>`<b class="roman-vr"><span aria-hidden="true">${mark}</span><span class="vh">${spoken}</span></b> `;
+    return String(text||'').split(/\n\s*\n/).map(paragraph=>{
+      const rows=[];
+      for(const raw of paragraph.split('\n')){
+        const line=raw.trim();if(!line)continue;
+        const response=/^—/.test(line),body=esc(line.replace(/^—\s*/,'')),last=rows[rows.length-1];
+        if(!response&&last&&(last.kind==='V'||/^[a-z]/.test(line))){last.parts.push(body);continue;}
+        rows.push({kind:response?'R':'V',parts:[body]});
+      }
+      // The first row of each part is marked for the small gap that its paragraph had (index.html).
+      return rows.map((row,i)=>`<div${i?'':' class="roman-vr-start"'}>${row.kind==='V'?label('V.','Verse'):label('R.','Response')}${row.parts.join('<br>')}</div>`).join('');
+    }).join('');
+  }
   function html(text){return String(text||'').split(/\n\s*\n/).map(p=>'<p>'+p.split('\n').map(line=>/^—/.test(line)?'<span class="roman-response">'+esc(line)+'</span>':esc(line)).join('<br>')+'</p>').join('');}
   function acknowledgment(){return '<p class="muted roman-office-credit" style="font-size:.7rem;line-height:1.45;margin-top:1.5rem">The English translation of The Liturgy of the Hours (Four Volumes) © 1974, International Commission on English in the Liturgy Corporation. All rights reserved.<br>Excerpts from the English translation of The Roman Missal © 2010, International Commission on English in the Liturgy Corporation. All rights reserved.<br>Liturgical Texts for the Memorial of the Blessed Virgin Mary, Mother of the Church © 2020, International Commission on English in the Liturgy Corporation. All rights reserved.<br>English translations of the Benedictus, Magnificat, Nunc Dimittis and Gloria Patri © 1998, International Consultation on English Texts (ICET), and used by permission. www.englishtexts.org</p>';}
-  return {ordinary,record,psalter,select,properId,night,html,acknowledgment,metadata:data.metadata};
+  return {ordinary,record,psalter,select,properId,night,html,vr,acknowledgment,metadata:data.metadata};
 });

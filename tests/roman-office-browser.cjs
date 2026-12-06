@@ -22,7 +22,7 @@ module.exports=async function(page,base,artifacts){
   await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-01-11&kind=morning`);
   const toggle=page.locator('[data-act="romaninvitatory"]');
   assert.equal(await toggle.getAttribute('aria-pressed'),'false','regular Lauds opening is default');
-  assert.equal(await page.locator('#st0 .sec').first().locator('b').textContent(),'Opening');
+  assert.equal(await page.locator('#st0 .sec').first().locator(':scope > b').textContent(),'Opening');
   await toggle.click();
   const intro=page.locator('#st0 .sec').first();
   assert.equal(await toggle.getAttribute('aria-pressed'),'true');
@@ -31,7 +31,7 @@ module.exports=async function(page,base,artifacts){
   assert.match(await page.locator('#st0').innerText(),/I lift up my heart to you, O Lord/,'proper psalms unchanged');
   await page.locator('[data-act="kind"][data-v="evening"]').click();
   assert.equal(await page.locator('[data-act="romaninvitatory"]').count(),0,'Vespers has no first-Lauds option');
-  assert.equal(await page.locator('#st0 .sec').first().locator('b').textContent(),'Opening','Vespers stays unchanged');
+  assert.equal(await page.locator('#st0 .sec').first().locator(':scope > b').textContent(),'Opening','Vespers stays unchanged');
   await page.locator('[data-act="kind"][data-v="morning"]').click();
   assert.equal(await page.locator('[data-act="romaninvitatory"]').getAttribute('aria-pressed'),'true','same-day session choice preserved');
   // Navigate inside the same running app, rather than reloading and losing
@@ -39,14 +39,14 @@ module.exports=async function(page,base,artifacts){
   await page.locator('#hdr [data-act="next"]').click();
   assert.equal(await page.locator('#dp').inputValue(),'2027-01-12');
   assert.equal(await toggle.getAttribute('aria-pressed'),'false','choice not reused on another date');
-  assert.equal(await page.locator('#st0 .sec').first().locator('b').textContent(),'Opening');
+  assert.equal(await page.locator('#st0 .sec').first().locator(':scope > b').textContent(),'Opening');
   await page.locator('#hdr [data-act="prev"]').click();
   assert.equal(await page.locator('#dp').inputValue(),'2027-01-11');
   assert.equal(await toggle.getAttribute('aria-pressed'),'true','original choice survives navigation back');
   assert.match(await intro.textContent(),/Invitatory verse/);
   await toggle.click();
   assert.equal(await toggle.getAttribute('aria-pressed'),'false');
-  assert.equal(await page.locator('#st0 .sec').first().locator('b').textContent(),'Opening','toggle restores original opening');
+  assert.equal(await page.locator('#st0 .sec').first().locator(':scope > b').textContent(),'Opening','toggle restores original opening');
   await page.locator('#hdr [data-act="next"]').click();
   assert.equal(await toggle.getAttribute('aria-pressed'),'false','cleared choice does not leak to next day');
   await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-01-11&kind=morning`);
