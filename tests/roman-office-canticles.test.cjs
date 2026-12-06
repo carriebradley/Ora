@@ -2,6 +2,28 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const R=require('../roman-office.js'),H=require('../hours.js'),L=require('../calendar.js');
 const us={epiphany:'sunday',ascension:'sunday',corpus:'sunday'};
 const date=iso=>new Date(iso+'T00:00:00Z');
+test('Thursday Week I Roman Lauds uses all five appointed Jeremiah verses in the credited Douay edition',()=>{
+ const ref='Jeremias 31:10-14';
+ const text=R.canticleText(ref);
+ assert.equal(text.ref,'Jeremiah 31:10–14');
+ assert.equal(text.translation,'Douay-Rheims');
+ assert.equal(text.edition,'1899 American Edition');
+ assert.equal(text.rights,'public-domain');
+ assert.equal(text.paragraphs.length,5);
+ assert.match(text.paragraphs[0],/^Hear the word of the Lord, O ye nations/);
+ assert.match(text.paragraphs.at(-1),/my people shall be filled with my good things, saith the Lord\.$/);
+ assert.doesNotMatch(text.paragraphs.join(' '),/Rachel weeping|A voice was heard/);
+ const thursday=date('2027-01-14');
+ assert.equal(H.modernPsalmody(L,thursday,'L',us).items[1],`b:Canticle · Jeremiah 31|${ref}`);
+ const html=H.modern(L,thursday,'L',us);
+ assert.match(html,/Canticle · Jeremiah 31:10–14/);
+ assert.match(html,/Douay–Rheims \(1899 American Edition\)/);
+ assert.match(html,/my people shall be filled with my good things, saith the Lord\.<\/p>/);
+ assert.doesNotMatch(html,/data-ref="Jeremias 31:10-14"/);
+ const wednesday=H.modern(L,date('2027-01-13'),'L',us);
+ assert.match(wednesday,/data-ref="Judith 16:2-3\|Judith 16:13-15" data-tr="dra"/);
+ assert.doesNotMatch(wednesday,/Canticle · Jeremiah 31/);
+});
 test('Friday Week I Roman Lauds renders all of the appointed Isaiah canticle from the bundled Breviary',()=>{
  const day=date('2027-01-15');
  const plan=H.modernPsalmody(L,day,'L',us);
@@ -18,9 +40,9 @@ test('Friday Week I Roman Lauds renders all of the appointed Isaiah canticle fro
  assert.match(lines.at(-2),/all that resist him shall be confounded\.$/);
  assert.equal(lines.at(-1),'In the Lord shall all the seed of Israel be justified and praised.');
  assert.doesNotMatch(html,/data-ref="Isaiah 45:/);
- const thursday=H.modern(L,date('2027-01-14'),'L',us);
- assert.match(thursday,/data-ref="Jeremias 31:10-14" data-tr="dra"/);
- assert.doesNotMatch(thursday,/Canticle · Isaiah 45/);
+ const saturday=H.modern(L,date('2027-01-16'),'L',us);
+ assert.match(saturday,/data-ref="Exodus 15:1-4\|Exodus 15:8-13\|Exodus 15:17-18" data-tr="dra"/);
+ assert.doesNotMatch(saturday,/Canticle · Isaiah 45/);
 });
 test('Revelation 11–12 canticle ends at the appointed clause instead of continuing into the woe',()=>{
  const text=R.canticleText('Revelation 11:17-18|Revelation 12:10-12');
