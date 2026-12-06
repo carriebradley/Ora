@@ -419,9 +419,10 @@ function pdf(){
      window.scriptureRequests.push(ref);
      const index=ranges.indexOf(ref);
      if(index===-1||url.searchParams.get('translation')!=='dra')return new Response('',{status:404});
-     return Response.json({verses:[
-      {verse:index===0?1:32,text:index===0?'Monday first range fixture.':'Monday second range fixture.'}
-     ]});
+     // Douay replies must hold every requested verse: Deuteronomy 4:1-8 and 4:32-40.
+     const [from,to]=index===0?[1,8]:[32,40];
+     return Response.json({verses:Array.from({length:to-from+1},(_,i)=>({book_id:'DEU',chapter:4,verse:from+i,
+      text:i?'Fixture verse.':index===0?'Monday first range fixture.':'Monday second range fixture.'}))});
     };
    },mondayRanges);
    const jan17Response=await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-01-17&kind=readings`);
