@@ -314,6 +314,30 @@ function pdf(){
   assert.equal(beforeQuota.page,2);
   assert.deepEqual(afterQuota,beforeQuota,'quota abort preserves the previous book bytes and bookmark');
   assert.deepEqual(bookWrites,[],'saving and reading the private Office EPUB makes no write requests');
+  await page.goto(base+'index.html?tab=liturgy&rite=roman&date=2027-01-11');
+  await page.getByRole('button',{name:'Roman Mass',exact:true}).click();
+  const roman=page.locator('[data-text-id="roman"]'), romanManage=roman.locator('.reader-offline > summary');
+  await romanManage.click();
+  await roman.getByLabel('Choose a PDF or EPUB').setInputFiles({
+   name:'webkit-roman-missal-fixture.pdf',mimeType:'application/pdf',buffer:pdf()
+  });
+  await roman.getByText(/webkit-roman-missal-fixture.pdf/).waitFor();
+  await roman.getByRole('button',{name:'Open original book'}).click();
+  const romanReader=page.locator('#liturgical-reader');
+  await romanReader.getByRole('button',{name:'Next page'}).click();
+  await waitForAsyncBrowserState(page,async()=> (await LiturgyReader.get('roman'))?.page===2,undefined,{description:'WebKit saved Roman Missal PDF bookmark'});
+  await romanReader.getByRole('button',{name:'Close'}).click();
+  await page.reload();
+  await romanManage.click();
+  await context.setOffline(true);
+  try{
+   const record=await page.evaluate(async()=>{const r=await LiturgyReader.get('roman');return {page:r?.page,size:r?.bytes?.byteLength};});
+   assert.deepEqual(record,{page:2,size:pdf().length});
+   await roman.getByRole('button',{name:'Open original book'}).click();
+   await romanReader.getByRole('button',{name:'Text view'}).click();
+   await romanReader.getByText('Ora WebKit fixture page two',{exact:true}).waitFor();
+   await romanReader.getByRole('button',{name:'Close'}).click();
+  }finally{await context.setOffline(false);}
   assert.deepEqual(pageErrors,[],'no uncaught app errors in WebKit');
   if(origin){
    // A persistent Playwright WebKit context can lose Cache Storage entries.

@@ -501,9 +501,9 @@
       try{
         if(saved.format==='epub'){
           const cached=previewBooks.get(saved.id);
-          if(!cached||cached.updated!==saved.updated)previewBooks.set(saved.id,{updated:saved.updated,promise:LiturgyReader.load(saved.blob,saved.format)});
+          if(!cached||cached.updated!==saved.updated)previewBooks.set(saved.id,{updated:saved.updated,promise:LiturgyReader.load(saved.bytes??saved.blob,saved.format)});
           book=await previewBooks.get(saved.id).promise;
-        }else book=await LiturgyReader.load(saved.blob,saved.format);
+        }else book=await LiturgyReader.load(saved.bytes??saved.blob,saved.format);
         if(!section.isConnected||token!==hydrateVersion)return;
         const roman=section.dataset.textId==='roman'&&book.kind==='epub';
         const massMatch=roman?RomanMissal.lookup(book.sections,section.dataset.dayTitle):null;
@@ -722,7 +722,7 @@
     const id=section.dataset.textId,status=section.querySelector('.reader-status');e.target.disabled=true;
     try{const previous=await LiturgyReader.get(id);if(previous&&!confirm('Replace the saved book for '+labels[id]+'?'))return;
       status.textContent='Checking and saving text…';await LiturgyReader.save(id,file);delete section.dataset.inlinePage;await hydrate();
-    }catch(error){if(section.isConnected)status.textContent='Text was not saved. '+(error.name==='QuotaExceededError'?'Device storage is full.':error.message==='This file is not a PDF or EPUB.'?error.message:'Choose an unencrypted PDF or EPUB with readable text, smaller than 100 MB.')+' Your previous text is unchanged.';
+    }catch(error){if(section.isConnected)status.textContent='Text was not saved. '+(error?.name==='QuotaExceededError'?'Device storage is full.':error?.message==='This file is not a PDF or EPUB.'?error.message:'Choose an unencrypted PDF or EPUB with readable text, smaller than 100 MB.')+' Your previous text is unchanged.';
     }finally{e.target.disabled=false;e.target.value='';}
   });
   document.addEventListener('DOMContentLoaded',()=>{
