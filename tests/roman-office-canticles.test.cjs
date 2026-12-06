@@ -131,3 +131,28 @@ test('dated Roman Vespers renders the bundled selections and retains the fallbac
  assert.equal(R.canticleText(other),null);
  assert.ok(H.modern(L,date('2027-01-19'),'V',us).includes(`data-ref="${other}" data-tr="dra"`));
 });
+
+test('December 17 and 24 Lauds use complete appointed Isaiah selections without a network lookup',()=>{
+ const cases=[
+  ['2026-12-17',3,'Isaiah 40:10-17','Isaiah 40:10–17',8,/^Behold the Lord God/,/nothing, and vanity\.$/],
+  ['2026-12-24',4,'Isaiah 66:10-14','Isaiah 66:10–14a',5,/^Rejoice with Jerusalem/,/your bones shall flourish like an herb\.$/]
+ ];
+ for(const [iso,week,key,citation,count,first,last] of cases){
+  const day=date(iso);
+  const plan=H.modernPsalmody(L,day,'L',us);
+  assert.equal(plan.pw,week,iso);
+  assert.ok(plan.items[1].endsWith('|'+key),iso);
+  const text=R.canticleText(key);
+  assert.equal(text.ref,citation);
+  assert.equal(text.edition,'1899 American Edition');
+  assert.equal(text.rights,'public-domain');
+  assert.equal(text.paragraphs.length,count);
+  assert.match(text.paragraphs[0],first);
+  assert.match(text.paragraphs.at(-1),last);
+  const html=H.modern(L,day,'L',us);
+  assert.ok(html.includes('Canticle · '+citation));
+  assert.ok(html.includes('Douay–Rheims (1899 American Edition)'));
+  assert.ok(!html.includes('data-ref="'+key+'"'));
+  assert.doesNotMatch(html,/the hand of the Lord shall be known|angry with his enemies/);
+ }
+});

@@ -143,6 +143,31 @@
   // biblical selection. These are not the copyrighted ICEL/NAB wording.
   // Ephesians, Colossians, Philippians and Revelation 15 use the 1899 American Edition of the Douay–Rheims.
   const canticles={
+    // Text: seven1m/open-bibles, eng-dra.usfx.xml, 3c3298f0e12b14f279c3080851e07745d8403d0a.
+    // The Office ends Isaiah 66:14a after the flourishing bones, before the Lord’s hand.
+    'Isaiah 40:10-17':{
+      ref:'Isaiah 40:10–17',translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      paragraphs:[
+        "Behold the Lord God shall come with strength, and his arm shall rule: Behold his reward is with him and his work is before him.",
+        "He shall feed his flock like a shepherd: he shall gather together the lambs with his arm, and shall take them up in his bosom, and he himself shall carry them that are with young.",
+        "Who hath measured the waters in the hollow of his hand, and weighed the heavens with his palm? who hath poised with three fingers the bulk of the earth, and weighed the mountains in scales, and the hills in a balance?",
+        "Who hath forwarded the spirit of the Lord? or who hath been his counsellor, and hath taught him?",
+        "With whom hath he consulted, and who hath instructed him, and taught him the path of justice, and taught him knowledge, and shewed him the way of understanding?",
+        "Behold the Gentiles are as a drop of a bucket, and are counted as the smallest grain of a balance: behold the islands are as a little dust.",
+        "And Libanus shall not be enough to burn, nor the beasts thereof sufficient for a burnt offering.",
+        "All nations are before him as if they had no being at all, and are counted to him as nothing, and vanity."
+      ]
+    },
+    'Isaiah 66:10-14':{
+      ref:'Isaiah 66:10–14a',translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      paragraphs:[
+        "Rejoice with Jerusalem, and be glad with her, all you that love her: rejoice for joy with her, all you that mourn for her.",
+        "That you may suck, and be filled with the breasts of her consolations: that you may milk out, and flow with delights, from the abundance of her glory.",
+        "For thus saith the Lord: Behold I will bring upon her as it were a river of peace, and as an overflowing torrent the glory of the Gentiles, which you shall suck; you shall be carried at the breasts, and upon the knees they shall caress you.",
+        "As one whom the mother caresseth, so will I comfort you, and you shall be comforted in Jerusalem.",
+        "You shall see and your heart shall rejoice, and your bones shall flourish like an herb."
+      ]
+    },
     'Ephesians 1:3-10':{
       ref:'Ephesians 1:3–10',translation:'Douay-Rheims',rights:'public-domain',
       paragraphs:[
