@@ -214,7 +214,7 @@ test('First-install readings without dated content fail explicitly instead of ca
 
 test('new installations bypass HTTP cache for every application shell asset',async()=>{
   const w=worker();
-  const build=fs.readFileSync(require.resolve('../sw.js'),'utf8').match(/const V = '(ora-v\\d+)'/)[1];
+  const build=fs.readFileSync(require.resolve('../sw.js'),'utf8').match(/const V = '(ora-v\d+)'/)[1];
   const shell=await w.caches.open(build);
   let requested=null;
   const originalAddAll=shell.addAll;
