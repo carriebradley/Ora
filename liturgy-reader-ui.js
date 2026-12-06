@@ -10,17 +10,22 @@
     return prayerPreviews.get(saved.id).promise;
   }
   function inlinePanel(roman){return `<div class="reader-inline-panel" ${roman?'data-roman="true"':''}><div class="reader-inline-text" aria-label="Prayers of the day" hidden></div>${roman?'':'<div class="row reader-inline-controls" hidden><button class="btn" data-reader="inline-prev">Previous</button><span class="reader-inline-page muted"></span><button class="btn" data-reader="inline-next">Next</button></div>'}</div>`;}
-  function card(id,{church='ukrainian',date='',dayTitle='',dayRank='',daySeason='',manual=false}={}){
+  // "Open Morning Prayer for Wednesday, December 9": the date and Hour shown on the Pray tab.
+  function hourName(hour,first){return (RomanOfficeBook.names[hour]||'')+(hour==='evening'&&first?' I':'');}
+  function dayName(date){return new Date(date+'T00:00:00Z').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'});}
+  function dateHourLabel(date,hour,first){return `Open ${hourName(hour,first)} for ${dayName(date)}`;}
+  function card(id,{church='ukrainian',date='',dayTitle='',dayRank='',daySeason='',manual=false,hour='',first=false}={}){
     if(!labels[id])return '<p class="muted">No service book for this date.</p>';
     const roman=id==='roman', office=id==='roman-office';
     const manageLabel=office?'Saved Liturgy of the Hours book':roman?'Manage saved Missal':
       id==='melkite-chrysostom'?'Manage Melkite Divine Liturgy PDF':'Manage saved Divine Liturgy book';
-    return `<section class="liturgical-text simple-liturgical-text" data-text-id="${id}" data-day-title="${escape(dayTitle)}" data-day-date="${escape(date)}" data-day-rank="${escape(dayRank)}" data-day-season="${escape(daySeason)}" ${manual?'data-manual-book="true"':''} aria-label="${office?'Private Office book':manual?'Selected service book':'Prayers of the day'}">
+    return `<section class="liturgical-text simple-liturgical-text" data-text-id="${id}" data-day-title="${escape(dayTitle)}" data-day-date="${escape(date)}" data-day-rank="${escape(dayRank)}" data-day-season="${escape(daySeason)}" ${office&&hour?`data-hour="${escape(hour)}"${first?' data-first-vespers="true"':''}`:''} ${manual?'data-manual-book="true"':''} aria-label="${office?'Private Office book':manual?'Selected service book':'Prayers of the day'}">
       ${roman||office?'':`<div class="step liturgy-opening"><div class="t">Sign of the Cross</div><div class="tx">${escape(CONTENT.TEXTS.cross)}</div></div>`}
       ${office?'':inlinePanel(roman)}
       <details class="reader-offline"><summary>${manageLabel}</summary>
         ${office?'<p class="muted">Save your Liturgy of the Hours PDF or EPUB for offline reading. The book opens at your last saved place. Use the book’s navigation to find the Hour for your selected date.</p>':''}
         <p class="reader-status" role="status">Checking saved book…</p>
+        ${office&&date&&RomanOfficeBook.names[hour]?`<button class="btn" data-reader="date-hour" hidden>${escape(dateHourLabel(date,hour,first))}</button><p class="reader-hour-status muted" role="status"></p>`:''}
         <button class="btn" data-reader="open" disabled>${office?'Resume saved Office book':'Open original book'}</button>
         <label for="liturgical-file">Choose a PDF or EPUB</label>
         <input class="reader-file" id="liturgical-file" type="file" accept="application/pdf,application/epub+zip,.pdf,.epub" aria-describedby="reader-storage-note">
@@ -484,7 +489,12 @@
     try{const saved=await LiturgyReader.get(section.dataset.textId);if(!section.isConnected||token!==hydrateVersion)return;
       status.textContent=saved?`${saved.name} · ${saved.pages} ${saved.format==='epub'?'sections':'pages'} · saved on this device`:'No text saved for this service yet.';
       section.querySelector('[data-reader="open"]').disabled=!saved;section.querySelector('[data-reader="remove"]').disabled=!saved;
-      if(section.dataset.textId==='roman-office')return;
+      if(section.dataset.textId==='roman-office'){
+        // Only an EPUB has headings to match; a saved PDF keeps Resume alone.
+        const dateHour=section.querySelector('[data-reader="date-hour"]');
+        if(dateHour)dateHour.hidden=saved?.format!=='epub';
+        return;
+      }
       if(!saved){previewBooks.delete(section.dataset.textId);prayerPreviews.delete(section.dataset.textId);preview.hidden=true;preview.replaceChildren();if(controls)controls.hidden=true;return;}
       let book,continuous=false;
       try{
@@ -575,7 +585,7 @@
     ++session;++pageVersion;if(task){task.cancel();task=null;}
     const old=doc;doc=null;record=null;if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null;}if(old)await old.destroy();
   }
-  async function showPage(number){
+  async function showPage(number,{bookmark=true}={}){
     if(!doc||!record)return;
     const version=++pageVersion,myDoc=doc,myRecord=record;
     if(task){task.cancel();task=null;}
@@ -590,7 +600,7 @@
         bookText(text,part,'jump');
         d.querySelector('#reader-section').value=String(pageNumber);
         status.textContent=`Section ${pageNumber} of ${myDoc.numPages}`;d.scrollTop=0;
-        await LiturgyReader.bookmark(myRecord.id,pageNumber);return;
+        if(bookmark)await LiturgyReader.bookmark(myRecord.id,pageNumber);return;
       }
       const p=await myDoc.getPage(pageNumber);if(version!==pageVersion)return;
       const canvas=d.querySelector('canvas'),text=d.querySelector('#reader-text');canvas.hidden=textMode;text.hidden=!textMode;
@@ -605,14 +615,14 @@
       await LiturgyReader.bookmark(myRecord.id,pageNumber);
     }catch(e){if(version===pageVersion&&e.name!=='RenderingCancelledException')status.textContent='This page could not be displayed. Try Text view or Open original PDF.';}
   }
-  async function open(id,button){
+  async function open(id,button,{page=0,saved:found=null,loaded:ready=null}={}){
     await cleanup();const token=++session;returnFocus=button;textMode=false;
     const d=dialog();d.classList.toggle('saved-office-reader',id==='roman-office');
     d.innerHTML='<h2 id="reader-title">Liturgical Text</h2><div class="reader-tools"><div class="row"><button class="btn" data-reader="close">Close</button><button class="btn" data-reader="previous" disabled aria-label="Previous page">‹</button><label for="reader-number" style="margin:0"><span id="reader-unit">Page</span> <input id="reader-number" type="number" min="1" value="1" step="1"></label><button class="btn" data-reader="next" disabled aria-label="Next page">›</button><button class="btn" data-reader="mode" aria-pressed="false">Text view</button></div><div id="reader-chapters" hidden><label for="reader-search">Find a prayer or section</label><input id="reader-search" type="search" placeholder="Search saved book"><label for="reader-section">Section</label><select id="reader-section"></select><p id="reader-search-status" role="status"></p></div><p id="reader-status" role="status">Opening text…</p><a id="reader-original" class="btn" hidden target="_blank" rel="noopener">Open original PDF</a></div><canvas id="reader-page" role="img" aria-label="Liturgical text page" hidden></canvas><div id="reader-text" hidden></div>';
     d.showModal();
     try{
-      const saved=await LiturgyReader.get(id);if(token!==session)return;if(!saved)throw new Error('No saved text.');
-      const loaded=await LiturgyReader.load(saved.bytes??saved.blob,saved.format);
+      const saved=found||await LiturgyReader.get(id);if(token!==session)return;if(!saved)throw new Error('No saved text.');
+      const loaded=ready||await LiturgyReader.load(saved.bytes??saved.blob,saved.format);
       if(token!==session){await loaded.destroy();return;}
       doc=loaded;record=saved;d.querySelector('h2').textContent='Liturgical Text · '+labels[id];
       const originalFile=saved.blob??new Blob([saved.bytes],{
@@ -620,8 +630,31 @@
       });
       d.querySelector('#reader-number').max=loaded.numPages;objectURL=URL.createObjectURL(originalFile);const original=d.querySelector('#reader-original');original.href=objectURL;original.hidden=false;
       if(loaded.kind==='epub'){d.querySelector('[data-reader="mode"]').hidden=true;d.querySelector('#reader-unit').textContent='Section';d.querySelector('#reader-chapters').hidden=false;original.textContent='Download original EPUB';original.download=saved.name;fillSections();}
-      await showPage(saved.page||1);
+      // The date's Hour opens without replacing the saved place; turning a section saves it as usual.
+      await showPage(page||saved.page||1,{bookmark:!page});
     }catch(_){if(token===session)d.querySelector('#reader-status').textContent='This book could not be opened. Use an unencrypted PDF or EPUB with readable text.';}
+  }
+  // Open the selected date's Hour only when the book's headings name exactly one section for it.
+  async function openDateHour(section,button){
+    const status=section.querySelector('.reader-hour-status'),{dayDate:date,hour}=section.dataset,first=section.dataset.firstVespers==='true';
+    const name=`${hourName(hour,first)} for ${dayName(date)}`;
+    if(!status||button.getAttribute('aria-disabled')==='true')return;
+    button.setAttribute('aria-disabled','true');status.textContent='';
+    try{
+      const saved=await LiturgyReader.get('roman-office');
+      if(!section.isConnected)return;
+      if(!saved||saved.format!=='epub'){status.textContent='Save an EPUB of the Liturgy of the Hours to open an Hour by date.';return;}
+      const loaded=await LiturgyReader.load(saved.bytes??saved.blob,saved.format);
+      if(!section.isConnected){await loaded.destroy();return;}
+      const match=RomanOfficeBook.lookup(loaded.sections,{date,hour,first});
+      if(match.selection){await open('roman-office',button,{page:match.selection.page,saved,loaded});return;}
+      await loaded.destroy();
+      if(!section.isConnected)return;
+      status.textContent=match.reason==='ambiguous'?`Your book has ${match.count} possible sections for ${name}, so Ora didn’t choose one. Use Resume and the book’s sections to pick it.`:
+        match.reason==='unconfirmed'?`Your book’s heading for this date doesn’t give the weekday or year, so Ora didn’t open it. Use Resume and the book’s sections to find ${name}.`:
+        `${name} wasn’t found in your saved book, so Ora didn’t open another day. Use Resume and the book’s sections to find it.`;
+    }catch(_){status.textContent='Your saved book couldn’t be read. Use Resume to open it.';}
+    finally{button.removeAttribute('aria-disabled');}
   }
   function fillSections(query=''){
     if(!doc||doc.kind!=='epub')return;
@@ -642,6 +675,7 @@
     if(action==='inline-jump'){if(!section)return;section.dataset.inlinePage=b.dataset.page;await LiturgyReader.bookmark(id,Number(b.dataset.page));await hydrate();return;}
     if(action==='inline-prev'||action==='inline-next'){if(!section)return;const current=Number(section.dataset.inlinePage)||1;section.dataset.inlinePage=Math.max(1,current+(action==='inline-next'?1:-1));section.querySelector('.reader-inline-text').textContent='Loading page…';await LiturgyReader.bookmark(id,Number(section.dataset.inlinePage));await hydrate();return;}
     if(action==='open'){await open(id,b);return;}
+    if(action==='date-hour'){await openDateHour(section,b);return;}
     if(action==='remove'){
       if(!confirm('Remove this service’s saved book from this device?'))return;
       try{await LiturgyReader.remove(id);await hydrate();}catch(_){section.querySelector('.reader-status').textContent='The text could not be removed. Please try again.';}return;
