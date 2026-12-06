@@ -13,6 +13,7 @@ const {spawn}=require('node:child_process');
 const {once}=require('node:events');
 const {createInterface}=require('node:readline');
 const {epub}=require('./epub-reader-browser.cjs');
+const {waitForAsyncBrowserState}=require('./wait-for-async-browser-state.cjs');
 const out=process.env.ORA_WEBKIT_ARTIFACT_DIR||'/tmp/ora-webkit-audit';
 fs.mkdirSync(out,{recursive:true});
 
@@ -166,7 +167,7 @@ function pdf(){
   try{
    await pdfReader.getByRole('button',{name:'Previous page'}).click();
    await pdfReader.locator('#reader-text').filter({hasText:'Ora WebKit fixture page one'}).waitFor();
-   await page.waitForFunction(async()=> (await LiturgyReader.get('chrysostom'))?.page===1);
+   await waitForAsyncBrowserState(page,async()=> (await LiturgyReader.get('chrysostom'))?.page===1,undefined,{description:'WebKit PDF bookmark'});
    await pdfReader.getByRole('button',{name:'Close'}).click();
   }finally{
    await context.setOffline(false);
@@ -232,7 +233,7 @@ function pdf(){
   await section.selectOption('2');
   const middayText=reader.getByText('Fictional concluding prayer.',{exact:true});
   await middayText.waitFor();
-  await page.waitForFunction(async()=> (await LiturgyReader.get('roman-office'))?.page===2);
+  await waitForAsyncBrowserState(page,async()=> (await LiturgyReader.get('roman-office'))?.page===2,undefined,{description:'WebKit Office bookmark'});
   await reader.getByRole('button',{name:'Close'}).click();
   await page.reload();
   await officeSummary.click();
