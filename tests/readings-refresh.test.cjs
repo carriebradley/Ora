@@ -152,3 +152,12 @@ test('visible retry and five-minute refresh are installed',()=>{
  assert.match(app,/visibilitychange', \(\) => \{ if \(document.visibilityState === 'visible'\) refreshReadingsFeed\(\); \}/);
  assert.match(app,/setInterval\(refreshReadingsFeed, 5 \* 60 \* 1000\)/);
 });
+
+test('Roman Mass inline readings refresh only on their own date and not in another liturgy',async()=>{
+ const h=await setup({tab:'more',previous:{gospel:'Luke 21:12-19'}});
+ h.document.querySelector=()=>({dataset:{inlineMassReadings:'2026-11-24'}});
+ assert.equal(await h.refresh(),false,'a stale panel must not refresh the selected day');
+ h.document.querySelector=()=>({dataset:{inlineMassReadings:date}});
+ assert.equal(await h.refresh(),true,'the dated Roman Mass panel receives the official text');
+ assert.equal(h.st.readings[date].full,fresh);
+});
