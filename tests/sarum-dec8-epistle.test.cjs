@@ -99,9 +99,7 @@ test('the garbled lookup can no longer be produced for December 8',()=>{
  assert.ok(!sarumMass.includes('sirach 24:17-22123'));
 });
 
-test('September 8 is left as it was until independently witnessed',()=>{
- const e=epistle('2026-09-08');
- assert.equal(e.k,'Lesson');
- assert.equal(e.ref,'sirach 24:17-22');
- assert.equal(e.pr,'Ecclus. xxiv. 17–22');
+test('September 8 is covered separately (tests/sarum-sept8-lesson.test.cjs)',()=>{
+ // December 8 is unaffected by the September 8 fix; its own assertions are above.
+ assert.equal(epistle('2026-12-08').ref,'sirach 24:23-31');
 });
