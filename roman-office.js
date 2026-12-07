@@ -143,6 +143,18 @@
   // biblical selection. These are not the copyrighted ICEL/NAB wording.
   // Ephesians, Colossians, Philippians and Revelation 15 use the 1899 American Edition of the Douay–Rheims.
   const canticles={
+    'Jeremiah 14:17-21':{
+      officeRef:'Jeremiah 14:17–21',ref:'Jeremiah 14:17b–21',
+      translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      // Friday Week III Lauds begins at the lament within verse 17.
+      paragraphs:[
+        "Let my eyes shed down tears night and day, and let them not cease, because the virgin daughter of my people is afflicted with a great affliction, with an exceeding grievous evil.",
+        "If I go forth into the fields, behold the slain with the sword: and if I enter into the city, behold them that are consumed with famine. The prophet also and the priest are gone into a land which they knew not.",
+        "Hast thou utterly cast away Juda, or hath thy soul abhorred Sion? why then hast thou struck us, so that there is no healing for us? we have looked for peace, and there is no good: and for the time of healing, and behold trouble.",
+        "We acknowledge, O Lord, our wickedness, the iniquities of our fathers, because we have sinned against thee.",
+        "Give us not to be a reproach, for thy name’s sake, and do not disgrace in us the throne of thy glory: remember, break not thy covenant with us."
+      ]
+    },
     'Jeremias 31:10-14':{
       ref:'Jeremiah 31:10–14',translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
       paragraphs:[
