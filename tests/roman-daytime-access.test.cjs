@@ -32,7 +32,7 @@ test('Daytime access is a collapsed Roman-only companion, not a substitute Hour'
  assert.match(fragment,/complementary psalms/);
  assert.match(fragment,/GILH 77–83/);
  const out=html('2027-01-11','sunday');
- assert.match(out,/use Saved Liturgy of the Hours book on this screen and find the Daytime Hour/);
+ assert.match(out,/go to More → Prayer books → Saved Liturgy of the Hours book/);
  assert.doesNotMatch(out,/data-text-id|reader-offline/);
 });
 test('first-day worksheet records still missing internal daytime texts',()=>{
@@ -44,4 +44,14 @@ test('first-day worksheet records still missing internal daytime texts',()=>{
   assert.equal(row.comparison,'missing-content');
   assert.match(row.sourceUrl,/catholicculture\.org/);
  }
+});
+test('the private Roman Office book lives in More, not any Hour in Pray',()=>{
+ const pray=app.slice(app.indexOf('  function viewPray() {'),app.indexOf('  function savedOfficeInMore() {'));
+ const more=app.slice(app.indexOf('  function savedOfficeInMore() {'),app.indexOf('    <div class="more-section-heading">Sources</div>',app.indexOf('  function viewMore() {')));
+ assert.doesNotMatch(pray,/LiturgicalText\.card\('roman-office'/);
+ assert.match(pray,/romanDaytimeLinksHTML\(st\.date\)/);
+ assert.match(pray,/oorHTML\(st\.date\)/);
+ assert.match(more,/Prayer books[\s\S]+data-act="saved-office" data-v="open">Saved Liturgy of the Hours book/);
+ assert.match(more,/LiturgicalText\.card\('roman-office', \{date: st\.date, hour, first\}\)/);
+ assert.match(more,/if \(st\.savedOffice\) return savedOfficeInMore\(\)/);
 });

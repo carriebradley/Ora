@@ -2434,7 +2434,7 @@
       <p class="muted" style="font-size:.82rem;margin:8px 0">Ora does not yet contain the complete Daytime Hours. Universalis requires internet and covers yesterday through the week ahead.</p>
       <div class="row">${hours.map(([page,label])=>`<a class="btn sm" href="${esc(base+page)}" target="_blank" rel="noopener noreferrer">${label}</a>`).join('')}</div>
       <p class="muted" style="font-size:.76rem;margin:8px 0 0">If praying one Daytime Hour, use the psalms of the day. If praying more than one, use complementary psalms for the other Hours (GILH 77–83). External texts and local observances may differ from Ora's chosen calendar options.</p>
-      <p class="muted" style="font-size:.82rem;margin:8px 0 0">To pray from your own copy, use Saved Liturgy of the Hours book on this screen and find the Daytime Hour for the selected date.</p>
+      <p class="muted" style="font-size:.82rem;margin:8px 0 0">To pray from your own copy, go to More → Prayer books → Saved Liturgy of the Hours book.</p>
     </details>`;
   }
   function viewPray() {
@@ -2445,8 +2445,6 @@
     let h = `<section class="card divine-office-card"><div class="office-card-eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21V11l2-5c.5-1.2 2-1 2 .4V14M16 21V11l-2-5c-.5-1.2-2-1-2 .4V14M8 15l-2-3c-.7-1.1-2.3-.4-1.8.8L8 21M16 15l2-3c.7-1.1 2.3-.4 1.8.8L16 21M12 14v7"/></svg><span>Today’s Prayers</span></div><div class="seg prayer-major" role="group" aria-label="Prayer tradition">${Object.keys(RITES).map(k => `<button data-act="rite" data-v="${k}" class="${rite === k ? 'on' : ''}">${k === 'roman' ? 'Roman' : k === 'byz' ? 'Byzantine' : 'Traditional'}</button>`).join('')}</div>
       ${rite === 'sarum' ? `<div class="seg hrs prayer-minor" role="group" aria-label="Prayer hour">${SHOURS.map(([k, n]) => `<button data-act="shour" data-v="${k}" class="${st.shour === k ? 'on' : ''}">${n}</button>`).join('')}</div>` : `<div class="seg prayer-minor" role="group" aria-label="Prayer hour"><button data-act="kind" data-v="morning" class="${st.kind === 'morning' ? 'on' : ''}">${rite === 'byz' ? 'Orthros' : 'Lauds'}</button> ${rite === 'roman' ? `<button data-act="kind" data-v="readings" class="${st.kind === 'readings' ? 'on' : ''}">Office of Readings</button>` : ''}<button data-act="kind" data-v="evening" class="${st.kind === 'evening' ? 'on' : ''}">${rite === 'byz' ? 'Vespers' : 'Vespers'}</button><button data-act="kind" data-v="night" class="${st.kind === 'night' ? 'on' : ''}">${rite === 'byz' ? 'Compline' : 'Compline'}</button></div>`}`;
     if (rite === 'roman') {
-      // The saved Office book can open this date's Hour (Evening Prayer I when Ora shows it).
-      if (kind !== 'readings') h += LiturgicalText.card('roman-office', {date: st.date, hour: kind, first: kind === 'evening' && !!window.Hours && Hours.modernPsalmody(L, P(st.date), 'V', S).first});
       h += romanDaytimeLinksHTML(st.date);
       const officeName = {morning:'Lauds',readings:'Office of Readings',evening:'Vespers',night:'Compline'}[st.kind] || 'Lauds';
       const audioName = {morning:'Morning Prayer',readings:'Office of Readings',evening:'Evening Prayer',night:'Night Prayer'}[st.kind] || 'Morning Prayer';
@@ -2497,7 +2495,7 @@
       else if (s.type === 'little') h += `<div class="muted" style="font-size:.82rem">Prime at about 6, Terce at 9, Sext at noon, None at 3. Open each hour to pray it.</div>${[['P', 'Prime'], ['T', 'Terce'], ['S', 'Sext'], ['N', 'None']].map(([w, n]) => `<details style="margin:4px 0"><summary class="muted">${n}</summary>${Hours.sarum(L, P(st.date), w, window.Sarum) || ''}</details>`).join('')}`;
       else if (s.type === 'sarumhours') h += `<div class="muted" style="font-size:.82rem">Matins at night; Prime, Terce, Sext and None at about 6, 9, noon and 3.</div>${Hours.sarumMatins ? `<details class="matins-d" style="margin:4px 0"><summary class="muted">Matins</summary><div class="matins-slot" data-d="${esc(st.date)}"><p class="muted" style="font-size:.8rem">Loading Matins… (the first time, Ora downloads the Matins texts, about 3.6 MB; after that they work offline).</p></div></details>` : ''}${[['P', 'Prime'], ['T', 'Terce'], ['S', 'Sext'], ['N', 'None']].map(([w, n]) => `<details style="margin:4px 0"><summary class="muted">${n}</summary>${Hours.sarum(L, P(st.date), w, window.Sarum) || ''}</details>`).join('')}`;
       else if (s.type === 'bvm') h += `<div class="muted" style="font-size:.82rem">A short office of Mary, said on free days, chiefly Saturdays. Optional.</div>${s.hrs.map(([w, n]) => `<details style="margin:4px 0"><summary class="muted">${n}</summary>${Hours.sarumBVM(L, P(st.date), w, window.Sarum) || ''}</details>`).join('')}`;
-      else if (s.type === 'oor') h += `<div class="office-readings-text">${LiturgicalText.card('roman-office', {date: st.date, hour: 'readings'})}${oorHTML(st.date)}</div>`;
+      else if (s.type === 'oor') h += `<div class="office-readings-text">${oorHTML(st.date)}</div>`;
       else if (s.type === 'hourlink') h += rite==='byz'?`<details class="byz-propers-source"><summary>Read the appointed texts</summary><div class="row">${linksHTML(rite,s.hour)}</div></details>`:`<div class="row">${linksHTML(rite, s.hour)}</div>`;
       else if (s.type === 'silence') h += `<div class="tx">${esc(s.text || 'Be still before God.')}</div><div class="timer" id="tm${i}">${Math.floor(s.seconds / 60)}:${pad(s.seconds % 60)}</div><button class="btn sm" data-act="timer" data-i="${i}" data-s="${s.seconds}">Start timer</button>`;
       h += '</div>';
@@ -2650,12 +2648,19 @@
     h+='<p class="muted">These records verify the specified sources and dates, not a universal parish timetable. Unverified daily propers are never transferred from another Paschal cycle.</p>';
     return h;
   }
+  function savedOfficeInMore() {
+    const hour = ['morning','readings','evening','night'].includes(st.kind) ? st.kind : 'morning';
+    const first = hour === 'evening' && !!window.Hours && Hours.modernPsalmody(L, P(st.date), 'V', S).first;
+    return `<section class="card more-office-book"><button class="btn sm" data-act="saved-office" data-v="close">Back to More</button>${LiturgicalText.card('roman-office', {date: st.date, hour, first})}</section>`;
+  }
   function viewMore() {
+    if (st.savedOffice) return savedOfficeInMore();
     return `<div class="more-section-heading">Preferences</div>
     <section class="card more-appearance"><h3>Appearance</h3><div class="seg" role="group" aria-label="Color theme">${[['light','Light'],['dark','Dark'],['system','System']].map(([value,label])=>`<button data-act="theme" data-v="${value}" class="${S.theme===value?'on':''}" aria-pressed="${S.theme===value}">${label}</button>`).join('')}</div><p class="muted">System follows your device’s appearance.</p></section>
     <section class="card more-settings"><h3>Settings</h3><div class="row"><button class="btn fill" data-act="settings">Open settings</button></div></section>
     <section class="card"><div class="lab"><span class="grow">Byzantine Calendar</span></div><div class="seg" role="group" aria-label="Byzantine Catholic Church calendar"><button data-act="byzchoice" data-v="ukrainian" class="${S.byzChurch === 'ukrainian' ? 'on' : ''}">Ukrainian · Edmonton</button><button data-act="byzchoice" data-v="melkite" class="${S.byzChurch === 'melkite' ? 'on' : ''}">Melkite</button></div><p class="muted" style="font-size:.83rem;margin:12px 0 0">This setting controls Byzantine dates and readings throughout Ora.</p><details class="more-paschal-basis"><summary>Paschal calendar coverage</summary><div class="more-source-content">${paschalCoverageHTML()}</div></details></section>
     <div class="more-section-heading">Prayer books</div>
+    <section class="card"><button class="btn fill" data-act="saved-office" data-v="open">Saved Liturgy of the Hours book</button></section>
     <details class="card more-liturgy"><summary><b>Sacred Liturgy</b></summary><div class="more-liturgy-content">${viewLiturgy()}</div></details>
     <div class="more-section-heading">Sources</div>
     <details class="card more-sources"><summary><b>Sources &amp; References</b></summary>
@@ -3094,7 +3099,7 @@
     document.querySelectorAll('#nav button').forEach(b => { b.classList.toggle('on', b.dataset.tab === st.tab); if (b.dataset.tab === st.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     const content = st.tab === 'today' ? viewToday() : st.tab === 'pray' ? viewPray() : st.tab === 'readings' ? viewReadings() : st.tab === 'liturgy' ? viewLiturgy() : st.tab === 'calendar' ? viewCalendar() : st.tab === 'justice' ? viewJustice() : viewMore();
     $('#app').innerHTML = tabHeading() + content;
-    if (st.tab === 'liturgy' || st.tab === 'more' || (st.tab === 'pray' && S.rite === 'roman')) LiturgicalText.hydrate();
+    if (st.tab === 'liturgy' || st.tab === 'more') LiturgicalText.hydrate();
     document.querySelectorAll('.seg button[data-act], .legend button[data-act]').forEach(b => b.setAttribute('aria-pressed', b.classList.contains('on')));
     document.querySelectorAll('#app details').forEach(d => { const key = detailKey(d); if (opened.has(key)) d.open = opened.get(key); if (key === activeDetail && !active.isConnected) d.querySelector(':scope > summary')?.focus({ preventScroll: true }); });
     if (focusSelector && !active.isConnected) { const target = document.querySelector(focusSelector); if (target) target.focus({ preventScroll: true }); }
@@ -3202,6 +3207,7 @@
   }
   function openTab(tab, fromSwipe = false) {
     syncCurrentDate();
+    if (tab !== st.tab || tab === 'more') st.savedOffice = false;
     st.tab = tab; render(); window.scrollTo(0, 0);
     if (fromSwipe) $('#app').focus({preventScroll:true});
   }
@@ -3308,6 +3314,14 @@
       case 'layer': st.layers[v] = !st.layers[v]; break;
       case 'pick': selectDate(b.dataset.d); break;
       case 'theme': if(['light','dark','system'].includes(v)){S.theme=v;save();applyTheme();} break;
+      case 'saved-office': {
+        if (st.tab !== 'more') return;
+        st.savedOffice = v === 'open';
+        render();
+        window.scrollTo(0, 0);
+        document.querySelector(st.savedOffice ? '.more-office-book summary' : '[data-act="saved-office"]')?.focus();
+        return;
+      }
       case 'settings': openSettings(); return;
       case 'savesettings': saveSettings(); return;
       case 'closedlg': $('#dlg').close(); return;
@@ -3351,7 +3365,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v580';
+  const APP_BUILD = 'ora-v583';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

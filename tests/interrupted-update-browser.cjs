@@ -1,4 +1,5 @@
 'use strict';
+const openSavedOfficeInMore=require('./open-saved-office.cjs');
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const http=require('node:http');
@@ -76,6 +77,7 @@ module.exports=async function(browser){
   const reader=page.locator('#liturgical-reader');
   const open=saved.getByRole('button',{name:'Resume saved Office book'});
   const assertBook=async label=>{
+   await openSavedOfficeInMore(page);
    await saved.locator('.reader-offline > summary').click();
    await open.click();
    await reader.getByText('Fictional concluding prayer.',{exact:true}).waitFor();
@@ -83,6 +85,7 @@ module.exports=async function(browser){
    await reader.getByRole('button',{name:'Close'}).click();
   };
   await reopen();await waitForWorker(oldBuild);
+  await openSavedOfficeInMore(page);
   await saved.locator('.reader-offline > summary').click();
   await saved.getByLabel('Choose a PDF or EPUB').setInputFiles({
    name:'fictional-interrupted.epub',mimeType:'application/epub+zip',

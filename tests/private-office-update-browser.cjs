@@ -1,4 +1,5 @@
 'use strict';
+const openSavedOfficeInMore=require('./open-saved-office.cjs');
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const http=require('node:http');
@@ -40,7 +41,7 @@ module.exports=async function(browser){
   await context.route(url=>!url.href.startsWith(base),route=>route.abort());
   const page=await context.newPage();
   const saved=page.locator('[data-text-id="roman-office"]');
-  const openSaved=()=>saved.locator('.reader-offline > summary').click();
+  const openSaved=async()=>{await openSavedOfficeInMore(page);await saved.locator('.reader-offline > summary').click();};
   const workerBuild=async expected=>{
    const controller=navigator.serviceWorker.controller;
    if(!controller)return false;
