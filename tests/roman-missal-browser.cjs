@@ -4,6 +4,10 @@ module.exports=async(page,context,base,artifacts,violations)=>{
  const uploads=[],watch=r=>{if(['POST','PUT','PATCH'].includes(r.method()))uploads.push(r.url());};page.on('request',watch);
  await page.goto(`${base}index.html?tab=liturgy&date=2026-11-12&rite=roman`);
  await page.locator('[data-act="liturgyview"][data-v="mass"]').click();
+ const ordinary=page.getByRole('button',{name:'Open the Ordinary of Mass'});
+ await ordinary.click();
+ await page.getByText(/No Missal is saved here/).waitFor();
+ assert.equal(await page.locator('dialog[open]').count(),0,'no book never opens an empty reader');
  await page.locator('.reader-offline > summary').click();
  await page.locator('#liturgical-file').setInputFiles({name:'fictional-fixture.epub',mimeType:'application/epub+zip',buffer:require('./epub-reader-browser.cjs').epub(false,true)});
  await page.waitForFunction(()=>document.querySelector('.reader-inline-text')?.textContent.includes('Fixture collect'));
@@ -120,6 +124,10 @@ module.exports=async(page,context,base,artifacts,violations)=>{
  await context.setOffline(true);
  try{
    await page.reload();
+   await ordinary.click();
+   await book.getByText('Fixture fixed Mass responses.',{exact:true}).waitFor();
+   assert.equal(await page.evaluate(async()=>(await LiturgyReader.get('roman'))?.page),Number(chosen),'opening the Ordinary does not move Resume');
+   await book.getByRole('button',{name:'Close'}).click();
    await openMissal.click();
    await book.getByText('Fixture Christmas day collect.',{exact:true}).waitFor();
    assert.equal(await section.inputValue(),chosen,'saved Missal opens at the selected section offline');

@@ -21,6 +21,7 @@
       id==='melkite-chrysostom'?'Manage Melkite Divine Liturgy PDF':'Manage saved Divine Liturgy book';
     return `<section class="liturgical-text simple-liturgical-text" data-text-id="${id}" data-day-title="${escape(dayTitle)}" data-day-date="${escape(date)}" data-day-rank="${escape(dayRank)}" data-day-season="${escape(daySeason)}" ${office&&hour?`data-hour="${escape(hour)}"${first?' data-first-vespers="true"':''}`:''} ${manual?'data-manual-book="true"':''} aria-label="${office?'Private Office book':manual?'Selected service book':'Prayers of the day'}">
       ${roman||office?'':`<div class="step liturgy-opening"><div class="t">Sign of the Cross</div><div class="tx">${escape(CONTENT.TEXTS.cross)}</div></div>`}
+      ${roman?`<div class="row"><button class="btn" type="button" data-reader="mass-ordinary">Open the Ordinary of Mass</button><a class="btn sm" href="https://www.usccb.org/prayer-and-worship/the-mass/order-of-mass" target="_blank" rel="noopener noreferrer">USCCB outline</a></div><p class="muted reader-mass-ordinary-status" role="status"></p>`:''}
       ${office?'':inlinePanel(roman)}
       <details class="reader-offline"><summary>${manageLabel}</summary>
         ${office?'<p class="muted">Save your Liturgy of the Hours PDF or EPUB for offline reading. The book opens at your last saved place. Use the book’s navigation to find the Hour for your selected date.</p>':''}
@@ -500,9 +501,9 @@
       try{
         if(saved.format==='epub'){
           const cached=previewBooks.get(saved.id);
-          if(!cached||cached.updated!==saved.updated)previewBooks.set(saved.id,{updated:saved.updated,promise:LiturgyReader.load(saved.blob,saved.format)});
+          if(!cached||cached.updated!==saved.updated)previewBooks.set(saved.id,{updated:saved.updated,promise:LiturgyReader.load(saved.bytes??saved.blob,saved.format)});
           book=await previewBooks.get(saved.id).promise;
-        }else book=await LiturgyReader.load(saved.blob,saved.format);
+        }else book=await LiturgyReader.load(saved.bytes??saved.blob,saved.format);
         if(!section.isConnected||token!==hydrateVersion)return;
         const roman=section.dataset.textId==='roman'&&book.kind==='epub';
         const massMatch=roman?RomanMissal.lookup(book.sections,section.dataset.dayTitle):null;
@@ -622,17 +623,50 @@
     d.showModal();
     try{
       const saved=found||await LiturgyReader.get(id);if(token!==session)return;if(!saved)throw new Error('No saved text.');
+      d.querySelector('h2').textContent='Liturgical Text · '+labels[id];
+      // Keep the user’s original available even if PDF.js cannot start its
+      // rendering worker offline. Prefer bytes over an unreadable legacy Blob.
+      const originalFile=saved.bytes?new Blob([saved.bytes],{
+        type:saved.format==='epub'?'application/epub+zip':'application/pdf'
+      }):saved.blob;
+      const original=d.querySelector('#reader-original');
+      if(originalFile){
+        objectURL=URL.createObjectURL(originalFile);original.href=objectURL;original.hidden=false;
+        if(saved.format==='epub'){original.textContent='Download original EPUB';original.download=saved.name;}
+      }
       const loaded=ready||await LiturgyReader.load(saved.bytes??saved.blob,saved.format);
       if(token!==session){await loaded.destroy();return;}
-      doc=loaded;record=saved;d.querySelector('h2').textContent='Liturgical Text · '+labels[id];
-      const originalFile=saved.blob??new Blob([saved.bytes],{
-        type:saved.format==='epub'?'application/epub+zip':'application/pdf'
-      });
-      d.querySelector('#reader-number').max=loaded.numPages;objectURL=URL.createObjectURL(originalFile);const original=d.querySelector('#reader-original');original.href=objectURL;original.hidden=false;
-      if(loaded.kind==='epub'){d.querySelector('[data-reader="mode"]').hidden=true;d.querySelector('#reader-unit').textContent='Section';d.querySelector('#reader-chapters').hidden=false;original.textContent='Download original EPUB';original.download=saved.name;fillSections();}
+      doc=loaded;record=saved;d.querySelector('#reader-number').max=loaded.numPages;
+      if(loaded.kind==='epub'){d.querySelector('[data-reader="mode"]').hidden=true;d.querySelector('#reader-unit').textContent='Section';d.querySelector('#reader-chapters').hidden=false;fillSections();}
       // The date's Hour opens without replacing the saved place; turning a section saves it as usual.
       await showPage(page||saved.page||1,{bookmark:!page});
-    }catch(_){if(token===session)d.querySelector('#reader-status').textContent='This book could not be opened. Use an unencrypted PDF or EPUB with readable text.';}
+    }catch(_){if(token===session)d.querySelector('#reader-status').textContent=objectURL?'The preview could not open. Your original saved book is still available above.':'This book could not be opened. Use an unencrypted PDF or EPUB with readable text.';}
+  }
+  async function openMassOrdinary(section,button){
+    const status=section?.querySelector('.reader-mass-ordinary-status');
+    if(!status||section.dataset.textId!=='roman'||button.getAttribute('aria-disabled')==='true')return;
+    button.setAttribute('aria-disabled','true');status.textContent='';
+    try{
+      const saved=await LiturgyReader.get('roman');
+      if(!section.isConnected)return;
+      if(!saved){
+        status.textContent='No Missal is saved here. The Ordinary uses your private Missal; the USCCB outline is available without a book.';
+        return;
+      }
+      if(saved.format!=='epub'){
+        status.textContent='Ora cannot find an automatic section in a PDF. Open the original book and use its contents to find the Order of Mass.';
+        section.querySelector('.reader-offline').open=true;
+        section.querySelector('[data-reader="open"]').focus();
+        return;
+      }
+      const loaded=await LiturgyReader.load(saved.bytes??saved.blob,saved.format);
+      if(!section.isConnected){await loaded.destroy();return;}
+      const [match]=RomanMissal.order(loaded.sections);
+      if(match){await open('roman',button,{page:match.page,saved,loaded});return;}
+      await loaded.destroy();
+      if(section.isConnected)status.textContent='Ora could not identify a unique Order of Mass in your Missal. Open the original book and search for it there.';
+    }catch(_){if(section.isConnected)status.textContent='The saved Missal could not be read.';}
+    finally{button.removeAttribute('aria-disabled');}
   }
   // Open the selected date's Hour only when the book's headings name exactly one section for it.
   async function openDateHour(section,button){
@@ -676,6 +710,7 @@
     if(action==='inline-prev'||action==='inline-next'){if(!section)return;const current=Number(section.dataset.inlinePage)||1;section.dataset.inlinePage=Math.max(1,current+(action==='inline-next'?1:-1));section.querySelector('.reader-inline-text').textContent='Loading page…';await LiturgyReader.bookmark(id,Number(section.dataset.inlinePage));await hydrate();return;}
     if(action==='open'){await open(id,b);return;}
     if(action==='date-hour'){await openDateHour(section,b);return;}
+    if(action==='mass-ordinary'){await openMassOrdinary(section,b);return;}
     if(action==='remove'){
       if(!confirm('Remove this service’s saved book from this device?'))return;
       try{await LiturgyReader.remove(id);await hydrate();}catch(_){section.querySelector('.reader-status').textContent='The text could not be removed. Please try again.';}return;
@@ -694,7 +729,7 @@
     const id=section.dataset.textId,status=section.querySelector('.reader-status');e.target.disabled=true;
     try{const previous=await LiturgyReader.get(id);if(previous&&!confirm('Replace the saved book for '+labels[id]+'?'))return;
       status.textContent='Checking and saving text…';await LiturgyReader.save(id,file);delete section.dataset.inlinePage;await hydrate();
-    }catch(error){if(section.isConnected)status.textContent='Text was not saved. '+(error.name==='QuotaExceededError'?'Device storage is full.':error.message==='This file is not a PDF or EPUB.'?error.message:'Choose an unencrypted PDF or EPUB with readable text, smaller than 100 MB.')+' Your previous text is unchanged.';
+    }catch(error){if(section.isConnected)status.textContent='Text was not saved. '+(error?.name==='QuotaExceededError'?'Device storage is full.':error?.message==='This file is not a PDF or EPUB.'?error.message:'Choose an unencrypted PDF or EPUB with readable text, smaller than 100 MB.')+' Your previous text is unchanged.';
     }finally{e.target.disabled=false;e.target.value='';}
   });
   document.addEventListener('DOMContentLoaded',()=>{
