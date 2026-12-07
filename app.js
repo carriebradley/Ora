@@ -444,6 +444,14 @@
       acclamation: 'Mark 1:15',
       gospel: 'Mark 1:14-20',
       sourceNote: 'U.S. Lectionary 305 · verified references only; the approved reading text is on the USCCB site.'
+    }),
+    // USCCB dated page: https://bible.usccb.org/bible/readings/011227.cfm
+    '2027-01-12': Object.freeze({
+      first: 'Hebrews 2:5-12',
+      psalm: 'Psalm 8:2ab and 5, 6-7, 8-9',
+      acclamation: '1 Thessalonians 2:13',
+      gospel: 'Mark 1:21-28',
+      sourceNote: 'U.S. Lectionary 306 · verified references only; the approved reading text is on the USCCB site.'
     })
   });
   function loadReadings(iso) {
@@ -3375,7 +3383,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v585';
+  const APP_BUILD = 'ora-v586';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
