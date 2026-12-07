@@ -1,4 +1,5 @@
 'use strict';
+const openSavedOfficeInMore=require('./open-saved-office.cjs');
 // WebKit on Linux, with iPhone viewport/touch emulation. This is NOT iOS Safari
 // and cannot certify installed-PWA storage retention across OS updates.
 // Playwright WebKit ephemeral contexts cannot persist File/Blob in IndexedDB:
@@ -242,7 +243,9 @@ function pdf(){
   const daytime=page.locator('.roman-daytime-access');
   const officeSummary=office.locator('summary').filter({hasText:'Saved Liturgy of the Hours book'});
   assert.equal(await daytime.getAttribute('open'),null);
-  assert.equal(await officeSummary.isVisible(),true,'Lauds exposes the saved book while Daytime Prayer is collapsed');
+  assert.equal(await office.count(),0,'Lauds has no saved book controls');
+  await openSavedOfficeInMore(page);
+  assert.equal(await officeSummary.isVisible(),true,'More exposes the saved Office book');
   assert.equal(await page.locator('[data-text-id="roman-office"]').count(),1);
   await officeSummary.click();
   assert.match(await office.innerText(),/opens at your last saved place/);
@@ -268,6 +271,7 @@ function pdf(){
   await waitForAsyncBrowserState(page,async()=> (await LiturgyReader.get('roman-office'))?.page===2,undefined,{description:'WebKit Office bookmark'});
   await reader.getByRole('button',{name:'Close'}).click();
   await page.reload();
+  await openSavedOfficeInMore(page);
   await officeSummary.click();
   await office.getByRole('status').filter({hasText:'webkit-office-test.epub'}).waitFor();
   await context.setOffline(true);
@@ -295,10 +299,12 @@ function pdf(){
    await page.waitForFunction(()=>document.activeElement?.matches('[data-text-id="roman-office"] [data-reader="open"]'));
    await page.setViewportSize({width:390,height:844});
    for(const kind of ['evening','night','readings']){
+    await page.locator('#nav [data-tab="pray"]').click();
     await page.locator(`[data-act="kind"][data-v="${kind}"]`).click();
     assert.equal(await daytime.getAttribute('open'),null);
-    assert.equal(await page.locator('[data-text-id="roman-office"]').count(),1,kind+' has one saved Office book entry');
-    assert.equal(await officeSummary.isVisible(),true,kind+' exposes the book while Daytime Prayer is collapsed');
+    assert.equal(await office.count(),0,kind+' has no saved Office controls in Pray');
+    await openSavedOfficeInMore(page);
+    assert.equal(await page.locator('[data-text-id="roman-office"]').count(),1,'More has one saved Office book entry');
     await officeSummary.click();
     await openOffice.click();
     await middayText.waitFor({timeout:8000});

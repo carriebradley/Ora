@@ -570,7 +570,7 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  }
  assert.match(await daytime.innerText(),/does not yet contain the complete Daytime Hours/);
  assert.match(await daytime.innerText(),/complementary psalms/);
- assert.match(await daytime.innerText(),/use Saved Liturgy of the Hours book on this screen/);
+ assert.match(await daytime.innerText(),/go to More → Prayer books → Saved Liturgy of the Hours book/);
  assert.equal(await daytime.locator('[data-text-id="roman-office"]').count(),0,'Daytime points to the shared entry without duplicating its controls');
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Daytime links fit mobile width');
  await page.goto(`${base}index.html?tab=pray&date=2027-01-11&rite=byz&kind=morning`);

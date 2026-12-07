@@ -1,4 +1,5 @@
 'use strict';
+const openSavedOfficeInMore=require('./open-saved-office.cjs');
 const assert=require('node:assert/strict'),{deflateRawSync}=require('node:zlib');
 function crc32(data){let c=0xffffffff;for(const b of data){c^=b;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return(c^0xffffffff)>>>0;}
 function accentedEpub(){
@@ -25,6 +26,7 @@ module.exports=async(browser,base)=>{
   await context.route(url=>!url.href.startsWith(base),route=>route.abort());
   const page=await context.newPage();
   await page.goto(base+'index.html?tab=pray&kind=morning&rite=roman&date=2027-01-11');
+  await openSavedOfficeInMore(page);
   const panel=page.locator('[data-text-id="roman-office"] .reader-offline');
   await panel.locator('summary').click();
   await panel.locator('input[type=file]').setInputFiles({name:'fictional-accents.epub',mimeType:'application/epub+zip',buffer:accentedEpub()});

@@ -1,4 +1,5 @@
 'use strict';
+const openSavedOfficeInMore=require('./open-saved-office.cjs');
 const assert=require('node:assert/strict'),{deflateRawSync}=require('node:zlib');
 
 // "Open this date's Hour" in a saved Office EPUB, with a synthetic book: two dates, each with the
@@ -53,7 +54,12 @@ module.exports=async function(browser,base){
   };
   const bookmark=()=>page.evaluate(()=>LiturgyReader.get('roman-office').then(r=>r&&r.page));
   const show=async kind=>{
-   if(kind)await page.locator(`[data-act="kind"][data-v="${kind}"]`).click();
+   if(kind){
+    await page.locator('#nav [data-tab="pray"]').click();
+    await page.locator(`[data-act="kind"][data-v="${kind}"]`).click();
+    assert.equal(await card.count(),0,'no saved book link inside Pray');
+   }
+   await openSavedOfficeInMore(page);
    if(!await card.locator('details.reader-offline').evaluate(d=>d.open))await card.locator('summary').click();
   };
   const save=async(name,buffer,parts)=>{
