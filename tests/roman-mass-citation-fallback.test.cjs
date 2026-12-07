@@ -350,3 +350,67 @@ test('January 12 verified Mass citations work offline and retain official feed p
  assert.equal(audioOnly.reading.recording,audio);assert.equal(audioOnly.requests,0);
  assert.match(render(audioOnly.reading,jan12),/tracks%2F12345/);
 });
+
+const easterVigil='2027-03-27', easterDay='2027-03-28';
+const easterSection=(label,cite)=>({label,cite,text:'Test-only placeholder'});
+const vigilFeed=(short=false)=>({audio:'12345',sections:[
+ easterSection('Reading I',short?'Genesis 1:1, 26-31a':'Genesis 1:1—2:2'),
+ easterSection('Reading II',short?'Genesis 22:1-2, 9a, 10-13, 15-18':'Genesis 22:1-18'),
+ easterSection('Reading III','Exodus 14:15—15:1'),
+ easterSection('Responsorial Psalm','Exodus 15:1-2, 3-4, 5-6, 17-18'),
+ easterSection('Reading IV','Isaiah 54:5-14'),
+ easterSection('Reading V','Isaiah 55:1-11'),
+ easterSection('Reading VI','Baruch 3:9-15, 32—4:4'),
+ easterSection('Reading VII','Ezekiel 36:16-17a, 18-28'),
+ easterSection('Epistle','Romans 6:3-11'),
+ easterSection('Responsorial Psalm','Psalm 118:1-2, 16-17, 22-23'),
+ easterSection('Gospel','Mark 16:1-7')
+]});
+const dayFeed=(gospel='John 20:1-9')=>({audio:'67890',sections:[
+ easterSection('Reading 1','Acts 10:34a, 37-43'),
+ easterSection('Reading 2','Colossians 3:1-4'),
+ easterSection('Gospel',gospel)
+]});
+const easterLoad=(date,record)=>exercise(null,{date,feed:{[date]:record},reject:true});
+
+test('Easter Vigil accepts long, shortened and reduced reading selections',async()=>{
+ const full=vigilFeed(),short=vigilFeed(true);
+ const menu={...full,sections:[full.sections[0],easterSection('Or',short.sections[0].cite),
+  full.sections[1],easterSection('Or',short.sections[1].cite),...full.sections.slice(2)]};
+ const reduced={...short,sections:short.sections.filter(s=>!['Reading I','Reading II','Reading IV','Reading VI'].includes(s.label))};
+ for(const record of [full,short,menu,reduced]){
+  const {reading,requests}=await easterLoad(easterVigil,record);
+  assert.equal(reading.full,record);assert.equal(requests,0);
+ }
+});
+
+test('Easter Day accepts each legitimate Gospel and the official alternatives menu',async()=>{
+ const menu=dayFeed();
+ menu.sections.push(easterSection('Or','Mk 16:1-7'),
+  easterSection('Or at afternoon or evening mass','Lk 24:13-35'));
+ for(const record of [dayFeed(),dayFeed('Mark 16:1-7'),dayFeed('Luke 24:13–35'),menu]){
+  const {reading,requests}=await easterLoad(easterDay,record);
+  assert.equal(reading.full,record);assert.equal(requests,0);
+ }
+});
+
+test('Easter dates reject swapped and mixed feeds, including their embedded audio',async()=>{
+ for(const [date,record] of [
+  [easterVigil,dayFeed('Mark 16:1-7')],[easterVigil,dayFeed()],[easterDay,vigilFeed(true)],
+  [easterDay,{...dayFeed(),sections:[...dayFeed().sections,...vigilFeed().sections]}],
+  [easterVigil,{...vigilFeed(),sections:[...vigilFeed().sections,easterSection('Or','John 20:1-9')]}],
+  [easterDay,{...dayFeed(),sections:[...dayFeed().sections,easterSection('Or','John 7:37-39')]}]
+ ]){
+  const {reading,requests}=await easterLoad(date,record);
+  assert.equal(reading?.full,undefined,date);
+  assert.equal(reading?.recording,undefined,date);
+  assert.equal(requests,1,date);
+ }
+});
+
+test('Easter validation does not change unrelated dates',async()=>{
+ const date='2027-03-29';
+ const record={audio:'98765',sections:[easterSection('Gospel','Matthew 28:8-15')]};
+ const {reading,requests}=await easterLoad(date,record);
+ assert.equal(reading.full,record);assert.equal(requests,0);
+});
