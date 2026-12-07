@@ -21,7 +21,7 @@ test('Thursday Week I Roman Lauds uses all five appointed Jeremiah verses in the
  assert.match(html,/my people shall be filled with my good things, saith the Lord\.<\/p>/);
  assert.doesNotMatch(html,/data-ref="Jeremias 31:10-14"/);
  const wednesday=H.modern(L,date('2027-01-13'),'L',us);
- assert.match(wednesday,/data-ref="Judith 16:2-3\|Judith 16:13-15" data-tr="dra"/);
+ assert.match(wednesday,/data-ref="Judith 16:2\|Judith 16:15-19" data-tr="dra"/);
  assert.doesNotMatch(wednesday,/Canticle · Jeremiah 31/);
 });
 test('Friday Week I Roman Lauds renders all of the appointed Isaiah canticle from the bundled Breviary',()=>{

@@ -58,6 +58,20 @@ test('Saturday Week IV Lauds fetches all five Ezekiel verses under the supported
  assert.equal(a.el.innerHTML.split('<div')[0],html(reply));
 });
 
+test('Wednesday Week I Lauds shows the First Edition citation and fetches the corresponding Douay Judith verses',async()=>{
+ const H=require('../hours.js'),L=require('../calendar.js');
+ const date=new Date('2027-01-13T00:00:00Z');
+ const options={epiphany:'sunday',ascension:'sunday',corpus:'sunday'};
+ const lauds=H.modern(L,date,'L',options);
+ const ref=lauds.match(/Canticle · Judith 16:2–3a, 13–15 · Douay–Rheims 16:2, 15–19<\/div><div class="asv" data-ref="([^"]+)" data-tr="dra"/)?.[1];
+ assert.equal(ref,'Judith 16:2|Judith 16:15-19');
+ const opening=verses('JDT',[16,2,2]), ending=verses('JDT',[16,15,19]);
+ const a=office(ref,{'Judith 16:2':[opening],'Judith 16:15-19':[ending]});
+ await a.load();
+ assert.deepEqual(a.requests,['Judith 16:2','Judith 16:15-19']);
+ assert.equal(a.el.innerHTML.split('<div')[0],html(opening)+' '+html(ending));
+});
+
 test('a cross-chapter reply missing its final chapter is refused, not saved, and Retry recovers',async()=>{
  const ref='1 peter 1:22-2:10',a=office(ref,{[ref]:[verses('1PE',[1,22,25]),verses('1PE',[1,22,25],[2,1,10])]});
  await a.load();

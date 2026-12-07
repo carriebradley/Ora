@@ -400,7 +400,7 @@ function pdf(){
    await page.getByRole('button',{name:'Previous day'}).click();
    assert.equal(await page.locator('#dp').inputValue(),'2027-01-13');
    assert.equal(await jeremiahCanticle.count(),0);
-   assert.equal(await page.locator('#st0 [data-ref="Judith 16:2-3|Judith 16:13-15"]').count(),1);
+   assert.equal(await page.locator('#st0 [data-ref="Judith 16:2|Judith 16:15-19"]').count(),1);
    assert.deepEqual(jeremiahRequests,[],'Lauds does not request Jeremiah 31 from the Scripture service');
    console.log('January 14 Roman Lauds renders all five Jeremiah verses from the cached shell without fetching them');
    const isaiahRequests=[];
