@@ -135,12 +135,13 @@
   function psalterWeek(L, date, options) {
     return RO.psalterWeek(L,date,options);
   }
-  function canticleBlock(label, refs, which) {
+  function canticleBlock(label, refs, which, verifiedTuesday) {
     const isaiahLauds=which==='L' && refs==='Isaiah 45:15-25';
     // The Office's last line is Douay verse 26, at chant line 30.
-    const bundled=RO.canticleText(refs);
+    const candidate=RO.canticleText(refs);
+    const bundled=candidate?.tuesdayPsalter && !verifiedTuesday?null:candidate;
     const paragraphs=isaiahLauds?psalm('215(15-30)',true)[0].rows.map(row=>row[2]):bundled?.paragraphs;
-    const heading=isaiahLauds?'Canticle · Isaiah 45:15–25':bundled?.edition?'Canticle · '+bundled.ref:label;
+    const heading=isaiahLauds?'Canticle · Isaiah 45:15–25':bundled?.edition?'Canticle · '+(bundled.officeRef||bundled.ref):label;
     const credit=isaiahLauds?'<div class="muted roman-reading-credit">Douay–Rheims (Roman Breviary) · Isaiah 45:15–26</div>':bundled?.edition?'<div class="muted roman-reading-credit">Douay–Rheims ('+esc(bundled.edition)+')</div>':'';
     const body=paragraphs?paragraphs.map(text=>`<p>${esc(text).replace(/\n/g,'<br>')}</p>`).join('')
       : `<div class="asv" data-ref="${esc(refs)}" data-tr="dra"></div>`;
@@ -185,7 +186,12 @@
     const plan=modernPsalmody(L,date,which,options);
     const {d,first,dow,pw,items}=plan,official=RT.select(L,plan.d,which,options,plan);
     const wk = week(L, d), tmp = H.temp[`${wk}-${dow}`] || {}, sun = H.temp[`${wk}-0`] || {}, D = H.days[dow][which];
-    const season=L.roman(d,options).season;
+    const observance=L.roman(d,options),season=observance.season;
+    // Match the verified Tuesday psalter slot, since some propers use the same citation.
+    const verifiedTuesday=which==='V' && !first && dow===2 && items===EP[pw][2]
+      && (observance.rank==='Weekday' || observance.title==='Saints Timothy and Titus, Bishops')
+      && (['Ordinary Time','Lent','Holy Week','Easter Time'].includes(season)
+        || (season==='Advent' && (d.getUTCMonth()===10 || d.getUTCDate()<17)));
     const seasonal=season==='Advent'?'Adv':season==='Easter Time'?'Pasch':season==='Holy Week'||season==='Paschal Triduum'?'Quad5':season==='Lent'?(d>=L.add(L.westernEaster(d.getUTCFullYear()),-14)?'Quad5':'Quad'):'';
     const hymn = (seasonal && H.seas[seasonal][which]) || D.hymn, coll = tmp.O || sun.O || '';
     const name = which === 'L' ? 'Morning Prayer (Lauds)' : 'Evening Prayer (Vespers)';
@@ -198,7 +204,7 @@
       let body='';
       if (it[0] === 'p') { const pp = psalm(it.slice(1),true)[0], fallback = pp && pp.rows[0] ? vclean(pp.rows[0][2]).replace(/\s*\*\s*/g, ' ') : ''; body=psalmHTML(it.slice(1),true); if(!ant&&fallback)return `<div class="ant"><i>Scriptural refrain:</i> ${esc(fallback)}</div>`+body+`<div class="ant"><i>Scriptural refrain:</i> ${esc(fallback)}</div>`; }
       else if (it[0] === 'c') body=canticle(it.slice(1),true);
-      else { const [label,...refs]=it.slice(2).split('|');body=canticleBlock(label,refs.join('|'),which); }
+      else { const [label,...refs]=it.slice(2).split('|');body=canticleBlock(label,refs.join('|'),which,verifiedTuesday); }
       const prayer=official?.psalmPrayers?.[index];
       return refrain+body+(prayer?`<details class="roman-psalm-prayer"><summary>Psalm-prayer</summary>${RT.html(prayer)}</details>`:'')+refrain;
     }).join('') + '</div>';

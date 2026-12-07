@@ -149,9 +149,7 @@ test('dated Roman Vespers renders the bundled selections and retains the fallbac
   assert.ok(html.includes(`Canticle · ${label}</div><p>${opening}`),iso);
   assert.ok(!html.includes(`data-ref="${ref}"`),iso);
  }
- const other='Revelation 4:11|Revelation 5:9-10|Revelation 5:12';
- assert.equal(R.canticleText(other),null);
- assert.ok(H.modern(L,date('2027-01-19'),'V',us).includes(`data-ref="${other}" data-tr="dra"`));
+ assert.match(H.modern(L,date('2027-01-12'),'L',us),/data-ref="Tobit 13:1-8" data-tr="dra"/);
 });
 
 test('December 17 and 24 Lauds use complete appointed Isaiah selections without a network lookup',()=>{
@@ -176,5 +174,53 @@ test('December 17 and 24 Lauds use complete appointed Isaiah selections without 
   assert.ok(html.includes('Douay–Rheims (1899 American Edition)'));
   assert.ok(!html.includes('data-ref="'+key+'"'));
   assert.doesNotMatch(html,/the hand of the Lord shall be known|angry with his enemies/);
+ }
+});
+
+const redemptionRef='Revelation 4:11|Revelation 5:9-10|Revelation 5:12';
+test('the Redemption hymn preserves the six stanzas and the sung Revelation 5 boundaries',()=>{
+ const text=R.canticleText(redemptionRef);
+ assert.equal(text.officeRef,'Revelation 4:11; 5:9–10, 12');
+ assert.equal(text.ref,'Revelation 4:11; 5:9b–10, 12b');
+ assert.equal(text.translation,'Douay-Rheims');
+ assert.equal(text.edition,'1899 American Edition');
+ assert.equal(text.rights,'public-domain');
+ assert.equal(text.paragraphs.length,6);
+ assert.match(text.paragraphs[0],/^Thou art worthy, O Lord our God,.*power:$/);
+ assert.match(text.paragraphs[1],/^because thou hast created all things;.*have been created\.$/);
+ assert.match(text.paragraphs[2],/^Thou art worthy, O Lord, to take the book,.*seals thereof;$/);
+ assert.match(text.paragraphs[3],/^because thou wast slain,.*people, and nation\.$/);
+ assert.match(text.paragraphs[4],/^And hast made us to our God.*we shall reign on the earth\.$/);
+ assert.match(text.paragraphs[5],/^The Lamb that was slain is worthy.*glory, and benediction\.$/);
+ assert.doesNotMatch(text.paragraphs.join(' '),/sung a new canticle|thousands of thousands|Saying with a loud voice|every creature/);
+});
+
+test('the verified Tuesday Vespers slots render the Redemption hymn without a fallback',()=>{
+ const cases=[
+  ['2027-01-12',1],['2027-01-19',2],['2027-01-26',3],['2027-05-25',4],
+  ['2027-02-16',1],['2027-03-23',2],
+  ['2027-04-06',2],['2027-04-13',3],['2027-04-20',4],['2027-04-27',1],['2027-05-04',2],['2027-05-11',3],
+  ['2026-12-01',1],['2026-12-15',3]
+ ];
+ for(const [iso,week] of cases){
+  const plan=H.modernPsalmody(L,date(iso),'V',us);
+  assert.equal(plan.pw,week,iso);
+  assert.equal(plan.items[2],`b:Canticle · Revelation 4–5|${redemptionRef}`,iso);
+  const html=H.modern(L,date(iso),'V',us);
+  assert.match(html,/Canticle · Revelation 4:11; 5:9–10, 12/,iso);
+  assert.match(html,/Douay–Rheims \(1899 American Edition\)/,iso);
+  assert.ok(!html.includes(`data-ref="${redemptionRef}"`),iso);
+ }
+});
+
+test('proper and unverified Evening Prayer selections retain their existing canticle paths',()=>{
+ for(const [iso,label] of [['2027-02-02','Colossians 1'],['2027-03-30','Revelation 19']]){
+  const html=H.modern(L,date(iso),'V',us);
+  assert.ok(html.includes(`Canticle · ${label}`),iso);
+  assert.doesNotMatch(html,/Canticle · Revelation 4:11/,iso);
+ }
+ for(const iso of ['2027-01-05','2027-06-03','2027-08-24','2027-12-21']){
+  const html=H.modern(L,date(iso),'V',us);
+  assert.ok(html.includes(`data-ref="${redemptionRef}" data-tr="dra"`),iso);
  }
 });

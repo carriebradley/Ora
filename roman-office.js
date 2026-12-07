@@ -216,6 +216,19 @@
         'And that every tongue should confess that the Lord Jesus Christ is in the glory of God the Father.'
       ]
     },
+    'Revelation 4:11|Revelation 5:9-10|Revelation 5:12':{
+      officeRef:'Revelation 4:11; 5:9–10, 12',ref:'Revelation 4:11; 5:9b–10, 12b',
+      translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',tuesdayPsalter:true,
+      // Preserve the Office's six stanzas and start verses 9 and 12 at the sung praise.
+      paragraphs:[
+        'Thou art worthy, O Lord our God, to receive glory, and honour, and power:',
+        'because thou hast created all things; and for thy will they were, and have been created.',
+        'Thou art worthy, O Lord, to take the book, and to open the seals thereof;',
+        'because thou wast slain, and hast redeemed us to God, in thy blood, out of every tribe, and tongue, and people, and nation.',
+        'And hast made us to our God a kingdom and priests, and we shall reign on the earth.',
+        'The Lamb that was slain is worthy to receive power, and divinity, and wisdom, and strength, and honour, and glory, and benediction.'
+      ]
+    },
     'Revelation 15:3-4':{
       ref:'Revelation 15:3b–4',translation:'Douay-Rheims',rights:'public-domain',
       // The Office heading includes verse 3; its canticle starts after the narration.
