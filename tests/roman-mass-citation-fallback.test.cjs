@@ -105,18 +105,18 @@ test('November 26 shows the official ordinary weekday citations and recording fr
 });
 
 test('Christmas pairs the daytime recording and official page with daytime citations in either year',async()=>{
- const night={sections:[{label:'Reading I',cite:'Isaiah 9:1-6',text:'Night fixture'},
-  {label:'Gospel',cite:'Luke 2:1-14'}],audio:'12345',audio_suffix:'day'};
- for(const year of ['2026','2027']){
+ for(const [year,track] of [['2026','2439185304'],['2027','12345']]){
+  const archive={sections:[{label:'Reading I',cite:'Isaiah 9:1-6',text:'Night fixture'},
+   {label:'Gospel',cite:'Luke 2:1-14'}],audio:track,audio_suffix:'day'};
   const date=year+'-12-25';
-  const {reading,requests}=await exercise(null,{feed:{[date]:night},date});
+  const {reading,requests}=await exercise(null,{feed:{[date]:archive},date});
   assert.equal(requests,0);
-  assert.equal(reading.recording,night);
+  assert.equal(reading.recording,archive);
   assert.equal(reading.full,undefined);
   const html=render(reading,date);
   assert.match(html,/Isaiah 52:7-10/);
   assert.match(html,/John 1:1-18/);
-  assert.match(html,/tracks%2F12345/);
+  assert.ok(html.includes('tracks%2F'+track+'&'));
   assert.ok(html.includes('/1225'+year.slice(2)+'-Day.cfm'));
   assert.doesNotMatch(html,/Night fixture|Luke 2:1-14/);
  }
