@@ -1,6 +1,6 @@
 # Office of Readings: Friday, Week 4 — 2 Thessalonians 2:1–17
 
-Ora `ora-v574` (proposed) keeps the appointed Office citation **2 Thess 2:1–17** and changes only the Douay–Rheims preview request, so the reading loads instead of failing.
+Ora `ora-v575` (proposed) keeps the appointed Office citation **2 Thess 2:1–17** and changes only the Douay–Rheims preview request, so the reading loads instead of failing.
 
 | Item | Witness |
 | --- | --- |
