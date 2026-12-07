@@ -383,12 +383,42 @@ function pdf(){
    await page.goto(base);
    await page.waitForFunction(()=>Boolean(navigator.serviceWorker?.controller));
    assert.equal(await page.evaluate(async()=>Boolean(await caches.match('index.html'))),true,'Ora must cache its shell');
+   await page.evaluate(async()=>{
+    const data=await caches.open('ora-data-v1');
+    await data.put('readings.json',new Response(JSON.stringify({
+     '2026-12-25':{sections:[
+      {label:'Reading I',cite:'Isaiah 52:7-10',text:'Cached Day reading fixture.'},
+      {label:'Gospel',cite:'John 1:1-18',text:'Cached Day Gospel fixture.'}
+     ]}
+    }),{headers:{'content-type':'application/json'}}));
+   });
    // Stop the fixture instead of using Playwright's offline flag, which can
    // reject WebKit navigation before the worker can serve the cached shell.
    // https://github.com/microsoft/playwright/issues/42775
    origin.kill();
    await originClosed;
    await assert.rejects(fetch(base,{cache:'no-store'}));
+   const christmas=await page.goto(`${base}index.html?tab=readings&rite=roman&date=2026-12-25`);
+   assert.equal(christmas?.status(),200,'Christmas opens from the installed shell with the origin stopped');
+   await page.getByText('Cached Day reading fixture.',{exact:true}).waitFor();
+   const christmasForms=page.getByRole('group',{name:'Christmas Mass form'});
+   const day=christmasForms.getByRole('button',{name:'Mass during the Day'});
+   const night=christmasForms.getByRole('button',{name:'Mass during the Night'});
+   const source=page.getByRole('link',{name:'USCCB page',exact:true});
+   assert.equal(await day.getAttribute('aria-pressed'),'true');
+   assert.match(await source.getAttribute('href'),/122526-Day\.cfm$/);
+   assert.equal(await page.locator('.readings-audio-player').count(),0,'cached Day citations do not borrow the Night player');
+   await night.click();
+   await page.getByText('Luke 2:1-14',{exact:true}).waitFor();
+   assert.equal(await night.getAttribute('aria-pressed'),'true');
+   assert.match(await source.getAttribute('href'),/122526-Night\.cfm$/);
+   assert.match(await page.getByRole('link',{name:'Christmas Mass during the Night recording'}).getAttribute('href'),/december-25-2026-night$/);
+   assert.equal(await page.getByText('Cached Day reading fixture.',{exact:true}).count(),0);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Night readings fit iPhone-width WebKit offline');
+   await day.click();
+   await page.getByText('Cached Day Gospel fixture.',{exact:true}).waitFor();
+   assert.match(await source.getAttribute('href'),/122526-Day\.cfm$/);
+   console.log('Christmas Night citations and cached Day readings switch independently at 390px with the origin stopped');
    const redemptionRequests=[];
    page.on('request',request=>{
     const url=new URL(request.url());

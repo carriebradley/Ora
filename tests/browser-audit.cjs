@@ -382,6 +382,65 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
   await feastPage.getByText('Daytime Mass fixture.',{exact:true}).waitFor();
   assert.equal(await dayPlayer.getAttribute('data-playback-check'),'daytime','arriving daytime readings keep the running podcast player');
 
+  const christmasForms = feastPage.getByRole('group',{name:'Christmas Mass form'});
+  const massDay = christmasForms.getByRole('button',{name:'Mass during the Day'});
+  const massNight = christmasForms.getByRole('button',{name:'Mass during the Night'});
+  const usccbPage = feastPage.getByRole('link',{name:'USCCB page',exact:true});
+  const nightRecording = 'https://bible.usccb.org/podcasts/audio/daily-mass-reading-podcast-december-25-2026-night';
+  assert.equal(await massDay.getAttribute('aria-pressed'),'true');
+  await massNight.click();
+  for (const cite of ['Isaiah 9:1-6','Psalm 96:1-2, 2-3, 11-12, 13','Titus 2:11-14','Luke 2:10-11','Luke 2:1-14']) {
+   await feastPage.getByText(cite,{exact:true}).waitFor();
+  }
+  assert.equal(await usccbPage.getAttribute('href'),'https://bible.usccb.org/bible/readings/122526-Night.cfm');
+  assert.equal(await feastPage.getByRole('link',{name:'Christmas Mass during the Night recording'}).getAttribute('href'),nightRecording);
+  assert.equal(await dayLink.count(),0);
+  assert.match(await dayPlayer.getAttribute('src'),/tracks%2F2439185385\b/);
+  await dayPlayer.evaluate(el=>{el.dataset.playbackCheck='night';});
+
+  feastFeed['2026-12-25'].sections[1].text = 'Late Day Gospel fixture.';
+  await feastPage.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+  await feastPage.waitForFunction(()=>JSON.parse(localStorage.getItem('ora.feed'))?.['2026-12-25']?.sections?.[1]?.text==='Late Day Gospel fixture.');
+  assert.equal(await feastPage.getByText('Late Day Gospel fixture.',{exact:true}).count(),0);
+  assert.equal(await feastPage.getByText('Daytime Mass fixture.',{exact:true}).count(),0);
+  assert.equal(await dayPlayer.getAttribute('data-playback-check'),'night','a Day refresh must not replace Night playback');
+  await massDay.click();
+  await feastPage.getByText('Late Day Gospel fixture.',{exact:true}).waitFor();
+  assert.equal(await feastPage.getByText('Luke 2:1-14',{exact:true}).count(),0);
+  assert.match(await dayPlayer.getAttribute('src'),/tracks%2F987654321\b/);
+  assert.match(await usccbPage.getAttribute('href'),/122526-Day\.cfm$/);
+
+  await feastPage.locator('#nav [data-tab="more"]').click();
+  await feastPage.locator('.more-liturgy > summary').click();
+  await feastPage.getByRole('button',{name:'Roman Mass',exact:true}).click();
+  const inlineChristmas = feastPage.locator('.mass-inline-readings');
+  const christmasSummary = inlineChristmas.locator(':scope > summary');
+  await christmasSummary.click();
+  await massNight.click();
+  assert.equal(await massNight.getAttribute('aria-pressed'),'true');
+  assert.equal(await massNight.evaluate(button=>document.activeElement===button),true);
+  await inlineChristmas.getByText('Luke 2:1-14',{exact:true}).waitFor();
+  assert.match(await christmasSummary.innerText(),/Christmas Mass during the Night/);
+  assert.equal(await inlineChristmas.getByRole('link',{name:'USCCB audio',exact:true}).getAttribute('href'),nightRecording);
+  assert.equal(await inlineChristmas.locator('iframe').count(),0);
+  assert.equal(await feastPage.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await feastPage.getByRole('button',{name:'Open the day’s readings',exact:true}).click();
+  assert.equal(await massNight.getAttribute('aria-pressed'),'true','dated Readings opens with the same form as Mass');
+  await feastPage.getByRole('button',{name:'Byzantine',exact:true}).click();
+  assert.equal(await christmasForms.count(),0);
+  await feastPage.getByRole('button',{name:'Roman',exact:true}).click();
+  await feastPage.getByRole('button',{name:'Previous day',exact:true}).click();
+  assert.equal(await christmasForms.count(),0);
+  assert.match(await usccbPage.getAttribute('href'),/122426\.cfm$/);
+  await feastPage.getByRole('button',{name:'Next day',exact:true}).click();
+  assert.equal(await massDay.getAttribute('aria-pressed'),'true','returning to Christmas starts with Day');
+  await feastPage.getByRole('button',{name:'Next day',exact:true}).click();
+  assert.equal(await christmasForms.count(),0);
+  assert.match(await usccbPage.getAttribute('href'),/122626\.cfm$/);
+  await feastPage.goto(`${base}index.html?tab=readings&date=2027-12-25&rite=roman`);
+  assert.equal(await christmasForms.count(),0,'other years retain the existing Christmas Day form');
+  assert.match(await usccbPage.getAttribute('href'),/122527-Day\.cfm$/);
+
   await feastPage.goto(`${base}index.html?tab=readings&date=2027-05-06&rite=roman`);
   await feastPage.getByText('Thursday fixture.',{exact:true}).waitFor();
   const source = feastPage.getByRole('link',{name:'USCCB page'});
