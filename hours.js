@@ -350,6 +350,12 @@
       return `<div class="psalm"><div class="muted" style="font-size:.78rem">${esc(lab)}</div>${p.rows.map(r => `<div>${esc(vclean(r[2]))}</div>`).join('')}</div>`;
     }
     const glo = () => `<div class="muted" style="margin-top:6px">${esc(H.g.Gloria).replace(/\n/g, '<br>')}</div>`;
+    // Sarum Compline prints the "Glory be" as V. and R. lines with the same bold red labels as its opening
+    // (.sec b). Only the markup differs from glo(): words, asterisks and line breaks are those of H.g.Gloria.
+    // Used by compline() alone; the other Sarum Hours keep their plain doxology until reviewed on their own.
+    const gloLabelled = () => `<div class="muted" style="margin-top:6px">${lines(H.g.Gloria)}</div>`;
+    // The Nunc dimittis ends with the same doxology (the Triduum drops it and calls canticle() directly).
+    const nuncDimittis = () => canticle('233').replace(/<div class="muted" style="margin-top:6px">[^]*?<\/div>(?=<\/div>$)/, gloLabelled);
     const ant = (t, pre) => `<div class="ant"><i>Ant.</i> ${esc(t)}${pre ? ' …' : ''}</div>`;
     const incipit = t => t.split(/[:;,?]/)[0];
     const sec = (title, inner) => `<div class="sec"><b>${esc(title)}</b>${inner}</div>`;
@@ -1846,6 +1852,7 @@
     const C_BLESS = 'V. The Lord be with you.\nR. And with thy spirit.\nV. Bless we the Lord.\nR. Thanks be to God.';
     const BVM_RX = /Blessed Virgin|Virgin Mary|of Mary|Purification|Candlemas|Annunciation|Lady Day|Visitation|Assumption|Conception of/;
     function compline(L, date, Sar, forceBVM) {
+      const glo = gloLabelled;
       const y = date.getUTCFullYear(), m = date.getUTCMonth() + 1, d = date.getUTCDate(), dow = date.getUTCDay(), E = L.westernEaster(y);
       const tom = L.add(date, 1), de = dd(date, E), adv = L.advent(y);
       const ft = feastOf(Sar, date), fm = feastOf(Sar, tom);
@@ -1892,7 +1899,7 @@
         h += `<p class="muted" style="font-size:.82rem"><b>Compline · ${name}</b>. Sarum Compline from the Hayes <i>Breviary Offices</i> (1880), Easter Day. Through Easter Week the opening "Turn us" is said in silence; there is no chapter, hymn or petitions, and the psalms and Nunc dimittis are all said under one antiphon · psalms in the Douay version.</p>`;
         h += sec('Opening', lines(OPEN));
         const a = 'Alleluia. Alleluia. Alleluia. Alleluia.';
-        h += sec('Psalms and Nunc dimittis', ant(a) + ['4', '30(2-6)', '133'].map(r => body(r) + glo()).join('') + canticle('233') + ant(a));
+        h += sec('Psalms and Nunc dimittis', ant(a) + ['4', '30(2-6)', '133'].map(r => body(r) + glo()).join('') + nuncDimittis() + ant(a));
         if (de > 0) h += sec('Gradual', lines('This is the day which the Lord hath made: we will rejoice and be glad in it.\nV. In Thy Resurrection, O Christ.\nR. Let heaven and earth rejoice.'));
         h += sec('Collect', lines('V. The Lord be with you.\nR. And with thy spirit.\nLet us pray.\n' + C_EASTER + '\n' + C_BLESS));
         return h;
@@ -1926,7 +1933,7 @@
       if (resp) h += sec('Respond', lines(resp));
       h += H(hymn, xd) + (hymn === 'alma' ? '' : '') + sec('Versicle', lines(C_KEEP));
       if (xd && hymn !== 'alma') h += '<p class="muted" style="font-size:.78rem">The hymn ends with the Christmas doxology, as on feasts of Our Lady and in the Octave of Corpus Christi.</p>';
-      h += sec('Nunc dimittis', ant(incipit(nunc), true) + canticle('233') + ant(nunc) + (after ? lines(after) : ''));
+      h += sec('Nunc dimittis', ant(incipit(nunc), true) + nuncDimittis() + ant(nunc) + (after ? lines(after) : ''));
       // petitions
       if (!(m === 11 && d === 2)) {
         let p = lines(C_PETITIONS) + '<div class="muted" style="font-size:.78rem;margin:6px 0 2px">Confession and absolution, said in a low voice:</div>' + lines(C_CONF) + lines(C_PRECES2);
