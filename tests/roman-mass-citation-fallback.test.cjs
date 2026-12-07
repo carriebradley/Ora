@@ -43,6 +43,24 @@ const render=(reading,date=iso,showAudio=true,simple=false,ascension='sunday',ep
  return htmlFactory(st,s=>String(s),s=>s,()=>'',()=>'',()=>' ',citationValidator,settings)(date,showAudio,simple);
 };
 
+
+test('Good Friday uses the five verified references when the dated feed is missing',async()=>{
+ const date='2027-03-26';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Isaiah 52:13-53:12','Psalm 31:2, 6, 12-13, 15-16, 17, 25',
+  'Hebrews 4:14-16; 5:7-9','Philippians 2:8-9','John 18:1-19:42']){
+  assert.ok(html.includes(ref),ref);
+ }
+ assert.match(html,/readings\/032627\.cfm/);
+ assert.match(html,/U.S. Lectionary 40/);
+ const full={title:'Good Friday of the Lord’s Passion',sections:[{label:'Gospel',cite:'John 18:1-19:42',text:'Authorized local fixture only'}]};
+ const supplied=await exercise(null,{date,feed:{[date]:full}});
+ assert.equal(supplied.reading.full,full);
+ assert.equal(supplied.requests,0);
+});
+
 test('invalid or missing third-party Mass citations never produce an empty truthy reading',async()=>{
  for(const payload of [{},{readings:{}},{readings:{firstReading:'  ',psalm:null,gospel:42}},
   {readings:[]},null]){

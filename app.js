@@ -420,6 +420,15 @@
   });
   // Verified U.S. Lectionary references for dates that need a local fallback.
   const VERIFIED_MASS_CITATIONS = Object.freeze({
+    // Good Friday Celebration of the Lord’s Passion · USCCB, March 26, 2027.
+    '2027-03-26': Object.freeze({
+      first: 'Isaiah 52:13-53:12',
+      psalm: 'Psalm 31:2, 6, 12-13, 15-16, 17, 25',
+      second: 'Hebrews 4:14-16; 5:7-9',
+      acclamation: 'Philippians 2:8-9',
+      gospel: 'John 18:1-19:42',
+      sourceNote: 'Celebration of the Lord’s Passion · U.S. Lectionary 40 · verified references only.'
+    }),
     // The dated USCCB page is a menu. Lectionary 506 is the ordinary weekday form.
     '2026-11-26': Object.freeze({
       first: 'Revelation 18:1-2, 21-23; 19:1-3, 9a',
@@ -2312,10 +2321,10 @@
       (service.detailSource?'<a class="btn sm" target="_blank" rel="noopener noreferrer" href="'+
         esc(service.detailSource)+'">'+esc(service.detailSourceLabel||'Source service order')+'</a>':'')+'</details>';
   }
-  function inlineRomanMassReadings(iso) {
+  function inlineRomanMassReadings(iso, goodFriday=false) {
     const label = christmasFormLabel(iso, st.christmasMassForm);
     const form = iso === PENTECOST_VIGIL_DATE ? ' · Saturday morning' : label ? ` · <span data-christmas-mass-label>${label}</span>` : '';
-    return `<details class="mass-inline-readings" data-inline-mass-readings="${esc(iso)}"><summary>Read the day’s Mass readings${form}</summary>${christmasMassControls(iso)}${romanReadingsHTML(iso, false)}</details>`;
+    return `<details class="mass-inline-readings" data-inline-mass-readings="${esc(iso)}"><summary>${goodFriday?'Read the appointed readings':'Read the day’s Mass readings'}${form}</summary>${christmasMassControls(iso)}${romanReadingsHTML(iso, false)}</details>`;
   }
   function romanMassPropersLink(day, settings) {
     // Both U.S. Ascension choices use Sunday Epiphany and Corpus Christi.
@@ -2331,20 +2340,21 @@
     const byzantine=st.liturgyView==='byz';
     const service=LiturgySchedule.service(st.date,S.byzLiturgyChurch);
     const day=byzantine?L.byzantine(P(st.date),{...S,byzChurch:S.byzLiturgyChurch}):v.roman;
+    const goodFriday=!byzantine&&day.title==='Good Friday of the Passion of the Lord';
     const manualAvailable=byzantine&&service.id==='unknown'&&service.verification==='unavailable';
     const choice=manualAvailable&&st.manualBook?.date===st.date&&st.manualBook?.church===S.byzLiturgyChurch?st.manualBook.id:'';
     const serviceId=choice||service.id;
     const bookId=byzantine&&['chrysostom','basil','presanctified'].includes(serviceId)&&S.byzLiturgyChurch==='melkite'?'melkite-'+serviceId:byzantine?serviceId:'roman';
-    const reader=choice||!manualAvailable?LiturgicalText.card(bookId,{church:S.byzLiturgyChurch,date:st.date,dayTitle:day.title,dayRank:day.rank,daySeason:byzantine?'':day.season,manual:!!choice}):'';
+    const reader=choice||!manualAvailable?LiturgicalText.card(bookId,{church:S.byzLiturgyChurch,date:st.date,dayTitle:day.title,dayRank:day.rank,daySeason:byzantine?'':day.season,manual:!!choice,massAppointed:!goodFriday}):'';
     const manualBooks=manualAvailable?`<details class="manual-service-books" ${choice?'open':''}><summary>Open a saved service book</summary><p class="muted">The service for this date has not been verified. Choose a book to read; this does not identify the appointed service.</p><div class="row" role="group" aria-label="Choose a service book">${[['chrysostom','St. John Chrysostom'],['basil','St. Basil'],['presanctified','Presanctified Gifts']].map(([id,label])=>`<button type="button" class="btn sm" data-act="manualBook" data-v="${id}" aria-pressed="${choice===id}">${label}</button>`).join('')}</div></details>`:'';
-    return `<div class="seg" aria-label="Liturgy type"><button data-act="liturgyview" data-v="mass" class="${byzantine?'':'on'}">Roman Mass</button><button data-act="liturgyview" data-v="byz" class="${byzantine?'on':''}">Divine Liturgy</button></div>
+    return `<div class="seg" aria-label="Liturgy type"><button data-act="liturgyview" data-v="mass" class="${byzantine?'':'on'}">${v.roman.title==='Good Friday of the Passion of the Lord'?'Roman Liturgy':'Roman Mass'}</button><button data-act="liturgyview" data-v="byz" class="${byzantine?'on':''}">Divine Liturgy</button></div>
     <section class="card simple-liturgy">
       <h2 class="simple-liturgy-title">${esc(day.title)}</h2>
-      ${byzantine?`<p class="service-summary"><strong>${esc(service.title)}</strong></p>`:''}
+      ${byzantine?`<p class="service-summary"><strong>${esc(service.title)}</strong></p>`:goodFriday?'<p class="service-summary"><strong>Celebration of the Lord’s Passion</strong></p><p class="muted">No Mass is celebrated on Good Friday.</p>':''}
       ${manualBooks}
       ${byzantine?'':pentecostVigilHTML(st.date)}
       ${reader}
-      ${byzantine?byzLiturgyDailyChanges(st.date,S.byzLiturgyChurch,day,service):inlineRomanMassReadings(st.date)}
+      ${byzantine?byzLiturgyDailyChanges(st.date,S.byzLiturgyChurch,day,service):inlineRomanMassReadings(st.date,goodFriday)}
       <button class="btn sm" data-act="goReadings" data-v="${byzantine?'byz':'roman'}">Open the day’s readings</button>
       ${byzantine?'':romanMassPropersLink(day,S)}
     </section>`;
@@ -3365,7 +3375,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v583';
+  const APP_BUILD = 'ora-v584';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
