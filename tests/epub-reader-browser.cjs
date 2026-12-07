@@ -1,3 +1,4 @@
+const openSavedOfficeInMore=require('./open-saved-office.cjs');
 const assert=require('node:assert/strict'),{deflateRawSync}=require('node:zlib');
 function crc32(data){let c=0xffffffff;for(const b of data){c^=b;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return(c^0xffffffff)>>>0;}
 function epub(encrypted=false,missal=false,{office=false}={}){
@@ -73,6 +74,7 @@ async function checkSavedOfficeTextSize(browser,base){
   const missal={name:'fixture-missal.epub',mimeType:'application/epub+zip',buffer:epub(false,true)};
 
   await page.goto(officeURL);
+  await openSavedOfficeInMore(page);
   await openBook('roman-office',office);
   const officeNormal=await size();
   await close();
@@ -87,6 +89,7 @@ async function checkSavedOfficeTextSize(browser,base){
   await page.selectOption('#s_reading','large');
   await page.locator('[data-act="savesettings"]').click();
   await page.goto(officeURL);
+  await openSavedOfficeInMore(page);
   await openBook('roman-office');
   assert.ok(Math.abs(await size()-officeNormal*1.18)<0.5,'saved Office text grows with Large');
   await close();
