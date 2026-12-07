@@ -91,6 +91,38 @@ function pdf(){
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,
    '320px, large text and dark mode must not overflow');
   await page.setViewportSize({width:390,height:844});
+  const kateriFormulary='https://www.usccb.org/resources/st-kateri-tekakwitha-expanded-formulary-ENG.pdf';
+  const kateriCitations=new Map([
+   ['07-14.json',{firstReading:'Exodus 3:1-6, 9-12',psalm:'Psalm 103:1b-2, 3-4, 6-7',gospel:'Matthew 11:25-27'}],
+   ['07-15.json',{firstReading:'Exodus 3:13-20',psalm:'Psalm 105:1 and 5, 8-9, 24-25, 26-27',gospel:'Matthew 11:28-30'}]
+  ]);
+  const citationRoute=/^https:\/\/cpbjr\.github\.io\/catholic-readings-api\/readings\/2027\/07-1[45]\.json$/;
+  await page.route(citationRoute,route=>route.fulfill({
+   json:{readings:kateriCitations.get(route.request().url().split('/').at(-1))},headers:{'access-control-allow-origin':'*'}
+  }));
+  try{
+   await page.goto(base+'index.html?tab=liturgy&rite=roman&date=2027-07-14');
+   await page.getByRole('button',{name:'Roman Mass',exact:true}).click();
+   const propers=page.getByRole('link',{name:'Official Mass propers (USCCB PDF)',exact:true});
+   assert.equal(await propers.getAttribute('href'),kateriFormulary);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+   const inline=page.locator('.mass-inline-readings');
+   await inline.locator('summary').click();
+   await inline.getByText('Exodus 3:1-6, 9-12',{exact:true}).waitFor();
+   assert.equal(await inline.getByRole('link',{name:'USCCB page',exact:true}).getAttribute('href'),'https://bible.usccb.org/bible/readings/071427.cfm');
+   await page.getByRole('button',{name:'Open the Ordinary of Mass',exact:true}).click();
+   await page.getByText(/No Missal is saved here/).waitFor();
+   assert.equal(await propers.isVisible(),true);
+   await page.getByRole('button',{name:'Next day'}).click();
+   assert.equal(await propers.count(),0,'Bonaventure does not inherit the Kateri formulary');
+   await inline.locator('summary').click();
+   await inline.getByText('Exodus 3:13-20',{exact:true}).waitFor();
+   assert.equal(await inline.getByRole('link',{name:'USCCB page',exact:true}).getAttribute('href'),'https://bible.usccb.org/bible/readings/071527.cfm');
+   await page.getByRole('button',{name:'Previous day'}).click();
+   assert.equal(await propers.isVisible(),true);
+   await page.getByRole('button',{name:'Divine Liturgy',exact:true}).click();
+   assert.equal(await propers.count(),0,'the Roman formulary does not appear on Divine Liturgy');
+  }finally{await page.unroute(citationRoute);}
   await page.goto(base+'index.html?tab=liturgy&rite=byz&date=2026-11-11');
   const saved=page.locator('.liturgical-text[data-text-id="chrysostom"]');
   await saved.waitFor();

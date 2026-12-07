@@ -2,6 +2,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
+const calendar=require('../calendar.js');
 const app=fs.readFileSync(require.resolve('../app.js'),'utf8');
 const between=(a,b)=>app.slice(app.indexOf('  function '+a+'('),app.indexOf('  function '+b+'('));
 const date='2026-12-06',state={date,readings:{[date]:{full:{title:'Second Sunday of Advent'}}}};
@@ -29,4 +30,32 @@ test('late text changes only the matching readings panel, not the private Missal
  assert.equal(title.innerHTML,'Second Sunday of Advent');
  assert.equal(body.innerHTML,'<p>Fresh fixture text</p>');
  assert.deepEqual(calls.splice(0),[[date,false]]);
+});
+
+const romanMassPropersLink=new Function(between('romanMassPropersLink','viewLiturgy')+'\nreturn romanMassPropersLink;')();
+const us={ascension:'sunday',epiphany:'sunday',corpus:'sunday'};
+const romanDay=(iso,settings)=>calendar.roman(new Date(iso+'T00:00:00Z'),settings);
+
+test('the selected U.S. Kateri memorial links to the expanded official formulary in either Ascension profile',()=>{
+ for(const ascension of ['sunday','thursday']){
+  const settings={...us,ascension};
+  const day=romanDay('2027-07-14',settings);
+  assert.equal(day.title,'Saint Kateri Tekakwitha, Virgin');
+  const link=romanMassPropersLink(day,settings);
+  assert.match(link,/Official Mass propers \(USCCB PDF\)/);
+  assert.match(link,/href="https:\/\/www\.usccb\.org\/resources\/st-kateri-tekakwitha-expanded-formulary-ENG\.pdf"/);
+ }
+});
+
+test('the Kateri link stays off other dates, an overriding Sunday and universal calendar settings',()=>{
+ const katerisSunday=romanDay('2024-07-14',us);
+ assert.equal(katerisSunday.rank,'Sunday');
+ assert.ok(katerisSunday.also.some(entry=>entry.title==='Saint Kateri Tekakwitha, Virgin'));
+ for(const iso of ['2022-07-14','2024-07-14','2027-07-15']){
+  assert.equal(romanMassPropersLink(romanDay(iso,us),us),'',iso);
+ }
+ for(const setting of [{epiphany:'jan6'},{corpus:'thursday'}]){
+  const options={...us,...setting};
+  assert.equal(romanMassPropersLink(romanDay('2027-07-14',options),options),'');
+ }
 });

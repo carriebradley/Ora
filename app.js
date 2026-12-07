@@ -2219,6 +2219,15 @@
     const form = iso === PENTECOST_VIGIL_DATE ? ' · Saturday morning' : christmasMass(iso) ? ' · Christmas Mass during the Day' : '';
     return `<details class="mass-inline-readings" data-inline-mass-readings="${esc(iso)}"><summary>Read the day’s Mass readings${form}</summary>${romanReadingsHTML(iso, false)}</details>`;
   }
+  function romanMassPropersLink(day, settings) {
+    // Both U.S. Ascension choices use Sunday Epiphany and Corpus Christi.
+    const usCalendar = settings.epiphany === 'sunday' && settings.corpus === 'sunday'
+      && ['thursday', 'sunday'].includes(settings.ascension);
+    // The revised U.S. formulary was confirmed before the July 2023 memorial.
+    if (!usCalendar || day.kind !== 'M' || day.title !== 'Saint Kateri Tekakwitha, Virgin'
+        || day.date < '2023-07-14' || !day.date.endsWith('-07-14')) return '';
+    return '<div class="row"><a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.usccb.org/resources/st-kateri-tekakwitha-expanded-formulary-ENG.pdf">Official Mass propers (USCCB PDF)</a></div>';
+  }
   function viewLiturgy() {
     const v=dayInfo(st.date);loadReadings(st.date);
     const byzantine=st.liturgyView==='byz';
@@ -2239,6 +2248,7 @@
       ${reader}
       ${byzantine?byzLiturgyDailyChanges(st.date,S.byzLiturgyChurch,day,service):inlineRomanMassReadings(st.date)}
       <button class="btn sm" data-act="goReadings" data-v="${byzantine?'byz':'roman'}">Open the day’s readings</button>
+      ${byzantine?'':romanMassPropersLink(day,S)}
     </section>`;
   }
   function romanNightHTML() {
@@ -3227,7 +3237,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v577';
+  const APP_BUILD = 'ora-v578';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
