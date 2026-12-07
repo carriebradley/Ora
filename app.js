@@ -437,6 +437,38 @@
       gospel: 'Luke 21:20-28',
       sourceNote: 'Ordinary Time weekday · U.S. Lectionary 506.'
     }),
+    // https://bible.usccb.org/bible/readings/011327.cfm
+    '2027-01-13': Object.freeze({
+      first: 'Hebrews 2:14-18',
+      psalm: 'Psalm 105:1-2, 3-4, 6-7, 8-9',
+      acclamation: 'John 10:27',
+      gospel: 'Mark 1:29-39',
+      sourceNote: 'U.S. Lectionary 307 · verified references only; the approved reading text is on the USCCB site.'
+    }),
+    // https://bible.usccb.org/bible/readings/011427.cfm
+    '2027-01-14': Object.freeze({
+      first: 'Hebrews 3:7-14',
+      psalm: 'Psalm 95:6-7c, 8-9, 10-11',
+      acclamation: 'Matthew 4:23',
+      gospel: 'Mark 1:40-45',
+      sourceNote: 'U.S. Lectionary 308 · verified references only; the approved reading text is on the USCCB site.'
+    }),
+    // https://bible.usccb.org/bible/readings/011527.cfm
+    '2027-01-15': Object.freeze({
+      first: 'Hebrews 4:1-5, 11',
+      psalm: 'Psalm 78:3 & 4bc, 6c-7, 8',
+      acclamation: 'Luke 7:16',
+      gospel: 'Mark 2:1-12',
+      sourceNote: 'U.S. Lectionary 309 · verified references only; the approved reading text is on the USCCB site.'
+    }),
+    // https://bible.usccb.org/bible/readings/011627.cfm
+    '2027-01-16': Object.freeze({
+      first: 'Hebrews 4:12-16',
+      psalm: 'Psalm 19:8, 9, 10, 15',
+      acclamation: 'Luke 4:18',
+      gospel: 'Mark 2:13-17',
+      sourceNote: 'U.S. Lectionary 310 · verified references only; the approved reading text is on the USCCB site.'
+    }),
     // USCCB 2027 calendar, printed p. 15, and U.S. Lectionary no. 305.
     '2027-01-11': Object.freeze({
       first: 'Hebrews 1:1-6',
@@ -3383,7 +3415,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v586';
+  const APP_BUILD = 'ora-v587';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

@@ -17,7 +17,7 @@ const citationValidator=new Function(source.slice(start,source.indexOf('  functi
  '\nreturn hasReadingCitations;')();
 const htmlFactory=new Function('st','esc','displayTitle','speakBtn','fathersBlock','readingsSpeech','hasReadingCitations','S',
  audioHelpers+source.slice(htmlStart,htmlEnd)+'\nreturn romanReadingsHTML;');
-const iso='2027-01-14';
+const iso='2027-01-19';
 const jan12='2027-01-12';
 const verifiedIso='2027-01-11';
 
@@ -71,7 +71,7 @@ test('invalid or missing third-party Mass citations never produce an empty truth
   assert.equal(requests,1);
   const html=render(reading);
   assert.match(html,/Readings aren.t available offline or for this date yet/);
-  assert.match(html,/https:\/\/bible.usccb.org\/bible\/readings\/011427.cfm/);
+  assert.match(html,/https:\/\/bible.usccb.org\/bible\/readings\/011927.cfm/);
  }
 });
 
@@ -204,6 +204,39 @@ test('Epiphany accepts dated US readings with equivalent citation punctuation an
  assert.equal(switchedBack.reading.gospel,'Matthew 4:12-17, 23-25');
 });
 
+for(const [day,number,first,psalm,acclamation,gospel] of [
+ ['13',307,'Hebrews 2:14-18','Psalm 105:1-2, 3-4, 6-7, 8-9','John 10:27','Mark 1:29-39'],
+ ['14',308,'Hebrews 3:7-14','Psalm 95:6-7c, 8-9, 10-11','Matthew 4:23','Mark 1:40-45'],
+ ['15',309,'Hebrews 4:1-5, 11','Psalm 78:3 & 4bc, 6c-7, 8','Luke 7:16','Mark 2:1-12'],
+ ['16',310,'Hebrews 4:12-16','Psalm 19:8, 9, 10, 15','Luke 4:18','Mark 2:13-17']
+]){
+ test('January '+day+' verified weekday citations and dated feed precedence',async()=>{
+  const date='2027-01-'+day;
+  const refs={first,psalm,acclamation,gospel};
+  for(const cached of [null,{first:'Wrong',gospel:'Wrong'}]){
+   const {reading,requests,writes}=await exercise(null,{date,cached,reject:true});
+   assert.equal(requests,0);assert.deepEqual(writes,[]);
+   for(const [key,cite] of Object.entries(refs))assert.equal(reading[key],cite,key);
+   assert.equal(reading.second,undefined);
+   const html=render(reading,date);
+   for(const cite of Object.values(refs))assert.ok(html.includes(cite),cite);
+   assert.match(html,/Gospel Acclamation/);
+   assert.ok(html.includes('U.S. Lectionary '+number));
+   assert.ok(html.includes('/01'+day+'27.cfm'));
+   assert.doesNotMatch(html,/Second Reading|class="tx"|Readings aren.t available/);
+  }
+  const full={sections:[{label:'Reading I',cite:first,text:'Fixture'},
+   {label:'Responsorial Psalm',cite:psalm,text:'Fixture'},
+   {label:'Alleluia',cite:acclamation,text:'Fixture'},
+   {label:'Gospel',cite:gospel,text:'Fixture'}]};
+  const online=await exercise(null,{date,feed:{[date]:full},cached:{gospel:'Wrong'},reject:true});
+  assert.equal(online.reading.full,full);assert.equal(online.requests,0);
+  const html=render(online.reading,date);
+  for(const cite of Object.values(refs))assert.ok(html.includes(cite),cite);
+  assert.doesNotMatch(html,/Second Reading|verified references only/);
+ });
+}
+
 test('January 11 official citations display offline with all four dated references and source note',async()=>{
  const stale={first:'Unrelated',gospel:'Wrong reference'};
  const {reading,requests,writes}=await exercise(null,{cached:stale,reject:true,date:verifiedIso});
@@ -248,7 +281,7 @@ test('invalid preloaded citation object renders a meaningful unavailable notice'
 
 test('official daily Mass recording remains above the reading text with or without an imported ID',()=>{
  const full={title:'Daily Mass',sections:[{label:'Reading 1',cite:'Hebrews 1:1-6',text:'Test-only placeholder'}]};
- const audioLink='href="https://bible.usccb.org/podcasts/audio/daily-mass-reading-podcast-january-14-2027"';
+ const audioLink='href="https://bible.usccb.org/podcasts/audio/daily-mass-reading-podcast-january-19-2027"';
  for(const audio of [undefined,'2418304374']){
   const html=render({full:{...full,audio}});
   assert.ok(html.includes(audioLink));
