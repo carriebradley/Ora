@@ -20,6 +20,8 @@ The full year of historical Office of Readings texts and fully bundled copyright
 
 ## Current handoff
 
+- Proposed `ora-v585` gives the V. and R. in the Glory be after each psalm and after the Nunc dimittis in Traditional (Sarum) Compline the same bold red style as the opening. Wording remains unchanged across 16 tested dates; the existing Triduum omission remains intact. No source text changes. Review base and runtime rollback: `2648e78e488770a38d4a2f26a3e328f84760d443` (`ora-v584`).
+
 - Proposed `ora-v584` identifies Good Friday Roman Liturgy as the Celebration of the Lord’s Passion, keeps saved Missal management separate from appointed prayers, and preserves other Mass days. March 26, 2027 has a citation-only fallback from [USCCB Lectionary 40](https://bible.usccb.org/bible/readings/032627.cfm); the dated feed retains priority. Review base: `8030f333e453164166c571e32446eff7c588ac73`. Published runtime rollback: `ae7630684a9987964779f958158cc1170d108ff3` (`ora-v583`).
 
 - Proposed `ora-v580` adds the Roman Mass at Dawn on December 25, 2026 and the Christmas Vigil on December 24, 2026. December 25 opens at Day and can switch to Night or Dawn. December 24 opens at the Advent morning Mass and can switch to the Vigil. The review base and published rollback are `26adf2d4eb0372ed0c04e830e4b3204d82e69280` (`ora-v579`). [Dated source and audio verification](ROMAN-MASS-CHRISTMAS-2026-12-25.md)
