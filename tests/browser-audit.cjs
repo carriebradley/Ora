@@ -335,10 +335,14 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
   const feastFeed = {
    '2026-11-25': {sections:[{label:'Gospel',cite:'Test 1:1'}]},
    '2026-11-26': {sections:[],audio:'123456789'},
+   '2026-12-24': {title:'Misdated Vigil fixture',sections:[
+    {label:'Reading I',cite:'Isaiah 62:1-5',text:'Vigil text with the morning date.'},
+    {label:'Gospel',cite:'Matthew 1:1-25'}
+   ],audio:'2439185064',audio_suffix:'vigil'},
    '2026-12-25': {title:'Christmas Night fixture',sections:[
     {label:'Reading I',cite:'Isaiah 9:1-6',text:'Night Mass fixture.'},
     {label:'Gospel',cite:'Luke 2:1-14'}
-   ],audio:'987654321',audio_suffix:'day'},
+   ],audio:'2439185304',audio_suffix:'day'},
    '2027-01-03': {sections:[{label:'Reading I',cite:'Isaiah 60:1-6'},
     {label:'Gospel',cite:'Matthew 2:1-12',text:'Sunday Epiphany fixture.'}],audio:'111103'},
    '2027-01-06': {sections:[{label:'Reading I',cite:'1 John 4:11-18'},
@@ -369,7 +373,7 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
   assert.equal(await dayLink.getAttribute('href'), 'https://bible.usccb.org/podcasts/audio/daily-mass-reading-podcast-december-25-2026-day');
   const dayPlayer = feastPage.locator('.readings-audio-player');
   await dayPlayer.waitFor({state:'attached'});
-  assert.match(await dayPlayer.getAttribute('src'), /tracks%2F987654321/);
+  assert.match(await dayPlayer.getAttribute('src'), /tracks%2F2439185304\b/);
   assert.equal(await feastPage.getByRole('link',{name:'USCCB page'}).getAttribute('href'),'https://bible.usccb.org/bible/readings/122526-Day.cfm');
   assert.equal(await feastPage.getByText('Night Mass fixture.').count(),0);
 
@@ -385,6 +389,7 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
   const christmasForms = feastPage.getByRole('group',{name:'Christmas Mass form'});
   const massDay = christmasForms.getByRole('button',{name:'Mass during the Day'});
   const massNight = christmasForms.getByRole('button',{name:'Mass during the Night'});
+  const massDawn = christmasForms.getByRole('button',{name:'Mass at Dawn'});
   const usccbPage = feastPage.getByRole('link',{name:'USCCB page',exact:true});
   const nightRecording = 'https://bible.usccb.org/podcasts/audio/daily-mass-reading-podcast-december-25-2026-night';
   assert.equal(await massDay.getAttribute('aria-pressed'),'true');
@@ -396,18 +401,27 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
   assert.equal(await feastPage.getByRole('link',{name:'Christmas Mass during the Night recording'}).getAttribute('href'),nightRecording);
   assert.equal(await dayLink.count(),0);
   assert.match(await dayPlayer.getAttribute('src'),/tracks%2F2439185385\b/);
-  await dayPlayer.evaluate(el=>{el.dataset.playbackCheck='night';});
+  await massDawn.click();
+  for (const cite of ['Isaiah 62:11-12','Psalm 97:1, 6, 11-12','Titus 3:4-7','Luke 2:14','Luke 2:15-20']) {
+   await feastPage.getByText(cite,{exact:true}).waitFor();
+  }
+  const dawnRecording = 'https://bible.usccb.org/podcasts/audio/daily-mass-reading-podcast-december-25-2026-dawn';
+  assert.equal(await feastPage.getByText('Luke 2:1-14',{exact:true}).count(),0);
+  assert.match(await usccbPage.getAttribute('href'),/122526-Dawn\.cfm$/);
+  assert.equal(await feastPage.getByRole('link',{name:'Christmas Mass at Dawn recording'}).getAttribute('href'),dawnRecording);
+  assert.match(await dayPlayer.getAttribute('src'),/tracks%2F2439185202\b/);
+  await dayPlayer.evaluate(el=>{el.dataset.playbackCheck='dawn';});
 
   feastFeed['2026-12-25'].sections[1].text = 'Late Day Gospel fixture.';
   await feastPage.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
   await feastPage.waitForFunction(()=>JSON.parse(localStorage.getItem('ora.feed'))?.['2026-12-25']?.sections?.[1]?.text==='Late Day Gospel fixture.');
   assert.equal(await feastPage.getByText('Late Day Gospel fixture.',{exact:true}).count(),0);
   assert.equal(await feastPage.getByText('Daytime Mass fixture.',{exact:true}).count(),0);
-  assert.equal(await dayPlayer.getAttribute('data-playback-check'),'night','a Day refresh must not replace Night playback');
+  assert.equal(await dayPlayer.getAttribute('data-playback-check'),'dawn','a Day refresh must not replace Dawn playback');
   await massDay.click();
   await feastPage.getByText('Late Day Gospel fixture.',{exact:true}).waitFor();
-  assert.equal(await feastPage.getByText('Luke 2:1-14',{exact:true}).count(),0);
-  assert.match(await dayPlayer.getAttribute('src'),/tracks%2F987654321\b/);
+  assert.equal(await feastPage.getByText('Luke 2:15-20',{exact:true}).count(),0);
+  assert.match(await dayPlayer.getAttribute('src'),/tracks%2F2439185304\b/);
   assert.match(await usccbPage.getAttribute('href'),/122526-Day\.cfm$/);
 
   await feastPage.locator('#nav [data-tab="more"]').click();
@@ -416,24 +430,62 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
   const inlineChristmas = feastPage.locator('.mass-inline-readings');
   const christmasSummary = inlineChristmas.locator(':scope > summary');
   await christmasSummary.click();
-  await massNight.click();
-  assert.equal(await massNight.getAttribute('aria-pressed'),'true');
-  assert.equal(await massNight.evaluate(button=>document.activeElement===button),true);
-  await inlineChristmas.getByText('Luke 2:1-14',{exact:true}).waitFor();
-  assert.match(await christmasSummary.innerText(),/Christmas Mass during the Night/);
-  assert.equal(await inlineChristmas.getByRole('link',{name:'USCCB audio',exact:true}).getAttribute('href'),nightRecording);
+  await massDawn.click();
+  assert.equal(await massDawn.getAttribute('aria-pressed'),'true');
+  assert.equal(await massDawn.evaluate(button=>document.activeElement===button),true);
+  await inlineChristmas.getByText('Luke 2:15-20',{exact:true}).waitFor();
+  assert.match(await christmasSummary.innerText(),/Christmas Mass at Dawn/);
+  assert.equal(await inlineChristmas.getByRole('link',{name:'USCCB audio',exact:true}).getAttribute('href'),dawnRecording);
   assert.equal(await inlineChristmas.locator('iframe').count(),0);
   assert.equal(await feastPage.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await feastPage.getByRole('button',{name:'Open the day’s readings',exact:true}).click();
-  assert.equal(await massNight.getAttribute('aria-pressed'),'true','dated Readings opens with the same form as Mass');
+  assert.equal(await massDawn.getAttribute('aria-pressed'),'true','dated Readings opens with the same form as Mass');
   await feastPage.getByRole('button',{name:'Byzantine',exact:true}).click();
   assert.equal(await christmasForms.count(),0);
   await feastPage.getByRole('button',{name:'Roman',exact:true}).click();
   await feastPage.getByRole('button',{name:'Previous day',exact:true}).click();
   assert.equal(await christmasForms.count(),0);
+  const eveForms = feastPage.getByRole('group',{name:'December 24 Mass form'});
+  const morning = eveForms.getByRole('button',{name:'Mass in the Morning'});
+  const vigil = eveForms.getByRole('button',{name:'Christmas Vigil Mass'});
+  const morningRecording = 'https://bible.usccb.org/podcasts/audio/daily-mass-reading-podcast-december-24-2026';
+  assert.equal(await morning.getAttribute('aria-pressed'),'true');
+  await feastPage.getByText('Luke 1:67-79',{exact:true}).waitFor();
   assert.match(await usccbPage.getAttribute('href'),/122426\.cfm$/);
+  assert.equal(await feastPage.getByText('Vigil text with the morning date.',{exact:true}).count(),0);
+  assert.equal(await dayPlayer.count(),0,'the Morning form rejects a Vigil track even with the selected date');
+  assert.equal(await feastPage.locator('a[href*="/podcasts/audio/"]').getAttribute('href'),morningRecording);
+  await vigil.click();
+  for (const cite of ['Isaiah 62:1-5','Psalm 89:4-5, 16-17, 27, 29','Acts 13:16-17, 22-25','Matthew 1:1-25 or Matthew 1:18-25']) {
+   await feastPage.getByText(cite,{exact:true}).waitFor();
+  }
+  assert.match(await usccbPage.getAttribute('href'),/122526-Vigil\.cfm$/);
+  assert.match(await feastPage.getByRole('link',{name:'Christmas Vigil Mass recording'}).getAttribute('href'),/december-25-2026-vigil$/);
+  assert.match(await dayPlayer.getAttribute('src'),/tracks%2F2439185064\b/);
+  await dayPlayer.evaluate(el=>{el.dataset.playbackCheck='vigil';});
+
+  feastFeed['2026-12-24'] = {sections:[
+   {label:'Reading I',cite:'2 Samuel 7:1-5, 8b-12, 14a, 16',text:'Late Advent Morning fixture.'},
+   {label:'Gospel',cite:'Luke 1:67-79',text:'Advent Morning Gospel fixture.'}
+  ],audio:'2439184818'};
+  await feastPage.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+  await feastPage.waitForFunction(()=>JSON.parse(localStorage.getItem('ora.feed'))?.['2026-12-24']?.audio==='2439184818');
+  assert.equal(await feastPage.getByText('Late Advent Morning fixture.',{exact:true}).count(),0);
+  assert.equal(await dayPlayer.getAttribute('data-playback-check'),'vigil','a Morning refresh must not replace Vigil playback');
+  await morning.click();
+  await feastPage.getByText('Late Advent Morning fixture.',{exact:true}).waitFor();
+  assert.match(await dayPlayer.getAttribute('src'),/tracks%2F2439184818\b/);
+  assert.equal(await feastPage.locator('a[href*="/podcasts/audio/"]').getAttribute('href'),morningRecording);
+  await vigil.click();
+  await feastPage.getByRole('button',{name:'Previous day',exact:true}).click();
+  assert.equal(await eveForms.count(),0);
+  assert.match(await usccbPage.getAttribute('href'),/122326\.cfm$/);
+  await feastPage.getByRole('button',{name:'Next day',exact:true}).click();
+  assert.equal(await morning.getAttribute('aria-pressed'),'true','returning to December 24 starts with Morning');
+  await vigil.click();
   await feastPage.getByRole('button',{name:'Next day',exact:true}).click();
   assert.equal(await massDay.getAttribute('aria-pressed'),'true','returning to Christmas starts with Day');
+  assert.equal(await eveForms.count(),0);
   await feastPage.getByRole('button',{name:'Next day',exact:true}).click();
   assert.equal(await christmasForms.count(),0);
   assert.match(await usccbPage.getAttribute('href'),/122626\.cfm$/);

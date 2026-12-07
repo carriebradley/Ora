@@ -48,7 +48,7 @@
   // Preserve the Ukrainian/Melkite choice and move Ukrainian sources to Edmonton.
   if (!S.edmonton2026) { S.edmonton2026 = true; save(); }
   const st = { tab: 'today', date: todayISO(), followToday: true, month: null, sel: null, layers: { roman: true, byz: true, sarum: true }, readRite: S.rite || 'roman',
-    prayView: 'office', liturgyView: 'byz', christmasMassForm: 'day', kind: new Date().getHours() < 14 ? 'morning' : 'evening', artShift: 0, quoteShift: 0, popeShift: 0, shour: (h => h < 4 ? 'C' : h < 6 ? 'M' : h < 9 ? 'L' : h < 16 ? 'LH' : h < 20 ? 'V' : 'C')(new Date().getHours()), invitatoryDate: null, active: -1, readings: {}, art: {} };
+    prayView: 'office', liturgyView: 'byz', christmasMassForm: 'default', kind: new Date().getHours() < 14 ? 'morning' : 'evening', artShift: 0, quoteShift: 0, popeShift: 0, shour: (h => h < 4 ? 'C' : h < 6 ? 'M' : h < 9 ? 'L' : h < 16 ? 'LH' : h < 20 ? 'V' : 'C')(new Date().getHours()), invitatoryDate: null, active: -1, readings: {}, art: {} };
 
   {
     // Restore the current navigation after a refresh, without persisting the
@@ -138,20 +138,69 @@
   const READINGS_API = 'https://cpbjr.github.io/catholic-readings-api/readings';
   const MONTHS = ['january','february','march','april','may','june','july','august','september','october','november','december'];
   const christmasMass = iso => iso.slice(5) === '12-25';
-  const CHRISTMAS_FORMS_DATE = '2026-12-25';
-  const CHRISTMAS_NIGHT = Object.freeze({
-    first: 'Isaiah 9:1-6',
-    psalm: 'Psalm 96:1-2, 2-3, 11-12, 13',
-    second: 'Titus 2:11-14',
-    acclamation: 'Luke 2:10-11',
-    gospel: 'Luke 2:1-14',
-    sourceNote: 'Christmas Mass during the Night · U.S. Lectionary 14.',
-    source: 'https://bible.usccb.org/bible/readings/122526-Night.cfm',
-    podcast: 'https://bible.usccb.org/podcasts/audio/daily-mass-reading-podcast-december-25-2026-night',
-    track: '2439185385'
+  const CHRISTMAS_DAY_LABEL = 'Mass during the Day';
+  const CHRISTMAS_EVE_2026 = '2026-12-24';
+  const CHRISTMAS_DAY_2026 = '2026-12-25';
+  const CHRISTMAS_DAY_TRACK_2026 = '2439185304';
+  const CHRISTMAS_EVE_MORNING = Object.freeze({
+    first: '2 Samuel 7:1-5, 8b-12, 14a, 16',
+    psalm: 'Psalm 89:2-3, 4-5, 27 and 29',
+    gospel: 'Luke 1:67-79',
+    sourceNote: 'Thursday of the Fourth Week of Advent · U.S. Lectionary 200.',
+    track: '2439184818'
   });
-  const christmasNightSelected = (iso, form) => iso === CHRISTMAS_FORMS_DATE && form === 'night';
-  const christmasFormLabel = form => form === 'night' ? 'Mass during the Night' : 'Mass during the Day';
+  const CHRISTMAS_MASS_FORMS = {
+    [CHRISTMAS_EVE_2026]: {
+      defaultLabel: 'Mass in the Morning',
+      alternatives: {
+        vigil: {
+          label: 'Christmas Vigil Mass',
+          first: 'Isaiah 62:1-5',
+          psalm: 'Psalm 89:4-5, 16-17, 27, 29',
+          second: 'Acts 13:16-17, 22-25',
+          gospel: 'Matthew 1:1-25 or Matthew 1:18-25',
+          sourceNote: 'Christmas Eve Vigil · U.S. Lectionary 13.',
+          source: 'https://bible.usccb.org/bible/readings/122526-Vigil.cfm',
+          podcast: 'https://bible.usccb.org/podcasts/audio/daily-mass-reading-podcast-december-25-2026-vigil',
+          track: '2439185064'
+        }
+      }
+    },
+    [CHRISTMAS_DAY_2026]: {
+      defaultLabel: CHRISTMAS_DAY_LABEL,
+      alternatives: {
+        night: {
+          label: 'Mass during the Night',
+          first: 'Isaiah 9:1-6',
+          psalm: 'Psalm 96:1-2, 2-3, 11-12, 13',
+          second: 'Titus 2:11-14',
+          acclamation: 'Luke 2:10-11',
+          gospel: 'Luke 2:1-14',
+          sourceNote: 'Christmas Mass during the Night · U.S. Lectionary 14.',
+          source: 'https://bible.usccb.org/bible/readings/122526-Night.cfm',
+          podcast: 'https://bible.usccb.org/podcasts/audio/daily-mass-reading-podcast-december-25-2026-night',
+          track: '2439185385'
+        },
+        dawn: {
+          label: 'Mass at Dawn',
+          first: 'Isaiah 62:11-12',
+          psalm: 'Psalm 97:1, 6, 11-12',
+          second: 'Titus 3:4-7',
+          acclamation: 'Luke 2:14',
+          gospel: 'Luke 2:15-20',
+          sourceNote: 'Christmas Mass at Dawn · U.S. Lectionary 15.',
+          source: 'https://bible.usccb.org/bible/readings/122526-Dawn.cfm',
+          podcast: 'https://bible.usccb.org/podcasts/audio/daily-mass-reading-podcast-december-25-2026-dawn',
+          track: '2439185202'
+        }
+      }
+    }
+  };
+  const christmasAlternate = (iso, form) => CHRISTMAS_MASS_FORMS[iso]?.alternatives[form];
+  function christmasFormLabel(iso, form) {
+    const label = christmasAlternate(iso, form)?.label || CHRISTMAS_MASS_FORMS[iso]?.defaultLabel;
+    return christmasMass(iso) ? `Christmas ${label || CHRISTMAS_DAY_LABEL}` : label || '';
+  }
   // The USCCB publishes two different Masses on each of these dates.
   const ASCENSION_2027 = {
     first: 'Acts 1:1-11',
@@ -249,7 +298,8 @@
     }
   };
   const usesFixedEpiphany = iso => EPIPHANY_READINGS_2027[iso] && S.epiphany === 'jan6';
-  const selectedMass = iso => (iso === PENTECOST_DAY_DATE ? PENTECOST_DAY_MASS : null) || ascensionMass(iso) || EPIPHANY_READINGS_2027[iso]?.[usesFixedEpiphany(iso) ? 'jan6' : 'sunday'];
+  const selectedMass = iso => (iso === CHRISTMAS_EVE_2026 ? CHRISTMAS_EVE_MORNING : iso === PENTECOST_DAY_DATE ? PENTECOST_DAY_MASS : null) ||
+    ascensionMass(iso) || EPIPHANY_READINGS_2027[iso]?.[usesFixedEpiphany(iso) ? 'jan6' : 'sunday'];
   const romanReadingSource = iso => {
     if (usesFixedEpiphany(iso)) return {
       url: `https://www.vaticannews.va/it/vangelo-del-giorno-e-parola-del-giorno/${iso.replace(/-/g, '/')}.html`,
@@ -261,13 +311,15 @@
   };
   const usccbAudio = (iso, suffix) => {
     const [year, month, day] = iso.split('-');
-    const variant = christmasMass(iso) ? 'day' : suffix;
+    const variant = christmasMass(iso) ? 'day' : iso === CHRISTMAS_EVE_2026 ? '' : suffix;
     const ending = typeof variant === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(variant) ? `-${variant}` : '';
     return `https://bible.usccb.org/podcasts/audio/daily-mass-reading-podcast-${MONTHS[+month - 1]}-${+day}-${year}${ending}`;
   };
   const officialTrack = (iso, record) => {
     const track = String(record?.audio || '');
     if (!/^\d+$/.test(track)) return '';
+    if (iso === CHRISTMAS_EVE_2026) return track === CHRISTMAS_EVE_MORNING.track ? track : '';
+    if (iso === CHRISTMAS_DAY_2026 && track !== CHRISTMAS_DAY_TRACK_2026) return '';
     if (christmasMass(iso)) return record.audio_suffix === 'day' ? track : '';
     if (iso === PENTECOST_DAY_DATE) {
       const readsDay = hasReadingSections(record, iso);
@@ -288,6 +340,17 @@
   const readingRecording = reading => reading?.recording || reading?.full;
   const offerRomanReadingsAudio = (iso, track) => !usesFixedEpiphany(iso) &&
     (Boolean(track) || (!ascensionMass(iso) && iso !== PENTECOST_DAY_DATE));
+  function romanReadingAudio(iso, recording, alternate) {
+    if (alternate) {
+      const label = christmasMass(iso) ? `Christmas ${alternate.label}` : alternate.label;
+      return {track: alternate.track, url: alternate.podcast, label: `${label} recording`};
+    }
+    const track = officialTrack(iso, recording);
+    if (!offerRomanReadingsAudio(iso, track)) return null;
+    const label = christmasMass(iso) ? `Christmas ${CHRISTMAS_DAY_LABEL} recording`
+      : track ? 'Open official recording' : '▶ Listen to daily Mass readings';
+    return {track, label, url: usccbAudio(iso, recording?.audio_suffix)};
+  }
   const normalizeMassCitation = cite => String(cite || '').toLowerCase().replace(/[–—]/g, '-').replace(/\s+/g, '').replace(/\.$/, '');
   function hasReadingSections(record, iso) {
     const sections = record?.sections;
@@ -449,30 +512,28 @@
     : `The Mass readings. First reading, ${r.first || ''}. Psalm, ${r.psalm || ''}. ${r.second ? 'Second reading, ' + r.second + '. ' : ''}${r.acclamation ? 'Gospel acclamation, ' + r.acclamation + '. ' : ''}Gospel, ${r.gospel || ''}.`;
   // The official recording must remain accessible even when the daily import
   // has not supplied a SoundCloud track, or the third-party iframe is blocked.
-  function romanReadingsAudioHTML(iso, recording, night = false) {
-    const track = night ? CHRISTMAS_NIGHT.track : officialTrack(iso, recording);
-    if (!night && !offerRomanReadingsAudio(iso, track)) return '';
-    const label = christmasMass(iso) ? `Christmas ${christmasFormLabel(night ? 'night' : 'day')} recording` : track ? 'Open official recording' : '▶ Listen to daily Mass readings';
-    const url = night ? CHRISTMAS_NIGHT.podcast : usccbAudio(iso, recording?.audio_suffix);
+  function romanReadingsAudioHTML(iso, recording, alternate) {
+    const audio = romanReadingAudio(iso, recording, alternate);
+    if (!audio) return '';
+    const {track, url, label} = audio;
     const link = `<div class="row"><a class="btn" target="_blank" rel="noopener" href="${url}">${label}</a></div>`;
     const player = track ? `<iframe class="readings-audio-player" title="USCCB audio of the readings" width="100%" height="88" scrolling="no" frameborder="0" loading="lazy" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F${track}&visual=false&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_reposts=false"></iframe>` : '';
     return player + link;
   }
   function romanReadingsHTML(iso, showAudio = true, simple = false) {
-    const night = christmasNightSelected(iso, st.christmasMassForm);
-    const r = night ? CHRISTMAS_NIGHT : st.readings[iso];
+    const alternate = christmasAlternate(iso, st.christmasMassForm);
+    const r = alternate || st.readings[iso];
     const title = `<div class="roman-readings-title">${romanReadingsTitleHTML(r, simple)}</div>`;
-    const audio = showAudio ? romanReadingsAudioHTML(iso, readingRecording(r), night) : '';
-    return `<div data-roman-readings-date="${esc(iso)}">${title}${audio}<div class="roman-readings-content">${romanReadingsContentHTML(iso, r, showAudio, simple)}</div></div>`;
+    const audio = showAudio ? romanReadingsAudioHTML(iso, readingRecording(r), alternate) : '';
+    return `<div data-roman-readings-date="${esc(iso)}">${title}${audio}<div class="roman-readings-content">${romanReadingsContentHTML(iso, r, showAudio, simple, alternate)}</div></div>`;
   }
   function romanReadingsTitleHTML(r, simple = false) {
     return r?.full?.title && !simple ? `<h3 class="reading-main-title">${esc(displayTitle(r.full.title))}</h3>` : '';
   }
-  function romanReadingsContentHTML(iso, r, showAudio = true, simple = false) {
+  function romanReadingsContentHTML(iso, r, showAudio = true, simple = false, alternate) {
     let h = '';
-    const night = r === CHRISTMAS_NIGHT;
     const recording = readingRecording(r);
-    const source = night ? {url: CHRISTMAS_NIGHT.source, label: 'USCCB page'} : romanReadingSource(iso);
+    const source = alternate ? {url: alternate.source, label: 'USCCB page'} : romanReadingSource(iso);
     if (r === 'loading' || r?.citationsPending) h += '<p class="muted">Loading readings…</p>';
     else if (r && r.full) {
       const incompleteText = !completeReadingText(r.full);
@@ -488,9 +549,9 @@
       if (r.sourceNote) h += `<p class="muted mass-citation-provenance" style="font-size:.8rem">${esc(r.sourceNote)}</p>`;
     } else h += '<p class="muted">Readings aren’t available offline or for this date yet — use the links below.</p>';
     if (!simple) {
-      const inlineAudio = !showAudio && (night || offerRomanReadingsAudio(iso, officialTrack(iso, recording)));
-      const audioLink = inlineAudio ? `<a class="btn" target="_blank" rel="noopener" href="${night ? CHRISTMAS_NIGHT.podcast : usccbAudio(iso, recording?.audio_suffix)}">USCCB audio</a>` : '';
-      const universalis = night ? '' : '<a class="btn" target="_blank" rel="noopener" href="https://universalis.com/">Universalis</a>';
+      const inlineAudio = !showAudio && romanReadingAudio(iso, recording, alternate);
+      const audioLink = inlineAudio ? `<a class="btn" target="_blank" rel="noopener" href="${inlineAudio.url}">USCCB audio</a>` : '';
+      const universalis = alternate ? '' : '<a class="btn" target="_blank" rel="noopener" href="https://universalis.com/">Universalis</a>';
       h += `<div class="row"><a class="btn fill" target="_blank" rel="noopener" href="${source.url}">${source.label}</a>${audioLink}${universalis}</div>`;
     }
     if (r && r.full && !simple) h += `<p class="muted" style="font-size:.75rem">${esc(r.copyright || '')} Lectionary for Mass for Use in the Dioceses of the United States, second typical edition, © 2001, 1998, 1997, 1986, 1970 Confraternity of Christian Doctrine, Inc., Washington, DC. All rights reserved. Ora has not verified separate digital-application reproduction permission. Follow the source link for the approved readings.</p>`;
@@ -2147,12 +2208,15 @@
   }
 
   function christmasMassControls(iso) {
-    if (iso !== CHRISTMAS_FORMS_DATE) return '';
-    const buttons = ['day', 'night'].map(form => {
+    const forms = CHRISTMAS_MASS_FORMS[iso];
+    if (!forms) return '';
+    const options = [['default', forms.defaultLabel], ...Object.entries(forms.alternatives).map(([form, mass]) => [form, mass.label])];
+    const buttons = options.map(([form, label]) => {
       const selected = st.christmasMassForm === form;
-      return `<button type="button" class="${selected ? 'on' : ''}" aria-pressed="${selected}" data-act="christmasMassForm" data-v="${form}">${christmasFormLabel(form)}</button>`;
+      return `<button type="button" class="${selected ? 'on' : ''}" aria-pressed="${selected}" data-act="christmasMassForm" data-v="${form}">${label}</button>`;
     });
-    return `<div class="seg" role="group" aria-label="Christmas Mass form" data-christmas-mass-forms>${buttons.join('')}</div>`;
+    const groupLabel = iso === CHRISTMAS_EVE_2026 ? 'December 24 Mass form' : 'Christmas Mass form';
+    return `<div class="seg" role="group" aria-label="${groupLabel}" data-christmas-mass-forms>${buttons.join('')}</div>`;
   }
 
   function viewReadings() {
@@ -2164,8 +2228,8 @@
     return `<section class="card"><div class="office-card-eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C9 4.5 6 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-3-.5-6-.5-9 1.5zM12 6.5v13"/></svg><span>Today’s Readings</span></div><div class="seg">${b('roman', 'Roman')}${b('byz', 'Byzantine')}${b('sarum', 'Traditional')}</div>${body}</section>`;
   }
   function updateRomanReadingsView(iso) {
-    // The dated feed can update the Day cache independently of the Night form.
-    if (christmasNightSelected(iso, st.christmasMassForm)) return;
+    // The dated feed can update the default form without disturbing an alternate.
+    if (christmasAlternate(iso, st.christmasMassForm)) return;
     const mass = document.querySelector('#app [data-inline-mass-readings]');
     if (mass?.dataset.inlineMassReadings === iso) {
       // Leave the private Missal preview, selected Eucharistic Prayer and
@@ -2249,8 +2313,8 @@
         esc(service.detailSource)+'">'+esc(service.detailSourceLabel||'Source service order')+'</a>':'')+'</details>';
   }
   function inlineRomanMassReadings(iso) {
-    const christmasForm = christmasNightSelected(iso, st.christmasMassForm) ? 'night' : 'day';
-    const form = iso === PENTECOST_VIGIL_DATE ? ' · Saturday morning' : christmasMass(iso) ? ` · <span data-christmas-mass-label>Christmas ${christmasFormLabel(christmasForm)}</span>` : '';
+    const label = christmasFormLabel(iso, st.christmasMassForm);
+    const form = iso === PENTECOST_VIGIL_DATE ? ' · Saturday morning' : label ? ` · <span data-christmas-mass-label>${label}</span>` : '';
     return `<details class="mass-inline-readings" data-inline-mass-readings="${esc(iso)}"><summary>Read the day’s Mass readings${form}</summary>${christmasMassControls(iso)}${romanReadingsHTML(iso, false)}</details>`;
   }
   function romanMassPropersLink(day, settings) {
@@ -3111,7 +3175,7 @@
 
   /* ---------- events ---------- */
   function selectDate(iso) {
-    if (iso !== st.date) st.christmasMassForm = 'day';
+    if (iso !== st.date) st.christmasMassForm = 'default';
     st.date = iso;
     st.followToday = iso === todayISO();
   }
@@ -3125,14 +3189,15 @@
   function selectChristmasMassForm(button) {
     const form = button.dataset.v;
     const controls = button.closest('[data-christmas-mass-forms]');
-    if (st.date !== CHRISTMAS_FORMS_DATE || !controls || !['day', 'night'].includes(form) || st.christmasMassForm === form) return;
+    const forms = CHRISTMAS_MASS_FORMS[st.date];
+    if (!forms || !controls || st.christmasMassForm === form || (form !== 'default' && !Object.hasOwn(forms.alternatives, form))) return;
     st.christmasMassForm = form;
     for (const option of controls.querySelectorAll('button')) {
       option.classList.toggle('on', option === button);
       option.setAttribute('aria-pressed', String(option === button));
     }
     const inline = controls.closest('[data-inline-mass-readings]');
-    if (inline) inline.querySelector('[data-christmas-mass-label]').textContent = `Christmas ${christmasFormLabel(form)}`;
+    if (inline) inline.querySelector('[data-christmas-mass-label]').textContent = christmasFormLabel(st.date, form);
     controls.nextElementSibling.outerHTML = romanReadingsHTML(st.date, !inline);
   }
   function openTab(tab, fromSwipe = false) {
@@ -3286,7 +3351,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v579';
+  const APP_BUILD = 'ora-v580';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

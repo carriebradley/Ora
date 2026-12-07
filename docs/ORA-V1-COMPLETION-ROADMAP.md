@@ -20,7 +20,7 @@ The full year of historical Office of Readings texts and fully bundled copyright
 
 ## Current handoff
 
-- Proposed `ora-v579` adds the explicitly selected Roman Christmas Mass during the Night for December 25, 2026. Day remains the default. Night has its own U.S. Lectionary 14 references, USCCB reading page and verified podcast. The review base and published rollback are `0a2515110be5921eae5786499a5aa3286b57d19f` (`ora-v578`). The next Christmas form to audit is Mass at Dawn. [Dated source and audio verification](ROMAN-MASS-CHRISTMAS-2026-12-25.md)
+- Proposed `ora-v580` adds the Roman Mass at Dawn on December 25, 2026 and the Christmas Vigil on December 24, 2026. December 25 opens at Day and can switch to Night or Dawn. December 24 opens at the Advent morning Mass and can switch to the Vigil. The review base and published rollback are `26adf2d4eb0372ed0c04e830e4b3204d82e69280` (`ora-v579`). [Dated source and audio verification](ROMAN-MASS-CHRISTMAS-2026-12-25.md)
 
 - Proposed `ora-v578` links the official USCCB Mass propers for the resolved Saint Kateri Tekakwitha memorial when Ora uses the supported U.S. transfer settings. The July 14, 2027 audit compares Lectionary 391, the five proper components, and the existing Ordinary navigation. The live review and rollback base is `112c15e8e5234c1d0910f9bd47ce44eb031b1e94` (`ora-v577`). [Dated Mass comparison](ROMAN-MASS-KATERI-2027-07-14.md)
 
