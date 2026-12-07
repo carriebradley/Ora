@@ -121,10 +121,10 @@
   const EP1 = { 1: ['p140(1-9)', 'p141', PHIL], 2: ['p118(105-112)', 'p15', PHIL], 3: ['p112', 'p115', PHIL], 4: ['p121', 'p129', PHIL] };
   const SUN_V = { 1: ['p109(1-5,7)', 'p113(1-8)', R19], 2: ['p109(1-5,7)', 'p113(9-26)', R19], 3: ['p109(1-5,7)', 'p110', R19], 4: ['p109(1-5,7)', 'p111', R19] };
   const MP = {
-    1: [['p62(2-9)', 'c210', 'p149'], ['p5(2-10,12-13)', 'c211', 'p28'], ['p23', B('Canticle · Tobit 13', 'Tobit 13:1-8'), 'p32'], ['p35', B('Canticle · Judith 16', 'Judith 16:2-3', 'Judith 16:13-15'), 'p46'], ['p56', B('Canticle · Jeremiah 31', 'Jeremias 31:10-14'), 'p47'], ['p50', B('Canticle · Isaiah 45', 'Isaiah 45:15-25'), 'p99'], ['p118(145-152)', B('Canticle · Exodus 15', 'Exodus 15:1-4', 'Exodus 15:8-13', 'Exodus 15:17-18'), 'p116']],
+    1: [['p62(2-9)', 'c210', 'p149'], ['p5(2-10,12-13)', 'c211', 'p28'], ['p23', B('Canticle · Tobit 13', 'Tobit 13:1-8'), 'p32'], ['p35', B('Canticle · Judith 16:2–3a, 13–15 · Douay–Rheims 16:2, 15–19', 'Judith 16:2', 'Judith 16:15-19'), 'p46'], ['p56', B('Canticle · Jeremiah 31', 'Jeremias 31:10-14'), 'p47'], ['p50', B('Canticle · Isaiah 45', 'Isaiah 45:15-25'), 'p99'], ['p118(145-152)', B('Canticle · Exodus 15', 'Exodus 15:1-4', 'Exodus 15:8-13', 'Exodus 15:17-18'), 'p116']],
     2: [['p117', 'c220', 'p150'], ['p41', B('Canticle · Sirach 36', 'Sirach 36:1-5', 'Sirach 36:10-13'), 'p18(2-7)'], ['p42', B('Canticle · Isaiah 38', 'Isaiah 38:10-14', 'Isaiah 38:17-20'), 'p64'], ['p76', B('Canticle · 1 Samuel 2', '1 Samuel 2:1-10'), 'p96'], ['p79', B('Canticle · Isaiah 12', 'Isaiah 12:1-6'), 'p80'], ['p50', B('Canticle · Habakkuk 3', 'Habakkuk 3:2-4', 'Habakkuk 3:13', 'Habakkuk 3:15-19'), 'p147'], ['p91', B('Canticle · Deuteronomy 32', 'Deuteronomy 32:1-12'), 'p8']],
-    3: [['p92', 'c210', 'p148'], ['p83', B('Canticle · Isaiah 2', 'Isaiah 2:2-5'), 'p95'], ['p84', B('Canticle · Isaiah 26', 'Isaiah 26:1-4', 'Isaiah 26:7-9', 'Isaiah 26:12'), 'p66'], ['p85', B('Canticle · Isaiah 33', 'Isaiah 33:13-16'), 'p97'], ['p86', B('Canticle · Isaiah 40', 'Isaiah 40:10-17'), 'p98'], ['p50', B('Canticle · Jeremiah 14', 'Jeremias 14:17-21'), 'p99'], ['p118(145-152)', B('Canticle · Wisdom 9', 'Wisdom 9:1-6', 'Wisdom 9:9-11'), 'p116']],
-    4: [['p117', 'c220', 'p150'], ['p89', B('Canticle · Isaiah 42', 'Isaiah 42:10-16'), 'p134(1-12)'], ['p100', B('Canticle · Daniel 3', 'Daniel 3:26-27', 'Daniel 3:29', 'Daniel 3:34-41'), 'p143(1-10)'], ['p107', B('Canticle · Isaiah 61', 'Isaiah 61:10-11', 'Isaiah 62:1-5'), 'p145'], ['p142(1-11)', B('Canticle · Isaiah 66', 'Isaiah 66:10-14'), 'p146'], ['p50', B('Canticle · Tobit 13', 'Tobit 13:8-11', 'Tobit 13:13-15'), 'p147'], ['p91', B('Canticle · Ezekiel 36', 'Ezechiel 36:24-28'), 'p8']]
+    3: [['p92', 'c210', 'p148'], ['p83', B('Canticle · Isaiah 2', 'Isaiah 2:2-5'), 'p95'], ['p84', B('Canticle · Isaiah 26', 'Isaiah 26:1-4', 'Isaiah 26:7-9', 'Isaiah 26:12'), 'p66'], ['p85', B('Canticle · Isaiah 33', 'Isaiah 33:13-16'), 'p97'], ['p86', B('Canticle · Isaiah 40', 'Isaiah 40:10-17'), 'p98'], ['p50', B('Canticle · Jeremiah 14', 'Jeremiah 14:17-21'), 'p99'], ['p118(145-152)', B('Canticle · Wisdom 9', 'Wisdom 9:1-6', 'Wisdom 9:9-11'), 'p116']],
+    4: [['p117', 'c220', 'p150'], ['p89', B('Canticle · Isaiah 42', 'Isaiah 42:10-16'), 'p134(1-12)'], ['p100', B('Canticle · Daniel 3', 'Daniel 3:26-27', 'Daniel 3:29', 'Daniel 3:34-41'), 'p143(1-10)'], ['p107', B('Canticle · Isaiah 61', 'Isaiah 61:10-11', 'Isaiah 62:1-5'), 'p145'], ['p142(1-11)', B('Canticle · Isaiah 66', 'Isaiah 66:10-14'), 'p146'], ['p50', B('Canticle · Tobit 13', 'Tobit 13:8-11', 'Tobit 13:13-15'), 'p147'], ['p91', B('Canticle · Ezekiel 36', 'Ezekiel 36:24-28'), 'p8']]
   };
   const EP = {
     1: [null, ['p10', 'p14', EPH], ['p19', 'p20(2-8,14)', R4], ['p26(1-6)', 'p26(7-14)', COL], ['p29', 'p31', R11], ['p40', 'p45', R15], null],
@@ -135,12 +135,13 @@
   function psalterWeek(L, date, options) {
     return RO.psalterWeek(L,date,options);
   }
-  function canticleBlock(label, refs, which) {
+  function canticleBlock(label, refs, which, verifiedTuesday) {
     const isaiahLauds=which==='L' && refs==='Isaiah 45:15-25';
     // The Office's last line is Douay verse 26, at chant line 30.
-    const bundled=RO.canticleText(refs);
+    const candidate=RO.canticleText(refs);
+    const bundled=candidate?.tuesdayPsalter && !verifiedTuesday?null:candidate;
     const paragraphs=isaiahLauds?psalm('215(15-30)',true)[0].rows.map(row=>row[2]):bundled?.paragraphs;
-    const heading=isaiahLauds?'Canticle · Isaiah 45:15–25':bundled?.edition?'Canticle · '+bundled.ref:label;
+    const heading=isaiahLauds?'Canticle · Isaiah 45:15–25':bundled?.edition?'Canticle · '+(bundled.officeRef||bundled.ref):label;
     const credit=isaiahLauds?'<div class="muted roman-reading-credit">Douay–Rheims (Roman Breviary) · Isaiah 45:15–26</div>':bundled?.edition?'<div class="muted roman-reading-credit">Douay–Rheims ('+esc(bundled.edition)+')</div>':'';
     const body=paragraphs?paragraphs.map(text=>`<p>${esc(text).replace(/\n/g,'<br>')}</p>`).join('')
       : `<div class="asv" data-ref="${esc(refs)}" data-tr="dra"></div>`;
@@ -185,7 +186,12 @@
     const plan=modernPsalmody(L,date,which,options);
     const {d,first,dow,pw,items}=plan,official=RT.select(L,plan.d,which,options,plan);
     const wk = week(L, d), tmp = H.temp[`${wk}-${dow}`] || {}, sun = H.temp[`${wk}-0`] || {}, D = H.days[dow][which];
-    const season=L.roman(d,options).season;
+    const observance=L.roman(d,options),season=observance.season;
+    // Match the verified Tuesday psalter slot, since some propers use the same citation.
+    const verifiedTuesday=which==='V' && !first && dow===2 && items===EP[pw][2]
+      && (observance.rank==='Weekday' || observance.title==='Saints Timothy and Titus, Bishops')
+      && (['Ordinary Time','Lent','Holy Week','Easter Time'].includes(season)
+        || (season==='Advent' && (d.getUTCMonth()===10 || d.getUTCDate()<17)));
     const seasonal=season==='Advent'?'Adv':season==='Easter Time'?'Pasch':season==='Holy Week'||season==='Paschal Triduum'?'Quad5':season==='Lent'?(d>=L.add(L.westernEaster(d.getUTCFullYear()),-14)?'Quad5':'Quad'):'';
     const hymn = (seasonal && H.seas[seasonal][which]) || D.hymn, coll = tmp.O || sun.O || '';
     const name = which === 'L' ? 'Morning Prayer (Lauds)' : 'Evening Prayer (Vespers)';
@@ -198,7 +204,7 @@
       let body='';
       if (it[0] === 'p') { const pp = psalm(it.slice(1),true)[0], fallback = pp && pp.rows[0] ? vclean(pp.rows[0][2]).replace(/\s*\*\s*/g, ' ') : ''; body=psalmHTML(it.slice(1),true); if(!ant&&fallback)return `<div class="ant"><i>Scriptural refrain:</i> ${esc(fallback)}</div>`+body+`<div class="ant"><i>Scriptural refrain:</i> ${esc(fallback)}</div>`; }
       else if (it[0] === 'c') body=canticle(it.slice(1),true);
-      else { const [label,...refs]=it.slice(2).split('|');body=canticleBlock(label,refs.join('|'),which); }
+      else { const [label,...refs]=it.slice(2).split('|');body=canticleBlock(label,refs.join('|'),which,verifiedTuesday); }
       const prayer=official?.psalmPrayers?.[index];
       return refrain+body+(prayer?`<details class="roman-psalm-prayer"><summary>Psalm-prayer</summary>${RT.html(prayer)}</details>`:'')+refrain;
     }).join('') + '</div>';

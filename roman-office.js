@@ -143,6 +143,28 @@
   // biblical selection. These are not the copyrighted ICEL/NAB wording.
   // Ephesians, Colossians, Philippians and Revelation 15 use the 1899 American Edition of the Douay–Rheims.
   const canticles={
+    'Jeremiah 14:17-21':{
+      officeRef:'Jeremiah 14:17–21',ref:'Jeremiah 14:17b–21',
+      translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      // Friday Week III Lauds begins at the lament within verse 17.
+      paragraphs:[
+        "Let my eyes shed down tears night and day, and let them not cease, because the virgin daughter of my people is afflicted with a great affliction, with an exceeding grievous evil.",
+        "If I go forth into the fields, behold the slain with the sword: and if I enter into the city, behold them that are consumed with famine. The prophet also and the priest are gone into a land which they knew not.",
+        "Hast thou utterly cast away Juda, or hath thy soul abhorred Sion? why then hast thou struck us, so that there is no healing for us? we have looked for peace, and there is no good: and for the time of healing, and behold trouble.",
+        "We acknowledge, O Lord, our wickedness, the iniquities of our fathers, because we have sinned against thee.",
+        "Give us not to be a reproach, for thy name’s sake, and do not disgrace in us the throne of thy glory: remember, break not thy covenant with us."
+      ]
+    },
+    'Jeremias 31:10-14':{
+      ref:'Jeremiah 31:10–14',translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      paragraphs:[
+        'Hear the word of the Lord, O ye nations, and declare it in the islands that are afar off, and say: He that scattered Israel will gather him: and he will keep him as the shepherd doth his flock.',
+        'For the Lord hath redeemed Jacob, and delivered him out of the hand of one that was mightier than he.',
+        'And they shall come, and shall give praise in mount Sion: and they shall flow together to the good things of the Lord, for the corn, and wine, and oil, and the increase of cattle and herds, and their soul shall be as a watered garden, and they shall be hungry no more.',
+        'Then shall the virgin rejoice in the dance, the young men and old men together: and I will turn their mourning into joy, and will comfort them, and make them joyful after their sorrow.',
+        'And I will fill the soul of the priests with fatness: and my people shall be filled with my good things, saith the Lord.'
+      ]
+    },
     // Text: seven1m/open-bibles, eng-dra.usfx.xml, 3c3298f0e12b14f279c3080851e07745d8403d0a.
     // The Office ends Isaiah 66:14a after the flourishing bones, before the Lord’s hand.
     'Isaiah 40:10-17':{
@@ -204,6 +226,19 @@
         'For which cause God also hath exalted him, and hath given him a name which is above all names:',
         'That in the name of Jesus every knee should bow, of those that are in heaven, on earth, and under the earth:',
         'And that every tongue should confess that the Lord Jesus Christ is in the glory of God the Father.'
+      ]
+    },
+    'Revelation 4:11|Revelation 5:9-10|Revelation 5:12':{
+      officeRef:'Revelation 4:11; 5:9–10, 12',ref:'Revelation 4:11; 5:9b–10, 12b',
+      translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',tuesdayPsalter:true,
+      // Preserve the Office's six stanzas and start verses 9 and 12 at the sung praise.
+      paragraphs:[
+        'Thou art worthy, O Lord our God, to receive glory, and honour, and power:',
+        'because thou hast created all things; and for thy will they were, and have been created.',
+        'Thou art worthy, O Lord, to take the book, and to open the seals thereof;',
+        'because thou wast slain, and hast redeemed us to God, in thy blood, out of every tribe, and tongue, and people, and nation.',
+        'And hast made us to our God a kingdom and priests, and we shall reign on the earth.',
+        'The Lamb that was slain is worthy to receive power, and divinity, and wisdom, and strength, and honour, and glory, and benediction.'
       ]
     },
     'Revelation 15:3-4':{

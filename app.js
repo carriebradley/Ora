@@ -48,7 +48,7 @@
   // Preserve the Ukrainian/Melkite choice and move Ukrainian sources to Edmonton.
   if (!S.edmonton2026) { S.edmonton2026 = true; save(); }
   const st = { tab: 'today', date: todayISO(), followToday: true, month: null, sel: null, layers: { roman: true, byz: true, sarum: true }, readRite: S.rite || 'roman',
-    prayView: 'office', liturgyView: 'byz', kind: new Date().getHours() < 14 ? 'morning' : 'evening', artShift: 0, quoteShift: 0, popeShift: 0, shour: (h => h < 4 ? 'C' : h < 6 ? 'M' : h < 9 ? 'L' : h < 16 ? 'LH' : h < 20 ? 'V' : 'C')(new Date().getHours()), invitatoryDate: null, active: -1, readings: {}, art: {} };
+    prayView: 'office', liturgyView: 'byz', christmasMassForm: 'default', kind: new Date().getHours() < 14 ? 'morning' : 'evening', artShift: 0, quoteShift: 0, popeShift: 0, shour: (h => h < 4 ? 'C' : h < 6 ? 'M' : h < 9 ? 'L' : h < 16 ? 'LH' : h < 20 ? 'V' : 'C')(new Date().getHours()), invitatoryDate: null, active: -1, readings: {}, art: {} };
 
   {
     // Restore the current navigation after a refresh, without persisting the
@@ -138,6 +138,69 @@
   const READINGS_API = 'https://cpbjr.github.io/catholic-readings-api/readings';
   const MONTHS = ['january','february','march','april','may','june','july','august','september','october','november','december'];
   const christmasMass = iso => iso.slice(5) === '12-25';
+  const CHRISTMAS_DAY_LABEL = 'Mass during the Day';
+  const CHRISTMAS_EVE_2026 = '2026-12-24';
+  const CHRISTMAS_DAY_2026 = '2026-12-25';
+  const CHRISTMAS_DAY_TRACK_2026 = '2439185304';
+  const CHRISTMAS_EVE_MORNING = Object.freeze({
+    first: '2 Samuel 7:1-5, 8b-12, 14a, 16',
+    psalm: 'Psalm 89:2-3, 4-5, 27 and 29',
+    gospel: 'Luke 1:67-79',
+    sourceNote: 'Thursday of the Fourth Week of Advent · U.S. Lectionary 200.',
+    track: '2439184818'
+  });
+  const CHRISTMAS_MASS_FORMS = {
+    [CHRISTMAS_EVE_2026]: {
+      defaultLabel: 'Mass in the Morning',
+      alternatives: {
+        vigil: {
+          label: 'Christmas Vigil Mass',
+          first: 'Isaiah 62:1-5',
+          psalm: 'Psalm 89:4-5, 16-17, 27, 29',
+          second: 'Acts 13:16-17, 22-25',
+          gospel: 'Matthew 1:1-25 or Matthew 1:18-25',
+          sourceNote: 'Christmas Eve Vigil · U.S. Lectionary 13.',
+          source: 'https://bible.usccb.org/bible/readings/122526-Vigil.cfm',
+          podcast: 'https://bible.usccb.org/podcasts/audio/daily-mass-reading-podcast-december-25-2026-vigil',
+          track: '2439185064'
+        }
+      }
+    },
+    [CHRISTMAS_DAY_2026]: {
+      defaultLabel: CHRISTMAS_DAY_LABEL,
+      alternatives: {
+        night: {
+          label: 'Mass during the Night',
+          first: 'Isaiah 9:1-6',
+          psalm: 'Psalm 96:1-2, 2-3, 11-12, 13',
+          second: 'Titus 2:11-14',
+          acclamation: 'Luke 2:10-11',
+          gospel: 'Luke 2:1-14',
+          sourceNote: 'Christmas Mass during the Night · U.S. Lectionary 14.',
+          source: 'https://bible.usccb.org/bible/readings/122526-Night.cfm',
+          podcast: 'https://bible.usccb.org/podcasts/audio/daily-mass-reading-podcast-december-25-2026-night',
+          track: '2439185385'
+        },
+        dawn: {
+          label: 'Mass at Dawn',
+          first: 'Isaiah 62:11-12',
+          psalm: 'Psalm 97:1, 6, 11-12',
+          second: 'Titus 3:4-7',
+          acclamation: 'Luke 2:14',
+          gospel: 'Luke 2:15-20',
+          sourceNote: 'Christmas Mass at Dawn · U.S. Lectionary 15.',
+          source: 'https://bible.usccb.org/bible/readings/122526-Dawn.cfm',
+          podcast: 'https://bible.usccb.org/podcasts/audio/daily-mass-reading-podcast-december-25-2026-dawn',
+          track: '2439185202'
+        }
+      }
+    }
+  };
+  const christmasAlternate = (iso, form) => CHRISTMAS_MASS_FORMS[iso]?.alternatives[form];
+  function christmasFormLabel(iso, form) {
+    const label = christmasAlternate(iso, form)?.label || CHRISTMAS_MASS_FORMS[iso]?.defaultLabel;
+    return christmasMass(iso) ? `Christmas ${label || CHRISTMAS_DAY_LABEL}` : label || '';
+  }
   // The USCCB publishes two different Masses on each of these dates.
   const ASCENSION_2027 = {
     first: 'Acts 1:1-11',
@@ -235,7 +298,8 @@
     }
   };
   const usesFixedEpiphany = iso => EPIPHANY_READINGS_2027[iso] && S.epiphany === 'jan6';
-  const selectedMass = iso => (iso === PENTECOST_DAY_DATE ? PENTECOST_DAY_MASS : null) || ascensionMass(iso) || EPIPHANY_READINGS_2027[iso]?.[usesFixedEpiphany(iso) ? 'jan6' : 'sunday'];
+  const selectedMass = iso => (iso === CHRISTMAS_EVE_2026 ? CHRISTMAS_EVE_MORNING : iso === PENTECOST_DAY_DATE ? PENTECOST_DAY_MASS : null) ||
+    ascensionMass(iso) || EPIPHANY_READINGS_2027[iso]?.[usesFixedEpiphany(iso) ? 'jan6' : 'sunday'];
   const romanReadingSource = iso => {
     if (usesFixedEpiphany(iso)) return {
       url: `https://www.vaticannews.va/it/vangelo-del-giorno-e-parola-del-giorno/${iso.replace(/-/g, '/')}.html`,
@@ -247,13 +311,15 @@
   };
   const usccbAudio = (iso, suffix) => {
     const [year, month, day] = iso.split('-');
-    const variant = christmasMass(iso) ? 'day' : suffix;
+    const variant = christmasMass(iso) ? 'day' : iso === CHRISTMAS_EVE_2026 ? '' : suffix;
     const ending = typeof variant === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(variant) ? `-${variant}` : '';
     return `https://bible.usccb.org/podcasts/audio/daily-mass-reading-podcast-${MONTHS[+month - 1]}-${+day}-${year}${ending}`;
   };
   const officialTrack = (iso, record) => {
     const track = String(record?.audio || '');
     if (!/^\d+$/.test(track)) return '';
+    if (iso === CHRISTMAS_EVE_2026) return track === CHRISTMAS_EVE_MORNING.track ? track : '';
+    if (iso === CHRISTMAS_DAY_2026 && track !== CHRISTMAS_DAY_TRACK_2026) return '';
     if (christmasMass(iso)) return record.audio_suffix === 'day' ? track : '';
     if (iso === PENTECOST_DAY_DATE) {
       const readsDay = hasReadingSections(record, iso);
@@ -274,6 +340,17 @@
   const readingRecording = reading => reading?.recording || reading?.full;
   const offerRomanReadingsAudio = (iso, track) => !usesFixedEpiphany(iso) &&
     (Boolean(track) || (!ascensionMass(iso) && iso !== PENTECOST_DAY_DATE));
+  function romanReadingAudio(iso, recording, alternate) {
+    if (alternate) {
+      const label = christmasMass(iso) ? `Christmas ${alternate.label}` : alternate.label;
+      return {track: alternate.track, url: alternate.podcast, label: `${label} recording`};
+    }
+    const track = officialTrack(iso, recording);
+    if (!offerRomanReadingsAudio(iso, track)) return null;
+    const label = christmasMass(iso) ? `Christmas ${CHRISTMAS_DAY_LABEL} recording`
+      : track ? 'Open official recording' : '▶ Listen to daily Mass readings';
+    return {track, label, url: usccbAudio(iso, recording?.audio_suffix)};
+  }
   const normalizeMassCitation = cite => String(cite || '').toLowerCase().replace(/[–—]/g, '-').replace(/\s+/g, '').replace(/\.$/, '');
   function hasReadingSections(record, iso) {
     const sections = record?.sections;
@@ -401,7 +478,9 @@
   // References and partial text are useful, but keep checking for the day's
   // imported passages unless this archive was deliberately published without them.
   const romanReadingsVisible = () => document.visibilityState === 'visible' &&
-    st.tab === 'readings' && st.readRite !== 'byz' && st.readRite !== 'sarum';
+    ((st.tab === 'readings' && st.readRite !== 'byz' && st.readRite !== 'sarum') ||
+      ((st.tab === 'more' || st.tab === 'liturgy') &&
+        document.querySelector?.('#app [data-inline-mass-readings]')?.dataset.inlineMassReadings === st.date));
   function refreshReadingsFeed() {
     const iso = st.date;
     const previous = st.readings[iso];
@@ -433,27 +512,28 @@
     : `The Mass readings. First reading, ${r.first || ''}. Psalm, ${r.psalm || ''}. ${r.second ? 'Second reading, ' + r.second + '. ' : ''}${r.acclamation ? 'Gospel acclamation, ' + r.acclamation + '. ' : ''}Gospel, ${r.gospel || ''}.`;
   // The official recording must remain accessible even when the daily import
   // has not supplied a SoundCloud track, or the third-party iframe is blocked.
-  function romanReadingsAudioHTML(iso, recording) {
-    const track = officialTrack(iso, recording);
-    if (!offerRomanReadingsAudio(iso, track)) return '';
-    const label = christmasMass(iso) ? 'Christmas Mass during the Day recording' : track ? 'Open official recording' : '▶ Listen to daily Mass readings';
-    const link = `<div class="row"><a class="btn" target="_blank" rel="noopener" href="${usccbAudio(iso, recording?.audio_suffix)}">${label}</a></div>`;
+  function romanReadingsAudioHTML(iso, recording, alternate) {
+    const audio = romanReadingAudio(iso, recording, alternate);
+    if (!audio) return '';
+    const {track, url, label} = audio;
+    const link = `<div class="row"><a class="btn" target="_blank" rel="noopener" href="${url}">${label}</a></div>`;
     const player = track ? `<iframe class="readings-audio-player" title="USCCB audio of the readings" width="100%" height="88" scrolling="no" frameborder="0" loading="lazy" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F${track}&visual=false&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_reposts=false"></iframe>` : '';
     return player + link;
   }
   function romanReadingsHTML(iso, showAudio = true, simple = false) {
-    const r = st.readings[iso];
+    const alternate = christmasAlternate(iso, st.christmasMassForm);
+    const r = alternate || st.readings[iso];
     const title = `<div class="roman-readings-title">${romanReadingsTitleHTML(r, simple)}</div>`;
-    const audio = showAudio ? romanReadingsAudioHTML(iso, readingRecording(r)) : '';
-    return `<div data-roman-readings-date="${esc(iso)}">${title}${audio}<div class="roman-readings-content">${romanReadingsContentHTML(iso, r, showAudio, simple)}</div></div>`;
+    const audio = showAudio ? romanReadingsAudioHTML(iso, readingRecording(r), alternate) : '';
+    return `<div data-roman-readings-date="${esc(iso)}">${title}${audio}<div class="roman-readings-content">${romanReadingsContentHTML(iso, r, showAudio, simple, alternate)}</div></div>`;
   }
   function romanReadingsTitleHTML(r, simple = false) {
     return r?.full?.title && !simple ? `<h3 class="reading-main-title">${esc(displayTitle(r.full.title))}</h3>` : '';
   }
-  function romanReadingsContentHTML(iso, r, showAudio = true, simple = false) {
+  function romanReadingsContentHTML(iso, r, showAudio = true, simple = false, alternate) {
     let h = '';
     const recording = readingRecording(r);
-    const source = romanReadingSource(iso);
+    const source = alternate ? {url: alternate.source, label: 'USCCB page'} : romanReadingSource(iso);
     if (r === 'loading' || r?.citationsPending) h += '<p class="muted">Loading readings…</p>';
     else if (r && r.full) {
       const incompleteText = !completeReadingText(r.full);
@@ -468,7 +548,12 @@
       for (const [k, n] of [['first', 'First Reading'], ['psalm', 'Psalm'], ['second', 'Second Reading'], ['acclamation', 'Gospel Acclamation'], ['gospel', 'Gospel']]) if (typeof r[k] === 'string' && r[k].trim()) h += `<div class="cite"><span>${n}</span><span>${esc(r[k])}</span></div>`;
       if (r.sourceNote) h += `<p class="muted mass-citation-provenance" style="font-size:.8rem">${esc(r.sourceNote)}</p>`;
     } else h += '<p class="muted">Readings aren’t available offline or for this date yet — use the links below.</p>';
-    if (!simple) h += `<div class="row"><a class="btn fill" target="_blank" rel="noopener" href="${source.url}">${source.label}</a>${!showAudio && offerRomanReadingsAudio(iso, officialTrack(iso, recording)) ? `<a class="btn" target="_blank" rel="noopener" href="${usccbAudio(iso, recording?.audio_suffix)}">USCCB audio</a>` : ''}<a class="btn" target="_blank" rel="noopener" href="https://universalis.com/">Universalis</a></div>`;
+    if (!simple) {
+      const inlineAudio = !showAudio && romanReadingAudio(iso, recording, alternate);
+      const audioLink = inlineAudio ? `<a class="btn" target="_blank" rel="noopener" href="${inlineAudio.url}">USCCB audio</a>` : '';
+      const universalis = alternate ? '' : '<a class="btn" target="_blank" rel="noopener" href="https://universalis.com/">Universalis</a>';
+      h += `<div class="row"><a class="btn fill" target="_blank" rel="noopener" href="${source.url}">${source.label}</a>${audioLink}${universalis}</div>`;
+    }
     if (r && r.full && !simple) h += `<p class="muted" style="font-size:.75rem">${esc(r.copyright || '')} Lectionary for Mass for Use in the Dioceses of the United States, second typical edition, © 2001, 1998, 1997, 1986, 1970 Confraternity of Christian Doctrine, Inc., Washington, DC. All rights reserved. Ora has not verified separate digital-application reproduction permission. Follow the source link for the approved readings.</p>`;
     return h;
   }
@@ -2122,15 +2207,37 @@
     </details>`;
   }
 
+  function christmasMassControls(iso) {
+    const forms = CHRISTMAS_MASS_FORMS[iso];
+    if (!forms) return '';
+    const options = [['default', forms.defaultLabel], ...Object.entries(forms.alternatives).map(([form, mass]) => [form, mass.label])];
+    const buttons = options.map(([form, label]) => {
+      const selected = st.christmasMassForm === form;
+      return `<button type="button" class="${selected ? 'on' : ''}" aria-pressed="${selected}" data-act="christmasMassForm" data-v="${form}">${label}</button>`;
+    });
+    const groupLabel = iso === CHRISTMAS_EVE_2026 ? 'December 24 Mass form' : 'Christmas Mass form';
+    return `<div class="seg" role="group" aria-label="${groupLabel}" data-christmas-mass-forms>${buttons.join('')}</div>`;
+  }
+
   function viewReadings() {
     const v = dayInfo(st.date); loadReadings(st.date);
     const rr = st.readRite === 'byz' ? 'byz' : st.readRite === 'sarum' ? 'sarum' : 'roman';
     const b = (k, t) => `<button data-act="rr" data-v="${k}" class="${rr === k ? 'on' : ''}">${t}</button>`;
     const body = rr === 'byz' ? byzReadingsHTML(v) : rr === 'sarum' ? sarumMassHTML(v) : pentecostVigilHTML(st.date) +
-      (st.date === PENTECOST_VIGIL_DATE ? '<h3>Saturday morning</h3>' : '') + romanReadingsHTML(st.date);
+      (st.date === PENTECOST_VIGIL_DATE ? '<h3>Saturday morning</h3>' : '') + christmasMassControls(st.date) + romanReadingsHTML(st.date);
     return `<section class="card"><div class="office-card-eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C9 4.5 6 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-3-.5-6-.5-9 1.5zM12 6.5v13"/></svg><span>Today’s Readings</span></div><div class="seg">${b('roman', 'Roman')}${b('byz', 'Byzantine')}${b('sarum', 'Traditional')}</div>${body}</section>`;
   }
   function updateRomanReadingsView(iso) {
+    // The dated feed can update the default form without disturbing an alternate.
+    if (christmasAlternate(iso, st.christmasMassForm)) return;
+    const mass = document.querySelector('#app [data-inline-mass-readings]');
+    if (mass?.dataset.inlineMassReadings === iso) {
+      // Leave the private Missal preview, selected Eucharistic Prayer and
+      // management controls in place when the public readings arrive.
+      mass.querySelector('.roman-readings-title').innerHTML = romanReadingsTitleHTML(st.readings[iso]);
+      mass.querySelector('.roman-readings-content').innerHTML = romanReadingsContentHTML(iso, st.readings[iso], false);
+      return;
+    }
     const panel = document.querySelector('#app [data-roman-readings-date]');
     if (panel?.dataset.romanReadingsDate !== iso) return;
     if (!panel.querySelector('.readings-audio-player')) { render(); return; }
@@ -2205,6 +2312,20 @@
       (service.detailSource?'<a class="btn sm" target="_blank" rel="noopener noreferrer" href="'+
         esc(service.detailSource)+'">'+esc(service.detailSourceLabel||'Source service order')+'</a>':'')+'</details>';
   }
+  function inlineRomanMassReadings(iso) {
+    const label = christmasFormLabel(iso, st.christmasMassForm);
+    const form = iso === PENTECOST_VIGIL_DATE ? ' · Saturday morning' : label ? ` · <span data-christmas-mass-label>${label}</span>` : '';
+    return `<details class="mass-inline-readings" data-inline-mass-readings="${esc(iso)}"><summary>Read the day’s Mass readings${form}</summary>${christmasMassControls(iso)}${romanReadingsHTML(iso, false)}</details>`;
+  }
+  function romanMassPropersLink(day, settings) {
+    // Both U.S. Ascension choices use Sunday Epiphany and Corpus Christi.
+    const usCalendar = settings.epiphany === 'sunday' && settings.corpus === 'sunday'
+      && ['thursday', 'sunday'].includes(settings.ascension);
+    // The revised U.S. formulary was confirmed before the July 2023 memorial.
+    if (!usCalendar || day.kind !== 'M' || day.title !== 'Saint Kateri Tekakwitha, Virgin'
+        || day.date < '2023-07-14' || !day.date.endsWith('-07-14')) return '';
+    return '<div class="row"><a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.usccb.org/resources/st-kateri-tekakwitha-expanded-formulary-ENG.pdf">Official Mass propers (USCCB PDF)</a></div>';
+  }
   function viewLiturgy() {
     const v=dayInfo(st.date);loadReadings(st.date);
     const byzantine=st.liturgyView==='byz';
@@ -2223,8 +2344,9 @@
       ${manualBooks}
       ${byzantine?'':pentecostVigilHTML(st.date)}
       ${reader}
-      ${byzantine?byzLiturgyDailyChanges(st.date,S.byzLiturgyChurch,day,service):''}
+      ${byzantine?byzLiturgyDailyChanges(st.date,S.byzLiturgyChurch,day,service):inlineRomanMassReadings(st.date)}
       <button class="btn sm" data-act="goReadings" data-v="${byzantine?'byz':'roman'}">Open the day’s readings</button>
+      ${byzantine?'':romanMassPropersLink(day,S)}
     </section>`;
   }
   function romanNightHTML() {
@@ -2586,13 +2708,44 @@
 
   /* ---------- ASV text for Byzantine readings (public domain, fetched once, cached) ---------- */
   const asvCache = {};
+  // Douay–Rheims verses per chapter, pinned from seven1m/open-bibles 3c3298f (eng-dra.usfx.xml).
+  const DRA_CHAPTERS = Object.fromEntries('GEN:31,25,24,26,32,22,24,22,29,32,32,20,18,24,21,16,27,33,38,18,34,24,20,67,34,35,46,22,35,43,55,32,20,31,29,43,36,30,23,23,57,38,34,34,28,34,31,22,32,25;EXO:22,25,22,31,23,30,25,32,35,29,10,51,22,31,27,36,16,27,25,26,36,31,33,18,40,37,21,43,46,38,18,35,23,35,35,38,29,31,43,36;LEV:17,16,17,35,19,30,38,36,24,20,47,8,59,57,33,34,16,30,37,27,24,33,44,23,55,45,34;NUM:54,34,51,49,31,27,89,26,23,36,34,15,34,45,41,50,13,32,22,30,35,41,30,25,18,65,23,31,39,17,54,42,56,29,34,13;DEU:46,37,29,49,33,25,26,20,29,22,32,32,18,29,23,22,20,22,21,20,23,30,25,22,19,19,26,68,29,20,30,52,29,12;JOS:18,24,17,25,16,27,26,35,27,43,23,24,33,15,63,10,18,28,51,9,43,34,16,33;JDG:36,23,31,24,32,40,25,35,57,18,40,15,25,20,20,31,13,31,30,48,24;RUT:22,23,18,22;1SA:28,36,21,22,12,21,17,22,27,27,15,25,23,52,35,23,58,30,24,43,15,23,28,23,44,25,12,25,11,31,13;2SA:27,32,39,12,25,23,29,18,13,19,27,31,39,33,37,23,29,33,43,26,22,51,39,25;1KI:53,46,28,34,18,38,51,66,28,29,43,33,34,31,34,34,24,46,21,43,29,54;2KI:18,25,27,44,27,33,20,29,37,36,21,21,25,29,38,20,41,37,37,21,26,20,37,20,30;1CH:54,55,24,43,26,81,40,40,44,14,46,40,14,17,29,43,27,17,19,7,30,19,32,31,31,32,34,21,30;2CH:17,18,17,22,14,42,22,18,31,19,23,16,22,15,19,14,19,34,11,37,20,12,21,27,28,23,9,27,36,27,21,33,25,33,27,23;EZR:11,70,13,24,17,22,28,36,15,44;NEH:11,20,31,23,19,19,73,18,38,39,36,46,31;EST:22,23,15,17,14,14,10,17,32,13,12,6,18,19,19,24;JOB:22,13,26,21,27,30,21,22,35,22,20,25,28,22,35,23,16,21,29,29,34,30,17,25,6,14,23,28,25,31,40,22,33,37,16,33,24,41,35,28,25,16;PSA:6,13,9,10,13,11,18,10,39,8,9,6,7,5,11,15,51,15,9,14,32,6,10,22,12,14,9,11,13,25,11,22,23,28,13,40,23,14,18,14,12,6,26,18,12,10,15,21,23,21,11,7,9,24,13,12,12,18,14,9,13,12,11,14,20,8,36,37,6,24,20,28,23,11,13,21,72,13,20,17,8,19,13,14,17,7,19,53,17,16,16,5,23,11,13,12,9,9,5,8,29,22,35,45,48,43,14,31,7,10,10,9,26,9,10,2,29,176,7,8,9,4,8,5,7,5,6,8,8,3,18,3,3,21,27,9,8,24,14,10,8,12,15,21,10,11,9,14,9,6;PRO:33,22,35,27,23,35,27,36,18,32,31,28,25,35,33,33,28,24,29,30,31,29,35,34,28,28,27,28,27,33,31;ECC:18,26,22,17,19,11,30,17,18,20,10,14;SNG:16,17,11,16,17,12,13,14;ISA:31,22,26,6,30,13,25,22,21,34,16,6,22,32,9,14,14,7,25,6,17,25,18,23,12,21,13,29,24,33,9,20,24,17,10,22,38,22,8,31,29,25,28,28,26,12,15,22,26,11,23,15,12,17,13,12,21,14,21,22,11,12,19,12,25,24;JER:19,37,25,31,31,30,34,22,26,25,23,17,27,22,21,21,27,23,15,18,14,30,40,10,38,24,22,17,32,24,40,44,26,22,19,32,20,28,18,16,18,22,13,30,5,28,7,47,39,46,64,34;LAM:22,22,66,22,22;EZK:28,9,27,17,17,14,27,18,11,22,25,28,23,23,8,63,24,32,14,49,32,31,49,27,17,21,36,26,21,26,18,32,33,31,15,38,28,23,29,49,26,20,27,31,25,24,23,35;DAN:21,49,100,34,31,28,28,27,27,21,45,13,65,42;HOS:11,24,5,19,15,11,16,14,17,15,12,14,15,10;JOL:20,32,21;AMO:15,16,15,13,27,15,17,14,15;OBA:21;JON:16,11,10,11;MIC:16,13,12,13,14,16,20;NAM:15,13,19;HAB:17,20,19;ZEP:18,15,20;HAG:14,24;ZEC:21,13,10,14,11,15,14,23,17,12,17,14,9,21;MAL:14,17,18,6;TOB:25,23,25,23,28,22,20,24,12,13,21,22,23,17;JDT:12,18,15,16,29,21,25,34,19,20,21,20,31,18,15,31;WIS:16,25,19,20,24,27,30,21,19,21,27,27,19,31,19,29,20,25,20;SIR:40,23,34,36,18,37,40,22,25,34,36,19,32,27,22,31,31,33,28,33,31,33,38,47,36,28,33,30,34,27,42,28,33,31,26,28,34,39,41,32,28,26,37,27,31,23,31,28,19,31,38;BAR:22,35,38,37,9,72;1MA:67,70,60,61,68,63,50,32,73,89,74,54,54,49,41,24;2MA:36,33,40,50,27,31,42,36,29,38,38,46,26,46,40;MAT:25,23,17,25,48,34,29,34,38,42,30,50,58,36,39,28,26,35,30,34,46,46,39,51,46,75,66,20;MRK:45,28,35,40,43,56,37,39,49,52,33,44,37,72,47,20;LUK:80,52,38,44,39,49,50,56,62,42,54,59,35,35,32,31,37,43,48,47,38,71,56,53;JHN:51,25,36,54,47,72,53,59,41,42,57,50,38,31,27,33,26,40,42,31,25;ACT:26,47,26,37,42,15,59,40,43,48,30,25,52,27,41,40,34,28,40,38,40,30,35,27,27,32,44,31;ROM:32,29,31,25,21,23,25,39,33,21,36,21,14,23,33,27;1CO:31,16,23,21,13,20,40,13,27,33,34,31,13,40,58,24;2CO:24,17,18,18,21,18,16,24,15,18,33,21,13;GAL:24,21,29,31,26,18;EPH:23,22,21,32,33,24;PHP:30,30,21,23;COL:29,23,25,18;1TH:10,20,13,17,28;2TH:12,16,18;1TI:20,15,16,16,25,21;2TI:18,26,17,22;TIT:16,15,15;PHM:25;HEB:14,18,19,16,14,20,28,13,28,39,40,29,25;JAS:27,26,18,17,20;1PE:25,25,22,19,14;2PE:21,22,18;1JN:10,29,24,21,21;2JN:13;3JN:14;JUD:25;REV:20,29,22,11,14,17,17,13,21,11,19,18,18,20,8,21,18,24,21,15,27,21'
+    .split(';').map(book => { const [id, n] = book.split(':'); return [id, n.split(',').map(Number)]; }));
+  // Book names in Ora's Douay references, so that text saved before this check can be checked too.
+  const DRA_BOOKS = Object.fromEntries('genesis:GEN,exodus:EXO,leviticus:LEV,numbers:NUM,deuteronomy:DEU,joshua:JOS,josue:JOS,judges:JDG,ruth:RUT,1 samuel:1SA,2 samuel:2SA,1 kings:1KI,2 kings:2KI,1 chronicles:1CH,2 chronicles:2CH,ezra:EZR,nehemiah:NEH,tobit:TOB,tobias:TOB,judith:JDT,esther:EST,job:JOB,psalm:PSA,psalms:PSA,proverbs:PRO,ecclesiastes:ECC,song of songs:SNG,wisdom:WIS,sirach:SIR,ecclesiasticus:SIR,isaiah:ISA,isaias:ISA,jeremiah:JER,jeremias:JER,lamentations:LAM,baruch:BAR,ezekiel:EZK,daniel:DAN,hosea:HOS,joel:JOL,amos:AMO,obadiah:OBA,jonah:JON,micah:MIC,nahum:NAM,habakkuk:HAB,zephaniah:ZEP,haggai:HAG,zechariah:ZEC,malachi:MAL,1 maccabees:1MA,2 maccabees:2MA,matthew:MAT,mark:MRK,luke:LUK,john:JHN,acts:ACT,romans:ROM,1 corinthians:1CO,2 corinthians:2CO,galatians:GAL,ephesians:EPH,philippians:PHP,colossians:COL,1 thessalonians:1TH,2 thessalonians:2TH,1 timothy:1TI,2 timothy:2TI,titus:TIT,philemon:PHM,hebrews:HEB,james:JAS,1 peter:1PE,2 peter:2PE,1 john:1JN,2 john:2JN,3 john:3JN,jude:JUD,revelation:REV,apocalypse:REV,ezechiel:EZK,song of solomon:SNG'.split(',').map(pair => pair.split(':')));
+  // The chapter:verse list a Douay reference returns: exactly the requested verses, except where the
+  // Douay chapter ends before a requested verse. Null for other forms, which keep the earlier behaviour.
+  function draWanted(ref, bookId) {
+    const m = /^\s*(\S.*?)\s(\d+):(\d+)(?:-(?:(\d+):)?(\d+))?\s*$/.exec(ref);
+    const ends = m && DRA_CHAPTERS[DRA_BOOKS[m[1].toLowerCase()] || String(bookId || '').toUpperCase()];
+    if (!ends) return null;
+    const c1 = +m[2], v1 = +m[3], c2 = m[4] ? +m[4] : c1, v2 = m[5] ? +m[5] : v1, want = [];
+    for (let c = c1; c <= c2; c++)
+      for (let v = c === c1 ? v1 : 1; v <= Math.min(c === c2 ? v2 : Infinity, ends[c - 1] || 0); v++) want.push(c + ':' + v);
+    return want;
+  }
+  function draReplyMatches(ref, verses) {
+    const expectedBook = DRA_BOOKS[ref.trim().replace(/\s+\d.*$/, '').toLowerCase()];
+    if (!verses.every(v => v && typeof v.text === 'string' && v.text.trim() &&
+      (!expectedBook || String(v.book_id || '').toUpperCase() === expectedBook))) return false;
+    const want = draWanted(ref, verses[0].book_id);
+    return !want || (want.length > 0 && want.join() === verses.map(v => v.chapter + ':' + v.verse).join());
+  }
+  // Saved text keeps only verse numbers, so an incomplete copy saved by an earlier build is fetched again.
+  function draSavedMatches(ref, html) {
+    const want = draWanted(ref);
+    const legacy = String(html).split(/<sup>(\d+)<\/sup>/);
+    if (legacy.length < 3 || legacy[0] || legacy.some((part,i) => i > 0 && i % 2 === 0 && !part.trim())) return false;
+    return !want || (want.length > 0 && want.map(cv => cv.split(':')[1]).join() === legacy.filter((_,i) => i % 2 === 1).join());
+  }
   async function asvText(ref, tr) {
     const k = `ora.${tr}.` + ref;
     if (asvCache[k]) return asvCache[k];
-    const c = store.get(k, null); if (c) return (asvCache[k] = c);
+    const c = store.get(k, null); if (c && (tr !== 'dra' || draSavedMatches(ref, c))) return (asvCache[k] = c);
     const r = await fetch('https://bible-api.com/' + encodeURIComponent(ref) + '?translation=' + tr);
     if (!r.ok) throw new Error('http ' + r.status);
     const j = await r.json();
+    if (tr === 'dra' && j.verses && j.verses.length && !draReplyMatches(ref, j.verses)) throw new Error('reply does not match ' + ref);
     const html = (j.verses || []).map(v => `<sup>${v.verse}</sup>${esc(String(v.text).replace(/\s+/g, ' ').trim())}`).join(' ');
     if (!html) throw new Error('empty');
     store.set(k, html); return (asvCache[k] = html);
@@ -3022,15 +3175,30 @@
 
   /* ---------- events ---------- */
   function selectDate(iso) {
+    if (iso !== st.date) st.christmasMassForm = 'default';
     st.date = iso;
     st.followToday = iso === todayISO();
   }
   function syncCurrentDate() {
     const today = todayISO();
     if (!st.followToday || st.date === today) return false;
-    st.date = today;
+    selectDate(today);
     st.month = null;
     return true;
+  }
+  function selectChristmasMassForm(button) {
+    const form = button.dataset.v;
+    const controls = button.closest('[data-christmas-mass-forms]');
+    const forms = CHRISTMAS_MASS_FORMS[st.date];
+    if (!forms || !controls || st.christmasMassForm === form || (form !== 'default' && !Object.hasOwn(forms.alternatives, form))) return;
+    st.christmasMassForm = form;
+    for (const option of controls.querySelectorAll('button')) {
+      option.classList.toggle('on', option === button);
+      option.setAttribute('aria-pressed', String(option === button));
+    }
+    const inline = controls.closest('[data-inline-mass-readings]');
+    if (inline) inline.querySelector('[data-christmas-mass-label]').textContent = christmasFormLabel(st.date, form);
+    controls.nextElementSibling.outerHTML = romanReadingsHTML(st.date, !inline);
   }
   function openTab(tab, fromSwipe = false) {
     syncCurrentDate();
@@ -3112,6 +3280,7 @@
       case 'datepick': { const dp = $('#dp'); if (dp.showPicker) dp.showPicker(); else dp.click(); return; }
       case 'byzchoice': if (!['ukrainian','melkite'].includes(v)) return; S.byzChurch = v; S.byzLiturgyChurch = v; save(); infoCache.clear(); break;
       case 'rr': st.readRite = v; break;
+      case 'christmasMassForm': selectChristmasMassForm(b); return;
       case 'goReadings': st.readRite=v==='byz'?'byz':'roman'; openTab('readings'); return;
       case 'jtab': st.jtab = v; break;
       case 'rite': if (!Object.hasOwn(RITES, v)) return; S.rite = v; st.readRite = v; save(); break;
@@ -3182,7 +3351,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v566';
+  const APP_BUILD = 'ora-v580';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

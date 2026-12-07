@@ -2,6 +2,58 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const R=require('../roman-office.js'),H=require('../hours.js'),L=require('../calendar.js');
 const us={epiphany:'sunday',ascension:'sunday',corpus:'sunday'};
 const date=iso=>new Date(iso+'T00:00:00Z');
+test('Friday Week III Lauds renders the appointed Jeremiah lament and keeps the Matthias proper',()=>{
+ const ref='Jeremiah 14:17-21';
+ const text=R.canticleText(ref);
+ assert.equal(text.officeRef,'Jeremiah 14:17–21');
+ assert.equal(text.ref,'Jeremiah 14:17b–21');
+ assert.equal(text.translation,'Douay-Rheims');
+ assert.equal(text.edition,'1899 American Edition');
+ assert.equal(text.rights,'public-domain');
+ assert.equal(text.paragraphs.length,5);
+ assert.match(text.paragraphs[0],/^Let my eyes shed down tears night and day/);
+ assert.match(text.paragraphs.at(-1),/remember, break not thy covenant with us\.$/);
+
+ const friday=date('2027-01-29');
+ const plan=H.modernPsalmody(L,friday,'L',us);
+ assert.equal(plan.pw,3);
+ assert.equal(plan.items[1],`b:Canticle · Jeremiah 14|${ref}`);
+ const html=H.modern(L,friday,'L',us);
+ assert.match(html,/Canticle · Jeremiah 14:17–21/);
+ assert.match(html,/Douay–Rheims \(1899 American Edition\)/);
+ assert.doesNotMatch(html,/data-ref="Jeremia[hs] 14:/);
+
+ const matthias=date('2027-05-14');
+ const feast=H.modernPsalmody(L,matthias,'L',us);
+ assert.equal(feast.pw,3);
+ assert.equal(feast.items[1],'c210');
+ const proper=H.modern(L,matthias,'L',us);
+ assert.match(proper,/All ye works of the Lord/);
+ assert.doesNotMatch(proper,/Canticle · Jeremiah 14|Let my eyes shed down tears/);
+});
+
+test('Thursday Week I Roman Lauds uses all five appointed Jeremiah verses in the credited Douay edition',()=>{
+ const ref='Jeremias 31:10-14';
+ const text=R.canticleText(ref);
+ assert.equal(text.ref,'Jeremiah 31:10–14');
+ assert.equal(text.translation,'Douay-Rheims');
+ assert.equal(text.edition,'1899 American Edition');
+ assert.equal(text.rights,'public-domain');
+ assert.equal(text.paragraphs.length,5);
+ assert.match(text.paragraphs[0],/^Hear the word of the Lord, O ye nations/);
+ assert.match(text.paragraphs.at(-1),/my people shall be filled with my good things, saith the Lord\.$/);
+ assert.doesNotMatch(text.paragraphs.join(' '),/Rachel weeping|A voice was heard/);
+ const thursday=date('2027-01-14');
+ assert.equal(H.modernPsalmody(L,thursday,'L',us).items[1],`b:Canticle · Jeremiah 31|${ref}`);
+ const html=H.modern(L,thursday,'L',us);
+ assert.match(html,/Canticle · Jeremiah 31:10–14/);
+ assert.match(html,/Douay–Rheims \(1899 American Edition\)/);
+ assert.match(html,/my people shall be filled with my good things, saith the Lord\.<\/p>/);
+ assert.doesNotMatch(html,/data-ref="Jeremias 31:10-14"/);
+ const wednesday=H.modern(L,date('2027-01-13'),'L',us);
+ assert.match(wednesday,/data-ref="Judith 16:2\|Judith 16:15-19" data-tr="dra"/);
+ assert.doesNotMatch(wednesday,/Canticle · Jeremiah 31/);
+});
 test('Friday Week I Roman Lauds renders all of the appointed Isaiah canticle from the bundled Breviary',()=>{
  const day=date('2027-01-15');
  const plan=H.modernPsalmody(L,day,'L',us);
@@ -18,9 +70,9 @@ test('Friday Week I Roman Lauds renders all of the appointed Isaiah canticle fro
  assert.match(lines.at(-2),/all that resist him shall be confounded\.$/);
  assert.equal(lines.at(-1),'In the Lord shall all the seed of Israel be justified and praised.');
  assert.doesNotMatch(html,/data-ref="Isaiah 45:/);
- const thursday=H.modern(L,date('2027-01-14'),'L',us);
- assert.match(thursday,/data-ref="Jeremias 31:10-14" data-tr="dra"/);
- assert.doesNotMatch(thursday,/Canticle · Isaiah 45/);
+ const saturday=H.modern(L,date('2027-01-16'),'L',us);
+ assert.match(saturday,/data-ref="Exodus 15:1-4\|Exodus 15:8-13\|Exodus 15:17-18" data-tr="dra"/);
+ assert.doesNotMatch(saturday,/Canticle · Isaiah 45/);
 });
 test('Revelation 11–12 canticle ends at the appointed clause instead of continuing into the woe',()=>{
  const text=R.canticleText('Revelation 11:17-18|Revelation 12:10-12');
@@ -127,9 +179,7 @@ test('dated Roman Vespers renders the bundled selections and retains the fallbac
   assert.ok(html.includes(`Canticle · ${label}</div><p>${opening}`),iso);
   assert.ok(!html.includes(`data-ref="${ref}"`),iso);
  }
- const other='Revelation 4:11|Revelation 5:9-10|Revelation 5:12';
- assert.equal(R.canticleText(other),null);
- assert.ok(H.modern(L,date('2027-01-19'),'V',us).includes(`data-ref="${other}" data-tr="dra"`));
+ assert.match(H.modern(L,date('2027-01-12'),'L',us),/data-ref="Tobit 13:1-8" data-tr="dra"/);
 });
 
 test('December 17 and 24 Lauds use complete appointed Isaiah selections without a network lookup',()=>{
@@ -154,5 +204,53 @@ test('December 17 and 24 Lauds use complete appointed Isaiah selections without 
   assert.ok(html.includes('Douay–Rheims (1899 American Edition)'));
   assert.ok(!html.includes('data-ref="'+key+'"'));
   assert.doesNotMatch(html,/the hand of the Lord shall be known|angry with his enemies/);
+ }
+});
+
+const redemptionRef='Revelation 4:11|Revelation 5:9-10|Revelation 5:12';
+test('the Redemption hymn preserves the six stanzas and the sung Revelation 5 boundaries',()=>{
+ const text=R.canticleText(redemptionRef);
+ assert.equal(text.officeRef,'Revelation 4:11; 5:9–10, 12');
+ assert.equal(text.ref,'Revelation 4:11; 5:9b–10, 12b');
+ assert.equal(text.translation,'Douay-Rheims');
+ assert.equal(text.edition,'1899 American Edition');
+ assert.equal(text.rights,'public-domain');
+ assert.equal(text.paragraphs.length,6);
+ assert.match(text.paragraphs[0],/^Thou art worthy, O Lord our God,.*power:$/);
+ assert.match(text.paragraphs[1],/^because thou hast created all things;.*have been created\.$/);
+ assert.match(text.paragraphs[2],/^Thou art worthy, O Lord, to take the book,.*seals thereof;$/);
+ assert.match(text.paragraphs[3],/^because thou wast slain,.*people, and nation\.$/);
+ assert.match(text.paragraphs[4],/^And hast made us to our God.*we shall reign on the earth\.$/);
+ assert.match(text.paragraphs[5],/^The Lamb that was slain is worthy.*glory, and benediction\.$/);
+ assert.doesNotMatch(text.paragraphs.join(' '),/sung a new canticle|thousands of thousands|Saying with a loud voice|every creature/);
+});
+
+test('the verified Tuesday Vespers slots render the Redemption hymn without a fallback',()=>{
+ const cases=[
+  ['2027-01-12',1],['2027-01-19',2],['2027-01-26',3],['2027-05-25',4],
+  ['2027-02-16',1],['2027-03-23',2],
+  ['2027-04-06',2],['2027-04-13',3],['2027-04-20',4],['2027-04-27',1],['2027-05-04',2],['2027-05-11',3],
+  ['2026-12-01',1],['2026-12-15',3]
+ ];
+ for(const [iso,week] of cases){
+  const plan=H.modernPsalmody(L,date(iso),'V',us);
+  assert.equal(plan.pw,week,iso);
+  assert.equal(plan.items[2],`b:Canticle · Revelation 4–5|${redemptionRef}`,iso);
+  const html=H.modern(L,date(iso),'V',us);
+  assert.match(html,/Canticle · Revelation 4:11; 5:9–10, 12/,iso);
+  assert.match(html,/Douay–Rheims \(1899 American Edition\)/,iso);
+  assert.ok(!html.includes(`data-ref="${redemptionRef}"`),iso);
+ }
+});
+
+test('proper and unverified Evening Prayer selections retain their existing canticle paths',()=>{
+ for(const [iso,label] of [['2027-02-02','Colossians 1'],['2027-03-30','Revelation 19']]){
+  const html=H.modern(L,date(iso),'V',us);
+  assert.ok(html.includes(`Canticle · ${label}`),iso);
+  assert.doesNotMatch(html,/Canticle · Revelation 4:11/,iso);
+ }
+ for(const iso of ['2027-01-05','2027-06-03','2027-08-24','2027-12-21']){
+  const html=H.modern(L,date(iso),'V',us);
+  assert.ok(html.includes(`data-ref="${redemptionRef}" data-tr="dra"`),iso);
  }
 });

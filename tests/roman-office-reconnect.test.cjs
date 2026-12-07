@@ -10,7 +10,7 @@ const script=text.slice(start,end);
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const first='Sirach 36:1-5',second='Sirach 36:10-13';
 const verseResponse=ref=>({verses:Array.from({length:ref===first?5:4},(_,i)=>({
- verse:i+(ref===first?1:10),text:'Fictional verse '+(i+1)
+ book_id:'SIR',chapter:36,verse:i+(ref===first?1:10),text:'Fictional verse '+(i+1)
 }))});
 function mock({online=true,failSecond=false,office=true}={}){
  const cache=new Map(),requests=[];let click=null,onOnline=null,hasFocus=false;
