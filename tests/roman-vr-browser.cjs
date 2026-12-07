@@ -30,8 +30,10 @@ module.exports=async function(browser,base,artifacts){
    for(const [name,kind,date,heading] of hours){
     await page.goto(`${base}index.html?tab=pray&rite=roman&kind=${kind}&date=${date}`);
     if(heading)assert.match(await page.locator('.roman-office-heading').innerText(),heading,name);
-    const sections=page.locator('#st0 .sec').filter({has:page.locator(':scope > b',{hasText:/^(Opening|Responsory)$/})});
-    assert.equal(await sections.count(),2,name+' has an opening and a responsory');
+    const sections=page.locator('#st0 .sec').filter({has:page.locator(':scope > b',{hasText:/^(Opening|Invitatory verse \(psalm omitted\)|Responsory)$/})});
+    assert.deepEqual(await sections.locator(':scope > b').allTextContents(),
+      [kind==='morning'?'Invitatory verse (psalm omitted)':'Opening','Responsory'],
+      name+' has its appointed opening and a responsory');
     for(let i=0;i<2;i++){
      const section=sections.nth(i),title=await section.locator(':scope > b').textContent();
      const rows=await section.evaluate(sec=>[...sec.querySelectorAll(':scope > div')].map(row=>{
