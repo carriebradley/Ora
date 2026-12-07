@@ -18,6 +18,8 @@ The Roman, Ukrainian Greek Catholic (Edmonton-first), Melkite Greek Catholic (Ne
 
 ## Current handoff
 
+- Proposed `ora-v591` verifies the distinct Roman Mass readings for the [March 27 Easter Vigil](https://bible.usccb.org/bible/readings/032727.cfm) and [March 28 Easter Day](https://bible.usccb.org/bible/readings/032827.cfm). Mark is permitted at both, so the validator compares the appointed first reading or the Vigil’s Exodus reading and Epistle. Official alternatives remain acceptable. No Mass text, grouping, or importer changes. Rollback: `7e77c4e56758d6934a0d19ca9955dc8985edf39a` (`ora-v590`).
+
 - Proposed `ora-v590` makes the existing Invitatory opening verse part of Roman Morning Prayer rather than a separate switch. Evening Prayer, Compline, daily Mass readings and other rites are unchanged. Rollback: `8f657cbda7cb41ad02549c485310bb9c5315d1c3` (`ora-v589`).
 
 - Proposed `ora-v589` limits Roman Pray to Lauds, Vespers and Compline. Old Roman Office of Readings and Daytime Prayer links keep their date and open Lauds. Daily Readings, audio, Mass, private books in More, and the other rites are unchanged. Review base `312b21637475994fc10868dd90ef0e77753a4e4c` (`ora-v588`); verify the deployed rollback at integration.

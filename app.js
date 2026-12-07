@@ -328,6 +328,8 @@
       return (record.audio_suffix === 'day' && (!record.sections?.length || readsDay) ||
         !record.audio_suffix && readsDay) ? track : '';
     }
+    if ((iso === '2027-03-27' || iso === '2027-03-28') && record.sections?.length &&
+        !hasReadingSections(record, iso)) return '';
     if (usesFixedEpiphany(iso)) return '';
     if (EPIPHANY_READINGS_2027[iso]) {
       // The USCCB's dated podcast follows the US Sunday calendar. Reject an
@@ -357,6 +359,26 @@
   function hasReadingSections(record, iso) {
     const sections = record?.sections;
     if (!Array.isArray(sections) || !sections.length) return false;
+    // USCCB Lectionary 41 and 42 (032727.cfm / 032827.cfm).
+    // Mark 16:1-7 is valid at both celebrations; distinguish the reading sets.
+    if (iso === '2027-03-27' || iso === '2027-03-28') {
+      const cite = value => normalizeMassCitation(value).replace(/^(ex|rom|mk|jn|lk)(?=\d)/, book =>
+        ({ex:'exodus', rom:'romans', mk:'mark', jn:'john', lk:'luke'})[book]);
+      const refs = sections.map(s => cite(s?.cite));
+      const gospelIndex = sections.findIndex(s => /^Gospel\s*$/i.test(s?.label || ''));
+      if (gospelIndex < 0) return false;
+      const gospels = sections.slice(gospelIndex).filter(s => /^(Gospel|Or(?:\s|$))/i.test(s?.label || ''));
+      const exodus = refs.includes('exodus14:15-15:1');
+      const epistle = refs.includes('romans6:3-11');
+      const acts = refs.includes('acts10:34a,37-43');
+      if (iso === '2027-03-27') {
+        // Exodus is retained even when the Old Testament readings are reduced.
+        return exodus && epistle && !acts && gospels.every(s => cite(s.cite) === 'mark16:1-7');
+      }
+      const dayGospels = ['john20:1-9', 'mark16:1-7', 'luke24:13-35'];
+      return refs[0] === 'acts10:34a,37-43' && !exodus && !epistle &&
+        gospels.every(s => dayGospels.includes(cite(s.cite)));
+    }
     const mass = selectedMass(iso);
     if (!mass && !christmasMass(iso)) return true;
     const gospels = sections.filter(s => /^Gospel\s*$/i.test(s?.label || ''));
@@ -3397,7 +3419,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v590';
+  const APP_BUILD = 'ora-v591';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
