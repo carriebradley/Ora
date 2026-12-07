@@ -15,13 +15,18 @@ module.exports=async function(browser){
  const build=files['sw.js'].match(/const V = '(ora-v\d+)'/)?.[1];
  assert.ok(build&&files['app.js'].includes(`const APP_BUILD = '${build}'`));
  const oldBuild='ora-v'+(Number(build.slice(5))-1);
- let published=oldBuild,failing=null;
+ let published=oldBuild,failing=null,recovering=false;
+ const recoveryRequests=[];
  const newMarker='/* fixture new build */',newHtml='<!-- fixture new build -->';
  const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript',
   '.json':'application/json','.webmanifest':'application/manifest+json',
   '.svg':'image/svg+xml','.png':'image/png','.css':'text/css'};
  const server=http.createServer(async(req,res)=>{
   const file=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html';
+  res.once('close',()=>{
+   if(recovering&&(file==='sw.js'||file==='hours.js'||res.statusCode>=400||!res.writableFinished))
+    recoveryRequests.push({path:req.url,status:res.statusCode,finished:res.writableFinished});
+  });
   if(file===failing)return res.writeHead(500,{'Cache-Control':'no-store'}).end('failed asset');
   const full=path.resolve(root,file),type=mime[path.extname(file)];
   if(!full.startsWith(root+path.sep)||!type)return res.writeHead(404).end();
@@ -44,12 +49,13 @@ module.exports=async function(browser){
   let fileVersions={};
   page.on('response',response=>{
    const href=response.url();
-   if(!href.startsWith(origin)||href.endsWith('/sw.js')||!/\.(m?js|html)$/.test(new URL(href).pathname))return;
+   const {pathname}=new URL(href);
+   if(!href.startsWith(origin)||pathname==='/sw.js'||!/\.(m?js|html)$/.test(pathname))return;
    resourceChecks.push((async()=>{
     try{
      const body=await response.text();
-     fileVersions[new URL(href).pathname]=body.includes(newMarker)||body.includes(newHtml)?'new':'old';
-    }catch{fileVersions[new URL(href).pathname]='unreadable';}
+     fileVersions[pathname]=body.includes(newMarker)||body.includes(newHtml)?'new':'old';
+    }catch{fileVersions[pathname]='unreadable';}
    })());
   });
   const reopen=async()=>{
@@ -107,17 +113,36 @@ module.exports=async function(browser){
   await context.setOffline(true);
   await reopen();assertOneBuild('old','failed update offline');
   await assertBook('saved private book during failed update');
-  await context.setOffline(false);
+  const oldController=await page.evaluateHandle(()=>navigator.serviceWorker.controller);
   failing=null;
-  await reopen();
-  // Background retry timing is browser-dependent. Trigger the actual update
-  // check once availability returns, as the in-app Update button does.
-  await page.evaluate(async()=>{
-   const registration=await navigator.serviceWorker.getRegistration();
-   if(!registration)throw new Error('No installed Ora registration');
-   await registration.update();
-  });
-  await waitForWorker(build);
+  recovering=true;
+  await context.setOffline(false);
+  try{
+   // Check once, as the Update button does. Observe activation without sending
+   // repeated messages to the old controller while Chromium is retiring it.
+   await page.evaluate(async()=>{
+    const registration=await navigator.serviceWorker.getRegistration();
+    if(!registration)throw new Error('No installed Ora registration');
+    await registration.update();
+   });
+   await page.waitForFunction(previous=>{
+    const controller=navigator.serviceWorker.controller;
+    return controller&&controller!==previous&&controller.state==='activated';
+   },oldController,{timeout:15000,polling:100});
+   assert.equal(await page.evaluate(workerIs,build),true,'recovered controller identifies as '+build);
+  }catch(error){
+   const state=await page.evaluate(async()=>{
+    const registration=await navigator.serviceWorker.getRegistration();
+    return {online:navigator.onLine,controller:navigator.serviceWorker.controller?.state,
+     active:registration?.active?.state,waiting:registration?.waiting?.state,
+     installing:registration?.installing?.state,caches:await caches.keys()};
+   }).catch(error=>({inspectionError:String(error)}));
+   throw new Error('Interrupted update recovery from '+oldBuild+' to '+build+': '+
+    JSON.stringify({state,requests:recoveryRequests.slice(-20)}),{cause:error});
+  }finally{
+   recovering=false;
+   await oldController.dispose();
+  }
   await reopen();assertOneBuild('new','recovered update online');
   await context.setOffline(true);
   await reopen();assertOneBuild('new','recovered update offline');
