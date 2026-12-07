@@ -14,15 +14,15 @@
   function hourName(hour,first){return (RomanOfficeBook.names[hour]||'')+(hour==='evening'&&first?' I':'');}
   function dayName(date){return new Date(date+'T00:00:00Z').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'});}
   function dateHourLabel(date,hour,first){return `Open ${hourName(hour,first)} for ${dayName(date)}`;}
-  function card(id,{church='ukrainian',date='',dayTitle='',dayRank='',daySeason='',manual=false,hour='',first=false}={}){
+  function card(id,{church='ukrainian',date='',dayTitle='',dayRank='',daySeason='',manual=false,hour='',first=false,massAppointed=true}={}){
     if(!labels[id])return '<p class="muted">No service book for this date.</p>';
     const roman=id==='roman', office=id==='roman-office';
     const manageLabel=office?'Saved Liturgy of the Hours book':roman?'Manage saved Missal':
       id==='melkite-chrysostom'?'Manage Melkite Divine Liturgy PDF':'Manage saved Divine Liturgy book';
     return `<section class="liturgical-text simple-liturgical-text" data-text-id="${id}" data-day-title="${escape(dayTitle)}" data-day-date="${escape(date)}" data-day-rank="${escape(dayRank)}" data-day-season="${escape(daySeason)}" ${office&&hour?`data-hour="${escape(hour)}"${first?' data-first-vespers="true"':''}`:''} ${manual?'data-manual-book="true"':''} aria-label="${office?'Private Office book':manual?'Selected service book':'Prayers of the day'}">
       ${roman||office?'':`<div class="step liturgy-opening"><div class="t">Sign of the Cross</div><div class="tx">${escape(CONTENT.TEXTS.cross)}</div></div>`}
-      ${roman?`<div class="row"><button class="btn" type="button" data-reader="mass-ordinary">Open the Ordinary of Mass</button><a class="btn sm" href="https://www.usccb.org/prayer-and-worship/the-mass/order-of-mass" target="_blank" rel="noopener noreferrer">USCCB outline</a></div><p class="muted reader-mass-ordinary-status" role="status"></p>`:''}
-      ${office?'':inlinePanel(roman)}
+      ${roman&&massAppointed?`<div class="row"><button class="btn" type="button" data-reader="mass-ordinary">Open the Ordinary of Mass</button><a class="btn sm" href="https://www.usccb.org/prayer-and-worship/the-mass/order-of-mass" target="_blank" rel="noopener noreferrer">USCCB outline</a></div><p class="muted reader-mass-ordinary-status" role="status"></p>`:''}
+      ${office||(roman&&!massAppointed)?'':inlinePanel(roman)}
       <details class="reader-offline"><summary>${manageLabel}</summary>
         ${office?'<p class="muted">Save your Liturgy of the Hours PDF or EPUB for offline reading. The book opens at your last saved place. Use the book’s navigation to find the Hour for your selected date.</p>':''}
         <p class="reader-status" role="status">Checking saved book…</p>
@@ -496,6 +496,8 @@
         if(dateHour)dateHour.hidden=saved?.format!=='epub';
         return;
       }
+      // A management-only Missal card must not load or render Mass prayers.
+      if(!preview)return;
       if(!saved){previewBooks.delete(section.dataset.textId);prayerPreviews.delete(section.dataset.textId);preview.hidden=true;preview.replaceChildren();if(controls)controls.hidden=true;return;}
       let book,continuous=false;
       try{

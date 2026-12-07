@@ -38,6 +38,37 @@ const romanMassPropersLink=new Function(between('romanMassPropersLink','viewLitu
 const us={ascension:'sunday',epiphany:'sunday',corpus:'sunday'};
 const romanDay=(iso,settings)=>calendar.roman(new Date(iso+'T00:00:00Z'),settings);
 
+test('Good Friday keeps readings and private book management, not ordinary Mass controls',()=>{
+ const state={date:'2027-03-26',liturgyView:'mass'};
+ const ui=fs.readFileSync(require.resolve('../liturgy-reader-ui.js'),'utf8');
+ const card=new Function(ui.slice(ui.indexOf('  const labels='),ui.indexOf('  // Search the displayed book'))+'\nreturn card;')();
+ const view=new Function('st','S','L','P','dayInfo','loadReadings','LiturgySchedule','LiturgicalText',
+  'esc','pentecostVigilHTML','PENTECOST_VIGIL_DATE','christmasFormLabel','christmasMassControls','romanReadingsHTML',
+  between('inlineRomanMassReadings','romanNightHTML')+'\nreturn viewLiturgy;'
+ )(state,{...us,byzLiturgyChurch:'ukrainian'},calendar,iso=>new Date(iso+'T00:00:00Z'),
+  iso=>({roman:romanDay(iso,us)}),()=>{}, {service:()=>({id:'unknown'})},{card},
+  String,()=>'', '2027-05-15',()=>'',()=>'',(iso,audio)=>'<p>Readings '+iso+' · '+audio+'</p>');
+ const friday=view();
+ assert.match(friday,/Celebration of the Lord’s Passion/);
+ assert.match(friday,/No Mass is celebrated on Good Friday/);
+ assert.match(friday,/Read the appointed readings/);
+ assert.match(friday,/Readings 2027-03-26 · false/);
+ assert.match(friday,/data-act="goReadings" data-v="roman"/);
+ assert.match(friday,/Manage saved Missal/);
+ assert.doesNotMatch(friday,/mass-ordinary|USCCB outline|reader-inline-panel|Read the day’s Mass readings/);
+ // Thursday is a Mass day, but Wednesday is the nearest ordinary weekday Mass.
+ for(const iso of ['2027-03-25','2027-03-24']){
+  state.date=iso;
+  const mass=view();
+  assert.match(mass,/Open the Ordinary of Mass/);
+  assert.match(mass,/reader-inline-panel/);
+  assert.match(mass,/Read the day’s Mass readings/);
+  assert.match(mass,new RegExp('Readings '+iso+' · false'));
+  assert.doesNotMatch(mass,/Celebration of the Lord’s Passion/);
+ }
+});
+
+
 test('the selected U.S. Kateri memorial links to the expanded official formulary in either Ascension profile',()=>{
  for(const ascension of ['sunday','thursday']){
   const settings={...us,ascension};
