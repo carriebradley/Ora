@@ -533,48 +533,16 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  } finally {
   await feastContext.close();
  }
- // A previously cached, truncated reading must not return in the dated Office.
- await page.evaluate(() => localStorage.setItem('ora.dra.sirach 1:1-18', JSON.stringify('Stale truncated Sirach fixture')));
- // The Roman Office of Readings is explicitly an incomplete readings index.
- await page.goto(`${base}index.html?tab=pray&kind=readings&date=2027-01-11&rite=roman`);
- const oorLimits=page.locator('.office-readings-limits');
- assert.equal(await oorLimits.count(),1,'dated Roman Office of Readings states its scope');
- assert.match(await oorLimits.innerText(),/Readings index and psalm preview.*not the complete Office of Readings/i);
- assert.match(await page.locator('.office-readings-text').innerText(),/Sir 1:1-18/);
- const oorScreen=page.locator('.office-readings-text');
- const psalmPreview=oorScreen.locator('.office-psalmody-preview');
- await psalmPreview.locator('summary').click();
- assert.deepEqual(await psalmPreview.locator('h4').allTextContents(),[
-  'Psalm 6 · 6:2–11','Psalm 9A, Part I · 9:2–11','Psalm 9A, Part II · 9:12–21'
- ]);
- assert.equal(await psalmPreview.locator('[data-verse]').count(),33);
- assert.equal(await psalmPreview.locator('[data-verse="22"]').count(),0);
- await oorScreen.getByText('The Douay–Rheims verse numbers do not match', {exact:false}).waitFor();
- await oorScreen.getByText('Historical translation, not the approved First Edition wording.',{exact:true}).waitFor();
- assert.match(await oorScreen.innerText(),/Clement of Rome/);
- assert.doesNotMatch(await oorScreen.innerText(),/Stale truncated Sirach fixture/);
- assert.equal(await oorScreen.locator('[data-ref]').count(),0);
- assert.match(await oorScreen.getByRole('link',{name:'Full office (Universalis)'}).getAttribute('href'),/20270111\/readings\.htm$/);
- assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'dated Roman Office readings fit phone width');
- // Roman daytime access is dated, compact and source-linked; no fake text.
- await page.goto(`${base}index.html?tab=pray&date=2027-01-11&rite=roman&kind=morning`);
- const daytime=page.locator('details.roman-daytime-access');
- assert.equal(await daytime.count(),1,'Roman prayer provides Daytime Hours');
- assert.match(await daytime.locator(':scope > summary').innerText(),/Daytime Prayer.*Terce.*Sext.*None/);
- assert.equal(await daytime.getAttribute('open'),null,'extra links are collapsed by default');
- await daytime.locator(':scope > summary').click();
- for(const [file,name] of [['terce.htm','Midmorning'],['sext.htm','Midday'],['none.htm','Midafternoon']]){
-   const anchor=daytime.locator(`a[href="https://universalis.com/usa/20270111/${file}"]`);
-   assert.equal(await anchor.count(),1,'date-specific '+name+' link');
-   assert.equal(await anchor.getAttribute('target'),'_blank');
- }
- assert.match(await daytime.innerText(),/does not yet contain the complete Daytime Hours/);
- assert.match(await daytime.innerText(),/complementary psalms/);
- assert.match(await daytime.innerText(),/go to More → Prayer books → Saved Liturgy of the Hours book/);
- assert.equal(await daytime.locator('[data-text-id="roman-office"]').count(),0,'Daytime points to the shared entry without duplicating its controls');
- assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Daytime links fit mobile width');
- await page.goto(`${base}index.html?tab=pray&date=2027-01-11&rite=byz&kind=morning`);
- assert.equal(await page.locator('.roman-daytime-access').count(),0,'no Roman-only source links in Byzantine rite');
+ // A retired Roman Hour link still opens dated Lauds; daily Readings stays separate.
+ await page.goto(`${base}index.html?tab=pray&kind=readings&date=2026-12-06&rite=roman`);
+ assert.equal(await page.locator('[data-act="kind"][data-v="morning"].on').count(),1);
+ assert.equal(await page.locator('.office-readings-text, .roman-daytime-access').count(),0);
+ assert.equal(await page.locator('#dp').inputValue(),'2026-12-06');
+ await page.locator('#nav [data-tab="readings"]').click();
+ await page.locator('[data-act="rr"][data-v="roman"]').click();
+ await page.locator('iframe.readings-audio-player').waitFor({state:'attached'});
+ await page.getByText('Isaiah 40:1-5, 9-11',{exact:true}).waitFor();
+ assert.equal(await page.getByText('Church Fathers on this Gospel',{exact:true}).count(),1);
  // Saint of the Day must appear below liturgical day for Byzantine Philip on November 14.
  for(const church of ['ukrainian','melkite']){
   await page.goto(`${base}index.html?tab=more&date=2026-11-14&rite=byz`);
@@ -738,12 +706,7 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  await page.goto(`${base}index.html?tab=calendar&date=2026-11-15&rite=sarum`);
  assert.match(await page.locator('#app').innerText(),/St. Martin's Lent/);
  assert.match(await page.locator('#app').innerText(),/Sunday — no historical fast today/);
- await page.goto(`${base}index.html?tab=pray&date=2026-02-23&rite=roman&kind=readings`);
  fs.writeFileSync(path.join(artifacts,'accessibility-results.json'),JSON.stringify(violations,null,2));
- const poly=page.locator('.oortx-slot[data-k^="Church of Smyrna|"]');
- assert.equal(await poly.count(),1,'Polycarp available as Lenten commemoration');
- await page.waitForFunction(()=>document.querySelector('.oortx-slot[data-k^="Church of Smyrna|"]')?.textContent.includes('costly spices'));
- await page.screenshot({path:path.join(artifacts,'polycarp-mobile.png'),fullPage:true});
  await page.goto(`${base}index.html?tab=pray&rite=roman`);await page.locator('[data-act="rite"][data-v="sarum"]').click();
  await page.goto(`${base}index.html?tab=pray`);assert.equal(await page.locator('[data-act="rite"].on').getAttribute('data-v'),'sarum','tradition persists');
  await page.goto(`${base}index.html?tab=pray&rite=bogus&kind=bogus&date=2026-99-99`);assert.ok((await page.locator('#app').innerText()).length>100);
@@ -777,22 +740,12 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
 
  await page.evaluate(async()=>{await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await new Promise(r=>navigator.serviceWorker.addEventListener('controllerchange',r,{once:true}));});
  // Store the large texts once, then verify deep links and prayer data with the network disabled.
- await page.evaluate(async()=>{for(const file of ['matins.json','fathers.json','oortext.json']){const r=await fetch(file);if(!r.ok)throw new Error(file);await r.json();}});
+ await page.evaluate(async()=>{for(const file of ['matins.json','fathers.json']){const r=await fetch(file);if(!r.ok)throw new Error(file);await r.json();}});
  await context.setOffline(true);
- await page.goto(`${base}index.html?tab=pray&kind=readings&date=2027-01-11&rite=roman`);
- const offlinePsalmPreview=page.locator('.office-psalmody-preview');
- await offlinePsalmPreview.locator('summary').click();
- assert.equal(await offlinePsalmPreview.locator('[data-verse]').count(),33);
- assert.equal(await offlinePsalmPreview.getByText(/Vulgate numbering/).isVisible(),true);
- for(const [date,total,firstLabel] of [
-  ['2027-01-12',30,'Psalm 10, Part I · 10:1–11'],
-  ['2027-01-13',33,'Psalm 18, Part I · 18:2–7']
- ]){
-  await page.goto(`${base}index.html?tab=pray&kind=readings&date=${date}&rite=roman`);
-  await offlinePsalmPreview.locator('summary').click();
-  assert.equal(await offlinePsalmPreview.locator('[data-verse]').count(),total);
-  assert.equal(await offlinePsalmPreview.locator('h4').first().innerText(),firstLabel);
- }
+ await page.goto(`${base}index.html?tab=pray&kind=daytime&date=2027-01-11&rite=roman`);
+ assert.equal(await page.locator('[data-act="kind"][data-v="morning"].on').count(),1);
+ assert.equal(await page.locator('.office-readings-text, .roman-daytime-access').count(),0);
+ assert.equal(await page.locator('#dp').inputValue(),'2027-01-11');
  await page.goto(`${base}index.html?tab=today&rite=sarum&date=2026-11-15`);
  assert.match(await page.locator('.gl[data-v="sarum"]').innerText(),/St. Machutus/);
  assert.doesNotMatch(await page.locator('.glance').innerText(),/St. Martin's Lent/);
@@ -906,8 +859,8 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
   const settings=JSON.parse(localStorage.getItem('ora.settings')||'{}');
   localStorage.setItem('ora.settings',JSON.stringify({...settings,byzChurch}));
  },byzChurch);
- const offline=await page.evaluate(async()=>{const out={};for(const f of ['matins.json','fathers.json','oortext.json']){const r=await fetch(f);out[f]=[r.status,Object.keys(await r.json()).length]}return out});
- assert.equal(offline['oortext.json'][1],require('../docs/office-of-readings-availability.json').bundled);assert.equal(offline['matins.json'][0],200);
+ const offline=await page.evaluate(async()=>{const out={};for(const f of ['matins.json','fathers.json']){const r=await fetch(f);out[f]=[r.status,Object.keys(await r.json()).length]}return out});
+ assert.equal(offline['matins.json'][0],200);assert.equal(offline['fathers.json'][0],200);
  assert.deepEqual(errors,[]);
  await context.setOffline(false);
  for(const colorScheme of ['light','dark']) {

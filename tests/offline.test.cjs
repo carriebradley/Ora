@@ -18,7 +18,7 @@ function worker() {
       keys: async () => [...entries.keys()].map(url => ({ url })),
       addAll: async list => { for (const request of list) {
         const file=new URL(request.url).pathname.split('/').pop();
-        entries.set(key(request), new Response(['oortext.json','ukrainian-propers.json','melkite-propers-2026.json'].includes(file) ? fs.readFileSync(require.resolve('../'+file)) : '<html>Ora</html>'));
+        entries.set(key(request), new Response(['ukrainian-propers.json','melkite-propers-2026.json'].includes(file) ? fs.readFileSync(require.resolve('../'+file)) : '<html>Ora</html>'));
       } }
     };
   };
@@ -43,11 +43,14 @@ function worker() {
   return { context, caches, lifecycle, request };
 }
 
-test('First installation bundles all bundled Office readings for offline use', async () => {
+test('First installation caches the retained Hours, not the retired Roman Office library', async () => {
   const w = worker(); await w.lifecycle('install'); await w.lifecycle('activate');
-  const response = await w.request('oortext.json');
-  assert.equal(response.status, 200);
-  assert.equal(Object.keys(await response.json()).length, require('../docs/office-of-readings-availability.json').bundled);
+  const version = fs.readFileSync(require.resolve('../sw.js'),'utf8').match(/const V = '(ora-v\d+)'/)[1];
+  const cache = await w.caches.open(version);
+  assert.ok(await cache.match('hours.js'));
+  assert.ok(await cache.match('roman-office.js'));
+  assert.equal(await cache.match('oor.js'), undefined);
+  assert.equal(await cache.match('oortext.json'), undefined);
 });
 
 test('Upgrade migrates downloaded texts and leaves unrelated application caches intact', async () => {
@@ -62,11 +65,11 @@ test('Upgrade migrates downloaded texts and leaves unrelated application caches 
   assert.equal((await w.request('fathers.json')).status, 503);
 });
 
-test('An old persistent Office library cannot hide the newly bundled reading', async () => {
+test('Old persistent Ukrainian propers cannot hide the current bundled edition', async () => {
   const w = worker(), data = await w.caches.open('ora-data-v1');
-  await data.put('oortext.json', Response.json({ old: 'library' }));
+  await data.put('ukrainian-propers.json', Response.json({ old: 'library' }));
   await w.lifecycle('install'); await w.lifecycle('activate');
-  assert.equal(Object.keys(await (await w.request('oortext.json')).json()).length, require('../docs/office-of-readings-availability.json').bundled);
+  assert.deepEqual(await (await w.request('ukrainian-propers.json')).json(), require('../ukrainian-propers.json'));
 });
 
 test('If migration runs out of storage, previously downloaded texts remain available', async () => {
@@ -249,8 +252,8 @@ test('Interrupted publication keeps the installed shell intact online and offlin
   }
   assert.deepEqual(calls.filter(value=>!value.includes('sw.js?build-check=')),[],
     'no new shell files may be fetched while the published build differs');
-  const library=await w.request('oortext.json');
-  assert.equal(Object.keys(await library.json()).length,require('../docs/office-of-readings-availability.json').bundled);
+  const propers=await w.request('ukrainian-propers.json');
+  assert.deepEqual(await propers.json(),require('../ukrainian-propers.json'));
   w.context.fetch=async()=>{throw new Error('offline');};
   assert.equal(await (await w.request('hours.js')).text(),'<html>Ora</html>');
 });
