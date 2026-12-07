@@ -10,9 +10,11 @@ const calls=[];
 const title={innerHTML:''},body={innerHTML:''};
 const panel={dataset:{inlineMassReadings:date},querySelector:s=>s.includes('title')?title:body};
 const {inlineRomanMassReadings,updateRomanReadingsView}=new Function(
- 'st','esc','PENTECOST_VIGIL_DATE','christmasMass','romanReadingsHTML','romanReadingsTitleHTML','romanReadingsContentHTML','document','render',
+ 'st','esc','PENTECOST_VIGIL_DATE','christmasMass','christmasNightSelected','christmasFormLabel','christmasMassControls',
+ 'romanReadingsHTML','romanReadingsTitleHTML','romanReadingsContentHTML','document','render',
  between('inlineRomanMassReadings','viewLiturgy')+'\n'+between('updateRomanReadingsView','hydrateByzantinePropers')+'\nreturn {inlineRomanMassReadings,updateRomanReadingsView};'
-)(state,String,'2027-05-15',iso=>iso.endsWith('-12-25'),(iso,audio)=>{calls.push([iso,audio]);return '<p>Fixture readings</p>';},
+)(state,String,'2027-05-15',iso=>iso.endsWith('-12-25'),()=>false,()=> 'Mass during the Day',()=> '',
+ (iso,audio)=>{calls.push([iso,audio]);return '<p>Fixture readings</p>';},
  r=>r.full.title,(iso,r,audio)=>{calls.push([iso,audio]);return '<p>Fresh fixture text</p>';},
  {querySelector:s=>s.includes('inline-mass')?panel:null},()=>{throw Error('private Missal rerendered');});
 
