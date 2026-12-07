@@ -240,9 +240,8 @@ function pdf(){
   const officeUrl=base+'index.html?tab=pray&rite=roman&kind=morning&date=2027-01-11';
   await page.goto(officeUrl);
   const office=page.getByRole('region',{name:'Private Office book'});
-  const daytime=page.locator('.roman-daytime-access');
   const officeSummary=office.locator('summary').filter({hasText:'Saved Liturgy of the Hours book'});
-  assert.equal(await daytime.getAttribute('open'),null);
+  assert.equal(await page.locator('.roman-daytime-access, .office-readings-text').count(),0);
   assert.equal(await office.count(),0,'Lauds has no saved book controls');
   await openSavedOfficeInMore(page);
   assert.equal(await officeSummary.isVisible(),true,'More exposes the saved Office book');
@@ -298,10 +297,10 @@ function pdf(){
    await reader.getByRole('button',{name:'Close'}).click();
    await page.waitForFunction(()=>document.activeElement?.matches('[data-text-id="roman-office"] [data-reader="open"]'));
    await page.setViewportSize({width:390,height:844});
-   for(const kind of ['evening','night','readings']){
+   for(const kind of ['evening','night']){
     await page.locator('#nav [data-tab="pray"]').click();
     await page.locator(`[data-act="kind"][data-v="${kind}"]`).click();
-    assert.equal(await daytime.getAttribute('open'),null);
+    assert.equal(await page.locator('.roman-daytime-access, .office-readings-text').count(),0);
     assert.equal(await office.count(),0,kind+' has no saved Office controls in Pray');
     await openSavedOfficeInMore(page);
     assert.equal(await page.locator('[data-text-id="roman-office"]').count(),1,'More has one saved Office book entry');
@@ -581,78 +580,11 @@ function pdf(){
     assert.equal(await page.locator('#st0 .roman-psalmody-credit').textContent(),'Psalms and biblical canticles · Douay–Rheims');
     console.log(`Roman Vespers ${title} canticle is available on the first offline visit for ${date}`);
    }
-   const mondayRanges=['deuteronomy 4:1-8','deuteronomy 4:32-40'];
-   await page.addInitScript(ranges=>{
-    // Keep the remote fixture at the fetch boundary after the local origin shuts down.
-    const fetchFromBrowser=window.fetch.bind(window);
-    window.scriptureRequests=[];
-    window.fetch=async (input,options)=>{
-     const url=new URL(input instanceof Request?input.url:input,location.href);
-     if(url.hostname!=='bible-api.com')return fetchFromBrowser(input,options);
-     const ref=decodeURIComponent(url.pathname.slice(1));
-     window.scriptureRequests.push(ref);
-     const index=ranges.indexOf(ref);
-     if(index===-1||url.searchParams.get('translation')!=='dra')return new Response('',{status:404});
-     // Douay replies must hold every requested verse: Deuteronomy 4:1-8 and 4:32-40.
-     const [from,to]=index===0?[1,8]:[32,40];
-     return Response.json({verses:Array.from({length:to-from+1},(_,i)=>({book_id:'DEU',chapter:4,verse:from+i,
-      text:i?'Fixture verse.':index===0?'Monday first range fixture.':'Monday second range fixture.'}))});
-    };
-   },mondayRanges);
-   const jan17Response=await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-01-17&kind=readings`);
-   assert.equal(jan17Response?.status(),200,'January 17 Office of Readings opens from the cached shell');
-   const psalmPreview=page.locator('.office-psalmody-preview');
-   await psalmPreview.getByText('Psalmody preview · Douay–Rheims',{exact:true}).click();
-   assert.deepEqual(await psalmPreview.locator('h4').allTextContents(),[
-    'Psalm 104, Part I · 104:1–12','Psalm 104, Part II · 104:13–23','Psalm 104, Part III · 104:24–35'
-   ]);
-   assert.equal(await psalmPreview.locator('h4').last().isVisible(),true);
-   assert.deepEqual(await psalmPreview.locator('.office-preview-psalm').evaluateAll(parts=>
-    parts.map(part=>part.querySelectorAll('[data-verse]').length)),[13,11,12]);
-   assert.equal(await psalmPreview.locator('[data-ref], .asv').count(),0);
-   const firstReading=page.locator('.office-first-reading-preview');
-   assert.equal(await firstReading.locator('summary').textContent(),'First reading text · Douay–Rheims');
-   await firstReading.getByText('1899 American Edition · Historical translation. The approved First Edition uses different wording.',{exact:true}).waitFor();
-   assert.deepEqual(await firstReading.locator('h4').allTextContents(),['Deuteronomy 1:1','Deuteronomy 1:6–18']);
-   assert.deepEqual(await firstReading.locator('section').evaluateAll(parts=>parts.map(part=>
-    Array.from(part.querySelectorAll('sup'),verse=>Number(verse.textContent)))),[[1],[6,7,8,9,10,11,12,13,14,15,16,17,18]]);
-   assert.match(await firstReading.locator('section .tx').first().innerText(),/very much gold:$/);
-   assert.match(await firstReading.locator('section .tx').last().innerText(),/And I commanded you all things that you were to do\.$/);
-   assert.equal(await page.locator('[data-ref="deuteronomy 1:1|deuteronomy 1:6-18"]').count(),0);
-   assert.deepEqual(await page.evaluate(()=>window.scriptureRequests),[],'January 17 does not request the bundled reading');
-   await page.locator('#hdr [data-act="next"]').click();
-   assert.equal(await page.locator('#dp').inputValue(),'2027-01-18');
-   assert.equal(await psalmPreview.count(),0,'January 17 psalmody does not carry into Monday');
-   assert.equal(await firstReading.count(),0,'January 17 first reading does not carry into Monday');
-   const mondayReading=page.locator('[data-ref="deuteronomy 4:1-8|deuteronomy 4:32-40"]');
-   await mondayReading.filter({hasText:/Monday first range fixture\..*Monday second range fixture\./}).waitFor();
-   assert.deepEqual(await page.evaluate(()=>window.scriptureRequests),mondayRanges,'Monday still hydrates both requested ranges');
-   console.log('January 17 Office of Readings renders all three Psalm 104 parts on the first offline visit');
-   console.log('January 17 Deuteronomy renders in two parts on the first offline visit without a Scripture request');
-   const jeremiahResponse=await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-09-05&kind=readings`);
-   assert.equal(jeremiahResponse?.status(),200,'Week 23 Sunday opens from the cached shell');
-   const jeremiahPreview=page.locator('.office-first-reading-preview').filter({has:page.getByText('Jeremiah 37:20',{exact:true})});
-   assert.equal(await page.getByRole('link',{name:'Jer 37:21; 38:14-28',exact:true}).isVisible(),true);
-   assert.equal(await jeremiahPreview.getByText('First reading text · Douay–Rheims',{exact:true}).isVisible(),true);
-   assert.equal(await jeremiahPreview.getByText(/1899 American Edition · Historical translation/).isVisible(),true);
-   assert.deepEqual(await jeremiahPreview.locator('h4').allTextContents(),['Jeremiah 37:20','Jeremiah 38:14–28a']);
-   assert.equal(await jeremiahPreview.locator('sup').count(),16);
-   const scripture=await jeremiahPreview.locator('section p').last().textContent();
-   assert.match(scripture,/But Jeremias remained in the entry of the prison, until the day that Jerusalem was taken\.$/);
-   assert.doesNotMatch(scripture,/and it came to pass that Jerusalem was taken/);
-   assert.equal(await jeremiahPreview.locator('[data-ref]').count(),0);
-   assert.deepEqual(await page.evaluate(()=>window.scriptureRequests.filter(ref=>/^jeremiah (37|38):/i.test(ref))),[]);
-   await page.getByRole('button',{name:'Next day'}).click();
-   assert.equal(await page.locator('#dp').inputValue(),'2027-09-06');
-   assert.equal(await jeremiahPreview.count(),0);
-   assert.equal(await page.locator('[data-ref="jeremiah 42:1-46|jeremiah 43:4-7"]').count(),1);
-   await page.getByRole('button',{name:'Previous day'}).click();
-   assert.equal(await jeremiahPreview.isVisible(),true);
-   await page.getByRole('button',{name:'Previous day'}).click();
-   assert.equal(await page.locator('#dp').inputValue(),'2027-09-04');
-   assert.equal(await jeremiahPreview.count(),0);
-   assert.equal(await page.locator('[data-ref="jeremiah 31:15-22|jeremiah 31:27-34"]').count(),1);
-   console.log('Week 23 Sunday Office of Readings shows the bounded Jeremiah passage on its first offline visit');
+   const legacyResponse=await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-01-17&kind=readings`);
+   assert.equal(legacyResponse?.status(),200,'A retired Hour link opens from the cached shell');
+   assert.equal(await page.locator('[data-act="kind"][data-v="morning"].on').count(),1);
+   assert.equal(await page.locator('.roman-daytime-access, .office-readings-text').count(),0);
+   assert.equal(await page.locator('#dp').inputValue(),'2027-01-17','the old link keeps its date');
    const response=await page.goto(base+'index.html?tab=pray&rite=byz&date=2026-12-27&kind=morning');
    assert.equal(response?.status(),200,'The offline shell must serve the date link');
    const matins=page.locator('.divine-office-card');

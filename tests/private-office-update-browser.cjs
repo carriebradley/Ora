@@ -55,7 +55,7 @@ module.exports=async function(browser){
     controller.postMessage({type:'ORA_VERSION_QUERY'},[channel.port2]);
    });
   };
-  await page.goto(base+'index.html?tab=pray&rite=roman&kind=readings&date=2027-01-11');
+  await page.goto(base+'index.html?tab=pray&rite=roman&kind=morning&date=2027-01-11');
   await waitForAsyncBrowserState(page,workerBuild,older,{description:'old installed worker'});
   await openSaved();
   const fixture=epub(false,false,{office:true});
@@ -74,9 +74,9 @@ module.exports=async function(browser){
 
   const companionDate='2027-01-12';
   const companion=await context.newPage();
-  await companion.goto(base+'index.html?tab=pray&rite=roman&kind=readings&date='+companionDate);
+  await companion.goto(base+'index.html?tab=pray&rite=roman&kind=morning&date='+companionDate);
   await waitForAsyncBrowserState(companion,workerBuild,older,{description:'old companion worker'});
-  const office=companion.locator('.office-readings-text');
+  const office=companion.locator('#st0 .roman-office-heading');
   await office.waitFor();
   const before=await office.innerText();
   assert.ok(before.trim().length>0,'the other tab starts with readable content');

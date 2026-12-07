@@ -2,7 +2,7 @@
 Updated: 4 December 2026
 
 ## Objective
-Complete an accurate Roman-first Catholic spiritual companion that follows the whole Church-appointed liturgical day: both **Mass and the Liturgy of the Hours**, from the Office of Readings through Night Prayer. For the Roman Rite, correct appointed readings, prayers, liturgical order, rubrics, and translation provenance take precedence over a devotional approximation. The PWA is publicly hosted and must not imply ecclesiastical authentication or unauthorized reuse of texts. The November 15 scope is being revised; see [the proposed Roman fidelity gate](ORA-V1-ROMAN-FIDELITY-GATE.md).
+Complete an accurate Roman-first Catholic prayer companion: **Roman Mass, daily Readings, Morning Prayer, Evening Prayer and Compline**. Preserve the other rites and the existing device-local prayer-book reader.
 
 ## Release scope and definition of done
 The Roman, Ukrainian Greek Catholic (Edmonton-first), Melkite Greek Catholic (Newton-first) and Traditional/Sarum selections must reliably:
@@ -14,11 +14,11 @@ The Roman, Ukrainian Greek Catholic (Edmonton-first), Melkite Greek Catholic (Ne
 - Have a green GitHub Actions regression and browser audit on the release commit, plus human iPhone/Safari acceptance testing.
 - Preserve the user's editorial preferences: title case rather than accidental ALL CAPS, Gaudete/Laetare on the correct third Advent/fourth Lent Sundays, primary saint only on Today and full list in Calendar, tradition-aware saint quotes/art, simple cards and source credits.
 
-**V1 scope is under revision as of November 22, 2026.** The owner has identified fidelity to the actual Church-appointed Roman **Mass and complete Liturgy of the Hours** as the top product priority; Morning Prayer is an important example, not the entire scope. The previous exclusion of a full Roman liturgical day from V1 is **superseded as a planning assumption**. Before a feature freeze, agree on the exact coverage and acceptance evidence in [the proposed Roman fidelity gate](ORA-V1-ROMAN-FIDELITY-GATE.md). Passing section-presence tests alone does not establish liturgical fidelity.
-
-The full year of historical Office of Readings texts and fully bundled copyrighted service books remain optional future enhancements. The complete Roman liturgical-day experience may use authorized official editions, a clearly labeled alternative translation, or an on-device licensed source, but must not present invented or mismatched Mass texts or Hours as Church-appointed liturgy. Existing Byzantine source-safety requirements remain in force.
+**Owner decision, December 7, 2026:** Roman Office of Readings and Daytime Prayer are removed from Ora's app interface, not relegated to another menu. The independent daily Readings tab and Roman Mass readings and audio stay. Morning Prayer keeps its optional Invitatory opening. Historical source audits and unpublished prototypes remain available in Git history and documentation, but are not V1 requirements. Other rites are unchanged. The revised [Roman release gate](ORA-V1-ROMAN-FIDELITY-GATE.md) governs fidelity and source permission; installed-device acceptance is deferred pending a later owner decision, not recorded as passed.
 
 ## Current handoff
+
+- Proposed `ora-v589` limits Roman Pray to Lauds, Vespers and Compline. Old Roman Office of Readings and Daytime Prayer links keep their date and open Lauds. Daily Readings, audio, Mass, private books in More, and the other rites are unchanged. Review base `312b21637475994fc10868dd90ef0e77753a4e4c` (`ora-v588`); verify the deployed rollback at integration.
 
 - Proposed `ora-v588` corrects only the September 8 Traditional (Sarum) Nativity of Mary Lesson lookup to Douay–Rheims Sirach 24:23–31. Warren’s displayed historical citation and incipit remain unchanged. The [Dickinson Latin OCR](https://archive.org/stream/dusumins00cath/dusumins00cath_djvu.txt) prints the full Lesson in the Nativity proper, ending before the alternate octave Lesson. The live Douay request returned verses 23 through 31. December 8 and the Nativity octave data remain unchanged. Review base and runtime rollback: `f2986b7913897b3a671f369d0a3265ada03c7df2` (`ora-v587`).
 

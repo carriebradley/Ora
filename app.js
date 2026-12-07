@@ -64,7 +64,9 @@
       st.date = date;
       st.followToday = false;
     }
-    if (['morning', 'readings', 'evening', 'night'].includes(q.get('kind'))) st.kind = q.get('kind');
+    const requestedKind = q.get('kind');
+    if (['morning', 'evening', 'night'].includes(requestedKind)) st.kind = requestedKind;
+    else if (['readings', 'daytime', 'terce', 'sext', 'none'].includes(requestedKind)) st.kind = 'morning';
     if (Object.hasOwn(RITES, q.get('rite'))) S.rite = q.get('rite');
     if (Object.hasOwn(RITES, q.get('rite'))) st.readRite = S.rite;
   }
@@ -2158,7 +2160,7 @@
 
 
   const SHOURS = [['M', 'Matins'], ['L', 'Lauds'], ['LH', 'Little Hrs'], ['V', 'Vespers'], ['C', 'Compline']];
-  const kindOf = rite => rite === 'sarum' ? st.shour : rite === 'byz' && st.kind === 'readings' ? 'morning' : st.kind;
+  const kindOf = rite => rite === 'sarum' ? st.shour : st.kind;
   const edmontonMatinsFor = (rite, kind, iso) => rite === 'byz'
     ? ByzantineOffice.edmontonMatins(kind, S.byzChurch, iso, C.TEXTS) : null;
   function stepsFor(rite, kind, v, matins = edmontonMatinsFor(rite, kind, v.iso)) {
@@ -2222,7 +2224,7 @@
     return out;
   }
   const HOURLINKS = {
-    roman: { lauds: ['Universalis', 'https://universalis.com/'], vespers: ['Universalis', 'https://universalis.com/'], daytime: ['Universalis', 'https://universalis.com/'], compline: ['Universalis', 'https://universalis.com/'], any: ['Divine Office (audio & text)', 'https://divineoffice.org/'] },
+    roman: { lauds: ['Universalis', 'https://universalis.com/'], vespers: ['Universalis', 'https://universalis.com/'], compline: ['Universalis', 'https://universalis.com/'], any: ['Divine Office (audio & text)', 'https://divineoffice.org/'] },
     byz: { orthros: ['Horologion · MCI', 'https://mci.archpitt.org/liturgy/Horologion.html'], vespers: ['Horologion · MCI', 'https://mci.archpitt.org/liturgy/Horologion.html'], hours: ['Horologion · MCI', 'https://mci.archpitt.org/liturgy/Horologion.html'], compline: ['Horologion · MCI', 'https://mci.archpitt.org/liturgy/Horologion.html'], midnight: ['Horologion · MCI', 'https://mci.archpitt.org/liturgy/Horologion.html'], any: ['Horologion · MCI', 'https://mci.archpitt.org/liturgy/Horologion.html'] },
     sarum: { any: ['Breviary Offices — Sarum hours in English (1880)', 'https://commons.ptsem.edu/id/breviaryofficesf00cath'], more: [['Sarum Office with chant, English edition', 'https://www.sarum-chant.ca/'], ['Lesser Hours of the Sarum Breviary', 'https://archive.org/details/lesserhoursofsar00cathuoft']] }
   };
@@ -2475,29 +2477,16 @@
     if(rite==='roman')return {L:'Morning Prayer',V:'Evening Prayer',C:'Night Prayer',O:'Office of Readings'}[which]||'Prayer text';
     return 'Prayer text';
   }
-  function romanDaytimeLinksHTML(iso) {
-    const calendar = S.ascension === 'thursday' ? 'usa.boston' : 'usa';
-    const dated = iso.replace(/-/g, '');
-    const base = 'https://universalis.com/' + calendar + '/' + dated + '/';
-    const hours = [['terce.htm', 'Midmorning · Terce'], ['sext.htm', 'Midday · Sext'], ['none.htm', 'Midafternoon · None']];
-    return `<details class="roman-daytime-access" style="margin:4px 0 12px"><summary>Daytime Prayer · Terce / Sext / None</summary>
-      <p class="muted" style="font-size:.82rem;margin:8px 0">Ora does not yet contain the complete Daytime Hours. Universalis requires internet and covers yesterday through the week ahead.</p>
-      <div class="row">${hours.map(([page,label])=>`<a class="btn sm" href="${esc(base+page)}" target="_blank" rel="noopener noreferrer">${label}</a>`).join('')}</div>
-      <p class="muted" style="font-size:.76rem;margin:8px 0 0">If praying one Daytime Hour, use the psalms of the day. If praying more than one, use complementary psalms for the other Hours (GILH 77–83). External texts and local observances may differ from Ora's chosen calendar options.</p>
-      <p class="muted" style="font-size:.82rem;margin:8px 0 0">To pray from your own copy, go to More → Prayer books → Saved Liturgy of the Hours book.</p>
-    </details>`;
-  }
   function viewPray() {
     const v = dayInfo(st.date); loadReadings(st.date);
     const rite = S.rite, kind = kindOf(rite), matins = edmontonMatinsFor(rite, kind, v.iso);
     const steps = stepsFor(rite, kind, v, matins);
     const inlinePsalms = rite === 'byz' && kind === 'morning' && S.byzChurch === 'ukrainian';
     let h = `<section class="card divine-office-card"><div class="office-card-eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21V11l2-5c.5-1.2 2-1 2 .4V14M16 21V11l-2-5c-.5-1.2-2-1-2 .4V14M8 15l-2-3c-.7-1.1-2.3-.4-1.8.8L8 21M16 15l2-3c.7-1.1 2.3-.4 1.8.8L16 21M12 14v7"/></svg><span>Today’s Prayers</span></div><div class="seg prayer-major" role="group" aria-label="Prayer tradition">${Object.keys(RITES).map(k => `<button data-act="rite" data-v="${k}" class="${rite === k ? 'on' : ''}">${k === 'roman' ? 'Roman' : k === 'byz' ? 'Byzantine' : 'Traditional'}</button>`).join('')}</div>
-      ${rite === 'sarum' ? `<div class="seg hrs prayer-minor" role="group" aria-label="Prayer hour">${SHOURS.map(([k, n]) => `<button data-act="shour" data-v="${k}" class="${st.shour === k ? 'on' : ''}">${n}</button>`).join('')}</div>` : `<div class="seg prayer-minor" role="group" aria-label="Prayer hour"><button data-act="kind" data-v="morning" class="${st.kind === 'morning' ? 'on' : ''}">${rite === 'byz' ? 'Orthros' : 'Lauds'}</button> ${rite === 'roman' ? `<button data-act="kind" data-v="readings" class="${st.kind === 'readings' ? 'on' : ''}">Office of Readings</button>` : ''}<button data-act="kind" data-v="evening" class="${st.kind === 'evening' ? 'on' : ''}">${rite === 'byz' ? 'Vespers' : 'Vespers'}</button><button data-act="kind" data-v="night" class="${st.kind === 'night' ? 'on' : ''}">${rite === 'byz' ? 'Compline' : 'Compline'}</button></div>`}`;
+      ${rite === 'sarum' ? `<div class="seg hrs prayer-minor" role="group" aria-label="Prayer hour">${SHOURS.map(([k, n]) => `<button data-act="shour" data-v="${k}" class="${st.shour === k ? 'on' : ''}">${n}</button>`).join('')}</div>` : `<div class="seg prayer-minor" role="group" aria-label="Prayer hour"><button data-act="kind" data-v="morning" class="${st.kind === 'morning' ? 'on' : ''}">${rite === 'byz' ? 'Orthros' : 'Lauds'}</button> <button data-act="kind" data-v="evening" class="${st.kind === 'evening' ? 'on' : ''}">${rite === 'byz' ? 'Vespers' : 'Vespers'}</button><button data-act="kind" data-v="night" class="${st.kind === 'night' ? 'on' : ''}">${rite === 'byz' ? 'Compline' : 'Compline'}</button></div>`}`;
     if (rite === 'roman') {
-      h += romanDaytimeLinksHTML(st.date);
-      const officeName = {morning:'Lauds',readings:'Office of Readings',evening:'Vespers',night:'Compline'}[st.kind] || 'Lauds';
-      const audioName = {morning:'Morning Prayer',readings:'Office of Readings',evening:'Evening Prayer',night:'Night Prayer'}[st.kind] || 'Morning Prayer';
+      const officeName = {morning:'Lauds',evening:'Vespers',night:'Compline'}[st.kind] || 'Lauds';
+      const audioName = {morning:'Morning Prayer',evening:'Evening Prayer',night:'Night Prayer'}[st.kind] || 'Morning Prayer';
       h += `<div class="roman-office-player"><h3>${esc(officeName)}</h3>${doSlot(st.date,audioName)}</div>`;
     }
     if (rite === 'byz') h += `<h3 class="prayer-rite-title">${{morning:'Orthros',evening:'Vespers',night:'Compline'}[kindOf(rite)]}</h3>`;
@@ -2545,7 +2534,6 @@
       else if (s.type === 'little') h += `<div class="muted" style="font-size:.82rem">Prime at about 6, Terce at 9, Sext at noon, None at 3. Open each hour to pray it.</div>${[['P', 'Prime'], ['T', 'Terce'], ['S', 'Sext'], ['N', 'None']].map(([w, n]) => `<details style="margin:4px 0"><summary class="muted">${n}</summary>${Hours.sarum(L, P(st.date), w, window.Sarum) || ''}</details>`).join('')}`;
       else if (s.type === 'sarumhours') h += `<div class="muted" style="font-size:.82rem">Matins at night; Prime, Terce, Sext and None at about 6, 9, noon and 3.</div>${Hours.sarumMatins ? `<details class="matins-d" style="margin:4px 0"><summary class="muted">Matins</summary><div class="matins-slot" data-d="${esc(st.date)}"><p class="muted" style="font-size:.8rem">Loading Matins… (the first time, Ora downloads the Matins texts, about 3.6 MB; after that they work offline).</p></div></details>` : ''}${[['P', 'Prime'], ['T', 'Terce'], ['S', 'Sext'], ['N', 'None']].map(([w, n]) => `<details style="margin:4px 0"><summary class="muted">${n}</summary>${Hours.sarum(L, P(st.date), w, window.Sarum) || ''}</details>`).join('')}`;
       else if (s.type === 'bvm') h += `<div class="muted" style="font-size:.82rem">A short office of Mary, said on free days, chiefly Saturdays. Optional.</div>${s.hrs.map(([w, n]) => `<details style="margin:4px 0"><summary class="muted">${n}</summary>${Hours.sarumBVM(L, P(st.date), w, window.Sarum) || ''}</details>`).join('')}`;
-      else if (s.type === 'oor') h += `<div class="office-readings-text">${oorHTML(st.date)}</div>`;
       else if (s.type === 'hourlink') h += rite==='byz'?`<details class="byz-propers-source"><summary>Read the appointed texts</summary><div class="row">${linksHTML(rite,s.hour)}</div></details>`:`<div class="row">${linksHTML(rite, s.hour)}</div>`;
       else if (s.type === 'silence') h += `<div class="tx">${esc(s.text || 'Be still before God.')}</div><div class="timer" id="tm${i}">${Math.floor(s.seconds / 60)}:${pad(s.seconds % 60)}</div><button class="btn sm" data-act="timer" data-i="${i}" data-s="${s.seconds}">Start timer</button>`;
       h += '</div>';
@@ -2699,7 +2687,7 @@
     return h;
   }
   function savedOfficeInMore() {
-    const hour = ['morning','readings','evening','night'].includes(st.kind) ? st.kind : 'morning';
+    const hour = ['morning','evening','night'].includes(st.kind) ? st.kind : 'morning';
     const first = hour === 'evening' && !!window.Hours && Hours.modernPsalmody(L, P(st.date), 'V', S).first;
     return `<section class="card more-office-book"><button class="btn sm" data-act="saved-office" data-v="close">Back to More</button>${LiturgicalText.card('roman-office', {date: st.date, hour, first})}</section>`;
   }
@@ -2730,7 +2718,6 @@
         <p class="muted"><b>US Roman Liturgy of the Hours, Second Edition:</b> According to DivineOffice.org’s October 2026 update, the new edition may be used beginning February 10, 2027, and becomes mandatory December 3, 2028. DivineOffice.org reports that applications for digital and audio licensing are expected to open in mid-2027. Ora has not obtained rights or approval to distribute that edition. Its eventual availability in Ora depends on USCCB licensing requirements and authorization. <a href="https://divineoffice.org/" target="_blank" rel="noopener noreferrer">DivineOffice.org</a></p>
         <p class="muted"><b>First Edition Roman Office:</b> Eligible ICEL prayer texts are reproduced under ICEL’s published permission for free, noncommercial websites, with exact wording and acknowledgments. The Benedictus, Magnificat, Nunc Dimittis and doxology use the older ICET texts under the published ICET/ELLC reproduction guidelines. Ora does not claim ICEL endorsement or ecclesiastical approval. <a href="https://www.icelweb.org/PubPolicy.PDF" target="_blank" rel="noopener noreferrer">ICEL policy</a> · <a href="https://www.englishtexts.org/permissions" target="_blank" rel="noopener noreferrer">ICET/ELLC permissions</a>.</p>
         <p class="muted"><b>Office coverage:</b> The four-week psalter supplies verified antiphons, responsories and intercessions in Ordinary Time, plus weekday concluding prayers. Sunday proper prayers and Gospel antiphons are selected separately when verified. Seasonal and feast-day coverage remains partial; identified historical or devotional alternatives remain where the appointed text has not yet been checked. Ora is not yet a complete reproduction of the approved First Edition.</p>
-        <p class="muted"><b>Office of Readings:</b> Individually credited historical translations are supplemented by selected approved First Edition ICEL nonbiblical readings and their responsories. These ICEL texts retain the required copyright notices in the reading pane and are used under the published noncommercial-website permission. This remains an incomplete annual reader.</p>
         <p class="muted"><b>Short readings:</b> Appointed Lauds and Vespers references are supplied in public-domain Douay–Rheims–Challoner wording where checked. When a reference specifies only part of a verse, an expanded whole verse is labelled. Biblical numbering differences are aligned separately; unresolved passages retain a labelled historical alternative. <a href="https://www.drbo.org/" target="_blank" rel="noopener noreferrer">Scripture source</a>. Judith 8:25–27 uses <a href="https://ebible.org/eng-lxx2012/JDT08.htm" target="_blank" rel="noopener noreferrer">LXX2012</a> to preserve the Greek passage rather than the differently divided Vulgate text.</p>
         <p class="muted"><b>Compline:</b> ICEL antiphons, responsory, concluding prayers and blessing follow the weekday or Sunday/solemnity arrangement. Psalms and short readings remain Douay–Rheims. The hymn is John Mason Neale’s public-domain 1852 translation of <i>Te lucis ante terminum</i>; the traditional Salve Regina is used outside Easter and Regina Caeli during Easter. Grail psalms, NAB Scripture, modern hymns and recordings have separate rights and are not covered by ICEL’s permission alone.</p>
         <p class="muted">The Byzantine prayer sequences in Ora are devotional adaptations, not complete official liturgical offices. Small Compline includes the Small Doxology, Symbol of Faith and Prayer of the Hours in G. V. Shann’s public-domain 1891 English translation; the concluding prayers to the Mother of God and before sleep, and all eight Resurrection troparia also use this historical translation. Daily canons, other hymns, seasonal orders and final petitions still follow the selected church’s service books. For the selected date’s Ukrainian Hours and Vespers, consult the <a href="https://eeparchy.com/calendar" target="_blank" rel="noopener noreferrer">Edmonton liturgical calendar</a>. Roman and Traditional texts also identify their sources within the prayers.</p>
@@ -2742,7 +2729,7 @@
       <p class="muted">Roman readings: USCCB daily readings feed (bible.usccb.org); fallback citations from the <a href="https://cpbjr.github.io/catholic-readings-api/">Catholic Readings API</a>. Art images: Wikipedia / Wikimedia Commons. Prayer texts: public domain (Douay-Rheims–Challoner wording, Keble’s Phos Hilaron). Official links: USCCB, Universalis, Divine Office and the Metropolitan Cantor Institute of Pittsburgh.</p>
       <p class="muted">Sarum Mass: F. E. Warren, <i>The Sarum Missal in English</i> (1911). Sarum Matins: Divinum Officium texts, with Irish Lives from the Book of Lismore (Stokes, 1890) and Plummer. Félire Óengusso: Whitley Stokes (1905). Texts read from scans, so an occasional misread word is possible.</p>
       <p class="muted"><b>Roman Liturgy of the Hours:</b> The English translation of The Liturgy of the Hours (Four Volumes) © 1974, International Commission on English in the Liturgy Corporation. All rights reserved. English translations of the Benedictus, Magnificat, Nunc Dimittis and Gloria Patri © 1998, International Consultation on English Texts (ICET), and used by permission. www.englishtexts.org. Prayer witnesses: <a href="https://divineoffice.org/">DivineOffice.org</a>. Psalms and other biblical texts: public-domain Douay–Rheims; Judith 8:25–27 uses the separately credited public-domain LXX2012 Septuagint. Historical alternatives remain individually identified.</p>
-      <p class="muted">Office of Readings: the table of readings from the four-volume <i>Liturgy of the Hours</i>, indexed by Felix Just, S.J. (catholic-resources.org). Full texts of the second readings, where public domain: Kirsopp Lake, <i>The Apostolic Fathers</i> (1912); A. Roberts &amp; J. Donaldson, <i>Ante-Nicene Fathers</i> vol. 1 (1885). Byzantine calendar: Edmonton daily facts and reading citations; New Westminster fixed Menaion; separately labelled computed cycles. Ukrainian heritage data from Winnipeg remains separate. Audio of the Roman hours: the free daily recordings of <a href="https://divineoffice.org" target="_blank" rel="noopener">Divine Office</a> (DivineOffice.org), streamed from their podcast.</p>
+      <p class="muted">Byzantine calendar: Edmonton daily facts and reading citations; New Westminster fixed Menaion; separately labelled computed cycles. Ukrainian heritage data from Winnipeg remains separate. Audio of the Roman hours: the free daily recordings of <a href="https://divineoffice.org" target="_blank" rel="noopener">Divine Office</a> (DivineOffice.org), streamed from their podcast.</p>
       <p class="muted">Papal quotations and the Sunday Angelus: the official English texts on <a href="https://www.vatican.va" target="_blank" rel="noopener">vatican.va</a> © Dicastero per la Comunicazione – Libreria Editrice Vaticana; only short excerpts are shown, with links to the full text.</p>
       <p class="muted">Quotations are modern renderings of public-domain translations; check the cited work before quoting in print.</p>
       </div></details>
@@ -2753,7 +2740,7 @@
     let cur = -1; hrs.forEach((x, i) => { if (x.start != null && x.start <= now) cur = i; });
     if (rite === 'byz' && now >= 0 && cur < 0) cur = 0;
     let h = `<div class="seg">${Object.keys(RITES).map(k => `<button data-act="rite" data-v="${k}" class="${rite === k ? 'on' : ''}">${k === 'roman' ? 'Roman' : k === 'byz' ? 'Byzantine' : 'Traditional'}</button>`).join('')}</div>`;
-    hrs.forEach((x, i) => { h += `<div class="cite" style="${i === cur ? 'background:var(--line);border-radius:8px;padding:7px 8px' : ''}"><span><b style="color:var(--ink)">${esc(x.n)}</b> <span class="muted">· ${esc(x.alt)}</span><br><span class="muted">${esc(x.d)}</span></span><span>${esc(x.at)}${i === cur ? '<br><b>now</b>' : ''}</span></div>`; if (rite === 'roman') h += doSlot(st.date, x.n, true); if (rite === 'roman' && x.oor) h += `<details style="margin:0 0 8px"><summary class="muted" style="font-size:.82rem">Pray the Office of Readings for ${esc(fmtShort(st.date))}</summary>${oorHTML(st.date)}</details>`; else if (rite === 'roman' && /^(lauds|vespers)$/.test(x.hour || '') && window.Hours && Hours.modern) h += `<details style="margin:0 0 8px"><summary class="muted" style="font-size:.82rem">Pray ${esc(x.n)} for ${esc(fmtShort(st.date))}</summary>${Hours.modern(L, P(st.date), x.hour === 'lauds' ? 'L' : 'V', S)}</details>`; else if (rite === 'sarum' && x.w === 'M' && window.Hours && Hours.sarumMatins) h += `<details class="matins-d" style="margin:0 0 8px"><summary class="muted" style="font-size:.82rem">Pray Matins for ${esc(fmtShort(st.date))}</summary><div class="matins-slot" data-d="${esc(st.date)}"><p class="muted" style="font-size:.8rem">Loading Matins… (the first time, Ora downloads the Matins texts, about 3.6 MB; after that they work offline).</p></div></details>`; else if (rite === 'sarum' && x.w && window.Hours && Hours.sarum) h += `<details style="margin:0 0 8px"><summary class="muted" style="font-size:.82rem">Pray ${esc(x.n)} for ${esc(fmtShort(st.date))}</summary>${Hours.sarum(L, P(st.date), x.w, window.Sarum) || ''}</details>`; });
+    hrs.forEach((x, i) => { h += `<div class="cite" style="${i === cur ? 'background:var(--line);border-radius:8px;padding:7px 8px' : ''}"><span><b style="color:var(--ink)">${esc(x.n)}</b> <span class="muted">· ${esc(x.alt)}</span><br><span class="muted">${esc(x.d)}</span></span><span>${esc(x.at)}${i === cur ? '<br><b>now</b>' : ''}</span></div>`; if (rite === 'roman') h += doSlot(st.date, x.n, true); if (rite === 'roman' && /^(lauds|vespers)$/.test(x.hour || '') && window.Hours && Hours.modern) h += `<details style="margin:0 0 8px"><summary class="muted" style="font-size:.82rem">Pray ${esc(x.n)} for ${esc(fmtShort(st.date))}</summary>${Hours.modern(L, P(st.date), x.hour === 'lauds' ? 'L' : 'V', S)}</details>`; else if (rite === 'sarum' && x.w === 'M' && window.Hours && Hours.sarumMatins) h += `<details class="matins-d" style="margin:0 0 8px"><summary class="muted" style="font-size:.82rem">Pray Matins for ${esc(fmtShort(st.date))}</summary><div class="matins-slot" data-d="${esc(st.date)}"><p class="muted" style="font-size:.8rem">Loading Matins… (the first time, Ora downloads the Matins texts, about 3.6 MB; after that they work offline).</p></div></details>`; else if (rite === 'sarum' && x.w && window.Hours && Hours.sarum) h += `<details style="margin:0 0 8px"><summary class="muted" style="font-size:.82rem">Pray ${esc(x.n)} for ${esc(fmtShort(st.date))}</summary>${Hours.sarum(L, P(st.date), x.w, window.Sarum) || ''}</details>`; });
     if (rite === 'sarum' && window.Hours && Hours.sarumBVM) h += `<details style="margin:10px 0 8px"><summary><b>The Commemoration of Our Lady</b> <span class="muted" style="font-size:.8rem">· a short office of Mary, said on free days, chiefly Saturdays</span></summary>${[['L', 'Lauds'], ['P', 'Prime'], ['T', 'Terce'], ['S', 'Sext'], ['N', 'None'], ['V', 'Vespers'], ['C', 'Compline']].map(([w, n]) => `<details style="margin:4px 0 4px 10px"><summary class="muted" style="font-size:.82rem">${n}</summary>${Hours.sarumBVM(L, P(st.date), w, window.Sarum) || ''}</details>`).join('')}</details>`;
     h += `<div class="row">${linksHTML(rite, 'any')}</div>`;
     return h;
@@ -3340,7 +3327,7 @@
       case 'goReadings': st.readRite=v==='byz'?'byz':'roman'; openTab('readings'); return;
       case 'jtab': st.jtab = v; break;
       case 'rite': if (!Object.hasOwn(RITES, v)) return; S.rite = v; st.readRite = v; save(); break;
-      case 'kind': st.kind = v; break;
+      case 'kind': if (!['morning','evening','night'].includes(v)) return; st.kind = v; break;
       case 'romaninvitatory': if(st.tab!=='pray'||S.rite!=='roman'||st.kind!=='morning')return; st.invitatoryDate=st.invitatoryDate===st.date?null:st.date; break;
       case 'prayview': st.prayView = v === 'mass' ? 'mass' : 'office'; break;
       case 'liturgyview': st.liturgyView = v === 'byz' ? 'byz' : 'mass'; break;
@@ -3350,7 +3337,7 @@
         st.manualBook={date:st.date,church:S.byzLiturgyChurch,id:v};break;
       }
       case 'shour': st.shour = v; break;
-      case 'goPray': st.kind = b.dataset.k; st.tab = 'pray'; window.scrollTo(0, 0); break;
+      case 'goPray': st.kind = ['morning','evening','night'].includes(b.dataset.k) ? b.dataset.k : 'morning'; st.tab = 'pray'; window.scrollTo(0, 0); break;
       case 'qnext': st.quoteShift++; break;
       case 'pnext': st.popeShift++; break;
       case 'artnext': {
@@ -3415,7 +3402,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v588';
+  const APP_BUILD = 'ora-v589';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

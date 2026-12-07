@@ -68,7 +68,7 @@ async function checkSavedOfficeTextSize(browser,base){
    await panel.locator('[data-reader="open"]').click();
    await text.waitFor({state:'visible'});
   };
-  const officeURL=base+'index.html?tab=pray&kind=readings&rite=roman&date=2027-01-11';
+  const officeURL=base+'index.html?tab=pray&kind=morning&rite=roman&date=2027-01-11';
   const missalURL=base+'index.html?tab=liturgy&rite=roman&date=2027-01-11';
   const office={name:'fixture-hours.epub',mimeType:'application/epub+zip',buffer:epub(false,false,{office:true})};
   const missal={name:'fixture-missal.epub',mimeType:'application/epub+zip',buffer:epub(false,true)};
