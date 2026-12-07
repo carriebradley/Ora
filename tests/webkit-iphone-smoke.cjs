@@ -371,6 +371,24 @@ function pdf(){
    assert.match(await originalRomanPDF.getAttribute('href'),/^blob:/,'the original is offered without a rendering worker');
    await romanReader.getByRole('button',{name:'Close'}).click();
   }finally{await context.setOffline(false);}
+  await page.goto(base+'index.html?tab=liturgy&rite=roman&date=2026-12-25');
+  await page.getByRole('button',{name:'Roman Mass',exact:true}).click();
+  await romanManage.click();
+  await roman.getByText(/webkit-roman-missal-fixture.pdf/).waitFor();
+  const savedMissal=()=>page.evaluate(async()=>{
+   const book=await LiturgyReader.get('roman');
+   return {name:book.name,page:book.page,bytes:Array.from(new Uint8Array(book.bytes))};
+  });
+  const beforeDawn=await savedMissal();
+  await roman.evaluate(el=>{el.dataset.formSwitchCheck='saved-missal';});
+  const inlineChristmas=page.locator('[data-inline-mass-readings="2026-12-25"]');
+  await inlineChristmas.locator(':scope > summary').click();
+  await inlineChristmas.getByRole('button',{name:'Mass at Dawn',exact:true}).click();
+  await inlineChristmas.getByText('Luke 2:15-20',{exact:true}).waitFor();
+  assert.equal(await roman.getAttribute('data-form-switch-check'),'saved-missal');
+  assert.deepEqual(await savedMissal(),beforeDawn,'Dawn leaves the synthetic Missal and its page bookmark intact');
+  await page.getByRole('button',{name:'Divine Liturgy',exact:true}).click();
+  assert.equal(await page.getByRole('group',{name:'Christmas Mass form'}).count(),0);
   assert.deepEqual(pageErrors,[],'no uncaught app errors in WebKit');
   if(origin){
    // A persistent Playwright WebKit context can lose Cache Storage entries.
@@ -404,6 +422,7 @@ function pdf(){
    const christmasForms=page.getByRole('group',{name:'Christmas Mass form'});
    const day=christmasForms.getByRole('button',{name:'Mass during the Day'});
    const night=christmasForms.getByRole('button',{name:'Mass during the Night'});
+   const dawn=christmasForms.getByRole('button',{name:'Mass at Dawn'});
    const source=page.getByRole('link',{name:'USCCB page',exact:true});
    assert.equal(await day.getAttribute('aria-pressed'),'true');
    assert.match(await source.getAttribute('href'),/122526-Day\.cfm$/);
@@ -414,11 +433,27 @@ function pdf(){
    assert.match(await source.getAttribute('href'),/122526-Night\.cfm$/);
    assert.match(await page.getByRole('link',{name:'Christmas Mass during the Night recording'}).getAttribute('href'),/december-25-2026-night$/);
    assert.equal(await page.getByText('Cached Day reading fixture.',{exact:true}).count(),0);
-   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Night readings fit iPhone-width WebKit offline');
+   await dawn.click();
+   await page.getByText('Luke 2:15-20',{exact:true}).waitFor();
+   assert.equal(await dawn.getAttribute('aria-pressed'),'true');
+   assert.match(await source.getAttribute('href'),/122526-Dawn\.cfm$/);
+   assert.match(await page.getByRole('link',{name:'Christmas Mass at Dawn recording'}).getAttribute('href'),/december-25-2026-dawn$/);
+   assert.equal(await page.getByText('Luke 2:1-14',{exact:true}).count(),0);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Dawn readings and all three choices fit iPhone-width WebKit offline');
    await day.click();
    await page.getByText('Cached Day Gospel fixture.',{exact:true}).waitFor();
    assert.match(await source.getAttribute('href'),/122526-Day\.cfm$/);
-   console.log('Christmas Night citations and cached Day readings switch independently at 390px with the origin stopped');
+   await page.getByRole('button',{name:'Previous day',exact:true}).click();
+   await page.getByText('Luke 1:67-79',{exact:true}).waitFor();
+   assert.match(await source.getAttribute('href'),/122426\.cfm$/);
+   const eveForms=page.getByRole('group',{name:'December 24 Mass form'});
+   await eveForms.getByRole('button',{name:'Christmas Vigil Mass'}).click();
+   await page.getByText('Matthew 1:1-25 or Matthew 1:18-25',{exact:true}).waitFor();
+   assert.match(await source.getAttribute('href'),/122526-Vigil\.cfm$/);
+   await eveForms.getByRole('button',{name:'Mass in the Morning'}).click();
+   await page.getByText('Luke 1:67-79',{exact:true}).waitFor();
+   assert.match(await source.getAttribute('href'),/122426\.cfm$/);
+   console.log('Dawn, Night, Day, and both December 24 forms switch independently at 390px with the origin stopped');
    const redemptionRequests=[];
    page.on('request',request=>{
     const url=new URL(request.url());
