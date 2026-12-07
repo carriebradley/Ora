@@ -20,6 +20,8 @@ The full year of historical Office of Readings texts and fully bundled copyright
 
 ## Current handoff
 
+- Proposed `ora-v587` adds citation-only fallback for January 13–16, 2027, Roman weekdays of the First Week in Ordinary Time. Appointments are from USCCB Lectionary [307](https://bible.usccb.org/bible/readings/011327.cfm), [308](https://bible.usccb.org/bible/readings/011427.cfm), [309](https://bible.usccb.org/bible/readings/011527.cfm) and [310](https://bible.usccb.org/bible/readings/011627.cfm). Each date retains official feed priority, the Alleluia citation and no second reading. The optional memorial of St. Hilary is a separate calendar task. Review base and runtime rollback: `e3ea44a076c23c4ef3cdd7760c06ecad167689ae` (`ora-v586`).
+
 - Proposed `ora-v586` adds citation-only fallback for Roman Mass on January 12, 2027, Tuesday of the First Week in Ordinary Time. [Dated USCCB Lectionary 306](https://bible.usccb.org/bible/readings/011227.cfm) confirms Hebrews 2:5–12, Psalm 8:2ab and 5, 6–7, 8–9, 1 Thessalonians 2:13 and Mark 1:21–28. No second reading is appointed. The official feed retains priority and no Scripture wording is bundled. Review base and runtime rollback: `f8ee7d9613150d88cfef2000e9b8ec675d63765f` (`ora-v585`).
 
 - Proposed `ora-v585` gives the V. and R. in the Glory be after each psalm and after the Nunc dimittis in Traditional (Sarum) Compline the same bold red style as the opening. Wording remains unchanged across 16 tested dates; the existing Triduum omission remains intact. No source text changes. Review base and runtime rollback: `2648e78e488770a38d4a2f26a3e328f84760d443` (`ora-v584`).
