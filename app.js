@@ -401,7 +401,9 @@
   // References and partial text are useful, but keep checking for the day's
   // imported passages unless this archive was deliberately published without them.
   const romanReadingsVisible = () => document.visibilityState === 'visible' &&
-    st.tab === 'readings' && st.readRite !== 'byz' && st.readRite !== 'sarum';
+    ((st.tab === 'readings' && st.readRite !== 'byz' && st.readRite !== 'sarum') ||
+      ((st.tab === 'more' || st.tab === 'liturgy') &&
+        document.querySelector?.('#app [data-inline-mass-readings]')?.dataset.inlineMassReadings === st.date));
   function refreshReadingsFeed() {
     const iso = st.date;
     const previous = st.readings[iso];
@@ -2131,6 +2133,14 @@
     return `<section class="card"><div class="office-card-eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C9 4.5 6 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-3-.5-6-.5-9 1.5zM12 6.5v13"/></svg><span>Today’s Readings</span></div><div class="seg">${b('roman', 'Roman')}${b('byz', 'Byzantine')}${b('sarum', 'Traditional')}</div>${body}</section>`;
   }
   function updateRomanReadingsView(iso) {
+    const mass = document.querySelector('#app [data-inline-mass-readings]');
+    if (mass?.dataset.inlineMassReadings === iso) {
+      // Leave the private Missal preview, selected Eucharistic Prayer and
+      // management controls in place when the public readings arrive.
+      mass.querySelector('.roman-readings-title').innerHTML = romanReadingsTitleHTML(st.readings[iso]);
+      mass.querySelector('.roman-readings-content').innerHTML = romanReadingsContentHTML(iso, st.readings[iso], false);
+      return;
+    }
     const panel = document.querySelector('#app [data-roman-readings-date]');
     if (panel?.dataset.romanReadingsDate !== iso) return;
     if (!panel.querySelector('.readings-audio-player')) { render(); return; }
@@ -2205,6 +2215,10 @@
       (service.detailSource?'<a class="btn sm" target="_blank" rel="noopener noreferrer" href="'+
         esc(service.detailSource)+'">'+esc(service.detailSourceLabel||'Source service order')+'</a>':'')+'</details>';
   }
+  function inlineRomanMassReadings(iso) {
+    const form = iso === PENTECOST_VIGIL_DATE ? ' · Saturday morning' : christmasMass(iso) ? ' · Christmas Mass during the Day' : '';
+    return `<details class="mass-inline-readings" data-inline-mass-readings="${esc(iso)}"><summary>Read the day’s Mass readings${form}</summary>${romanReadingsHTML(iso, false)}</details>`;
+  }
   function viewLiturgy() {
     const v=dayInfo(st.date);loadReadings(st.date);
     const byzantine=st.liturgyView==='byz';
@@ -2223,7 +2237,7 @@
       ${manualBooks}
       ${byzantine?'':pentecostVigilHTML(st.date)}
       ${reader}
-      ${byzantine?byzLiturgyDailyChanges(st.date,S.byzLiturgyChurch,day,service):''}
+      ${byzantine?byzLiturgyDailyChanges(st.date,S.byzLiturgyChurch,day,service):inlineRomanMassReadings(st.date)}
       <button class="btn sm" data-act="goReadings" data-v="${byzantine?'byz':'roman'}">Open the day’s readings</button>
     </section>`;
   }
@@ -3213,7 +3227,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v569';
+  const APP_BUILD = 'ora-v571';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
