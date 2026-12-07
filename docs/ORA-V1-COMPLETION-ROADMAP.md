@@ -14,9 +14,11 @@ The Roman, Ukrainian Greek Catholic (Edmonton-first), Melkite Greek Catholic (Ne
 - Have a green GitHub Actions regression and browser audit on the release commit, plus human iPhone/Safari acceptance testing.
 - Preserve the user's editorial preferences: title case rather than accidental ALL CAPS, Gaudete/Laetare on the correct third Advent/fourth Lent Sundays, primary saint only on Today and full list in Calendar, tradition-aware saint quotes/art, simple cards and source credits.
 
-**Owner decision, December 7, 2026:** Roman Office of Readings and Daytime Prayer are removed from Ora's app interface, not relegated to another menu. The independent daily Readings tab and Roman Mass readings and audio stay. Morning Prayer keeps its optional Invitatory opening. Historical source audits and unpublished prototypes remain available in Git history and documentation, but are not V1 requirements. Other rites are unchanged. The revised [Roman release gate](ORA-V1-ROMAN-FIDELITY-GATE.md) governs fidelity and source permission; installed-device acceptance is deferred pending a later owner decision, not recorded as passed.
+**Owner decision, December 7, 2026:** Roman Office of Readings and Daytime Prayer are removed from Ora's app interface, not relegated to another menu. The independent daily Readings tab and Roman Mass readings and audio stay. Ora treats Morning Prayer as the first Hour and starts it with the Invitatory verse. Under GILH 35 the Invitatory psalm and its antiphon may be omitted before Lauds. Historical source audits and unpublished prototypes remain available in Git history and documentation, but are not V1 requirements. Other rites are unchanged. The revised [Roman release gate](ORA-V1-ROMAN-FIDELITY-GATE.md) governs fidelity and source permission; installed-device acceptance is deferred pending a later owner decision, not recorded as passed.
 
 ## Current handoff
+
+- Proposed `ora-v590` makes the existing Invitatory opening verse part of Roman Morning Prayer rather than a separate switch. Evening Prayer, Compline, daily Mass readings and other rites are unchanged. Rollback: `8f657cbda7cb41ad02549c485310bb9c5315d1c3` (`ora-v589`).
 
 - Proposed `ora-v589` limits Roman Pray to Lauds, Vespers and Compline. Old Roman Office of Readings and Daytime Prayer links keep their date and open Lauds. Daily Readings, audio, Mass, private books in More, and the other rites are unchanged. Review base `312b21637475994fc10868dd90ef0e77753a4e4c` (`ora-v588`); verify the deployed rollback at integration.
 
