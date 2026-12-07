@@ -403,6 +403,27 @@ function pdf(){
    assert.equal(await page.locator('#st0 [data-ref="Judith 16:2|Judith 16:15-19"]').count(),1);
    assert.deepEqual(jeremiahRequests,[],'Lauds does not request Jeremiah 31 from the Scripture service');
    console.log('January 14 Roman Lauds renders all five Jeremiah verses from the cached shell without fetching them');
+   const lamentRequests=[];
+   page.on('request',request=>{
+    const url=new URL(request.url());
+    if(url.hostname==='bible-api.com' && /^\/(?:Jeremias|Jeremiah) 14:/i.test(decodeURIComponent(url.pathname)))
+     lamentRequests.push(request.url());
+   });
+   const lamentResponse=await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-01-29&kind=morning`);
+   assert.equal(lamentResponse?.status(),200,'Friday Week III Lauds opens from the cached shell');
+   const lament=page.locator('#st0 .psalm').filter({has:page.getByText('Canticle · Jeremiah 14:17–21',{exact:true})});
+   await lament.getByText('Douay–Rheims (1899 American Edition)',{exact:true}).waitFor();
+   const lamentVerses=await lament.locator(':scope > p').allTextContents();
+   assert.equal(lamentVerses.length,5);
+   assert.match(lamentVerses[0],/^Let my eyes shed down tears night and day/);
+   assert.match(lamentVerses.at(-1),/remember, break not thy covenant with us\.$/);
+   assert.equal(await lament.locator('[data-ref]').count(),0);
+   const matthiasResponse=await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-05-14&kind=morning`);
+   assert.equal(matthiasResponse?.status(),200,'the feast also opens from the cached shell');
+   await page.locator('#st0').getByText(/All ye works of the Lord/).first().waitFor();
+   assert.equal(await lament.count(),0,'Matthias retains the proper psalmody');
+   assert.deepEqual(lamentRequests,[],'neither date requests Jeremiah 14');
+   console.log('Friday Week III Lauds opens the bounded Jeremiah lament offline and Matthias keeps the proper canticle');
    const isaiahRequests=[];
    page.on('request',request=>{
     const url=new URL(request.url());

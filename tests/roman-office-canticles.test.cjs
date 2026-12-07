@@ -2,6 +2,36 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const R=require('../roman-office.js'),H=require('../hours.js'),L=require('../calendar.js');
 const us={epiphany:'sunday',ascension:'sunday',corpus:'sunday'};
 const date=iso=>new Date(iso+'T00:00:00Z');
+test('Friday Week III Lauds renders the appointed Jeremiah lament and keeps the Matthias proper',()=>{
+ const ref='Jeremiah 14:17-21';
+ const text=R.canticleText(ref);
+ assert.equal(text.officeRef,'Jeremiah 14:17–21');
+ assert.equal(text.ref,'Jeremiah 14:17b–21');
+ assert.equal(text.translation,'Douay-Rheims');
+ assert.equal(text.edition,'1899 American Edition');
+ assert.equal(text.rights,'public-domain');
+ assert.equal(text.paragraphs.length,5);
+ assert.match(text.paragraphs[0],/^Let my eyes shed down tears night and day/);
+ assert.match(text.paragraphs.at(-1),/remember, break not thy covenant with us\.$/);
+
+ const friday=date('2027-01-29');
+ const plan=H.modernPsalmody(L,friday,'L',us);
+ assert.equal(plan.pw,3);
+ assert.equal(plan.items[1],`b:Canticle · Jeremiah 14|${ref}`);
+ const html=H.modern(L,friday,'L',us);
+ assert.match(html,/Canticle · Jeremiah 14:17–21/);
+ assert.match(html,/Douay–Rheims \(1899 American Edition\)/);
+ assert.doesNotMatch(html,/data-ref="Jeremia[hs] 14:/);
+
+ const matthias=date('2027-05-14');
+ const feast=H.modernPsalmody(L,matthias,'L',us);
+ assert.equal(feast.pw,3);
+ assert.equal(feast.items[1],'c210');
+ const proper=H.modern(L,matthias,'L',us);
+ assert.match(proper,/All ye works of the Lord/);
+ assert.doesNotMatch(proper,/Canticle · Jeremiah 14|Let my eyes shed down tears/);
+});
+
 test('Thursday Week I Roman Lauds uses all five appointed Jeremiah verses in the credited Douay edition',()=>{
  const ref='Jeremias 31:10-14';
  const text=R.canticleText(ref);
