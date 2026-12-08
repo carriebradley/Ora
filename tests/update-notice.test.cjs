@@ -60,3 +60,25 @@ test('a backgrounded page does not display a late update notice and checks again
   await second;
   assert.equal(notices.length,1);
 });
+
+test('update handoff is tab-local, one-use, and keeps today-following dates dynamic',()=>{
+  const app=fs.readFileSync(process.env.ORA_APP_TEST_INPUT || path.join(__dirname,'..','app.js'),'utf8');
+  const start=app.indexOf('  {\n    // Restore the current navigation');
+  const stop=app.indexOf('  /* ---------- calendar data ---------- */');
+  assert.ok(start>=0&&stop>start);
+  const L=require('../calendar.js'), P=d=>new Date(d+'T00:00:00Z');
+  const location={search:'?tab=readings&rite=roman&kind=morning&date=2026-12-07'};
+  const store={get:()=>({tab:'more',readRite:'roman'})};
+  const RITES={roman:1,byz:1,sarum:1};
+  const history={state:{unrelated:1,oraUpdateResume:{
+    tab:'pray',rite:'byz',readRite:'sarum',date:'2026-12-07',followToday:true,kind:'night',shour:'C'
+  }},replaceState(value){this.state=value;}};
+  const parse=new Function('L','P','location','history','store','RITES','todayISO',
+    'const st={date:todayISO(),followToday:true}, S={rite:"roman"};\n'+app.slice(start,stop)+'\nreturn {st,S};');
+  const run=()=>parse(L,P,location,history,store,RITES,()=> '2026-12-08');
+  const first=run();
+  assert.deepEqual(first.st,{tab:'pray',readRite:'sarum',date:'2026-12-08',followToday:true,kind:'night',shour:'C'});
+  assert.equal(first.S.rite,'byz');
+  assert.deepEqual(history.state,{unrelated:1});
+  assert.deepEqual(run().st,{tab:'readings',readRite:'roman',date:'2026-12-07',followToday:false,kind:'morning'});
+});
