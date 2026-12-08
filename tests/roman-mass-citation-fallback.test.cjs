@@ -383,3 +383,30 @@ test('audited 2027 Mass citation fallbacks retain the acclamations and St. Josep
   if(alternate)assert.equal(fullHTML.split(alternate).length-1,1,date);
  }
 });
+
+test('November 29 2027 uses the Year C Advent appointment, not a mismatched archive',async()=>{
+ const date='2027-11-29', audio='99029';
+ const passage=cite=>({sections:[{label:'Reading 1',cite,text:'Synthetic first reading'},
+  {label:'Gospel',cite:'Matthew 8:5-11',text:'Synthetic Gospel'}],audio});
+ const staleCitation={first:'Isaiah 4:2-6',gospel:'Matthew 8:5-11'};
+ for(const feed of [{},{[date]:passage('Isaiah 4:2-6')},{[date]:{sections:[],audio}}]){
+  const {reading,requests}=await exercise(null,{date,feed,cached:staleCitation,reject:true});
+  assert.equal(requests,0);
+  for(const [key,expected] of Object.entries({
+   first:'Isaiah 2:1-5',psalm:'Psalm 122:1-2, 3-4b, 4cd-5, 6-7, 8-9',
+   acclamation:'See Psalm 80:4',gospel:'Matthew 8:5-11'
+  }))assert.equal(reading[key],expected,key);
+  for(const showAudio of [true,false]){
+   const html=render(reading,date,showAudio);
+   assert.match(html,/112927\.cfm/);
+   assert.match(html,/112921\.cfm/);
+   assert.doesNotMatch(html,/Isaiah 4:2|Synthetic first reading|<iframe|podcasts\/audio\//);
+  }
+ }
+ const matching=passage('Isaiah 2:1–5');
+ const {reading}=await exercise(null,{date,feed:{[date]:matching}});
+ assert.equal(reading.full,matching);
+ assert.match(render(reading,date),/Synthetic first reading/);
+ assert.match(render(reading,date),/tracks%2F99029/);
+ assert.doesNotMatch(render(reading,date),/112921\.cfm/);
+});

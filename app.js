@@ -323,7 +323,14 @@
     }
   };
   const usesFixedEpiphany = iso => EPIPHANY_READINGS_2027[iso] && S.epiphany === 'jan6';
+  const ADVENT_MONDAY_2027 = '2027-11-29';
+  const ADVENT_MONDAY_2027_MASS = {
+    first: 'Isaiah 2:1-5', psalm: 'Psalm 122:1-2, 3-4b, 4cd-5, 6-7, 8-9',
+    acclamation: 'See Psalm 80:4', gospel: 'Matthew 8:5-11',
+    sourceNote: 'The U.S. calendar appoints Isaiah 2:1–5 for this Year C Monday (Lectionary 175). The matching USCCB reference is linked below.'
+  };
   const selectedMass = iso => (iso === CHRISTMAS_EVE_2026 ? CHRISTMAS_EVE_MORNING : iso === PENTECOST_DAY_DATE ? PENTECOST_DAY_MASS : null) ||
+    (iso === ADVENT_MONDAY_2027 ? ADVENT_MONDAY_2027_MASS : null) ||
     ascensionMass(iso) || EPIPHANY_READINGS_2027[iso]?.[usesFixedEpiphany(iso) ? 'jan6' : 'sunday'];
   const romanReadingSource = iso => {
     if (usesFixedEpiphany(iso)) return {
@@ -343,6 +350,8 @@
   const officialTrack = (iso, record) => {
     const track = String(record?.audio || '');
     if (!/^\d+$/.test(track)) return '';
+    if (iso === ADVENT_MONDAY_2027)
+      return !record.audio_suffix && hasReadingSections(record, iso) ? track : '';
     if (iso === CHRISTMAS_EVE_2026) return track === CHRISTMAS_EVE_MORNING.track ? track : '';
     if (iso === CHRISTMAS_DAY_2026 && track !== CHRISTMAS_DAY_TRACK_2026) return '';
     if (christmasMass(iso)) return record.audio_suffix === 'day' ? track : '';
@@ -364,7 +373,7 @@
   };
   const readingRecording = reading => reading?.recording || reading?.full;
   const offerRomanReadingsAudio = (iso, track) => !usesFixedEpiphany(iso) &&
-    (Boolean(track) || (!ascensionMass(iso) && iso !== PENTECOST_DAY_DATE));
+    (Boolean(track) || (!ascensionMass(iso) && iso !== PENTECOST_DAY_DATE && iso !== ADVENT_MONDAY_2027));
   function romanReadingAudio(iso, recording, alternate) {
     if (alternate) {
       const label = christmasMass(iso) ? `Christmas ${alternate.label}` : alternate.label;
@@ -666,6 +675,8 @@
       const audioLink = inlineAudio ? `<a class="btn" target="_blank" rel="noopener" href="${inlineAudio.url}">USCCB audio</a>` : '';
       const universalis = alternate ? '' : '<a class="btn" target="_blank" rel="noopener" href="https://universalis.com/">Universalis</a>';
       h += `<div class="row"><a class="btn fill" target="_blank" rel="noopener" href="${source.url}">${source.label}</a>${audioLink}${universalis}</div>`;
+      if (iso === ADVENT_MONDAY_2027 && !completeReadingText(r?.full))
+        h += '<div class="row"><a class="btn" target="_blank" rel="noopener" href="https://bible.usccb.org/bible/readings/112921.cfm">Confirmed Year C readings (USCCB archive)</a></div>';
     }
     if (r && r.full && !simple) h += `<p class="muted" style="font-size:.75rem">${esc(r.copyright || '')} Lectionary for Mass for Use in the Dioceses of the United States, second typical edition, © 2001, 1998, 1997, 1986, 1970 Confraternity of Christian Doctrine, Inc., Washington, DC. All rights reserved. Ora has not verified separate digital-application reproduction permission. Follow the source link for the approved readings.</p>`;
     return h;
@@ -3497,7 +3508,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v603';
+  const APP_BUILD = 'ora-v604';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
