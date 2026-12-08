@@ -2,9 +2,9 @@
  * Reference: current First Edition; GILH 88, 92, 133–137, 204–233;
  * Universal Norms 61; USCCB 2027 calendar. See the dated Office audit. */
 (function(root,factory){
-  if(typeof module==='object'&&module.exports)module.exports=factory();
-  else root.RomanOffice=factory();
-})(typeof globalThis!=='undefined'?globalThis:this,function(){
+  if(typeof module==='object'&&module.exports)module.exports=factory(()=>require('./roman-short-readings.js'));
+  else root.RomanOffice=factory(()=>root.RomanShortReadings);
+})(typeof globalThis!=='undefined'?globalThis:this,function(shortReadingData){
   'use strict';
   const reference=Object.freeze({edition:'first',textStatus:'mixed-official-and-public-domain',scripture:'Douay-Rheims',authorizedStructuredSource:null});
   const days=(a,b)=>Math.round((a-b)/864e5);
@@ -97,7 +97,7 @@
       if(/^Saint Matthias, Apostle/.test(day.title)&&day.season==='Easter Time')return ['p115','p125',eph];
       if(!first&&/^(?:The Conversion of Saint Paul|Conversion of Saint Paul|The Chair of Saint Peter|Chair of Saint Peter|Saints Philip and James)/.test(day.title))return ['p115','p125',eph];
       if(!first&&/^Visitation of the Blessed Virgin Mary/.test(day.title))return ['p121','p126','b:Canticle · Revelation 19|Revelation 19:1-7'];
-      if(!first&&/^Saint Andrew, Apostle/.test(day.title))return ['p115','p125',eph];
+      if(!first&&/^Saint (?:Andrew|Thomas), Apostle/.test(day.title))return ['p115','p125',eph];
       if(!first&&/^Presentation of the Lord$/.test(day.title))return [...christmasSecond];
       if(/^Annunciation of the Lord$/.test(day.title))return [...(first?christmasFirst:christmasSecond)];
       if(/^Saint Joseph, Spouse/.test(day.title))return first
@@ -139,8 +139,12 @@
   };
   for(const reading of Object.values(readings))Object.freeze(Object.assign(reading,{translation:'Douay-Rheims',rights:'public-domain'}));
   function properReading(L,date,which,options={},first=false){
-    if(which!=='V')return null;
     const day=L.roman(date,options);
+    if(!first&&/^Saint Thomas, Apostle/.test(day.title)){
+      const ref=which==='L'?'Ephesians 2:19-22':which==='V'?'Ephesians 4:11-13':null;
+      return ref?shortReadingData()?.records[ref]||null:null;
+    }
+    if(which!=='V')return null;
     if(/Nativity of the Lord \(Christmas\)/.test(day.title))return first?readings.galatians:readings.john;
     if(/Mary, the Holy Mother of God/.test(day.title))return readings.galatians;
     if(/Holy Family of Jesus/.test(day.title))return first?readings.corinthians:readings.philippians;
