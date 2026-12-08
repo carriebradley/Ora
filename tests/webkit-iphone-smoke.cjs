@@ -459,6 +459,42 @@ function pdf(){
    await page.getByText('Luke 1:67-79',{exact:true}).waitFor();
    assert.match(await source.getAttribute('href'),/122426\.cfm$/);
    console.log('Dawn, Night, Day, and both December 24 forms switch independently at 390px with the origin stopped');
+   // Sarum Mass of St. John the Evangelist: the Ecclus. xv Lesson is bundled, so a first visit with the origin stopped still shows it.
+   const johnRequests=[];
+   page.on('request',request=>{
+    const url=new URL(request.url());
+    if(url.hostname==='bible-api.com')johnRequests.push(decodeURIComponent(url.pathname));
+   });
+   const johnResponse=await page.goto(`${base}index.html?tab=readings&rite=sarum&date=2026-12-27`);
+   assert.equal(johnResponse?.status(),200,'December 27 Sarum Mass opens from the cached shell');
+   const johnLesson=page.locator('.sarum-bundled-scripture');
+   await johnLesson.waitFor();
+   assert.equal(await johnLesson.count(),1);
+   const johnText=await johnLesson.innerText();
+   assert.match(johnText,/^1\s*He that feareth God, will do good/);
+   assert.match(johnText,/2a\s*And she will meet him as an honourable mother\.\s*3\s*With the bread of life/);
+   assert.match(johnText,/6\s*She shall heap upon him a treasure of joy and gladness, and shall cause him to inherit an everlasting name\.$/);
+   assert.doesNotMatch(johnText,/married of a virgin|Dominus Deus noster/);
+   assert.equal(await johnLesson.locator('sup').count(),6);
+   assert.equal(await page.getByText('Ecclus. xv. 1–6',{exact:true}).count(),1,'Warren’s citation is kept');
+   assert.match(await page.getByText(/^Alternative text: Douay–Rheims, 1899 American Edition \(pinned\)/).innerText(),/2a, 3–6/);
+   assert.equal(await page.locator('.asv[data-ref^="sirach"]').count(),0);
+   assert.equal(await page.locator('.asv[data-ref="john 21:19-24"]').count(),1,'the Gospel is still its own lookup');
+   await page.getByText('About this text',{exact:true}).click();
+   assert.match(await page.locator('.srcd p').innerText(),/omits verse 2b[\s\S]*Dominus Deus noster[\s\S]*not Bible text/);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'December 27 Lesson fits iPhone-width WebKit');
+   assert.deepEqual(johnRequests.filter(p=>/^\/sirach/i.test(p)),[],'December 27 requests no Sirach text from the Scripture service');
+   // Controls: the Latin Gate Mass keeps its live lookup, Ascension keeps May 6, and the neighbouring feast is unchanged.
+   for(const [date,selector] of [['2026-05-06','.asv[data-ref="sirach 15:1-6"]'],['2026-12-26','.asv[data-ref="acts 6:8-10|acts 7:54-60"]']]){
+    const response=await page.goto(`${base}index.html?tab=readings&rite=sarum&date=${date}`);
+    assert.equal(response?.status(),200,`${date} Sarum Mass opens from the cached shell`);
+    await page.locator(selector).waitFor({state:'attached'});
+    assert.equal(await page.locator('.sarum-bundled-scripture').count(),0,`${date} has no bundled Lesson`);
+   }
+   await page.goto(`${base}index.html?tab=readings&rite=sarum&date=2027-05-06`);
+   await page.getByText('Mass: Ascension Day',{exact:true}).waitFor();
+   assert.equal(await page.locator('.sarum-bundled-scripture').count(),0,'Ascension keeps May 6 in 2027');
+   console.log('Sarum December 27 shows the bundled Ecclus. xv Lesson offline on first visit; May 6, Ascension and St. Stephen are unchanged');
    const redemptionRequests=[];
    page.on('request',request=>{
     const url=new URL(request.url());

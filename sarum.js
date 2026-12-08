@@ -1874,6 +1874,38 @@
   // Masses of the seasons (Advent to Trinity, Ember Days, Christmas days): sarummass.js, parsed from Warren's translation.
   const SM = (typeof self !== 'undefined' && self.SARUM_MASS) || (typeof globalThis !== 'undefined' && globalThis.SARUM_MASS) || {};
   for (const k in SM) if (!MASS[k]) MASS[k] = SM[k];
+
+  // Bundled Lesson for the Mass of St. John the Evangelist (12/27 only). Warren (1911), Part I, p. 108 prints only the
+  // citation "Ecclus. xv. 1–6" and its opening and ending. Dickinson, Missale ad usum Sarum, prints the Lesson in full:
+  // "Qui timet Deum faciet bona" to "in nomine aeterno hereditabit illum", then the separate closing "Dominus Deus noster",
+  // which is not part of Ecclesiasticus 15:6 and is not added. The Sarum text omits verse 2b ("and will receive him as a
+  // wife married of a virgin"). Ora therefore bundles the 1899 American Edition Douay–Rheims of verses 1–2a and 3–6 as an
+  // ALTERNATIVE English text, not as Warren's or Dickinson's wording: the Douay's subject is Wisdom ("she"), where the Sarum
+  // Latin says "Dominus". The text matches both the Bible-API Douay reply and the 1899 Benziger printing (archive.org
+  // holybibletransla00denv). At the end of verse 2a the Douay's comma is closed with a full stop because 2b is omitted.
+  const SIRACH_15_1_6 = {
+    label: 'Alternative text: Douay–Rheims, 1899 American Edition (pinned), Ecclesiasticus 15:1–2a, 3–6. The Sarum Lesson omits verse 2b, and its Latin differs from the Douay in places. See “About this text”.',
+    translation: 'Douay-Rheims', edition: '1899 American Edition', rights: 'public-domain',
+    verses: [
+      ['1', 'He that feareth God, will do good: and he that possesseth justice, shall lay hold on her,'],
+      ['2a', 'And she will meet him as an honourable mother.'],
+      ['3', 'With the bread of life and understanding, she shall feed him, and give him the water of wholesome wisdom to drink: and she shall be made strong in him, and he shall not be moved:'],
+      ['4', 'And she shall hold him fast, and he shall not be confounded: and she shall exalt him among his neighbours.'],
+      ['5', 'And in the midst of the church she shall open his mouth, and shall fill him with the spirit of wisdom and understanding, and shall clothe him with a robe of glory.'],
+      ['6', 'She shall heap upon him a treasure of joy and gladness, and shall cause him to inherit an everlasting name.']
+    ]
+  };
+  const SIRACH_15_NOTE = ' The Lesson, Ecclus. xv. 1–6 (Warren’s citation, kept), is bundled so it opens offline, as an alternative English text from the Douay–Rheims (1899 American Edition), verses 1–2a and 3–6. Dickinson, Missale ad usum Sarum (archive.org dusumins00cath; printed pp. 66–67 in that scan), prints the Lesson whole, from “Qui timet Deum faciet bona” to “in nomine aeterno hereditabit illum”, and omits verse 2b, so Ora omits it too. The closing “Dominus Deus noster” that Dickinson prints after it is a separate liturgical ending, not Bible text, and is not added. Where the Douay says “she” (Wisdom), Dickinson’s Latin says “Dominus”, which is why the Douay is only an alternative.';
+  {
+    const m = MASS['12/27'];
+    let found = false;
+    const parts = m ? m.parts.map(p => {
+      if (p.k !== 'Lesson' || p.ref !== 'sirach 15:1-6') return p;
+      found = true;
+      return Object.assign({}, p, { douay: SIRACH_15_1_6 });
+    }) : [];
+    if (found) MASS['12/27'] = Object.assign({}, m, { note: (m.note || '') + SIRACH_15_NOTE, parts });
+  }
   function seasonMass(t) {
     if (t.sk && MASS[t.sk]) return MASS[t.sk];
     if (t.sk === 'rog2' || t.sk === 'hw0') return null;
