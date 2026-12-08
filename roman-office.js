@@ -65,6 +65,8 @@
       easter:day.season==='Easter Time',octave:days(date,L.westernEaster(date.getUTCFullYear()))>=0&&days(date,L.westernEaster(date.getUTCFullYear()))<=7,
       alleluia:!['Lent','Holy Week','Paschal Triduum'].includes(day.season),reference};
   }
+  const isAllSouls=day=>day.title==='Commemoration of All the Faithful Departed (All Souls)';
+  const isaiahDead='b:Canticle · Isaiah 38|Isaiah 38:10-14|Isaiah 38:17-20';
   const canticle=(label,ref)=>'b:Canticle · '+label+'|'+ref;
   const eph=canticle('Ephesians 1','Ephesians 1:3-10');
   const marianFirst=['p112','p147',eph],marianSecond=['p121','p126',eph];
@@ -78,6 +80,11 @@
   // Match resolved observances so transferred celebrations keep their own Office.
   function properPsalmody(L,date,which,options={},first=false){
     const day=L.roman(date,options),easter=L.westernEaster(date.getUTCFullYear()),offset=days(date,easter);
+    // Office of the Dead in the U.S. First Edition: divineoffice.org/1102-mp/ and /1102-ep2/.
+    if(!first&&isAllSouls(day)){
+      if(which==='L')return ['p50',isaiahDead,'p145'];
+      if(which==='V')return ['p120','p129',canticle('Philippians 2','Philippians 2:6-11')];
+    }
     if(which==='V'){
       if(offset===-2||offset===-1)return ['p115','p142(1-11)','b:Canticle · Philippians 2|Philippians 2:6-11'];
       if(/^The Most Holy Trinity/.test(day.title))return first
@@ -179,8 +186,22 @@
     ref:'2 Corinthians 6:16b; 7:1',translation:'Douay-Rheims',rights:'public-domain',boundedOfficeExcerpt:true,
     text:"For you are the temple of the living God: as God saith: I will dwell in them and walk among them. And I will be their God: and they shall be my people. Having therefore these promises, dearly beloved, let us cleanse ourselves from all defilement of the flesh and of the spirit, perfecting sanctification in the fear of God."
   });
+  // Challoner (Project Gutenberg 8359 and 8353). The first appointment is
+  // numbered 4:13 in the Douay, not 4:14 as in the Office.
+  const allSoulsMorning=Object.freeze({
+    ref:'1 Thessalonians 4:14 (Douay–Rheims 4:13)',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
+    text:"For if we believe that Jesus died and rose again: even so them who have slept through Jesus, will God bring with him."
+  });
+  const allSoulsEvening=Object.freeze({
+    ref:'1 Corinthians 15:55-57',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
+    text:"O death, where is thy victory? O death, where is thy sting? Now the sting of death is sin: and the power of sin is the law. But thanks be to God, who hath given us the victory through our Lord Jesus Christ."
+  });
   function properReading(L,date,which,options={},first=false){
     const day=L.roman(date,options);
+    if(!first&&isAllSouls(day)){
+      if(which==='L')return allSoulsMorning;
+      if(which==='V')return allSoulsEvening;
+    }
     if(day.title==='Assumption of the Blessed Virgin Mary')return assumptionReading(which,first);
     if(day.title==='All Saints'){
       if(which==='L')return allSaintsMorning;
@@ -280,6 +301,22 @@
         'And he is the head of the body, the church, who is the beginning, the firstborn from the dead; that in all things he may hold the primacy:',
         'Because in him, it hath well pleased the Father, that all fullness should dwell;',
         'And through him to reconcile all things unto himself, making peace through the blood of his cross, both as to the things that are on earth, and the things that are in heaven.'
+      ]
+    },
+    'Isaiah 38:10-14|Isaiah 38:17-20':{
+      officeRef:'Isaiah 38:10–14, 17–20',ref:'Isaiah 38:10–14, 17b–20',
+      translation:'Douay-Rheims',edition:'Challoner revision',rights:'public-domain',
+      // All Souls and Holy Saturday omit the start of v. 17 (Gutenberg 8327).
+      paragraphs:[
+        "I said: In the midst of my days I shall go to the gates of hell: I sought for the residue of my years.",
+        "I said: I shall not see the Lord God in the land of the living. I shall behold man no more, nor the inhabitant of rest.",
+        "My generation is at an end, and it is rolled away from me, as a shepherd's tent. My life is cut off, as by a weaver: whilst I was yet but beginning, he cut me off: from morning even to night thou wilt make an end of me.",
+        "I hoped till morning, as a lion so hath he broken all my bones: from morning even to night thou wilt make an end of me.",
+        "I will cry like a young swallow, I will meditate like a dove: my eyes are weakened looking upward: Lord, I suffer violence, answer thou for me.",
+        "but thou hast delivered my soul that it should not perish, thou hast cast all my sins behind thy back.",
+        "For hell shall not confess to thee, neither shall death praise thee: nor shall they that go down into the pit, look for thy truth.",
+        "The living, the living, he shall give praise to thee, as I do this day: the father shall make the truth known to the children.",
+        "O Lord, save me, and we will sing our psalms all the days of our life in the house of the Lord."
       ]
     },
     'Philippians 2:6-11':{
