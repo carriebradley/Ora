@@ -27,7 +27,6 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 12px 8px;display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
 header .date{flex:1;text-align:center;min-width:0}
 header .date b{display:block;font-family:var(--serif);font-size:1.12rem;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#dp{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;left:50%;top:48px}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ib{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:1.25rem;color:var(--accent)}
 .ib:active{background:var(--line)}
@@ -103,6 +102,7 @@ nav button.on{color:var(--ink);font-weight:600}
 .legend button{padding:5px 10px;border-radius:99px;border:1px solid var(--line);font-size:.85rem;color:var(--muted)}
 .legend button.on{border-color:var(--accent);color:var(--accent);font-weight:600}
 dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);max-width:460px;width:calc(100% - 28px);padding:16px}
+#date-picker input{font:inherit;min-height:44px;max-width:100%}
 dialog::backdrop{background:#0008}
 label{display:block;font-size:.91rem;color:var(--muted);margin:10px 0 3px}
 select,input[type=range]{width:100%;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
@@ -462,6 +462,17 @@ nav button.on b{color:color-mix(in srgb,var(--lit) 50%,var(--ink))}
 </nav>
 <dialog id="source-reader" aria-label="Official source reader"><div class="source-reader-head"><strong id="source-reader-title">Official source</strong><button type="button" id="source-reader-close" class="btn">Close</button></div><p class="muted" id="source-reader-note">Reading from the official publisher.</p><div class="row" id="source-reader-controls"><button class="btn" id="source-font-minus" aria-label="Decrease text size">A−</button><span id="source-font-size">18px</span><button class="btn" id="source-font-plus" aria-label="Increase text size">A+</button><span id="source-reader-pages" hidden><button class="btn" id="source-prev" aria-label="Previous page">‹</button><span id="source-page-label"></span><button class="btn" id="source-next" aria-label="Next page">›</button></span></div><div id="source-reader-text" role="document" tabindex="0"></div><iframe id="source-reader-frame" title="Official liturgical source" referrerpolicy="no-referrer" loading="lazy"></iframe><div class="row"><a id="source-reader-original" class="btn" target="_blank" rel="noopener noreferrer">Open original</a></div></dialog>
 <dialog id="liturgical-reader" aria-labelledby="reader-title"></dialog>
+<dialog id="date-picker" aria-labelledby="date-picker-title">
+  <form method="dialog">
+    <h2 id="date-picker-title">Choose date</h2>
+    <label for="dp">Date</label>
+    <input type="date" id="dp" min="1000-01-01" max="9999-12-31" required autofocus>
+    <div class="row">
+      <button class="btn fill" type="submit" value="apply">Go to date</button>
+      <button class="btn" type="submit" value="cancel" formnovalidate>Cancel</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="dlg" aria-labelledby="settings-title"></dialog>
 <script src="melkite-2026.js"></script>
 <script src="melkite.js"></script>

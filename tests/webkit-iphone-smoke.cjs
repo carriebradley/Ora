@@ -92,6 +92,26 @@ function pdf(){
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,
    '320px, large text and dark mode must not overflow');
   await page.setViewportSize({width:390,height:844});
+  await page.goto(base+'index.html?tab=today&date=2026-11-21');
+  {
+   const trigger=page.locator('#hdr [data-act="datepick"]');
+   const picker=page.getByRole('dialog',{name:'Choose date',exact:true});
+   const input=picker.getByLabel('Date',{exact:true});
+   assert.equal(await trigger.getAttribute('aria-label'),'Choose date, '+await trigger.locator('b').innerText());
+   await trigger.click();
+   await input.fill('2026-11-23');
+   await picker.getByRole('button',{name:'Cancel',exact:true}).click();
+   await picker.waitFor({state:'hidden'});
+   await page.waitForFunction(()=>document.activeElement?.matches('#hdr [data-act="datepick"]'));
+   assert.equal(await page.locator('#dp').inputValue(),'2026-11-21');
+   await trigger.click();
+   await input.fill('2026-11-22');
+   await picker.getByRole('button',{name:'Go to date',exact:true}).click();
+   await picker.waitFor({state:'hidden'});
+   await page.waitForFunction(()=>document.activeElement?.matches('#hdr [data-act="datepick"]'));
+   assert.equal(await page.locator('#dp').inputValue(),'2026-11-22');
+   assert.equal(await trigger.getAttribute('aria-label'),'Choose date, '+await trigger.locator('b').innerText());
+  }
   const kateriFormulary='https://www.usccb.org/resources/st-kateri-tekakwitha-expanded-formulary-ENG.pdf';
   const kateriCitations=new Map([
    ['07-14.json',{firstReading:'Exodus 3:1-6, 9-12',psalm:'Psalm 103:1b-2, 3-4, 6-7',gospel:'Matthew 11:25-27'}],
