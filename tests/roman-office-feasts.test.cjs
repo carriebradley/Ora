@@ -103,3 +103,26 @@ test('The same Isaiah 38 selection works offline for All Souls and Holy Saturday
   assert.doesNotMatch(html,/data-ref="Isaiah 38:|Behold in peace is my bitterness|I will recount to thee all my years|thou shalt correct me/);
  }
 });
+
+test('Exaltation of the Holy Cross selects its own Lauds and both Sunday Vespers',()=>{
+ const RO=require('../roman-office.js');
+ for(const [iso,hour,resolved,first,psalms,third,ref] of [
+  ['2025-09-13','V','2025-09-14',true,['p146','p147'],/Philippians 2:6-11/,'1 Corinthians 1:23-24'],
+  ['2025-09-14','V','2025-09-14',false,['p109(1-5,7)','p115'],/Revelation 4:11/,'1 Corinthians 1:23-24'],
+  ['2027-09-14','L','2027-09-14',false,['p62(2-9)','c210'],/^p149$/,'Hebrews 2:9-10'],
+  ['2027-09-14','V','2027-09-14',false,['p109(1-5,7)','p115'],/Revelation 4:11/,'1 Corinthians 1:23-24']
+ ]){
+  const d=date(iso),p=H.modernPsalmody(L,d,hour,us);
+  assert.equal(L.iso(p.d),resolved);assert.equal(p.first,first);
+  assert.deepEqual(p.items.slice(0,2),psalms);assert.match(p.items[2],third);
+  const reading=RO.properReading(L,p.d,hour,us,p.first);
+  assert.equal(reading.ref,ref);assert.equal(reading.rights,'public-domain');
+  assert.match(reading.text,hour==='L'?/taste death for all.*by his passion\.$/:/we preach Christ crucified.*the wisdom of God\.$/);
+  assert.ok(H.modern(L,d,hour,us).includes(ref));
+ }
+ for(const iso of ['2026-09-13','2027-09-13','2027-09-15']){
+  const d=date(iso),p=evening(iso);
+  assert.equal(L.iso(p.d),iso);assert.equal(p.first,false);
+  assert.notEqual(RO.properReading(L,d,'V',us)?.ref,'1 Corinthians 1:23-24');
+ }
+});
