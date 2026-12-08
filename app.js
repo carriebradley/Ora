@@ -329,8 +329,22 @@
     acclamation: 'See Psalm 80:4', gospel: 'Matthew 8:5-11',
     sourceNote: 'The U.S. calendar appoints Isaiah 2:1–5 for this Year C Monday (Lectionary 175). The matching USCCB reference is linked below.'
   };
+  const IRENAEUS_DAY_2027 = '2027-06-28';
+  const PETER_PAUL_DAY_2027 = '2027-06-29';
+  const PETER_PAUL_READINGS_2027 = {
+    [IRENAEUS_DAY_2027]: {
+      first: 'Genesis 18:16-33', psalm: 'Psalm 103:1b-2, 3-4, 8-9, 10-11',
+      acclamation: 'Psalm 95:8', gospel: 'Matthew 8:18-22',
+      sourceNote: 'Saint Irenaeus, daytime · U.S. Lectionary 377.'
+    },
+    [PETER_PAUL_DAY_2027]: {
+      first: 'Acts 12:1-11', psalm: 'Psalm 34:2-3, 4-5, 6-7, 8-9',
+      second: '2 Timothy 4:6-8, 17-18', acclamation: 'Matthew 16:18', gospel: 'Matthew 16:13-19',
+      page: '062927-Day.cfm', sourceNote: 'Saints Peter and Paul, Mass during the Day · U.S. Lectionary 591.'
+    }
+  };
   const selectedMass = iso => (iso === CHRISTMAS_EVE_2026 ? CHRISTMAS_EVE_MORNING : iso === PENTECOST_DAY_DATE ? PENTECOST_DAY_MASS : null) ||
-    (iso === ADVENT_MONDAY_2027 ? ADVENT_MONDAY_2027_MASS : null) ||
+    (iso === ADVENT_MONDAY_2027 ? ADVENT_MONDAY_2027_MASS : null) || PETER_PAUL_READINGS_2027[iso] ||
     ascensionMass(iso) || EPIPHANY_READINGS_2027[iso]?.[usesFixedEpiphany(iso) ? 'jan6' : 'sunday'];
   const romanReadingSource = iso => {
     if (usesFixedEpiphany(iso)) return {
@@ -352,6 +366,12 @@
     if (!/^\d+$/.test(track)) return '';
     if (iso === ADVENT_MONDAY_2027)
       return !record.audio_suffix && hasReadingSections(record, iso) ? track : '';
+    if (PETER_PAUL_READINGS_2027[iso]) {
+      const suffix = record.audio_suffix || '';
+      if (suffix && !(iso === PETER_PAUL_DAY_2027 && suffix === 'day')) return '';
+      return hasReadingSections(record, iso) ||
+        (iso === PETER_PAUL_DAY_2027 && suffix === 'day' && !record.sections?.length) ? track : '';
+    }
     if (iso === CHRISTMAS_EVE_2026) return track === CHRISTMAS_EVE_MORNING.track ? track : '';
     if (iso === CHRISTMAS_DAY_2026 && track !== CHRISTMAS_DAY_TRACK_2026) return '';
     if (christmasMass(iso)) return record.audio_suffix === 'day' ? track : '';
@@ -373,7 +393,7 @@
   };
   const readingRecording = reading => reading?.recording || reading?.full;
   const offerRomanReadingsAudio = (iso, track) => !usesFixedEpiphany(iso) &&
-    (Boolean(track) || (!ascensionMass(iso) && iso !== PENTECOST_DAY_DATE && iso !== ADVENT_MONDAY_2027));
+    (Boolean(track) || (!ascensionMass(iso) && iso !== PENTECOST_DAY_DATE && iso !== ADVENT_MONDAY_2027 && !PETER_PAUL_READINGS_2027[iso]));
   function romanReadingAudio(iso, recording, alternate) {
     if (alternate) {
       const label = christmasMass(iso) ? `Christmas ${alternate.label}` : alternate.label;
@@ -398,6 +418,14 @@
       return normalizeMassCitation(sections[0]?.cite) === 'acts2:1-11' && gospels.length > 0 &&
         gospels.every(s => dayGospels.includes(pentecostCite(s.cite))) &&
         !sections.some(s => pentecostCite(s?.cite).includes('john7:37-39'));
+    }
+    if (PETER_PAUL_READINGS_2027[iso]) {
+      const canon = cite => normalizeMassCitation(cite).replace(/^(gn|mt|jn|gal)(?=\d)/,
+        (_, book) => ({gn:'genesis', mt:'matthew', jn:'john', gal:'galatians'})[book]);
+      const vigilCites = new Set(['acts3:1-10', 'galatians1:11-20', 'john21:15-19']);
+      return canon(sections[0]?.cite) === canon(mass.first) && gospels.length > 0 &&
+        gospels.every(s => canon(s.cite) === canon(mass.gospel)) &&
+        !sections.some(s => vigilCites.has(canon(s?.cite)));
     }
     if (mass) {
       const matches = (actual, expected) => normalizeMassCitation(actual) === normalizeMassCitation(expected);
@@ -2335,6 +2363,16 @@
     </details>`;
   }
 
+  function peterPaulVigilHTML(iso) {
+    if (iso !== IRENAEUS_DAY_2027) return '';
+    return `<details class="roman-peter-paul-vigil" style="margin:8px 0 12px">
+      <summary>Monday evening: Saints Peter and Paul Vigil</summary>
+      <p class="muted">These are separate from the daytime readings and recording. U.S. Lectionary 590.</p>
+      <p>Acts 3:1–10 · Psalm 19:2–3, 4–5 · Galatians 1:11–20 · John 21:17 (Alleluia) · John 21:15–19</p>
+      <p><a class="btn sm" target="_blank" rel="noopener" href="https://bible.usccb.org/bible/readings/062927-Vigil.cfm">Read the Vigil Mass on USCCB</a></p>
+    </details>`;
+  }
+
   function christmasMassControls(iso) {
     const forms = CHRISTMAS_MASS_FORMS[iso];
     if (!forms) return '';
@@ -2351,7 +2389,7 @@
     const v = dayInfo(st.date); loadReadings(st.date);
     const rr = st.readRite === 'byz' ? 'byz' : st.readRite === 'sarum' ? 'sarum' : 'roman';
     const b = (k, t) => `<button data-act="rr" data-v="${k}" class="${rr === k ? 'on' : ''}">${t}</button>`;
-    const body = rr === 'byz' ? byzReadingsHTML(v) : rr === 'sarum' ? sarumMassHTML(v) : pentecostVigilHTML(st.date) +
+    const body = rr === 'byz' ? byzReadingsHTML(v) : rr === 'sarum' ? sarumMassHTML(v) : pentecostVigilHTML(st.date) + peterPaulVigilHTML(st.date) +
       (st.date === PENTECOST_VIGIL_DATE ? '<h3>Saturday morning</h3>' : '') + christmasMassControls(st.date) + romanReadingsHTML(st.date);
     return `<section class="card"><div class="office-card-eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C9 4.5 6 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-3-.5-6-.5-9 1.5zM12 6.5v13"/></svg><span>Today’s Readings</span></div><div class="seg">${b('roman', 'Roman')}${b('byz', 'Byzantine')}${b('sarum', 'Traditional')}</div>${body}</section>`;
   }
@@ -2471,7 +2509,7 @@
       <h2 class="simple-liturgy-title">${esc(day.title)}</h2>
       ${byzantine?`<p class="service-summary"><strong>${esc(service.title)}</strong></p>`:goodFriday?'<p class="service-summary"><strong>Celebration of the Lord’s Passion</strong></p><p class="muted">No Mass is celebrated on Good Friday.</p>':''}
       ${manualBooks}
-      ${byzantine?'':pentecostVigilHTML(st.date)}
+      ${byzantine?'':pentecostVigilHTML(st.date)+peterPaulVigilHTML(st.date)}
       ${reader}
       ${byzantine?byzLiturgyDailyChanges(st.date,S.byzLiturgyChurch,day,service):inlineRomanMassReadings(st.date,goodFriday)}
       <button class="btn sm" data-act="goReadings" data-v="${byzantine?'byz':'roman'}">Open the day’s readings</button>
@@ -3508,7 +3546,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v604';
+  const APP_BUILD = 'ora-v605';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

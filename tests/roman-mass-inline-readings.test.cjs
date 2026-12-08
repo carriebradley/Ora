@@ -44,6 +44,7 @@ test('Good Friday keeps readings and private book management, not ordinary Mass 
  const card=new Function(ui.slice(ui.indexOf('  const labels='),ui.indexOf('  // Search the displayed book'))+'\nreturn card;')();
  const view=new Function('st','S','L','P','dayInfo','loadReadings','LiturgySchedule','LiturgicalText',
   'esc','pentecostVigilHTML','PENTECOST_VIGIL_DATE','christmasFormLabel','christmasMassControls','romanReadingsHTML',
+  "const IRENAEUS_DAY_2027 = '2027-06-28';\n"+between('peterPaulVigilHTML','christmasMassControls')+
   between('inlineRomanMassReadings','romanNightHTML')+'\nreturn viewLiturgy;'
  )(state,{...us,byzLiturgyChurch:'ukrainian'},calendar,iso=>new Date(iso+'T00:00:00Z'),
   iso=>({roman:romanDay(iso,us)}),()=>{}, {service:()=>({id:'unknown'})},{card},
