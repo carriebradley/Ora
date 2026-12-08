@@ -343,8 +343,15 @@
       page: '062927-Day.cfm', sourceNote: 'Saints Peter and Paul, Mass during the Day · U.S. Lectionary 591.'
     }
   };
+  const TRANSFIGURATION_2027 = '2027-08-06';
+  const TRANSFIGURATION_2027_MASS = Object.freeze({
+    first: 'Daniel 7:9-10, 13-14', psalm: 'Psalm 97:1-2, 5-6, 9',
+    second: '2 Peter 1:16-19', acclamation: 'Matthew 17:5', gospel: 'Mark 9:2-10',
+    sourceNote: 'Transfiguration of the Lord, Year B · U.S. Lectionary 614.'
+  });
   const selectedMass = iso => (iso === CHRISTMAS_EVE_2026 ? CHRISTMAS_EVE_MORNING : iso === PENTECOST_DAY_DATE ? PENTECOST_DAY_MASS : null) ||
     (iso === ADVENT_MONDAY_2027 ? ADVENT_MONDAY_2027_MASS : null) || PETER_PAUL_READINGS_2027[iso] ||
+    (iso === TRANSFIGURATION_2027 ? TRANSFIGURATION_2027_MASS : null) ||
     ascensionMass(iso) || EPIPHANY_READINGS_2027[iso]?.[usesFixedEpiphany(iso) ? 'jan6' : 'sunday'];
   const romanReadingSource = iso => {
     if (usesFixedEpiphany(iso)) return {
@@ -372,6 +379,8 @@
       return hasReadingSections(record, iso) ||
         (iso === PETER_PAUL_DAY_2027 && suffix === 'day' && !record.sections?.length) ? track : '';
     }
+    if (iso === TRANSFIGURATION_2027)
+      return !record.audio_suffix && (!record.sections?.length || hasReadingSections(record, iso)) ? track : '';
     if (iso === CHRISTMAS_EVE_2026) return track === CHRISTMAS_EVE_MORNING.track ? track : '';
     if (iso === CHRISTMAS_DAY_2026 && track !== CHRISTMAS_DAY_TRACK_2026) return '';
     if (christmasMass(iso)) return record.audio_suffix === 'day' ? track : '';
@@ -3552,7 +3561,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v612';
+  const APP_BUILD = 'ora-v613';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
