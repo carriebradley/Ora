@@ -8,6 +8,24 @@ const {once}=require('node:events');
 const {epub}=require('./epub-reader-browser.cjs');
 const {waitForAsyncBrowserState}=require('./wait-for-async-browser-state.cjs');
 
+// Silent, looped PCM audio lets the embedded fixture advance a real playhead.
+function podcastWav(){
+ const sampleRate=8000, bytes=Buffer.alloc(44+sampleRate*10,128);
+ bytes.write('RIFF',0);
+ bytes.writeUInt32LE(bytes.length-8,4);
+ bytes.write('WAVEfmt ',8);
+ bytes.writeUInt32LE(16,16);
+ bytes.writeUInt16LE(1,20);
+ bytes.writeUInt16LE(1,22);
+ bytes.writeUInt32LE(sampleRate,24);
+ bytes.writeUInt32LE(sampleRate,28);
+ bytes.writeUInt16LE(1,32);
+ bytes.writeUInt16LE(8,34);
+ bytes.write('data',36);
+ bytes.writeUInt32LE(bytes.length-44,40);
+ return 'data:audio/wav;base64,'+bytes.toString('base64');
+}
+
 module.exports=async function(browser){
  const root=path.resolve(__dirname,'..');
  const files=Object.fromEntries(await Promise.all(['app.js','sw.js'].map(async name=>
@@ -17,6 +35,11 @@ module.exports=async function(browser){
  assert.ok(files['app.js'].includes(`const APP_BUILD = '${build}'`));
  const older='ora-v'+(Number(build.slice(5))-1);
  let published=older;
+ const linkedDate='2030-02-07', chosenDate='2030-02-08', track='921008';
+ const passage='Synthetic update-test reading';
+ const readings=JSON.stringify({
+  [chosenDate]:{audio:track,sections:[{label:'Gospel',cite:'Fixture 8:1',text:passage}]}
+ });
  // This isolated origin serves the same checkout at two sequential build
  // numbers, exercising the real worker, update button and IndexedDB.
  const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript',
@@ -28,7 +51,7 @@ module.exports=async function(browser){
   const mime=types[path.extname(file)];
   if(!file.startsWith(root+path.sep)||!mime)return res.writeHead(404).end();
   try{
-   const body=Object.hasOwn(files,name)?files[name].replace(build,published):await fs.readFile(file);
+   const body=name==='readings.json'?readings:Object.hasOwn(files,name)?files[name].replace(build,published):await fs.readFile(file);
    res.writeHead(200,{'Content-Type':mime,'Cache-Control':'no-store'}).end(body);
   }catch{res.writeHead(404).end();}
  });
@@ -38,7 +61,15 @@ module.exports=async function(browser){
  let context;
  try{
   context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'allow'});
-  await context.route(url=>!url.href.startsWith(base),route=>route.abort());
+  const audioSource=podcastWav();
+  await context.route(url=>!url.href.startsWith(base),route=>{
+   const url=new URL(route.request().url());
+   if(url.hostname==='w.soundcloud.com'&&url.pathname==='/player/'&&url.searchParams.get('url')?.endsWith('/tracks/'+track)){
+    return route.fulfill({contentType:'text/html',body:
+     `<audio id="fixture-audio" loop src="${audioSource}"></audio><button onclick="document.getElementById('fixture-audio').play()">Play fixture podcast</button>`});
+   }
+   return route.abort();
+  });
   const page=await context.newPage();
   const saved=page.locator('[data-text-id="roman-office"]');
   const openSaved=async()=>{await openSavedOfficeInMore(page);await saved.locator('.reader-offline > summary').click();};
@@ -55,7 +86,8 @@ module.exports=async function(browser){
     controller.postMessage({type:'ORA_VERSION_QUERY'},[channel.port2]);
    });
   };
-  await page.goto(base+'index.html?tab=pray&rite=roman&kind=morning&date=2027-01-11');
+  const originalUrl=base+'index.html?tab=readings&rite=roman&kind=morning&date='+linkedDate;
+  await page.goto(originalUrl);
   await waitForAsyncBrowserState(page,workerBuild,older,{description:'old installed worker'});
   await openSaved();
   const fixture=epub(false,false,{office:true});
@@ -83,10 +115,33 @@ module.exports=async function(browser){
   const originalDocument=await companion.evaluate(()=>performance.timeOrigin);
   const originalLink=companion.url();
   await page.bringToFront();
+  const tab=name=>page.locator('#nav [data-tab="'+name+'"]');
+  await tab('readings').click();
+  await page.getByRole('button',{name:'Next day',exact:true}).click();
+  const chosen=page.locator('[data-roman-readings-date="'+chosenDate+'"]');
+  await chosen.getByText(passage,{exact:true}).waitFor();
+  assert.equal(page.url(),originalUrl,'ordinary navigation does not rewrite links');
+  const player=chosen.locator('iframe.readings-audio-player');
+  await player.contentFrame().getByRole('button',{name:'Play fixture podcast'}).click();
+  const frame=await (await player.elementHandle()).contentFrame();
+  const playhead=await frame.locator('#fixture-audio').evaluate(audio=>audio.currentTime);
+  const doc=await page.evaluate(()=>performance.timeOrigin);
 
   published=build;
   await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
   const update=page.getByRole('button',{name:'Update now',exact:true});
+  await update.waitFor();
+  await frame.waitForFunction(previous=>{
+   const audio=document.getElementById('fixture-audio');
+   return !audio.paused&&audio.currentTime>previous+0.15;
+  },playhead);
+  assert.equal(await page.evaluate(()=>performance.timeOrigin),doc,'offering an update does not reload');
+  assert.equal(await (await player.elementHandle()).contentFrame(),frame,'offering an update does not interrupt the player');
+  await tab('pray').click();
+  await page.locator('[data-act="kind"][data-v="evening"]').click();
+  const vespers=page.locator('#st0 .roman-office-heading');
+  assert.match(await vespers.innerText(),/Evening Prayer/);
+
   const [newScript]=await Promise.all([
    page.waitForResponse(response=>response.url()===base+'app.js'&&response.ok()),
    page.waitForEvent('load'),
@@ -94,6 +149,10 @@ module.exports=async function(browser){
   ]);
   assert.ok((await newScript.text()).includes(`const APP_BUILD = '${build}'`),'updated page loaded the new app script');
   await waitForAsyncBrowserState(page,workerBuild,build,{description:'new installed worker'});
+  assert.equal(await page.locator('#dp').inputValue(),chosenDate,'the accepted update keeps the selected date');
+  assert.match(await vespers.innerText(),/Evening Prayer/,'the accepted update keeps the active prayer');
+  assert.equal(page.url(),originalUrl,'the original deep link is not rewritten');
+  assert.equal(await page.evaluate(()=>history.state?.oraUpdateResume),undefined,'the handoff is consumed');
   // Both tabs can acquire the new worker. Only the accepting tab should reload.
   await waitForAsyncBrowserState(companion,workerBuild,build,{description:'new companion worker'});
   assert.equal(await companion.evaluate(()=>performance.timeOrigin),originalDocument);
@@ -105,6 +164,9 @@ module.exports=async function(browser){
   assert.ok(cacheNames.includes(build));
   assert.ok(!cacheNames.includes(older),'the previous app shell was retired');
 
+  await page.reload();
+  assert.equal(await page.locator('#dp').inputValue(),linkedDate,'an ordinary reload still honors the explicit link');
+  assert.equal(await vespers.count(),0,'ordinary reload reopens Readings rather than Prayer');
   await context.setOffline(true);
   await page.goto(base+'index.html?tab=pray&rite=roman&kind=morning&date=2027-01-11');
   await openSaved();

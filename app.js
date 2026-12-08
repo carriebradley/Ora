@@ -58,9 +58,10 @@
     if (validTabs.includes(remembered.tab)) st.tab = remembered.tab;
     if (['roman', 'byz', 'sarum'].includes(remembered.readRite)) st.readRite = remembered.readRite;
     if (['mass', 'byz'].includes(remembered.liturgyView)) st.liturgyView = remembered.liturgyView;
+    const validDate = date => /^\d{4}-\d\d-\d\d$/.test(date || '') && +date.slice(0, 4) >= 1000 && L.iso(P(date)) === date;
     const q = new URLSearchParams(location.search), date = q.get('date');
-    if (['today', 'pray', 'readings', 'liturgy', 'justice', 'calendar', 'more'].includes(q.get('tab'))) st.tab = q.get('tab');
-    if (/^\d{4}-\d\d-\d\d$/.test(date || '') && +date.slice(0, 4) >= 1000 && L.iso(P(date)) === date) {
+    if (validTabs.includes(q.get('tab'))) st.tab = q.get('tab');
+    if (validDate(date)) {
       st.date = date;
       st.followToday = false;
     }
@@ -69,6 +70,28 @@
     else if (['readings', 'daytime', 'terce', 'sext', 'none'].includes(requestedKind)) st.kind = 'morning';
     if (Object.hasOwn(RITES, q.get('rite'))) S.rite = q.get('rite');
     if (Object.hasOwn(RITES, q.get('rite'))) st.readRite = S.rite;
+
+    // An accepted update gets one tab-local handoff. The original link is
+    // unchanged and still controls ordinary opens and subsequent reloads.
+    try {
+      const { oraUpdateResume, ...originalState } = history.state || {};
+      if (oraUpdateResume) {
+        history.replaceState(Object.keys(originalState).length ? originalState : null, '');
+        if (validTabs.includes(oraUpdateResume.tab)) st.tab = oraUpdateResume.tab;
+        if (Object.hasOwn(RITES, oraUpdateResume.rite)) S.rite = oraUpdateResume.rite;
+        if (Object.hasOwn(RITES, oraUpdateResume.readRite)) st.readRite = oraUpdateResume.readRite;
+        if (['mass', 'byz'].includes(oraUpdateResume.liturgyView)) st.liturgyView = oraUpdateResume.liturgyView;
+        if (['morning', 'evening', 'night'].includes(oraUpdateResume.kind)) st.kind = oraUpdateResume.kind;
+        if (['M', 'L', 'LH', 'V', 'C'].includes(oraUpdateResume.shour)) st.shour = oraUpdateResume.shour;
+        if (oraUpdateResume.followToday === true) {
+          st.date = todayISO();
+          st.followToday = true;
+        } else if (validDate(oraUpdateResume.date)) {
+          st.date = oraUpdateResume.date;
+          st.followToday = false;
+        }
+      }
+    } catch (_) { /* the day's reader still opens if history state is unavailable */ }
   }
 
   /* ---------- calendar data ---------- */
@@ -3444,7 +3467,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v599';
+  const APP_BUILD = 'ora-v600';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
@@ -3506,6 +3529,10 @@
         }
         worker?.removeEventListener('controllerchange', onControllerChange);
         if (activated) {
+          const { tab, date, followToday, readRite, liturgyView, kind, shour } = st;
+          try {
+            history.replaceState({ ...history.state, oraUpdateResume: { tab, date, followToday, readRite, liturgyView, kind, shour, rite: S.rite } }, '');
+          } catch (_) { /* an unavailable handoff must not prevent updating */ }
           location.reload();
           return;
         }
