@@ -98,6 +98,7 @@
       if(!first&&/^(?:The Conversion of Saint Paul|Conversion of Saint Paul|The Chair of Saint Peter|Chair of Saint Peter|Saints Philip and James)/.test(day.title))return ['p115','p125',eph];
       if(!first&&/^Visitation of the Blessed Virgin Mary/.test(day.title))return ['p121','p126','b:Canticle · Revelation 19|Revelation 19:1-7'];
       if(!first&&/^Saint (?:Andrew|Thomas), Apostle/.test(day.title))return ['p115','p125',eph];
+      if(!first&&isMaryMagdaleneFeast(day,date))return ['p121','p126',eph];
       if(!first&&/^Presentation of the Lord$/.test(day.title))return [...christmasSecond];
       if(/^Annunciation of the Lord$/.test(day.title))return [...(first?christmasFirst:christmasSecond)];
       if(/^Saint Joseph, Spouse/.test(day.title))return first
@@ -138,10 +139,15 @@
     romans:{ref:'Romans 5:20-21',text:'Now the law entered in, that sin might abound. And where sin abounded, grace did more abound. That as sin hath reigned to death; so also grace might reign by justice unto life everlasting, through Jesus Christ our Lord.'}
   };
   for(const reading of Object.values(readings))Object.freeze(Object.assign(reading,{translation:'Douay-Rheims',rights:'public-domain'}));
+  const isMaryMagdaleneFeast=(day,date)=>day.rank==='Feast'&&day.title==='Saint Mary Magdalene'&&date.getUTCFullYear()>=2016;
   function properReading(L,date,which,options={},first=false){
     const day=L.roman(date,options);
     if(!first&&/^Saint Thomas, Apostle/.test(day.title)){
       const ref=which==='L'?'Ephesians 2:19-22':which==='V'?'Ephesians 4:11-13':null;
+      return ref?shortReadingData()?.records[ref]||null:null;
+    }
+    if(!first&&isMaryMagdaleneFeast(day,date)){
+      const ref=which==='L'?'Romans 12:1-2':which==='V'?'Romans 8:28-30':null;
       return ref?shortReadingData()?.records[ref]||null:null;
     }
     if(which!=='V')return null;
