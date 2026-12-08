@@ -104,12 +104,14 @@
 7/14|Saint Kateri Tekakwitha, Virgin|M|w
 7/15|Saint Bonaventure, Bishop and Doctor|M|w
 7/22|Saint Mary Magdalene|F|w
+7/23|Saint Bridget, Religious|O|w
 7/25|Saint James, Apostle|F|r
 7/26|Saints Joachim and Anne, Parents of the Blessed Virgin Mary|M|w
 7/29|Saints Martha, Mary and Lazarus|M|w
 7/31|Saint Ignatius of Loyola, Priest|M|w
 8/1|Saint Alphonsus Liguori, Bishop and Doctor|M|w
 8/6|Transfiguration of the Lord|FL|w
+8/9|Saint Teresa Benedicta of the Cross, Virgin and Martyr|O|r
 8/8|Saint Dominic, Priest|M|w
 8/10|Saint Lawrence, Deacon and Martyr|F|r
 8/11|Saint Clare, Virgin|M|w
