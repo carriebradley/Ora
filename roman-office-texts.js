@@ -163,12 +163,19 @@
     const special=plan.sunday?null:plan.kind==='solemnity-i'?record('ord-solemnities-not-on-sunday-np1')
       :plan.kind==='solemnity-ii'?record('ord-sol-np2'):null;
     const easter=plan.easter?record('easter-sun-np2'):null;
-    if(plan.kind==='holy-saturday')return {...base,
-      source:'https://divineoffice.org/lent-hw-sat-np2/',
-      collect:record('ord-sol-np2').collect,
-      // The same two sentences are already used in the Holy Saturday Morning Prayer record.
-      responseAntiphon:record('lent-hw-sat-mp').responsory.split('\n').slice(0,2).join(' '),
-      responsory:''};
+    const triduumSources={
+      'holy-thursday':'https://divineoffice.org/holy-thu-np/',
+      'good-friday':'https://stmaryfred.org/wp-content/uploads/2020/04/Triduum-2020.pdf#page=20',
+      'holy-saturday':'https://divineoffice.org/lent-hw-sat-np2/'
+    };
+    if(Object.hasOwn(triduumSources,plan.kind)){
+      // Reuse the existing First Edition text in Triduum Morning Prayer.
+      const friday=record('lent-hw-fri-mp').responsory.split('\n')[0];
+      const responseAntiphon=plan.kind==='holy-thursday'?friday.replace(/, death on a cross\.$/,'.')
+        :plan.kind==='good-friday'?friday
+        :record('lent-hw-sat-mp').responsory.split('\n').slice(0,2).join(' ');
+      return {...base,source:triduumSources[plan.kind],collect:record('ord-sol-np2').collect,responseAntiphon,responsory:''};
+    }
     // Octave weekdays use Easter Sunday II, not the generic non-Sunday solemnity collect.
     const octaveSundayII=plan.octave&&plan.index===0&&!plan.sunday&&easter;
     return {...base,...(special?{collect:special.collect,source:special.source}:{}),

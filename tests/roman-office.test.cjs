@@ -186,8 +186,32 @@ test('Holy Saturday uses Psalm 91 and the appointed Night Prayer in place of Sat
   assert.equal(night.collect,RT.record('ord-sol-np2').collect);
   assert.match(night.responseAntiphon,/obedient.*on a cross[\s\S]+raised him on high/i);
   assert.equal(night.source,'https://divineoffice.org/lent-hw-sat-np2/');
-  assert.equal(Hours.romanNightPlan(LitCal,LitCal.add(d,-1),{}).index,5);
+  assert.equal(Hours.romanNightPlan(LitCal,LitCal.add(d,-1),{}).kind,'good-friday');
   assert.equal(Hours.romanNightPlan(LitCal,LitCal.add(d,7),{}).index,6);
+ }
+});
+
+test('Holy Thursday and Good Friday use the proper Triduum Night Prayer, not the weekday office',()=>{
+ const RT=require('../roman-office-texts.js');
+ for(const year of [2026,2027,2028]){
+  const easter=LitCal.westernEaster(year);
+  for(const [offset,kind,ending] of [[-3,'holy-thursday',/accepting even death\.$/],[-2,'good-friday',/death on a cross\.$/]]){
+   const plan=Hours.romanNightPlan(LitCal,LitCal.add(easter,offset),{});
+   const night=RT.night(plan);
+   assert.equal(plan.kind,kind);
+   assert.equal(plan.index,0);
+   assert.equal(plan.alleluia,false);
+   assert.equal(plan.easter,false);
+   assert.deepEqual(night.psalmodyRefs,['Psalm 91']);
+   assert.equal(night.readingRef,'Revelation 22:4-5');
+   assert.equal(night.collect,RT.record('ord-sol-np2').collect);
+   assert.match(night.responseAntiphon,ending);
+   assert.equal(night.responsory,'');
+  }
+  assert.equal(Hours.romanNightPlan(LitCal,LitCal.add(easter,-4),{}).index,3);
+  const after=Hours.romanNightPlan(LitCal,LitCal.add(easter,7),{});
+  assert.equal(after.kind,'sunday-ii');
+  assert.equal(after.alleluia,true);
  }
 });
 

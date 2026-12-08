@@ -47,9 +47,10 @@
   }
   function night(L,date,options={}){
     const context=evening(L,date,options),day=context.observance;
-    // Holy Saturday has its own Night Prayer, only for those not at the Vigil (GILH 211).
-    if(days(date,L.westernEaster(date.getUTCFullYear()))===-1)
-      return {index:0,sunday:false,kind:'holy-saturday',observance:day.title,easter:false,octave:false,alleluia:false,reference};
+    // The Triduum uses Sunday II psalmody with an antiphon proper to each night.
+    const triduum=['holy-thursday','good-friday','holy-saturday'][days(date,L.westernEaster(date.getUTCFullYear()))+3];
+    if(triduum)
+      return {index:0,sunday:false,kind:triduum,observance:day.title,easter:false,octave:false,alleluia:false,reference};
     const solemnity=day.rank==='Solemnity';
     const sunday=context.d.getUTCDay()===0;
     const index=solemnity||sunday?(context.first?6:0):date.getUTCDay();
