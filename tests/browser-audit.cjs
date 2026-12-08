@@ -492,8 +492,29 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
   assert.equal(await christmasForms.count(),0);
   assert.match(await usccbPage.getAttribute('href'),/122626\.cfm$/);
   await feastPage.goto(`${base}index.html?tab=readings&date=2027-12-25&rite=roman`);
-  assert.equal(await christmasForms.count(),0,'other years retain the existing Christmas Day form');
+  assert.equal(await christmasForms.count(),1,'Christmas 2027 has separate Mass forms');
+  assert.equal(await massDay.getAttribute('aria-pressed'),'true');
   assert.match(await usccbPage.getAttribute('href'),/122527-Day\.cfm$/);
+  for(const [label,gospel,source] of [
+    ['Mass during the Night','Luke 2:1-14',/122527-Night\.cfm$/],
+    ['Mass at Dawn','Luke 2:15-20',/122527-Dawn\.cfm$/]
+  ]){
+    await christmasForms.getByRole('button',{name:label,exact:true}).click();
+    await feastPage.getByText(gospel,{exact:true}).waitFor();
+    assert.match(await usccbPage.getAttribute('href'),source);
+    assert.equal(await dayPlayer.count(),0,'2027 alternatives must not reuse 2026 recordings');
+  }
+  await feastPage.getByRole('button',{name:'Previous day',exact:true}).click();
+  assert.equal(await morning.getAttribute('aria-pressed'),'true');
+  assert.match(await usccbPage.getAttribute('href'),/122427\.cfm$/);
+  await vigil.click();
+  await feastPage.getByText('Matthew 1:1-25 or Matthew 1:18-25',{exact:true}).waitFor();
+  assert.match(await usccbPage.getAttribute('href'),/122527-Vigil\.cfm$/);
+  assert.equal(await dayPlayer.count(),0,'the 2027 Vigil has no borrowed recording');
+  await feastPage.getByRole('button',{name:'Next day',exact:true}).click();
+  assert.equal(await massDay.getAttribute('aria-pressed'),'true');
+  await feastPage.goto(`${base}index.html?tab=readings&date=2028-12-25&rite=roman`);
+  assert.equal(await christmasForms.count(),0,'untargeted Christmas years retain their existing Day form');
 
   await feastPage.goto(`${base}index.html?tab=readings&date=2027-05-06&rite=roman`);
   await feastPage.getByText('Thursday fixture.',{exact:true}).waitFor();
