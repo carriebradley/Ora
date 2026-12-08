@@ -35,3 +35,31 @@ test('Ascension proper follows both Thursday and Sunday settings',()=>{
  assert.deepEqual(evening('2027-05-06',thursday).items,evening('2027-05-09',us).items);
  assert.notDeepEqual(evening('2027-05-06',us).items.slice(0,2),['p109(1-5,7)','p46']);
 });
+
+test('All Saints selects the appointed First Edition psalmody and readings',()=>{
+ const RO=require('../roman-office.js');
+ const expected=[
+  ['2027-10-31','V',true,['p112','p147'],/Revelation 19:1-7/,'Hebrews 12:22-24',/mount Sion/],
+  ['2027-11-01','L',false,['p62(2-9)','c210'],/^p149$/,'Ephesians 1:17-18',/hope is of his calling/],
+  ['2027-11-01','V',false,['p109(1-5,7)','p115'],/Revelation 4:11\|Revelation 5:9-10\|Revelation 5:12/,'2 Corinthians 6:16b; 7:1',/^For you are the temple.*perfecting sanctification/]
+ ];
+ for(const [ds,hour,first,psalms,third,ref,body] of expected){
+  const p=H.modernPsalmody(L,date(ds),hour,us);
+  assert.equal(L.iso(p.d),'2027-11-01');
+  assert.equal(p.first,first);
+  assert.deepEqual(p.items.slice(0,2),psalms);
+  assert.match(p.items[2],third);
+  const reading=RO.properReading(L,p.d,hour,us,p.first);
+  assert.equal(reading.ref,ref);
+  assert.equal(reading.rights,'public-domain');
+  assert.match(reading.text,body);
+  const html=H.modern(L,date(ds),hour,us);
+  assert.ok(html.includes(ref));
+  assert.doesNotMatch(reading.text,/with idols|sactification/);
+ }
+ for(const [ds,hour] of [['2027-10-30','V'],['2027-11-02','V'],['2027-11-02','L']]){
+  const p=H.modernPsalmody(L,date(ds),hour,us);
+  assert.notEqual(L.iso(p.d),'2027-11-01');
+  assert.equal(RO.properReading(L,p.d,hour,us,p.first),null);
+ }
+});

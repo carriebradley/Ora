@@ -114,6 +114,10 @@
       if(day.season==='Christmas Time'&&(/within the Octave of Christmas/.test(day.title)
         ||/^(?:Saint Stephen,|Saint John, Apostle|Holy Innocents,)/.test(day.title)))return [...christmasSecond];
       if(/Immaculate Conception of the Blessed Virgin Mary/.test(day.title))return [...(first?marianFirst:marianSecond)];
+      // All Saints, U.S. First Edition: divineoffice.org/1101-ep1/ and /1101-ep2/.
+      if(day.title==='All Saints')return first
+        ? ['p112','p147','b:Canticle · Revelation 19|Revelation 19:1-7']
+        : ['p109(1-5,7)','p115','b:Canticle · Revelation 4–5|Revelation 4:11|Revelation 5:9-10|Revelation 5:12'];
       if(day.title==='Assumption of the Blessed Virgin Mary')return [...(first?marianFirst:marianSecond)];
     }
     // Proper of Seasons through the Second Sunday of Easter; references only.
@@ -164,9 +168,24 @@
     return start>=0 ? {ref:'Romans 8:30',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
       text:text.slice(start)} : null;
   }
+  // U.S. First Edition All Saints appointments: divineoffice.org/1101-mp/,
+  // /1101-ep1/, and /1101-ep2/. The new English excerpts use the public-domain
+  // Challoner at Gutenberg 8356 and 8354 (not the abridged v. 18 and typo in USFX).
+  const allSaintsMorning=Object.freeze({
+    ref:'Ephesians 1:17-18',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
+    text:"That the God of our Lord Jesus Christ, the Father of glory, may give unto you the spirit of wisdom and of revelation, in the knowledge of him: The eyes of your heart enlightened that you may know what the hope is of his calling and what are the riches of the glory of his inheritance in the saints."
+  });
+  const allSaintsEveningII=Object.freeze({
+    ref:'2 Corinthians 6:16b; 7:1',translation:'Douay-Rheims',rights:'public-domain',boundedOfficeExcerpt:true,
+    text:"For you are the temple of the living God: as God saith: I will dwell in them and walk among them. And I will be their God: and they shall be my people. Having therefore these promises, dearly beloved, let us cleanse ourselves from all defilement of the flesh and of the spirit, perfecting sanctification in the fear of God."
+  });
   function properReading(L,date,which,options={},first=false){
     const day=L.roman(date,options);
     if(day.title==='Assumption of the Blessed Virgin Mary')return assumptionReading(which,first);
+    if(day.title==='All Saints'){
+      if(which==='L')return allSaintsMorning;
+      if(which==='V')return first ? shortReadingData()?.records['Hebrews 12:22-24']||null : allSaintsEveningII;
+    }
     if(!first&&/^Saint Thomas, Apostle/.test(day.title)){
       const ref=which==='L'?'Ephesians 2:19-22':which==='V'?'Ephesians 4:11-13':null;
       return ref?shortReadingData()?.records[ref]||null:null;
