@@ -959,10 +959,14 @@
     if (!m) return `<h3 class="reading-main-title traditional-reading-title">${esc(displayTitle(v.sarum.title))}</h3><p class="muted">No traditional Mass is given for this day. Warren’s Sarum Missal has no Mass that matches this day’s feast, and no Irish proper has been found.</p>`;
     let h = `<h3 class="reading-main-title traditional-reading-title">${esc(displayTitle(m.title))}</h3>${m.note ? `<details class="srcd"><summary>About this text</summary><p>${esc(m.note)}</p></details>` : ''}`;
     for (const p of m.parts) {
-      if (p.ref) h += `<div class="reading-heading"><div class="reading-label">${esc(p.k)}</div><div class="reading-reference">${esc(p.pr)}</div></div>${p.inc ? `<p class="muted"><i>${esc(p.inc)}</i></p>` : ''}<div class="asv" data-tr="dra" data-ref="${esc(p.ref)}"></div>`;
+      if (p.douay) h += `<div class="reading-heading"><div class="reading-label">${esc(p.k)}</div><div class="reading-reference">${esc(p.pr)}</div></div>${p.inc ? `<p class="muted"><i>${esc(p.inc)}</i></p>` : ''}${p.douay.label ? `<p class="muted" style="font-size:.78rem">${esc(p.douay.label)}</p>` : ''}<div class="asv sarum-bundled-scripture" data-bundled-ref="${esc(p.ref)}">${p.douay.verses.map(([n, t]) => `<sup>${esc(n)}</sup>${esc(t)}`).join(' ')}</div><div class="muted" style="font-size:.74rem;margin-top:4px">${esc(p.douay.translation)} (${esc(p.douay.edition)}), public domain. Bundled with Ora; no connection needed.</div>`;
+      else if (p.ref) h += `<div class="reading-heading"><div class="reading-label">${esc(p.k)}</div><div class="reading-reference">${esc(p.pr)}</div></div>${p.inc ? `<p class="muted"><i>${esc(p.inc)}</i></p>` : ''}<div class="asv" data-tr="dra" data-ref="${esc(p.ref)}"></div>`;
       else h += `<div class="reading-heading"><div class="reading-label">${esc(p.k)}</div></div><p style="white-space:pre-line;font-family:var(--serif);font-size:1.02rem;line-height:1.55">${esc(p.tx)}</p>`;
     }
-    return h + `<p class="muted" style="font-size:.74rem">Source: ${esc(m.source)}. Epistle and Gospel in full: Douay-Rheims (public domain).</p>`;
+    const scriptureSource = m.parts.some(p => p.douay)
+      ? "Scripture translation: Douay-Rheims (public domain)."
+      : "Epistle and Gospel in full: Douay-Rheims (public domain).";
+    return h + `<p class="muted" style="font-size:.74rem">Source: ${esc(m.source)}. ${scriptureSource}</p>`;
   }
 
   /* ---------- at-a-glance: today ---------- */
@@ -3397,7 +3401,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v590';
+  const APP_BUILD = 'ora-v593';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
