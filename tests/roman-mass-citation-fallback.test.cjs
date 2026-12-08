@@ -483,3 +483,28 @@ test('July 3 2027 offers the appointed Saint Thomas Mass references without a da
  assert.equal(official.reading.full,full);
  assert.equal(official.requests,0);
 });
+
+test('2027 Transfiguration refuses a wrong-year feed and offers the Year B Mass',async()=>{
+ const date='2027-08-06';
+ const full=(book)=>({title:'Feast of the Transfiguration of the Lord',audio:'123456',
+  sections:[{label:'Reading 1',cite:'Daniel 7:9–10, 13–14',text:'Local fixture.'},
+   {label:'Gospel',cite:book,text:'Local fixture.'}]});
+ for(const bad of ['Matthew 17:1-9','Luke 9:28b-36']){
+  const {reading,requests}=await exercise(null,{date,reject:true,feed:{[date]:full(bad)}});
+  assert.equal(requests,0);
+  assert.equal(reading.full,undefined);
+  assert.equal(reading.recording,undefined);
+  const view=render(reading,date);
+  for(const cite of ['Daniel 7:9-10, 13-14','Psalm 97:1-2, 5-6, 9','2 Peter 1:16-19','Matthew 17:5','Mark 9:2-10'])
+   assert.ok(view.includes(cite),cite);
+  assert.match(view,/readings\/080627\.cfm/);
+  assert.doesNotMatch(view,/<iframe/);
+ }
+ const correct=full('Mark 9:2–10');
+ const supplied=await exercise(null,{date,reject:true,feed:{[date]:correct}});
+ assert.equal(supplied.reading.full,correct);
+ assert.match(render(supplied.reading,date),/tracks%2F123456/);
+ const recording={audio:'321'};
+ const audioOnly=await exercise(null,{date,reject:true,feed:{[date]:recording}});
+ assert.equal(audioOnly.reading.recording,recording);
+});
