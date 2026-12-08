@@ -85,6 +85,13 @@
       if(which==='L')return ['p50',isaiahDead,'p145'];
       if(which==='V')return ['p120','p129',canticle('Philippians 2','Philippians 2:6-11')];
     }
+    // Exaltation of the Holy Cross: Divine Office 0914-mp-cross, 0914-ep1 and 0914-ep2-cross.
+    if(day.title==='Exaltation of the Holy Cross'){
+      if(which==='L')return ['p62(2-9)','c210','p149'];
+      if(which==='V')return first
+        ? ['p146','p147',canticle('Philippians 2','Philippians 2:6-11')]
+        : ['p109(1-5,7)','p115','b:Canticle · Revelation 4–5|Revelation 4:11|Revelation 5:9-10|Revelation 5:12'];
+    }
     if(which==='V'){
       if(offset===-2||offset===-1)return ['p115','p142(1-11)','b:Canticle · Philippians 2|Philippians 2:6-11'];
       if(/^The Most Holy Trinity/.test(day.title))return first
@@ -196,11 +203,24 @@
     ref:'1 Corinthians 15:55-57',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
     text:"O death, where is thy victory? O death, where is thy sting? Now the sting of death is sin: and the power of sin is the law. But thanks be to God, who hath given us the victory through our Lord Jesus Christ."
   });
+  // Challoner (Project Gutenberg 8365 and 8353); both Vespers use the same reading.
+  const holyCrossMorning=Object.freeze({
+    ref:'Hebrews 2:9-10',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
+    text:"But we see Jesus, who was made a little lower than the angels, for the suffering of death, crowned with glory and honour: that, through the grace of God he might taste death for all. For it became him for whom are all things and by whom are all things, who had brought many children into glory, to perfect the author of their salvation, by his passion."
+  });
+  const holyCrossEvening=Object.freeze({
+    ref:'1 Corinthians 1:23-24',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
+    text:"But we preach Christ crucified: unto the Jews indeed a stumblingblock, and unto the Gentiles foolishness: But unto them that are called, both Jews and Greeks, Christ, the power of God and the wisdom of God."
+  });
   function properReading(L,date,which,options={},first=false){
     const day=L.roman(date,options);
     if(!first&&isAllSouls(day)){
       if(which==='L')return allSoulsMorning;
       if(which==='V')return allSoulsEvening;
+    }
+    if(day.title==='Exaltation of the Holy Cross'){
+      if(which==='L')return holyCrossMorning;
+      if(which==='V')return holyCrossEvening;
     }
     if(day.title==='Assumption of the Blessed Virgin Mary')return assumptionReading(which,first);
     if(day.title==='All Saints'){
