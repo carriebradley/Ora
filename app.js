@@ -3391,7 +3391,10 @@
       case 'today': selectDate(todayISO()); st.month = null; break;
       case 'datepick': {
         const picker = $('#date-picker');
-        if (picker && !picker.open) picker.showModal();
+        if (picker && !picker.open) {
+          $('#dp').value = st.date;
+          picker.showModal();
+        }
         return;
       }
       case 'byzchoice': if (!['ukrainian','melkite'].includes(v)) return; S.byzChurch = v; S.byzLiturgyChurch = v; save(); infoCache.clear(); break;
@@ -3460,7 +3463,8 @@
   });
   datePicker?.addEventListener('cancel', () => { $('#dp').value = st.date; });
   datePicker?.addEventListener('close', () => {
-    $('#dp').value = st.date;
+    // Closing queues an event. A later opening owns its own draft and focus.
+    if (datePicker.open) return;
     $('#hdr [data-act="datepick"]')?.focus({preventScroll:true});
   });
   if (hasTTS) speechSynthesis.onvoiceschanged = () => { };
@@ -3493,7 +3497,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v601';
+  const APP_BUILD = 'ora-v603';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
