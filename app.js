@@ -349,9 +349,17 @@
     second: '2 Peter 1:16-19', acclamation: 'Matthew 17:5', gospel: 'Mark 9:2-10',
     sourceNote: 'Transfiguration of the Lord, Year B · U.S. Lectionary 614.'
   });
+  const VISITATION_2027 = '2027-05-31';
+  const VISITATION_2027_FIRST_READINGS = ['Zephaniah 3:14-18a', 'Romans 12:9-16'];
+  const VISITATION_2027_MASS = Object.freeze({
+    first: VISITATION_2027_FIRST_READINGS.join(' or '), psalm: 'Isaiah 12:2-3, 4bcd, 5-6',
+    acclamation: 'See Luke 1:45', gospel: 'Luke 1:39-56',
+    sourceNote: 'Visitation of the Blessed Virgin Mary · U.S. Lectionary 572.'
+  });
   const selectedMass = iso => (iso === CHRISTMAS_EVE_2026 ? CHRISTMAS_EVE_MORNING : iso === PENTECOST_DAY_DATE ? PENTECOST_DAY_MASS : null) ||
     (iso === ADVENT_MONDAY_2027 ? ADVENT_MONDAY_2027_MASS : null) || PETER_PAUL_READINGS_2027[iso] ||
     (iso === TRANSFIGURATION_2027 ? TRANSFIGURATION_2027_MASS : null) ||
+    (iso === VISITATION_2027 ? VISITATION_2027_MASS : null) ||
     ascensionMass(iso) || EPIPHANY_READINGS_2027[iso]?.[usesFixedEpiphany(iso) ? 'jan6' : 'sunday'];
   const romanReadingSource = iso => {
     if (usesFixedEpiphany(iso)) return {
@@ -379,7 +387,7 @@
       return hasReadingSections(record, iso) ||
         (iso === PETER_PAUL_DAY_2027 && suffix === 'day' && !record.sections?.length) ? track : '';
     }
-    if (iso === TRANSFIGURATION_2027)
+    if (iso === TRANSFIGURATION_2027 || iso === VISITATION_2027)
       return !record.audio_suffix && (!record.sections?.length || hasReadingSections(record, iso)) ? track : '';
     if (iso === CHRISTMAS_EVE_2026) return track === CHRISTMAS_EVE_MORNING.track ? track : '';
     if (iso === CHRISTMAS_DAY_2026 && track !== CHRISTMAS_DAY_TRACK_2026) return '';
@@ -438,7 +446,9 @@
     }
     if (mass) {
       const matches = (actual, expected) => normalizeMassCitation(actual) === normalizeMassCitation(expected);
-      return matches(sections[0]?.cite, mass.first) && gospels.length > 0 && gospels.every(s => matches(s.cite, mass.gospel));
+      const first = sections[0]?.cite;
+      const matchesFirst = iso === VISITATION_2027 ? VISITATION_2027_FIRST_READINGS.some(cite => matches(first,cite)) : matches(first, mass.first);
+      return matchesFirst && gospels.length > 0 && gospels.every(s => matches(s.cite, mass.gospel));
     }
     // Older archives can contain a generic December 25 entry. Verify the
     // daytime citations before pairing any archived text with its podcast.
@@ -3561,7 +3571,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v613';
+  const APP_BUILD = 'ora-v614';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
