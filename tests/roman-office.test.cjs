@@ -171,3 +171,72 @@ test('Ascension local setting changes Vespers and Compline on May 5–9 2027',()
  assert.equal(thursday.ascension,'thursday','never mutate selected regional setting');
  assert.equal(sunday.ascension,'sunday');
 });
+
+test('Holy Saturday uses Psalm 91 and the appointed Night Prayer in place of Saturday I',()=>{
+ const RT=require('../roman-office-texts.js');
+ for(const year of [2026,2027,2028]){
+  const easter=LitCal.westernEaster(year),d=LitCal.add(easter,-1);
+  const p=Hours.romanNightPlan(LitCal,d,{}),night=RT.night(p);
+  assert.equal(p.kind,'holy-saturday');
+  assert.equal(p.index,0);
+  assert.equal(p.alleluia,false);
+  assert.equal(p.easter,false);
+  assert.deepEqual(night.psalmodyRefs,['Psalm 91']);
+  assert.equal(night.readingRef,'Revelation 22:4-5');
+  assert.equal(night.collect,RT.record('ord-sol-np2').collect);
+  assert.match(night.responseAntiphon,/obedient.*on a cross[\s\S]+raised him on high/i);
+  assert.equal(night.source,'https://divineoffice.org/lent-hw-sat-np2/');
+  assert.equal(Hours.romanNightPlan(LitCal,LitCal.add(d,-1),{}).kind,'good-friday');
+  assert.equal(Hours.romanNightPlan(LitCal,LitCal.add(d,7),{}).index,6);
+ }
+});
+
+test('Holy Thursday and Good Friday use the proper Triduum Night Prayer, not the weekday office',()=>{
+ const RT=require('../roman-office-texts.js');
+ for(const year of [2026,2027,2028]){
+  const easter=LitCal.westernEaster(year);
+  for(const [offset,kind,ending] of [[-3,'holy-thursday',/accepting even death\.$/],[-2,'good-friday',/death on a cross\.$/]]){
+   const plan=Hours.romanNightPlan(LitCal,LitCal.add(easter,offset),{});
+   const night=RT.night(plan);
+   assert.equal(plan.kind,kind);
+   assert.equal(plan.index,0);
+   assert.equal(plan.alleluia,false);
+   assert.equal(plan.easter,false);
+   assert.deepEqual(night.psalmodyRefs,['Psalm 91']);
+   assert.equal(night.readingRef,'Revelation 22:4-5');
+   assert.equal(night.collect,RT.record('ord-sol-np2').collect);
+   assert.match(night.responseAntiphon,ending);
+   assert.equal(night.responsory,'');
+  }
+  assert.equal(Hours.romanNightPlan(LitCal,LitCal.add(easter,-4),{}).index,3);
+  const after=Hours.romanNightPlan(LitCal,LitCal.add(easter,7),{});
+  assert.equal(after.kind,'sunday-ii');
+  assert.equal(after.alleluia,true);
+ }
+});
+
+test('Easter octave weekdays use the Easter Sunday II concluding prayer',()=>{
+ const RT=require('../roman-office-texts.js');
+ const easter=LitCal.westernEaster(2027);
+ const sunday=RT.night(Hours.romanNightPlan(LitCal,easter,{}));
+ for(let day=1;day<=5;day++){
+  const p=Hours.romanNightPlan(LitCal,LitCal.add(easter,day),{});
+  const night=RT.night(p);
+  assert.equal(p.index,0);
+  assert.equal(night.collect,sunday.collect);
+  assert.match(night.responsory,/This is the day/);
+ }
+});
+
+test('Triduum Evening Prayer explains when the evening liturgy replaces it',()=>{
+ const R=require('../roman-office.js');
+ for(const year of [2026,2027,2028]){
+  const easter=LitCal.westernEaster(year);
+  for(const [offset,service] of [[-3,/evening Mass of the Lord’s Supper/],[-2,/Celebration of the Lord’s Passion/]]){
+   const date=LitCal.add(easter,offset),rubric=R.eveningPrayerRubric(LitCal,date);
+   assert.match(rubric,/^Pray this Hour only if/);
+   assert.match(rubric,service);
+  }
+  for(const offset of [-4,-1,0])assert.equal(R.eveningPrayerRubric(LitCal,LitCal.add(easter,offset)),'');
+ }
+});

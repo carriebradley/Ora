@@ -17,7 +17,8 @@ const citationValidator=new Function(source.slice(start,source.indexOf('  functi
  '\nreturn hasReadingCitations;')();
 const htmlFactory=new Function('st','esc','displayTitle','speakBtn','fathersBlock','readingsSpeech','hasReadingCitations','S',
  audioHelpers+source.slice(htmlStart,htmlEnd)+'\nreturn romanReadingsHTML;');
-const iso='2027-01-12';
+const iso='2027-01-19';
+const jan12='2027-01-12';
 const verifiedIso='2027-01-11';
 
 async function exercise(payload,{cached=null,feed={},reject=false,date=iso,ascension='sunday',epiphany='sunday'}={}){
@@ -43,6 +44,24 @@ const render=(reading,date=iso,showAudio=true,simple=false,ascension='sunday',ep
  return htmlFactory(st,s=>String(s),s=>s,()=>'',()=>'',()=>' ',citationValidator,settings)(date,showAudio,simple);
 };
 
+
+test('Good Friday uses the five verified references when the dated feed is missing',async()=>{
+ const date='2027-03-26';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Isaiah 52:13-53:12','Psalm 31:2, 6, 12-13, 15-16, 17, 25',
+  'Hebrews 4:14-16; 5:7-9','Philippians 2:8-9','John 18:1-19:42']){
+  assert.ok(html.includes(ref),ref);
+ }
+ assert.match(html,/readings\/032627\.cfm/);
+ assert.match(html,/U.S. Lectionary 40/);
+ const full={title:'Good Friday of the Lord’s Passion',sections:[{label:'Gospel',cite:'John 18:1-19:42',text:'Authorized local fixture only'}]};
+ const supplied=await exercise(null,{date,feed:{[date]:full}});
+ assert.equal(supplied.reading.full,full);
+ assert.equal(supplied.requests,0);
+});
+
 test('invalid or missing third-party Mass citations never produce an empty truthy reading',async()=>{
  for(const payload of [{},{readings:{}},{readings:{firstReading:'  ',psalm:null,gospel:42}},
   {readings:[]},null]){
@@ -52,7 +71,7 @@ test('invalid or missing third-party Mass citations never produce an empty truth
   assert.equal(requests,1);
   const html=render(reading);
   assert.match(html,/Readings aren.t available offline or for this date yet/);
-  assert.match(html,/https:\/\/bible.usccb.org\/bible\/readings\/011227.cfm/);
+  assert.match(html,/https:\/\/bible.usccb.org\/bible\/readings\/011927.cfm/);
  }
 });
 
@@ -105,18 +124,18 @@ test('November 26 shows the official ordinary weekday citations and recording fr
 });
 
 test('Christmas pairs the daytime recording and official page with daytime citations in either year',async()=>{
- const night={sections:[{label:'Reading I',cite:'Isaiah 9:1-6',text:'Night fixture'},
-  {label:'Gospel',cite:'Luke 2:1-14'}],audio:'12345',audio_suffix:'day'};
- for(const year of ['2026','2027']){
+ for(const [year,track] of [['2026','2439185304'],['2027','12345']]){
+  const archive={sections:[{label:'Reading I',cite:'Isaiah 9:1-6',text:'Night fixture'},
+   {label:'Gospel',cite:'Luke 2:1-14'}],audio:track,audio_suffix:'day'};
   const date=year+'-12-25';
-  const {reading,requests}=await exercise(null,{feed:{[date]:night},date});
+  const {reading,requests}=await exercise(null,{feed:{[date]:archive},date});
   assert.equal(requests,0);
-  assert.equal(reading.recording,night);
+  assert.equal(reading.recording,archive);
   assert.equal(reading.full,undefined);
   const html=render(reading,date);
   assert.match(html,/Isaiah 52:7-10/);
   assert.match(html,/John 1:1-18/);
-  assert.match(html,/tracks%2F12345/);
+  assert.ok(html.includes('tracks%2F'+track+'&'));
   assert.ok(html.includes('/1225'+year.slice(2)+'-Day.cfm'));
   assert.doesNotMatch(html,/Night fixture|Luke 2:1-14/);
  }
@@ -185,6 +204,39 @@ test('Epiphany accepts dated US readings with equivalent citation punctuation an
  assert.equal(switchedBack.reading.gospel,'Matthew 4:12-17, 23-25');
 });
 
+for(const [day,number,first,psalm,acclamation,gospel] of [
+ ['13',307,'Hebrews 2:14-18','Psalm 105:1-2, 3-4, 6-7, 8-9','John 10:27','Mark 1:29-39'],
+ ['14',308,'Hebrews 3:7-14','Psalm 95:6-7c, 8-9, 10-11','Matthew 4:23','Mark 1:40-45'],
+ ['15',309,'Hebrews 4:1-5, 11','Psalm 78:3 & 4bc, 6c-7, 8','Luke 7:16','Mark 2:1-12'],
+ ['16',310,'Hebrews 4:12-16','Psalm 19:8, 9, 10, 15','Luke 4:18','Mark 2:13-17']
+]){
+ test('January '+day+' verified weekday citations and dated feed precedence',async()=>{
+  const date='2027-01-'+day;
+  const refs={first,psalm,acclamation,gospel};
+  for(const cached of [null,{first:'Wrong',gospel:'Wrong'}]){
+   const {reading,requests,writes}=await exercise(null,{date,cached,reject:true});
+   assert.equal(requests,0);assert.deepEqual(writes,[]);
+   for(const [key,cite] of Object.entries(refs))assert.equal(reading[key],cite,key);
+   assert.equal(reading.second,undefined);
+   const html=render(reading,date);
+   for(const cite of Object.values(refs))assert.ok(html.includes(cite),cite);
+   assert.match(html,/Gospel Acclamation/);
+   assert.ok(html.includes('U.S. Lectionary '+number));
+   assert.ok(html.includes('/01'+day+'27.cfm'));
+   assert.doesNotMatch(html,/Second Reading|class="tx"|Readings aren.t available/);
+  }
+  const full={sections:[{label:'Reading I',cite:first,text:'Fixture'},
+   {label:'Responsorial Psalm',cite:psalm,text:'Fixture'},
+   {label:'Alleluia',cite:acclamation,text:'Fixture'},
+   {label:'Gospel',cite:gospel,text:'Fixture'}]};
+  const online=await exercise(null,{date,feed:{[date]:full},cached:{gospel:'Wrong'},reject:true});
+  assert.equal(online.reading.full,full);assert.equal(online.requests,0);
+  const html=render(online.reading,date);
+  for(const cite of Object.values(refs))assert.ok(html.includes(cite),cite);
+  assert.doesNotMatch(html,/Second Reading|verified references only/);
+ });
+}
+
 test('January 11 official citations display offline with all four dated references and source note',async()=>{
  const stale={first:'Unrelated',gospel:'Wrong reference'};
  const {reading,requests,writes}=await exercise(null,{cached:stale,reject:true,date:verifiedIso});
@@ -229,7 +281,7 @@ test('invalid preloaded citation object renders a meaningful unavailable notice'
 
 test('official daily Mass recording remains above the reading text with or without an imported ID',()=>{
  const full={title:'Daily Mass',sections:[{label:'Reading 1',cite:'Hebrews 1:1-6',text:'Test-only placeholder'}]};
- const audioLink='href="https://bible.usccb.org/podcasts/audio/daily-mass-reading-podcast-january-12-2027"';
+ const audioLink='href="https://bible.usccb.org/podcasts/audio/daily-mass-reading-podcast-january-19-2027"';
  for(const audio of [undefined,'2418304374']){
   const html=render({full:{...full,audio}});
   assert.ok(html.includes(audioLink));
@@ -270,4 +322,91 @@ test('Pentecost day rejects Vigil text and audio without hiding a verified Day r
  assert.doesNotMatch(render((await run({...day,audio_suffix:'extended-vigil'})).reading,date),/tracks%2F789/);
  const mixed={...day,sections:[...day.sections,{label:'Or',cite:'Jn 7:37-39'}]};
  assert.equal((await run(mixed)).reading.full,undefined);
+});
+
+test('January 12 verified Mass citations work offline and retain official feed precedence',async()=>{
+ const refs={first:'Hebrews 2:5-12',psalm:'Psalm 8:2ab and 5, 6-7, 8-9',
+  acclamation:'1 Thessalonians 2:13',gospel:'Mark 1:21-28'};
+ for(const cached of [null,{first:'Wrong',gospel:'Wrong'}]){
+  const {reading,requests,writes}=await exercise(null,{date:jan12,cached,reject:true});
+  assert.equal(requests,0);assert.deepEqual(writes,[]);
+  for(const [key,cite] of Object.entries(refs))assert.equal(reading[key],cite,key);
+  const html=render(reading,jan12);
+  for(const cite of Object.values(refs))assert.ok(html.includes(cite),cite);
+  assert.match(html,/U.S. Lectionary 306/);
+  assert.match(html,/011227\.cfm/);
+  assert.match(html,/verified references only/);
+  assert.doesNotMatch(html,/Second Reading|class="tx"|Readings aren.t available/);
+ }
+ const full={sections:[{label:'Reading I',cite:refs.first,text:'Test-only placeholder'},
+  {label:'Responsorial Psalm',cite:refs.psalm,text:'Test-only placeholder'},
+  {label:'Alleluia',cite:refs.acclamation,text:'Test-only placeholder'},
+  {label:'Gospel',cite:refs.gospel,text:'Test-only placeholder'}]};
+ const online=await exercise(null,{date:jan12,feed:{[jan12]:full},reject:true});
+ assert.equal(online.reading.full,full);assert.equal(online.requests,0);
+ assert.doesNotMatch(render(online.reading,jan12),/verified references only/);
+ const audio={sections:[],audio:'12345'};
+ const audioOnly=await exercise(null,{date:jan12,feed:{[jan12]:audio},reject:true});
+ assert.equal(audioOnly.reading.recording,audio);assert.equal(audioOnly.requests,0);
+ assert.match(render(audioOnly.reading,jan12),/tracks%2F12345/);
+});
+
+test('audited 2027 Mass citation fallbacks retain the acclamations and St. Joseph’s alternate Gospel',async()=>{
+ const cases=[
+  ['2027-02-10','Psalm 95:8','Matthew 6:1-6, 16-18','february-10'],
+  ['2027-02-11','Matthew 4:17','Luke 9:22-25','february-11'],
+  ['2027-03-19','Psalm 84:5','Matthew 1:16, 18-21, 24a or Luke 2:41-51a','march-19'],
+  ['2027-04-05','John 1:14ab','Luke 1:26-38','april-5'],
+  ['2027-11-27','Luke 21:36','Luke 21:34-36','november-27'],
+  ['2027-11-28','Psalm 85:8','Luke 21:25-28, 34-36','november-28']
+ ];
+ for(const [date,acclamation,gospel,podcast] of cases){
+  const {reading,requests,writes}=await exercise(null,{date,reject:true,cached:{first:'Stale',gospel:'Stale'}});
+  assert.deepEqual(writes,[]);
+  assert.equal(reading?.acclamation,acclamation,date);
+  assert.equal(reading?.gospel,gospel,date);
+  assert.equal(requests,0,date+' has verified local citations');
+  const html=render(reading,date);
+  assert.ok(html.includes('Gospel Acclamation</span><span>'+acclamation),date);
+  assert.ok(html.includes('/daily-mass-reading-podcast-'+podcast+'-2027"'),date);
+  assert.doesNotMatch(html,/<iframe|Stale/,date);
+  const [primary,alternate]=gospel.split(' or ');
+  if(alternate)assert.equal(html.split(alternate).length-1,1,date);
+  const full={audio:'123456',sections:[{label:'Gospel',cite:primary,text:'Official feed fixture'}]};
+  if(alternate)full.sections.push({label:'Or',cite:alternate,text:'Alternative Gospel fixture'});
+  const online=await exercise(null,{date,feed:{[date]:full},reject:true});
+  assert.equal(online.reading.full,full,date+' retains official feed precedence');
+  assert.equal(online.requests,0);
+  const fullHTML=render(online.reading,date);
+  assert.match(fullHTML,/Official feed fixture/);
+  assert.match(fullHTML,/tracks%2F123456/);
+  if(alternate)assert.equal(fullHTML.split(alternate).length-1,1,date);
+ }
+});
+
+test('November 29 2027 uses the Year C Advent appointment, not a mismatched archive',async()=>{
+ const date='2027-11-29', audio='99029';
+ const passage=cite=>({sections:[{label:'Reading 1',cite,text:'Synthetic first reading'},
+  {label:'Gospel',cite:'Matthew 8:5-11',text:'Synthetic Gospel'}],audio});
+ const staleCitation={first:'Isaiah 4:2-6',gospel:'Matthew 8:5-11'};
+ for(const feed of [{},{[date]:passage('Isaiah 4:2-6')},{[date]:{sections:[],audio}}]){
+  const {reading,requests}=await exercise(null,{date,feed,cached:staleCitation,reject:true});
+  assert.equal(requests,0);
+  for(const [key,expected] of Object.entries({
+   first:'Isaiah 2:1-5',psalm:'Psalm 122:1-2, 3-4b, 4cd-5, 6-7, 8-9',
+   acclamation:'See Psalm 80:4',gospel:'Matthew 8:5-11'
+  }))assert.equal(reading[key],expected,key);
+  for(const showAudio of [true,false]){
+   const html=render(reading,date,showAudio);
+   assert.match(html,/112927\.cfm/);
+   assert.match(html,/112921\.cfm/);
+   assert.doesNotMatch(html,/Isaiah 4:2|Synthetic first reading|<iframe|podcasts\/audio\//);
+  }
+ }
+ const matching=passage('Isaiah 2:1–5');
+ const {reading}=await exercise(null,{date,feed:{[date]:matching}});
+ assert.equal(reading.full,matching);
+ assert.match(render(reading,date),/Synthetic first reading/);
+ assert.match(render(reading,date),/tracks%2F99029/);
+ assert.doesNotMatch(render(reading,date),/112921\.cfm/);
 });
