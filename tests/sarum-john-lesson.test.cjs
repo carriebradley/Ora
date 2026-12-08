@@ -134,7 +134,7 @@ test('May 6 is unchanged: the Latin Gate Mass keeps its live Lesson and Ascensio
 });
 
 test('only the Mass of St. John carries a bundled Lesson',()=>{
- const bundled=Object.keys(S.MASS).filter(k=>S.MASS[k].parts.some(p=>p.douay));
+ const bundled=Object.keys(S.MASS).filter(k=>S.MASS[k].parts.some(p=>(/^(Lesson|Epistle)$/.test(p.k)) && p.douay));
  assert.deepEqual(plain(bundled),['12/27']);
  assert.ok(!fs.readFileSync(require.resolve('../sarummass.js'),'utf8').includes('"douay"'),'the generated Warren file is untouched');
 });

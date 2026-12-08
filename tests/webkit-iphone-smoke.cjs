@@ -489,12 +489,46 @@ function pdf(){
     const response=await page.goto(`${base}index.html?tab=readings&rite=sarum&date=${date}`);
     assert.equal(response?.status(),200,`${date} Sarum Mass opens from the cached shell`);
     await page.locator(selector).waitFor({state:'attached'});
-    assert.equal(await page.locator('.sarum-bundled-scripture').count(),0,`${date} has no bundled Lesson`);
+    assert.equal(await page.locator('.sarum-bundled-scripture[data-bundled-ref="sirach 15:1-6"]').count(),0,`${date} has no bundled Lesson`);
    }
    await page.goto(`${base}index.html?tab=readings&rite=sarum&date=2027-05-06`);
    await page.getByText('Mass: Ascension Day',{exact:true}).waitFor();
    assert.equal(await page.locator('.sarum-bundled-scripture').count(),0,'Ascension keeps May 6 in 2027');
-   console.log('Sarum December 27 shows the bundled Ecclus. xv Lesson offline on first visit; May 6, Ascension and St. Stephen are unchanged');
+   console.log('Sarum December 27 shows the bundled Ecclus. xv Lesson offline on first visit; May 6, Ascension and the St. Stephen Lesson are unchanged');
+   // Sarum Masses of St. Stephen: the Matthew xxiii. 34–39 Gospel is bundled, so a first visit with the origin stopped still shows it.
+   const stephenRequests=[];
+   page.on('request',request=>{
+    const url=new URL(request.url());
+    if(url.hostname==='bible-api.com')stephenRequests.push(decodeURIComponent(url.pathname));
+   });
+   for(const date of ['2026-12-26','2027-08-03']){
+    const response=await page.goto(`${base}index.html?tab=readings&rite=sarum&date=${date}`);
+    assert.equal(response?.status(),200,`${date} Sarum Mass opens from the cached shell`);
+    const gospel=page.locator('.sarum-bundled-scripture[data-bundled-ref="matthew 23:34-39"]');
+    await gospel.waitFor();
+    assert.equal(await gospel.count(),1);
+    const text=await gospel.innerText();
+    assert.match(text,/^34\s*Therefore behold I send to you prophets/);
+    assert.match(text,/38\s*Behold, your house shall be left to you, desolate\./);
+    assert.doesNotMatch(text,/you house/);
+    assert.match(text,/39\s*For I say to you, you shall not see me henceforth till you say: Blessed is he that cometh in the name of the Lord\.$/);
+    assert.equal(await gospel.locator('sup').count(),6);
+    assert.equal(await page.getByText('Douay-Rheims (1899 American Edition), public domain. Bundled with Ora; no connection needed.',{exact:true}).count(),1);
+    assert.equal(await page.locator('.asv[data-ref^="matthew"]').count(),0);
+    assert.equal(await page.locator('.asv[data-ref="acts 6:8-10|acts 7:54-60"]').count(),1,'the Acts reading is still its own lookup');
+    await page.getByText('About this text',{exact:true}).click();
+    assert.match(await page.locator('.srcd p').innerText(),/Ecce ego mitto[\s\S]*Benedictus qui venit in nomine Domini/);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${date} Gospel fits iPhone-width WebKit`);
+   }
+   // Adjacent controls keep their live Douay lookups instead of borrowing the bundle.
+   for(const [date,ref] of [['2026-12-27','john 21:19-24'],['2027-08-02','luke 19:12-28']]){
+    const response=await page.goto(`${base}index.html?tab=readings&rite=sarum&date=${date}`);
+    assert.equal(response?.status(),200,`${date} Sarum Mass opens from the cached shell`);
+    await page.locator(`.asv[data-ref="${ref}"]`).waitFor({state:'attached'});
+    assert.equal(await page.locator('.sarum-bundled-scripture[data-bundled-ref="matthew 23:34-39"]').count(),0,`${date} has no bundled Stephen Gospel`);
+   }
+   assert.equal(stephenRequests.some(p=>/matthew 23/i.test(p)),false,'neither Stephen date requests Matthew 23 from the Scripture service');
+   console.log('Sarum Masses of St. Stephen show the bundled Matthew 23:34–39 Gospel offline on first visit; adjacent days keep their live lookups');
    const redemptionRequests=[];
    page.on('request',request=>{
     const url=new URL(request.url());

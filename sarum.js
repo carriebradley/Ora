@@ -1906,6 +1906,39 @@
     }) : [];
     if (found) MASS['12/27'] = Object.assign({}, m, { note: (m.note || '') + SIRACH_15_NOTE, parts });
   }
+
+  // Bundled Gospel for the Mass of St. Stephen (12/26) and of the Invention of St. Stephen (8/3).
+  // Both Masses appoint St. Matthew xxiii. 34–39. Warren, Part I, p. 107 and Part II, p. 439 print only
+  // "Wherefore, behold I send … name of the Lord"; Dickinson, Missale ad usum Sarum (Burntisland), prints
+  // the whole Gospel from "Ecce ego mitto" to "Benedictus qui venit in nomine Domini" on both days.
+  // The text is the six full verses of the Douay–Rheims, 1899 American Edition (public domain).
+  // One correction to the Bible-API transcription: verse 38 "you house" is printed "your house"
+  // (checked against the 1899 Benziger printing, archive.org holybibletransla00denv).
+  const MATT_23_34_39 = {
+    translation: 'Douay-Rheims', edition: '1899 American Edition', rights: 'public-domain',
+    verses: [
+      [34, 'Therefore behold I send to you prophets, and wise men, and scribes: and some of them you will put to death and crucify, and some you will scourge in your synagogues, and persecute from city to city:'],
+      [35, 'That upon you may come all the just blood that hath been shed upon the earth, from the blood of Abel the just, even unto the blood of Zacharias the son of Barachias, whom you killed between the temple and the altar.'],
+      [36, 'Amen I say to you, all these things shall come upon this generation.'],
+      [37, 'Jerusalem, Jerusalem, thou that killest the prophets, and stonest them that are sent unto thee, how often would I have gathered together thy children, as the hen doth gather her chickens under her wings, and thou wouldest not?'],
+      [38, 'Behold, your house shall be left to you, desolate.'],
+      [39, 'For I say to you, you shall not see me henceforth till you say: Blessed is he that cometh in the name of the Lord.']
+    ]
+  };
+  const MATT_23_NOTE = {
+    '12/26': ' The Gospel, St. Matthew xxiii. 34–39, is bundled in full from the Douay–Rheims (1899 American Edition) and opens without a connection. Warren (Part I, p. 107) prints its opening and ending, “Wherefore, behold I send … name of the Lord.” Dickinson, Missale ad usum Sarum, prints the whole reading in the Mass of St. Stephen (pp. 64–65), after the formula “In illo tempore, Dixit Jesus turbis Judaeorum et principibus sacerdotum”; the formula is not part of the biblical text. The biblical text there begins “Ecce ego mitto” and ends “Benedictus qui venit in nomine Domini”. Dickinson’s Latin has no word for the Douay’s opening “Therefore”; Ora keeps verse 34 whole.',
+    '8/3': ' The Gospel, St. Matthew xxiii. 34–39, is bundled in full from the Douay–Rheims (1899 American Edition) and opens without a connection. Warren (Part II, p. 439) prints its opening and ending, “Wherefore, behold I send … name of the Lord.” Dickinson, Missale ad usum Sarum, prints the whole reading under In Inventione Sancti Stephani (col. 840), after the formula “In illo tempore, Dixit Jesus turbis Judaeorum et principibus sacerdotum”; the formula is not part of the biblical text. The biblical text there begins “Ecce ego mitto” and ends “Benedictus qui venit in nomine Domini”. Dickinson’s Latin has no word for the Douay’s opening “Therefore”; Ora keeps verse 34 whole.'
+  };
+  for (const k of Object.keys(MATT_23_NOTE)) {
+    const m = MASS[k]; if (!m) continue;
+    let found = false;
+    const parts = m.parts.map(p => {
+      if (p.k !== 'Gospel' || p.ref !== 'matthew 23:34-39') return p;
+      found = true;
+      return Object.assign({}, p, { douay: MATT_23_34_39 });
+    });
+    if (found) MASS[k] = Object.assign({}, m, { note: (m.note || '') + MATT_23_NOTE[k], parts });
+  }
   function seasonMass(t) {
     if (t.sk && MASS[t.sk]) return MASS[t.sk];
     if (t.sk === 'rog2' || t.sk === 'hw0') return null;
