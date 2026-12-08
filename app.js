@@ -166,6 +166,9 @@
   const CHRISTMAS_DAY_LABEL = 'Mass during the Day';
   const CHRISTMAS_EVE_2026 = '2026-12-24';
   const CHRISTMAS_DAY_2026 = '2026-12-25';
+  const CHRISTMAS_EVE_2027 = '2027-12-24';
+  const CHRISTMAS_DAY_2027 = '2027-12-25';
+  const isChristmasEveMass = iso => iso === CHRISTMAS_EVE_2026 || iso === CHRISTMAS_EVE_2027;
   const CHRISTMAS_DAY_TRACK_2026 = '2439185304';
   const CHRISTMAS_EVE_MORNING = Object.freeze({
     first: '2 Samuel 7:1-5, 8b-12, 14a, 16',
@@ -219,6 +222,21 @@
           track: '2439185202'
         }
       }
+    }
+  };
+  const christmas2027References = (mass, form) => {
+    const {podcast, track, ...references} = mass;
+    return {...references, source: `https://bible.usccb.org/bible/readings/122527-${form}.cfm`};
+  };
+  CHRISTMAS_MASS_FORMS[CHRISTMAS_EVE_2027] = {
+    defaultLabel: 'Mass in the Morning',
+    alternatives: {vigil: christmas2027References(CHRISTMAS_MASS_FORMS[CHRISTMAS_EVE_2026].alternatives.vigil, 'Vigil')}
+  };
+  CHRISTMAS_MASS_FORMS[CHRISTMAS_DAY_2027] = {
+    defaultLabel: CHRISTMAS_DAY_LABEL,
+    alternatives: {
+      night: christmas2027References(CHRISTMAS_MASS_FORMS[CHRISTMAS_DAY_2026].alternatives.night, 'Night'),
+      dawn: christmas2027References(CHRISTMAS_MASS_FORMS[CHRISTMAS_DAY_2026].alternatives.dawn, 'Dawn')
     }
   };
   const christmasAlternate = (iso, form) => CHRISTMAS_MASS_FORMS[iso]?.alternatives[form];
@@ -369,8 +387,14 @@
     acclamation: 'Psalm 95:8', gospel: 'Luke 19:41-44',
     sourceNote: 'Thursday of the Thirty-third Week in Ordinary Time · U.S. Lectionary 500.'
   });
+  const CHRISTMAS_EVE_2027_MORNING = Object.freeze({
+    first: CHRISTMAS_EVE_MORNING.first, psalm: CHRISTMAS_EVE_MORNING.psalm,
+    gospel: CHRISTMAS_EVE_MORNING.gospel,
+    sourceNote: 'Friday of the Fourth Week of Advent · U.S. Lectionary 200.'
+  });
   const selectedMass = iso => (iso === CHRISTMAS_EVE_2026 ? CHRISTMAS_EVE_MORNING : iso === PENTECOST_DAY_DATE ? PENTECOST_DAY_MASS : null) ||
     (iso === ADVENT_MONDAY_2027 ? ADVENT_MONDAY_2027_MASS : null) || PETER_PAUL_READINGS_2027[iso] ||
+    (iso === CHRISTMAS_EVE_2027 ? CHRISTMAS_EVE_2027_MORNING : null) ||
     (iso === TRANSFIGURATION_2027 ? TRANSFIGURATION_2027_MASS : null) ||
     (iso === VISITATION_2027 ? VISITATION_2027_MASS : null) ||
     (iso === SORROWS_2027 ? SORROWS_2027_MASS : null) ||
@@ -387,7 +411,7 @@
   };
   const usccbAudio = (iso, suffix) => {
     const [year, month, day] = iso.split('-');
-    const variant = christmasMass(iso) ? 'day' : iso === CHRISTMAS_EVE_2026 ? '' : suffix;
+    const variant = christmasMass(iso) ? 'day' : isChristmasEveMass(iso) ? '' : suffix;
     const ending = typeof variant === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(variant) ? `-${variant}` : '';
     return `https://bible.usccb.org/podcasts/audio/daily-mass-reading-podcast-${MONTHS[+month - 1]}-${+day}-${year}${ending}`;
   };
@@ -405,7 +429,11 @@
     if (iso === TRANSFIGURATION_2027 || iso === VISITATION_2027 || iso === SORROWS_2027 || iso === NOVEMBER_18_2027)
       return !record.audio_suffix && (!record.sections?.length || hasReadingSections(record, iso)) ? track : '';
     if (iso === CHRISTMAS_EVE_2026) return track === CHRISTMAS_EVE_MORNING.track ? track : '';
+    if (iso === CHRISTMAS_EVE_2027)
+      return !record.audio_suffix && (!record.sections?.length || hasReadingSections(record, iso)) ? track : '';
     if (iso === CHRISTMAS_DAY_2026 && track !== CHRISTMAS_DAY_TRACK_2026) return '';
+    if (iso === CHRISTMAS_DAY_2027)
+      return record.audio_suffix === 'day' && (!record.sections?.length || hasReadingSections(record, iso)) ? track : '';
     if (christmasMass(iso)) return record.audio_suffix === 'day' ? track : '';
     if (iso === PENTECOST_DAY_DATE) {
       const readsDay = hasReadingSections(record, iso);
@@ -428,6 +456,7 @@
     (Boolean(track) || (!ascensionMass(iso) && iso !== PENTECOST_DAY_DATE && iso !== ADVENT_MONDAY_2027 && !PETER_PAUL_READINGS_2027[iso]));
   function romanReadingAudio(iso, recording, alternate) {
     if (alternate) {
+      if (!alternate.podcast) return null;
       const label = christmasMass(iso) ? `Christmas ${alternate.label}` : alternate.label;
       return {track: alternate.track, url: alternate.podcast, label: `${label} recording`};
     }
@@ -473,6 +502,14 @@
       const first = sections[0]?.cite;
       const matchesFirst = iso === VISITATION_2027 ? VISITATION_2027_FIRST_READINGS.some(cite => matches(first,cite)) : matches(first, mass.first);
       return matchesFirst && gospels.length > 0 && gospels.every(s => matches(s.cite, mass.gospel));
+    }
+    if (iso === CHRISTMAS_DAY_2027) {
+      const dayGospels = new Set(['john1:1-18', 'john1:1-5,9-14']);
+      const firstGospel = sections.indexOf(gospels[0]);
+      const alternatives = firstGospel < 0 ? [] : sections.slice(firstGospel + 1)
+        .filter(s => /^or:?\s*$/i.test(s?.label || '') && s.cite);
+      return normalizeMassCitation(sections[0]?.cite) === 'isaiah52:7-10' &&
+        gospels.length > 0 && [...gospels, ...alternatives].every(s => dayGospels.has(normalizeMassCitation(s.cite)));
     }
     // Older archives can contain a generic December 25 entry. Verify the
     // daytime citations before pairing any archived text with its podcast.
@@ -2430,7 +2467,7 @@
       const selected = st.christmasMassForm === form;
       return `<button type="button" class="${selected ? 'on' : ''}" aria-pressed="${selected}" data-act="christmasMassForm" data-v="${form}">${label}</button>`;
     });
-    const groupLabel = iso === CHRISTMAS_EVE_2026 ? 'December 24 Mass form' : 'Christmas Mass form';
+    const groupLabel = isChristmasEveMass(iso) ? 'December 24 Mass form' : 'Christmas Mass form';
     return `<div class="seg" role="group" aria-label="${groupLabel}" data-christmas-mass-forms>${buttons.join('')}</div>`;
   }
 
@@ -3595,7 +3632,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v616';
+  const APP_BUILD = 'ora-v617';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
