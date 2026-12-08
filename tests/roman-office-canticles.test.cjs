@@ -254,3 +254,16 @@ test('proper and unverified Evening Prayer selections retain their existing cant
   assert.ok(html.includes(`data-ref="${redemptionRef}" data-tr="dra"`),iso);
  }
 });
+
+test('All Saints II uses the same bundled Redemption hymn as verified Tuesday Vespers',()=>{
+ for(const iso of ['2026-11-01','2027-11-01']){
+  const d=new Date(iso+'T00:00:00Z'),html=H.modern(L,d,'V',us);
+  assert.match(html,/Canticle · Revelation 4:11; 5:9–10, 12/);
+  assert.match(html,/The Lamb that was slain is worthy/);
+  assert.ok(!html.includes('data-ref="'+redemptionRef+'"'));
+ }
+ for(const iso of ['2027-09-14','2027-11-20']){
+  const html=H.modern(L,new Date(iso+'T00:00:00Z'),'V',us);
+  assert.ok(html.includes('data-ref="'+redemptionRef+'"'),iso);
+ }
+});

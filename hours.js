@@ -135,11 +135,11 @@
   function psalterWeek(L, date, options) {
     return RO.psalterWeek(L,date,options);
   }
-  function canticleBlock(label, refs, which, verifiedTuesday) {
+  function canticleBlock(label, refs, which, useRedemptionBundle) {
     const isaiahLauds=which==='L' && refs==='Isaiah 45:15-25';
     // The Office's last line is Douay verse 26, at chant line 30.
     const candidate=RO.canticleText(refs);
-    const bundled=candidate?.tuesdayPsalter && !verifiedTuesday?null:candidate;
+    const bundled=candidate?.tuesdayPsalter && !useRedemptionBundle?null:candidate;
     const paragraphs=isaiahLauds?psalm('215(15-30)',true)[0].rows.map(row=>row[2]):bundled?.paragraphs;
     const heading=isaiahLauds?'Canticle · Isaiah 45:15–25':bundled?.edition?'Canticle · '+(bundled.officeRef||bundled.ref):label;
     const credit=isaiahLauds?'<div class="muted roman-reading-credit">Douay–Rheims (Roman Breviary) · Isaiah 45:15–26</div>':bundled?.edition?'<div class="muted roman-reading-credit">Douay–Rheims ('+esc(bundled.edition)+')</div>':'';
@@ -192,6 +192,8 @@
       && (observance.rank==='Weekday' || observance.title==='Saints Timothy and Titus, Bishops')
       && (['Ordinary Time','Lent','Holy Week','Easter Time'].includes(season)
         || (season==='Advent' && (d.getUTCMonth()===10 || d.getUTCDate()<17)));
+    // All Saints II sings the same verified six-stanza Redemption hymn.
+    const useRedemptionBundle=verifiedTuesday||(which==='V' && !first && observance.title==='All Saints');
     const seasonal=season==='Advent'?'Adv':season==='Easter Time'?'Pasch':season==='Holy Week'||season==='Paschal Triduum'?'Quad5':season==='Lent'?(d>=L.add(L.westernEaster(d.getUTCFullYear()),-14)?'Quad5':'Quad'):'';
     const hymn = (seasonal && H.seas[seasonal][which]) || D.hymn, coll = tmp.O || sun.O || '';
     const name = which === 'L' ? 'Morning Prayer (Lauds)' : 'Evening Prayer (Vespers)';
@@ -216,7 +218,7 @@
       let body='';
       if (it[0] === 'p') { const pp = psalm(it.slice(1),true)[0], fallback = pp && pp.rows[0] ? vclean(pp.rows[0][2]).replace(/\s*\*\s*/g, ' ') : ''; body=psalmHTML(it.slice(1),true); if(!ant&&fallback)return `<div class="ant"><i>Scriptural refrain:</i> ${esc(fallback)}</div>`+body+`<div class="ant"><i>Scriptural refrain:</i> ${esc(fallback)}</div>`; }
       else if (it[0] === 'c') body=canticle(it.slice(1),true);
-      else { const [label,...refs]=it.slice(2).split('|');body=canticleBlock(label,refs.join('|'),which,verifiedTuesday); }
+      else { const [label,...refs]=it.slice(2).split('|');body=canticleBlock(label,refs.join('|'),which,useRedemptionBundle); }
       const prayer=official?.psalmPrayers?.[index];
       return refrain+body+(prayer?`<details class="roman-psalm-prayer"><summary>Psalm-prayer</summary>${RT.html(prayer)}</details>`:'')+refrain;
     }).join('') + '</div>';
