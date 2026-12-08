@@ -57,9 +57,49 @@ test('All Saints selects the appointed First Edition psalmody and readings',()=>
   assert.ok(html.includes(ref));
   assert.doesNotMatch(reading.text,/with idols|sactification/);
  }
- for(const [ds,hour] of [['2027-10-30','V'],['2027-11-02','V'],['2027-11-02','L']]){
+ for(const [ds,hour] of [['2027-10-30','V'],['2027-11-03','V'],['2027-11-03','L']]){
   const p=H.modernPsalmody(L,date(ds),hour,us);
   assert.notEqual(L.iso(p.d),'2027-11-01');
   assert.equal(RO.properReading(L,p.d,hour,us,p.first),null);
+ }
+});
+
+test('All Souls retains the appointed Office of the Dead on weekdays and Sunday',()=>{
+ const RO=require('../roman-office.js');
+ for(const ds of ['2026-11-02','2027-11-02','2031-11-02']){
+  const d=date(ds);
+  const m=H.modernPsalmody(L,d,'L',us),v=evening(ds);
+  assert.equal(L.iso(v.d),ds);assert.equal(v.first,false);
+  assert.deepEqual(m.items,['p50','b:Canticle · Isaiah 38|Isaiah 38:10-14|Isaiah 38:17-20','p145']);
+  assert.deepEqual(v.items,['p120','p129','b:Canticle · Philippians 2|Philippians 2:6-11']);
+  const mr=RO.properReading(L,d,'L',us),vr=RO.properReading(L,d,'V',us);
+  assert.equal(mr.ref,'1 Thessalonians 4:14 (Douay–Rheims 4:13)');
+  assert.match(mr.text,/^For if we believe that Jesus died and rose again/);
+  assert.doesNotMatch(mr.text,/prevent them|not have you ignorant/);
+  assert.equal(vr.ref,'1 Corinthians 15:55-57');
+  assert.match(vr.text,/^O death, where is thy victory\?.*through our Lord Jesus Christ\.$/);
+  assert.equal(mr.rights,'public-domain');assert.equal(vr.rights,'public-domain');
+  assert.match(H.modern(L,d,'L',us),/Douay–Rheims 4:13/);
+  assert.match(H.modern(L,d,'V',us),/1 Corinthians 15:55-57/);
+ }
+ assert.notEqual(RO.properReading(L,date('2027-11-01'),'V',us)?.ref,'1 Corinthians 15:55-57');
+ assert.notEqual(RO.properReading(L,date('2027-11-03'),'L',us)?.ref,'1 Thessalonians 4:14 (Douay–Rheims 4:13)');
+});
+
+test('The same Isaiah 38 selection works offline for All Souls and Holy Saturday',()=>{
+ const RO=require('../roman-office.js'),key='Isaiah 38:10-14|Isaiah 38:17-20';
+ const canticle=RO.canticleText(key);
+ assert.equal(canticle.rights,'public-domain');
+ assert.equal(canticle.ref,'Isaiah 38:10–14, 17b–20');
+ assert.equal(canticle.paragraphs.length,9);
+ assert.match(canticle.paragraphs[0],/^I said: In the midst of my days/);
+ assert.match(canticle.paragraphs[4],/Lord, I suffer violence, answer thou for me\.$/);
+ assert.match(canticle.paragraphs[5],/^but thou hast delivered my soul/);
+ assert.match(canticle.paragraphs[8],/in the house of the Lord\.$/);
+ for(const ds of ['2027-11-02','2027-03-27']){
+  const html=H.modern(L,date(ds),'L',us);
+  assert.match(html,/Canticle · Isaiah 38:10–14, 17–20/);
+  assert.match(html,/Douay–Rheims \(Challoner revision\)/);
+  assert.doesNotMatch(html,/data-ref="Isaiah 38:|Behold in peace is my bitterness|I will recount to thee all my years|thou shalt correct me/);
  }
 });
