@@ -482,6 +482,12 @@
   });
   // Verified U.S. Lectionary references for dates that need a local fallback.
   const VERIFIED_MASS_CITATIONS = Object.freeze({
+    // U.S. Lectionary 593: https://bible.usccb.org/bible/readings/070327.cfm
+    '2027-07-03': Object.freeze({
+      first: 'Ephesians 2:19-22', psalm: 'Psalm 117:1bc, 2',
+      acclamation: 'John 20:29', gospel: 'John 20:24-29',
+      sourceNote: 'Feast of Saint Thomas, Apostle · U.S. Lectionary 593.'
+    }),
     // Good Friday Celebration of the Lord’s Passion · USCCB, March 26, 2027.
     '2027-03-26': Object.freeze({
       first: 'Isaiah 52:13-53:12',
@@ -3546,7 +3552,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v611';
+  const APP_BUILD = 'ora-v612';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

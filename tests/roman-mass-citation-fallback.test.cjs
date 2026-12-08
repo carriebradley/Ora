@@ -465,3 +465,21 @@ test('June 29 can offer an explicitly marked Day audio-only record, but never an
   else assert.doesNotMatch(html,/tracks%2F92900000|podcasts\/audio/);
  }
 });
+
+test('July 3 2027 offers the appointed Saint Thomas Mass references without a dated feed',async()=>{
+ const date='2027-07-03';
+ const {reading,requests}=await exercise(null,{date,reject:true,cached:{gospel:'Matthew 9:14-17'}});
+ assert.equal(requests,0);
+ assert.deepEqual([reading.first,reading.psalm,reading.acclamation,reading.gospel],
+  ['Ephesians 2:19-22','Psalm 117:1bc, 2','John 20:29','John 20:24-29']);
+ assert.equal(reading.second,undefined);
+ const view=render(reading,date,false);
+ assert.match(view,/readings\/070327\.cfm/);
+ assert.match(view,/U.S. Lectionary 593/);
+ const full={title:'Feast of Saint Thomas, Apostle',sections:[
+  {label:'Reading 1',cite:'Ephesians 2:19–22',text:'Local fixture.'},
+  {label:'Gospel',cite:'John 20:24–29',text:'Local fixture.'}]};
+ const official=await exercise(null,{date,reject:true,feed:{[date]:full}});
+ assert.equal(official.reading.full,full);
+ assert.equal(official.requests,0);
+});
