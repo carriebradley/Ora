@@ -203,6 +203,20 @@ module.exports=async function(page,base,artifacts){
     'examination is available but optional');
   assert.match(await mondayNight.innerText(),/Into your hands, Lord/i,'appointed responsory visible');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Monday Compline fits narrow phone');
+  for(const [date,title,end] of [
+    ['2027-03-25','Holy Thursday',/accepting even death\.$/i],
+    ['2027-03-26','Good Friday',/death on a cross\.$/i]
+  ]){
+    await page.goto(`${base}index.html?tab=pray&rite=roman&date=${date}&kind=night`);
+    const office=page.locator('#st0'),text=await office.innerText();
+    assert.match(text,new RegExp('Night Prayer for '+title));
+    assert.deepEqual((await office.locator('div.sec > b').allTextContents())
+      .filter(value=>value.startsWith('Psalm ')),['Psalm 91 · Douay–Rheims']);
+    assert.match(text,/Revelation 22:4–5/i);
+    assert.match(await office.locator('div.sec').filter({has:page.getByText('Antiphon after the reading',{exact:true})}).innerText(),end);
+    assert.match(text,/beg you to visit this house/i);
+    assert.doesNotMatch(text,/Alleluia|Into your hands, Lord|Pray this Hour only if/i);
+  }
   // GILH 211; First Edition Night Prayer for Holy Saturday, Vol. II p. 1628.
   await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-03-27&kind=night`);
   {
