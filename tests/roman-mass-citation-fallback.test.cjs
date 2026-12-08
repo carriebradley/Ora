@@ -508,3 +508,28 @@ test('2027 Transfiguration refuses a wrong-year feed and offers the Year B Mass'
  const audioOnly=await exercise(null,{date,reject:true,feed:{[date]:recording}});
  assert.equal(audioOnly.reading.recording,recording);
 });
+
+test('Visitation 2027 keeps the two appointed first-reading options and correct Gospel',async()=>{
+ const date='2027-05-31';
+ const sources=['Zephaniah 3:14–18a','Romans 12:9–16'];
+ const full=(first)=>({audio:'123456',
+  sections:[{label:'Reading I',cite:first,text:'Local first reading fixture.'},
+   {label:'Gospel',cite:'Luke 1:39–56',text:'Local Gospel fixture.'}]});
+ const unrelated=full('Tobit 1:3; 2:1a-8');
+ const {reading,requests}=await exercise(null,{date,reject:true,feed:{[date]:unrelated}});
+ assert.equal(requests,0);
+ assert.equal(reading.full,undefined);
+ assert.equal(reading.recording,undefined);
+ assert.equal(reading.second,undefined);
+ const view=render(reading,date);
+ for(const cite of ['Zephaniah 3:14-18a or Romans 12:9-16','Isaiah 12:2-3, 4bcd, 5-6','See Luke 1:45','Luke 1:39-56'])
+  assert.ok(view.includes(cite),cite);
+ assert.match(view,/readings\/053127\.cfm/);
+ assert.doesNotMatch(view,/<iframe/);
+ const all=full(sources[0]);all.sections.splice(1,0,{label:'Or',cite:sources[1],text:'Local alternative fixture.'});
+ for(const official of [...sources.map(full),all]){
+  const loaded=await exercise(null,{date,feed:{[date]:official}});
+  assert.equal(loaded.reading.full,official);
+  assert.match(render(loaded.reading,date),/tracks%2F123456/);
+ }
+});
