@@ -196,6 +196,18 @@
     const hymn = (seasonal && H.seas[seasonal][which]) || D.hymn, coll = tmp.O || sun.O || '';
     const name = which === 'L' ? 'Morning Prayer (Lauds)' : 'Evening Prayer (Vespers)';
     let h = `<p class="roman-office-heading muted" style="font-size:.82rem">${first ? 'Evening Prayer I · ' : ''}${name} · Psalter Week ${['', 'I', 'II', 'III', 'IV'][pw]}</p>`;
+    const properReading=RO.properReading(L,d,which,options,first) || SR.records[official?.readingRef];
+    const missing = [
+      [official?.antiphons?.length === items.length, 'Psalm and canticle antiphons'],
+      [properReading, 'Short reading'],
+      [official?.responsory, 'Responsory'],
+      [official?.gospelAntiphon, which === 'L' ? 'Benedictus antiphon' : 'Magnificat antiphon'],
+      [official?.intercessions, 'Intercessions'],
+      [official?.collect, 'Concluding prayer']
+    ].filter(([present]) => !present).map(([, title]) => title);
+    if (missing.length) h += `<details class="roman-office-coverage"><summary>Some appointed texts are missing</summary>
+      <p>Ora does not have all the appointed texts for this hour. Any traditional or devotional alternatives below are labeled. Use your breviary for the appointed texts.</p>
+      <ul>${missing.map(title => `<li>${esc(title)}</li>`).join('')}</ul></details>`;
     h += `<div class="sec"><b>Opening</b>${RT.vr(RT.ordinary.opening)}${RT.vr(RT.ordinary.gloria + (RO.night(L,d,options).alleluia ? ' Alleluia.' : ''))}</div>`;
     if (hymn) h += `<div class="sec"><b>Hymn · historical English</b>${lines(hymn)}</div>`;
     h += '<div class="sec"><b>Psalmody</b>' + items.map((it,index) => {
@@ -209,7 +221,6 @@
       return refrain+body+(prayer?`<details class="roman-psalm-prayer"><summary>Psalm-prayer</summary>${RT.html(prayer)}</details>`:'')+refrain;
     }).join('') + '</div>';
     const cap = (which === 'L' ? tmp.C || (dow === 0 ? sun.C : '') : '') || D.cap;
-    const properReading=RO.properReading(L,d,which,options,first) || SR.records[official?.readingRef];
     if(properReading)h += `<div class="sec"><b>Short reading · ${esc(properReading.ref)}</b><div>${esc(properReading.text)}</div>${properReading.translation==='LXX2012'?'<p class="muted roman-reading-credit">LXX2012 · public-domain Septuagint.</p>':(properReading.translation||'').startsWith('Douay-Rheims')?'<p class="muted roman-reading-credit">Douay–Rheims (alternative translation) · '+(properReading.boundedOfficeExcerpt?'appointed excerpt':properReading.wholeVerses?'whole verses':'biblical passage')+'.</p>':''}</div>`;
     else if (cap) h += `<div class="sec"><b>Short reading (traditional chapter)</b>${lines(cap)}</div>`;
     if (official?.responsory) h += `<div class="sec"><b>Responsory</b>${RT.vr(official.responsory)}</div>`;
