@@ -217,6 +217,18 @@ module.exports=async function(page,base,artifacts){
     assert.match(text,/beg you to visit this house/i);
     assert.doesNotMatch(text,/Alleluia|Into your hands, Lord|Pray this Hour only if/i);
   }
+  for(const [date,service] of [
+    ['2027-03-25',/evening Mass of the Lord’s Supper/],
+    ['2027-03-26',/Celebration of the Lord’s Passion/]
+  ]){
+    await page.goto(`${base}index.html?tab=pray&rite=roman&date=${date}&kind=evening`);
+    const office=page.locator('#st0');
+    const notice=page.locator('.roman-office-rubric');
+    assert.match(await notice.innerText(),service);
+    assert.ok(await office.getByText('Psalmody',{exact:true}).isVisible());
+    await page.locator('[data-act="kind"][data-v="morning"]').click();
+    assert.equal(await notice.count(),0);
+  }
   // GILH 211; First Edition Night Prayer for Holy Saturday, Vol. II p. 1628.
   await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-03-27&kind=night`);
   {

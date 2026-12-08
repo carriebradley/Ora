@@ -227,3 +227,16 @@ test('Easter octave weekdays use the Easter Sunday II concluding prayer',()=>{
   assert.match(night.responsory,/This is the day/);
  }
 });
+
+test('Triduum Evening Prayer explains when the evening liturgy replaces it',()=>{
+ const R=require('../roman-office.js');
+ for(const year of [2026,2027,2028]){
+  const easter=LitCal.westernEaster(year);
+  for(const [offset,service] of [[-3,/evening Mass of the Lord’s Supper/],[-2,/Celebration of the Lord’s Passion/]]){
+   const date=LitCal.add(easter,offset),rubric=R.eveningPrayerRubric(LitCal,date);
+   assert.match(rubric,/^Pray this Hour only if/);
+   assert.match(rubric,service);
+  }
+  for(const offset of [-4,-1,0])assert.equal(R.eveningPrayerRubric(LitCal,LitCal.add(easter,offset)),'');
+ }
+});

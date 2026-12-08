@@ -2533,7 +2533,8 @@
     if (rite === 'roman') {
       const officeName = {morning:'Lauds',evening:'Vespers',night:'Compline'}[st.kind] || 'Lauds';
       const audioName = {morning:'Morning Prayer',evening:'Evening Prayer',night:'Night Prayer'}[st.kind] || 'Morning Prayer';
-      h += `<div class="roman-office-player"><h3>${esc(officeName)}</h3>${doSlot(st.date,audioName)}</div>`;
+      const rubric=kind==='evening'?self.RomanOffice?.eveningPrayerRubric?.(L,P(st.date)):'';
+      h += `<div class="roman-office-player"><h3>${esc(officeName)}</h3>${rubric?`<p class="roman-office-rubric muted">${esc(rubric)}</p>`:''}${doSlot(st.date,audioName)}</div>`;
     }
     if (rite === 'byz') h += `<h3 class="prayer-rite-title">${{morning:'Orthros',evening:'Vespers',night:'Compline'}[kindOf(rite)]}</h3>`;
     if(matins){
@@ -3443,7 +3444,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v598';
+  const APP_BUILD = 'ora-v599';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
