@@ -576,3 +576,29 @@ test('Our Lady of Sorrows accepts both appointed Gospel options and does not req
  const {reading}=await exercise(null,{date,feed:{[date]:recording}});
  assert.equal(reading.recording,recording);
 });
+
+test('November 18 2027 keeps the appointed weekday Mass without replacing the optional calendar observance',async()=>{
+ const date='2027-11-18';
+ const wrong={audio:'1818',sections:[{label:'Reading I',cite:'Acts 28:11-16, 30-31',text:'Local fixture.'},
+  {label:'Gospel',cite:'Matthew 14:22-33',text:'Local fixture.'}]};
+ for(const feed of [{},{[date]:wrong}]){
+  const {reading,requests}=await exercise(null,{date,feed,reject:true,cached:{gospel:'Luke 19:11-28'}});
+  assert.equal(requests,0);
+  assert.equal(reading.full,undefined);
+  assert.equal(reading.recording,undefined);
+  assert.equal(reading.second,undefined);
+  const html=render(reading,date);
+  for(const cite of ['1 Maccabees 2:15-29','Psalm 50:1b-2, 5-6, 14-15','Psalm 95:8','Luke 19:41-44'])
+   assert.ok(html.includes(cite),cite);
+  assert.match(html,/readings\/111827\.cfm/);
+  assert.doesNotMatch(html,/<iframe/);
+ }
+ const official={audio:'1127',sections:[{label:'Reading I',cite:'1 Maccabees 2:15–29',text:'Local fixture.'},
+  {label:'Gospel',cite:'Luke 19:41–44',text:'Local fixture.'}]};
+ const {reading}=await exercise(null,{date,feed:{[date]:official}});
+ assert.equal(reading.full,official);
+ assert.match(render(reading,date),/tracks%2F1127/);
+ const recording={audio:'111827'};
+ const audioOnly=await exercise(null,{date,feed:{[date]:recording}});
+ assert.equal(audioOnly.reading.recording,recording);
+});

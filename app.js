@@ -363,11 +363,18 @@
     gospel: SORROWS_2027_GOSPELS.join(' or '),
     sourceNote: 'Our Lady of Sorrows · U.S. Lectionary 445/639. See the USCCB page for the optional Sequence and Gospel Acclamation.'
   });
+  const NOVEMBER_18_2027 = '2027-11-18';
+  const NOVEMBER_18_2027_MASS = Object.freeze({
+    first: '1 Maccabees 2:15-29', psalm: 'Psalm 50:1b-2, 5-6, 14-15',
+    acclamation: 'Psalm 95:8', gospel: 'Luke 19:41-44',
+    sourceNote: 'Thursday of the Thirty-third Week in Ordinary Time · U.S. Lectionary 500.'
+  });
   const selectedMass = iso => (iso === CHRISTMAS_EVE_2026 ? CHRISTMAS_EVE_MORNING : iso === PENTECOST_DAY_DATE ? PENTECOST_DAY_MASS : null) ||
     (iso === ADVENT_MONDAY_2027 ? ADVENT_MONDAY_2027_MASS : null) || PETER_PAUL_READINGS_2027[iso] ||
     (iso === TRANSFIGURATION_2027 ? TRANSFIGURATION_2027_MASS : null) ||
     (iso === VISITATION_2027 ? VISITATION_2027_MASS : null) ||
     (iso === SORROWS_2027 ? SORROWS_2027_MASS : null) ||
+    (iso === NOVEMBER_18_2027 ? NOVEMBER_18_2027_MASS : null) ||
     ascensionMass(iso) || EPIPHANY_READINGS_2027[iso]?.[usesFixedEpiphany(iso) ? 'jan6' : 'sunday'];
   const romanReadingSource = iso => {
     if (usesFixedEpiphany(iso)) return {
@@ -395,7 +402,7 @@
       return hasReadingSections(record, iso) ||
         (iso === PETER_PAUL_DAY_2027 && suffix === 'day' && !record.sections?.length) ? track : '';
     }
-    if (iso === TRANSFIGURATION_2027 || iso === VISITATION_2027 || iso === SORROWS_2027)
+    if (iso === TRANSFIGURATION_2027 || iso === VISITATION_2027 || iso === SORROWS_2027 || iso === NOVEMBER_18_2027)
       return !record.audio_suffix && (!record.sections?.length || hasReadingSections(record, iso)) ? track : '';
     if (iso === CHRISTMAS_EVE_2026) return track === CHRISTMAS_EVE_MORNING.track ? track : '';
     if (iso === CHRISTMAS_DAY_2026 && track !== CHRISTMAS_DAY_TRACK_2026) return '';
@@ -3588,7 +3595,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v615';
+  const APP_BUILD = 'ora-v616';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
