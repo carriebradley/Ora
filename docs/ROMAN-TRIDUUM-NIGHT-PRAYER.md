@@ -16,3 +16,12 @@ text; no new text files are imported. Mass, the daily Readings tab, Morning
 and Evening Prayer, and other rites are not changed.
 
 Rollback base: `3f039c4c033f74d83aabbb9ce1a86573f8ff8989` (v597).
+
+## Related Evening Prayer rubric
+
+Ora v599 displays a brief reminder on Holy Thursday and Good Friday that
+attending the corresponding evening liturgy replaces Evening Prayer (General
+Instruction no. 209). Ora still presents the complete existing prayer for
+non-attendees. This does not change Holy Saturday or either day's Night Prayer.
+
+Rollback base for the reminder: `ce7bb0c41808a7350694e6915489c6b6d3e40f5e` (v598).

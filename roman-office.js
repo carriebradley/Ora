@@ -45,6 +45,13 @@
     const first=nextHasFirst&&(tomorrow.p<today.p||octaveClose);
     return {d:first?nextDate:date,first,observance:first?tomorrow:today};
   }
+  // GILH 209: the corresponding evening liturgy replaces this Hour.
+  function eveningPrayerRubric(L,date){
+    const offset=days(date,L.westernEaster(date.getUTCFullYear()));
+    if(offset===-3)return 'Pray this Hour only if you do not take part in the evening Mass of the Lord’s Supper.';
+    if(offset===-2)return 'Pray this Hour only if you do not take part in the Celebration of the Lord’s Passion.';
+    return '';
+  }
   function night(L,date,options={}){
     const context=evening(L,date,options),day=context.observance;
     // The Triduum uses Sunday II psalmody with an antiphon proper to each night.
@@ -275,5 +282,5 @@
   };
   for(const text of Object.values(canticles)){Object.freeze(text.paragraphs);Object.freeze(text);}
   function canticleText(refs){return canticles[refs]||null;}
-  return {reference,psalterWeek,evening,night,properPsalmody,properReading,canticleText};
+  return {reference,psalterWeek,evening,eveningPrayerRubric,night,properPsalmody,properReading,canticleText};
 });
