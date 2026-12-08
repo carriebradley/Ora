@@ -79,6 +79,6 @@ test('local private-book reader and downloaded liturgy prerequisites are availab
     'liturgy-reader.js','liturgy-document.js','liturgy-reader-ui.js',
     'epub-reader.js','source-reader.js',
     'vendor/pdfjs/pdf.mjs','vendor/pdfjs/pdf.worker.mjs',
-    'oortext.json','ukrainian-propers.json','melkite-propers-2026.json'
+    'ukrainian-propers.json','melkite-propers-2026.json'
   ])requireCached(asset,'Core offline reader dependency');
 });
