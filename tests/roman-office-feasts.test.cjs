@@ -126,3 +126,26 @@ test('Exaltation of the Holy Cross selects its own Lauds and both Sunday Vespers
   assert.notEqual(RO.properReading(L,d,'V',us)?.ref,'1 Corinthians 1:23-24');
  }
 });
+
+test('Lateran dedication uses its appointed Common and retains Sunday precedence',()=>{
+ const RO=require('../roman-office.js');
+ for(const [iso,hour,resolved,first,psalms,third,ref,prose] of [
+  ['2025-11-08','V','2025-11-09',true,['p146','p147'],/Revelation 19:1-7/,'Ephesians 2:19-22',/fellow citizens/],
+  ['2025-11-09','V','2025-11-09',false,['p45','p121'],/Revelation 19:1-7/,'Revelation 21:2-3, 22, 27',/the new Jerusalem.*no temple therein.*the book of life of the Lamb/],
+  ['2027-11-09','L','2027-11-09',false,['p62(2-9)','c210'],/^p149$/,'Isaiah 56:7',/house of prayer, for all nations/],
+  ['2027-11-09','V','2027-11-09',false,['p45','p121'],/Revelation 19:1-7/,'Revelation 21:2-3, 22, 27',/the tabernacle of God with men/]
+ ]){
+  const d=date(iso),p=H.modernPsalmody(L,d,hour,us);
+  assert.equal(L.iso(p.d),resolved);assert.equal(p.first,first);
+  assert.deepEqual(p.items.slice(0,2),psalms);assert.match(p.items[2],third);
+  const reading=RO.properReading(L,p.d,hour,us,p.first);
+  assert.equal(reading.ref,ref);assert.equal(reading.rights,'public-domain');
+  assert.match(reading.text,prose);assert.doesNotMatch(reading.text,/no need of the sun|shall wipe away all tears/);
+  assert.ok(H.modern(L,d,hour,us).includes(ref));
+ }
+ for(const iso of ['2026-11-08','2027-11-08','2027-11-10']){
+  const d=date(iso),p=evening(iso);
+  assert.equal(L.iso(p.d),iso);assert.equal(p.first,false);
+  assert.notEqual(RO.properReading(L,d,'V',us)?.ref,'Revelation 21:2-3, 22, 27');
+ }
+});

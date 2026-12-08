@@ -92,6 +92,11 @@
         ? ['p146','p147',canticle('Philippians 2','Philippians 2:6-11')]
         : ['p109(1-5,7)','p115','b:Canticle · Revelation 4–5|Revelation 4:11|Revelation 5:9-10|Revelation 5:12'];
     }
+    // Lateran Basilica: Common of the Dedication of a Church, U.S. First Edition.
+    if(day.title==='Dedication of the Lateran Basilica'){
+      if(which==='L')return ['p62(2-9)','c210','p149'];
+      if(which==='V')return [...(first?['p146','p147']:['p45','p121']),canticle('Revelation 19','Revelation 19:1-7')];
+    }
     if(which==='V'){
       if(offset===-2||offset===-1)return ['p115','p142(1-11)','b:Canticle · Philippians 2|Philippians 2:6-11'];
       if(/^The Most Holy Trinity/.test(day.title))return first
@@ -212,6 +217,15 @@
     ref:'1 Corinthians 1:23-24',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
     text:"But we preach Christ crucified: unto the Jews indeed a stumblingblock, and unto the Gentiles foolishness: But unto them that are called, both Jews and Greeks, Christ, the power of God and the wisdom of God."
   });
+  // Challoner (Project Gutenberg 8327 and 8373); the evening verses are nonconsecutive.
+  const lateranMorning=Object.freeze({
+    ref:'Isaiah 56:7',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
+    text:"I will bring them into my holy mount, and will make them joyful in my house of prayer: their holocausts, and their victims shall please me upon my altar: for my house shall be called the house of prayer, for all nations."
+  });
+  const lateranEvening=Object.freeze({
+    ref:'Revelation 21:2-3, 22, 27',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
+    text:"And I, John, saw the holy city, the new Jerusalem, coming down out of heaven from God, prepared as a bride adorned for her husband. And I heard a great voice from the throne, saying: Behold the tabernacle of God with men: and he will dwell with them. And they shall be his people: and God himself with them shall be their God. And I saw no temple therein. For the Lord God Almighty is the temple thereof, and the Lamb. There shall not enter into it any thing defiled or that worketh abomination or maketh a lie: but they that are written in the book of life of the Lamb."
+  });
   function properReading(L,date,which,options={},first=false){
     const day=L.roman(date,options);
     if(!first&&isAllSouls(day)){
@@ -221,6 +235,10 @@
     if(day.title==='Exaltation of the Holy Cross'){
       if(which==='L')return holyCrossMorning;
       if(which==='V')return holyCrossEvening;
+    }
+    if(day.title==='Dedication of the Lateran Basilica'){
+      if(which==='L')return lateranMorning;
+      if(which==='V')return first ? shortReadingData()?.records['Ephesians 2:19-22']||null : lateranEvening;
     }
     if(day.title==='Assumption of the Blessed Virgin Mary')return assumptionReading(which,first);
     if(day.title==='All Saints'){
