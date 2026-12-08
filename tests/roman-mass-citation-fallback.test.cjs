@@ -410,3 +410,58 @@ test('November 29 2027 uses the Year C Advent appointment, not a mismatched arch
  assert.match(render(reading,date),/tracks%2F99029/);
  assert.doesNotMatch(render(reading,date),/112921\.cfm/);
 });
+
+test('June 28 and June 29 reject Vigil text, mixed feeds, and Vigil audio in the daytime slot',async()=>{
+ const vigilSections=[{label:'Reading I',cite:'Acts 3:1-10',text:'Synthetic Vigil first'},
+  {label:'Reading II',cite:'Galatians 1:11-20'},{label:'Gospel',cite:'John 21:15-19',text:'Synthetic Vigil Gospel'}];
+ for(const [date,first,gospel,link,acclamation] of [
+  ['2027-06-28','Genesis 18:16-33','Matthew 8:18-22','062827.cfm','Psalm 95:8'],
+  ['2027-06-29','Acts 12:1-11','Matthew 16:13-19','062927-Day.cfm','Matthew 16:18']
+ ]){
+  const mixed=[{label:'Reading I',cite:first},{label:'Reading II',cite:'Gal 1:11–20'},
+   {label:'Gospel',cite:gospel},{label:'Or',cite:'Jn 21:15–19'}];
+  for(const sections of [vigilSections,mixed,[]]){
+   const feed={[date]:{sections,audio:'92800000',audio_suffix:'vigil'}};
+   const {reading,requests}=await exercise(null,{date,feed,cached:{gospel:'John 21:15-19'}});
+   assert.equal(requests,0);
+   assert.equal(reading.full,undefined);
+   assert.equal(reading.first,first);
+   assert.equal(reading.gospel,gospel);
+   assert.equal(reading.acclamation,acclamation);
+   const html=render(reading,date);
+   assert.ok(html.includes(link));
+   assert.doesNotMatch(html,/Synthetic Vigil|92800000|\.cfm-vigil|<iframe|podcasts\/audio/);
+  }
+ }
+});
+
+test('verified June 28 and June 29 dated text wins, with only applicable audio',async()=>{
+ for(const [date,first,gospel,suffix] of [
+  ['2027-06-28','Gn 18:16–33','Mt 8:18–22',''],
+  ['2027-06-29','Acts 12:1–11','Matthew 16:13–19','day']
+ ]){
+  const record={audio:'92900000',audio_suffix:suffix,sections:[
+   {label:'Reading I',cite:first,text:'Synthetic correct opening'},
+   {label:'Gospel',cite:gospel,text:'Synthetic correct Gospel'}]};
+  const good=await exercise(null,{date,feed:{[date]:record}});
+  assert.equal(good.reading.full,record);
+  assert.match(render(good.reading,date),/tracks%2F92900000/);
+  const badRecord={...record,audio_suffix:'vigil'};
+  const {reading}=await exercise(null,{date,feed:{[date]:badRecord}});
+  const html=render(reading,date);
+  assert.match(html,/Synthetic correct Gospel/);
+  assert.doesNotMatch(html,/tracks%2F92900000|podcasts\/audio/);
+ }
+});
+
+test('June 29 can offer an explicitly marked Day audio-only record, but never an unmarked one',async()=>{
+ const date='2027-06-29';
+ for(const suffix of ['day','']){
+  const record={audio:'92900000',audio_suffix:suffix,sections:[]};
+  const {reading}=await exercise(null,{date,feed:{[date]:record}});
+  const html=render(reading,date);
+  assert.match(html,/2 Timothy 4:6-8, 17-18/);
+  if(suffix)assert.match(html,/june-29-2027-day/);
+  else assert.doesNotMatch(html,/tracks%2F92900000|podcasts\/audio/);
+ }
+});
