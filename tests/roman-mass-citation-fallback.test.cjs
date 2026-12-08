@@ -533,3 +533,46 @@ test('Visitation 2027 keeps the two appointed first-reading options and correct 
   assert.match(render(loaded.reading,date),/tracks%2F123456/);
  }
 });
+
+test('2027 Our Lady of Sorrows shows the September 15 appointments if text or correct audio is missing',async()=>{
+ const date='2027-09-15';
+ const weekday={audio:'123123',sections:[
+  {label:'Reading I',cite:'1 Timothy 3:14–16',text:'Local fixture.'},
+  {label:'Gospel',cite:'Luke 7:31–35',text:'Local fixture.'}]};
+ for(const feed of [{},{[date]:weekday}]){
+  const {reading,requests}=await exercise(null,{date,feed,reject:true});
+  assert.equal(requests,0);
+  assert.equal(reading.full,undefined);
+  assert.equal(reading.recording,undefined);
+  assert.equal(reading.second,undefined);
+  const html=render(reading,date);
+  for(const cite of ['1 Timothy 3:14-16','Psalm 111:1-2, 3-4, 5-6','John 19:25-27 or Luke 2:33-35'])
+   assert.ok(html.includes(cite),cite);
+  assert.match(html,/optional Sequence/);
+  assert.match(html,/readings\/091527\.cfm/);
+  assert.doesNotMatch(html,/<iframe/);
+ }
+});
+
+test('Our Lady of Sorrows accepts both appointed Gospel options and does not require the Sequence',async()=>{
+ const date='2027-09-15';
+ const section=(label,cite)=>({label,cite,text:'Local fixture.'});
+ const first=section('Reading I','1 Timothy 3:14–16');
+ const john=section('Gospel','John 19:25–27');
+ const luke=section('Gospel','Luke 2:33–35');
+ for(const sections of [[first,john],[first,luke],[first,section('Sequence',''),john,section('OR:','Luke 2:33–35')],[first,john,luke]]){
+  const record={audio:'456456',sections};
+  const {reading}=await exercise(null,{date,feed:{[date]:record}});
+  assert.equal(reading.full,record);
+  assert.match(render(reading,date),/tracks%2F456456/);
+  if(sections.some(s=>s.label==='Sequence')) assert.match(render(reading,date),/>Sequence</);
+ }
+ for(const sections of [[first,john,section('Or','Luke 7:31–35')],[section('Reading I','Hebrews 5:7–9'),john]]){
+  const {reading}=await exercise(null,{date,feed:{[date]:{audio:'456456',sections}}});
+  assert.equal(reading.full,undefined);
+  assert.equal(reading.recording,undefined);
+ }
+ const recording={audio:'456456'};
+ const {reading}=await exercise(null,{date,feed:{[date]:recording}});
+ assert.equal(reading.recording,recording);
+});
