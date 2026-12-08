@@ -114,6 +114,7 @@
       if(day.season==='Christmas Time'&&(/within the Octave of Christmas/.test(day.title)
         ||/^(?:Saint Stephen,|Saint John, Apostle|Holy Innocents,)/.test(day.title)))return [...christmasSecond];
       if(/Immaculate Conception of the Blessed Virgin Mary/.test(day.title))return [...(first?marianFirst:marianSecond)];
+      if(day.title==='Assumption of the Blessed Virgin Mary')return [...(first?marianFirst:marianSecond)];
     }
     // Proper of Seasons through the Second Sunday of Easter; references only.
     if(offset>=0&&offset<=7){
@@ -140,8 +141,32 @@
   };
   for(const reading of Object.values(readings))Object.freeze(Object.assign(reading,{translation:'Douay-Rheims',rights:'public-domain'}));
   const isMaryMagdaleneFeast=(day,date)=>day.rank==='Feast'&&day.title==='Saint Mary Magdalene'&&date.getUTCFullYear()>=2016;
+  // For Assumption Lauds the witness gives an abbreviated, first-person verse.
+  // Keep its ending at the bride’s jewels without the Douay bridegroom phrase.
+  const assumptionIsaiahTrim = ', as a bridegroom decked with a crown, and as a bride';
+  const assumptionRomansStart = 'And whom he predestinated, them he also called.';
+  const assumptionEveningII=Object.freeze({
+    ref:'1 Corinthians 15:22-23',translation:'Douay-Rheims',edition:'1899 American Edition',
+    rights:'public-domain',wholeVerses:true,
+    text:'And as in Adam all die, so also in Christ all shall be made alive. But every one in his own order: the firstfruits Christ, then they that are of Christ, who have believed in his coming.'
+  });
+  function assumptionReading(which,first){
+    const records=shortReadingData()?.records;
+    if(which==='L'){
+      const text=records?.['See Isaiah 61:10']?.text;
+      return text?.includes(assumptionIsaiahTrim)
+        ? {ref:'See Isaiah 61:10',translation:'Douay-Rheims',rights:'public-domain',boundedOfficeExcerpt:true,
+           text:text.replace(assumptionIsaiahTrim, ', as a bride')} : null;
+    }
+    if(which!=='V')return null;
+    if(!first)return assumptionEveningII;
+    const text=records?.['Romans 8:28-30']?.text, start=text?.indexOf(assumptionRomansStart);
+    return start>=0 ? {ref:'Romans 8:30',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
+      text:text.slice(start)} : null;
+  }
   function properReading(L,date,which,options={},first=false){
     const day=L.roman(date,options);
+    if(day.title==='Assumption of the Blessed Virgin Mary')return assumptionReading(which,first);
     if(!first&&/^Saint Thomas, Apostle/.test(day.title)){
       const ref=which==='L'?'Ephesians 2:19-22':which==='V'?'Ephesians 4:11-13':null;
       return ref?shortReadingData()?.records[ref]||null:null;
