@@ -203,6 +203,21 @@ module.exports=async function(page,base,artifacts){
     'examination is available but optional');
   assert.match(await mondayNight.innerText(),/Into your hands, Lord/i,'appointed responsory visible');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Monday Compline fits narrow phone');
+  // GILH 211; First Edition Night Prayer for Holy Saturday, Vol. II p. 1628.
+  await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-03-27&kind=night`);
+  {
+    const office=page.locator('#st0'), text=await office.innerText();
+    assert.match(text,/only if you do not attend the Easter Vigil/i);
+    assert.deepEqual((await office.locator('div.sec > b').allTextContents())
+      .filter(value=>value.startsWith('Psalm ')),['Psalm 91 · Douay–Rheims']);
+    assert.match(text,/Revelation 22:4–5/i);
+    assert.match(text,/Antiphon after the reading[\s\S]*raised him on high/i);
+    assert.match(text,/beg you to visit this house/i);
+    assert.doesNotMatch(text,/Alleluia|Into your hands, Lord|Deuteronomy 6/i);
+  }
+  await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-03-29&kind=night`);
+  assert.match(await page.locator('#st0').innerText(),/mystery of the rising of Christ to new life/i);
+
   // GILH 88, 230: the Immaculate Conception's First Vespers begin on
   // December 7, and its Second Vespers are December 8. The approved
   // First Edition source selects Sunday I / II patterns respectively.

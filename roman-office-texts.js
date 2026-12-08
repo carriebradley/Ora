@@ -163,7 +163,16 @@
     const special=plan.sunday?null:plan.kind==='solemnity-i'?record('ord-solemnities-not-on-sunday-np1')
       :plan.kind==='solemnity-ii'?record('ord-sol-np2'):null;
     const easter=plan.easter?record('easter-sun-np2'):null;
+    if(plan.kind==='holy-saturday')return {...base,
+      source:'https://divineoffice.org/lent-hw-sat-np2/',
+      collect:record('ord-sol-np2').collect,
+      // The same two sentences are already used in the Holy Saturday Morning Prayer record.
+      responseAntiphon:record('lent-hw-sat-mp').responsory.split('\n').slice(0,2).join(' '),
+      responsory:''};
+    // Octave weekdays use Easter Sunday II, not the generic non-Sunday solemnity collect.
+    const octaveSundayII=plan.octave&&plan.index===0&&!plan.sunday&&easter;
     return {...base,...(special?{collect:special.collect,source:special.source}:{}),
+      ...(octaveSundayII?{collect:easter.collect}:{}),
       ...(easter?{responsory:easter.responsory,gospelAntiphon:easter.gospelAntiphon}:{}),
       ...(plan.easter?{antiphons:base.antiphons.map(()=>'Alleluia, alleluia, alleluia.')}:{}),
       ...(plan.octave?{responsory:'This is the day the Lord has made;\nlet us rejoice and be glad, alleluia.'}:{})};
