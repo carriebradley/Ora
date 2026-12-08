@@ -67,6 +67,25 @@ module.exports=async function checkRomanReadingsKeyboard(browser,base){
    name:'Choose date, '+await dateButton.locator('b').innerText(),exact:true
   }).count(),1,'the accessible name includes the exact visible date');
 
+  // An earlier close event can be queued until after a quick reopen.
+  const reopened = await page.evaluate(async()=>{
+   const picker=document.querySelector('#date-picker'), input=document.querySelector('#dp');
+   const trigger=document.querySelector('[data-act="datepick"]');
+   trigger.click();
+   const previousClose=new Promise(resolve=>picker.addEventListener('close',resolve,{once:true}));
+   picker.close();
+   trigger.click();
+   input.value='2030-02-08';
+   input.focus();
+   await previousClose;
+   return {open:picker.open,date:input.value,focusStillInside:picker.contains(document.activeElement)};
+  });
+  assert.deepEqual(reopened,{open:true,date:'2030-02-08',focusStillInside:true},
+   'a close event from the previous opening does not touch a reopened picker');
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({state:'hidden'});
+  await page.waitForFunction(()=>document.activeElement?.matches('[data-act="datepick"]'));
+  assert.equal(await page.locator('#dp').inputValue(),next);
   const player=page.getByTitle('USCCB audio of the readings',{exact:true});
   await player.contentFrame().getByRole('button',{name:'Play fixture audio',exact:true}).waitFor();
   const official=page.getByRole('link',{name:'Open official recording',exact:true});

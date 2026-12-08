@@ -12,4 +12,4 @@ matching Scripture appointments, not from an audio-only or mismatched feed.
 The dated USCCB link stays available; the citation fallback also links the
 matching Year C archive. No liturgical text is bundled in this release.
 
-Rollback base: `f3e0e5babc4495dbdf0caa5a513cddf5636bfcde` (v601).
+Rollback base: `fd8d8b0b59af31d96b727984ec6ece43fedd6a56` (v603).

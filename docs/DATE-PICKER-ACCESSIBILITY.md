@@ -11,3 +11,10 @@ viewport, and changing the date without losing access to the recording link.
 No calendars or source feeds are changed.
 
 Rollback base: `599b16a42d768ef77ee2dc33de469c5d6243088f` (v600).
+
+## Reopening quickly
+
+In v603, a queued close event from the previous opening no longer changes
+the new draft or takes focus away. The browser regression closes and opens
+the dialog in one turn and checks the new date after the older event arrives.
+Rollback for this fix: `f3e0e5babc4495dbdf0caa5a513cddf5636bfcde` (v601).
