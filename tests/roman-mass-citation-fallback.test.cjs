@@ -350,3 +350,36 @@ test('January 12 verified Mass citations work offline and retain official feed p
  assert.equal(audioOnly.reading.recording,audio);assert.equal(audioOnly.requests,0);
  assert.match(render(audioOnly.reading,jan12),/tracks%2F12345/);
 });
+
+test('audited 2027 Mass citation fallbacks retain the acclamations and St. Joseph’s alternate Gospel',async()=>{
+ const cases=[
+  ['2027-02-10','Psalm 95:8','Matthew 6:1-6, 16-18','february-10'],
+  ['2027-02-11','Matthew 4:17','Luke 9:22-25','february-11'],
+  ['2027-03-19','Psalm 84:5','Matthew 1:16, 18-21, 24a or Luke 2:41-51a','march-19'],
+  ['2027-04-05','John 1:14ab','Luke 1:26-38','april-5'],
+  ['2027-11-27','Luke 21:36','Luke 21:34-36','november-27'],
+  ['2027-11-28','Psalm 85:8','Luke 21:25-28, 34-36','november-28']
+ ];
+ for(const [date,acclamation,gospel,podcast] of cases){
+  const {reading,requests,writes}=await exercise(null,{date,reject:true,cached:{first:'Stale',gospel:'Stale'}});
+  assert.deepEqual(writes,[]);
+  assert.equal(reading?.acclamation,acclamation,date);
+  assert.equal(reading?.gospel,gospel,date);
+  assert.equal(requests,0,date+' has verified local citations');
+  const html=render(reading,date);
+  assert.ok(html.includes('Gospel Acclamation</span><span>'+acclamation),date);
+  assert.ok(html.includes('/daily-mass-reading-podcast-'+podcast+'-2027"'),date);
+  assert.doesNotMatch(html,/<iframe|Stale/,date);
+  const [primary,alternate]=gospel.split(' or ');
+  if(alternate)assert.equal(html.split(alternate).length-1,1,date);
+  const full={audio:'123456',sections:[{label:'Gospel',cite:primary,text:'Official feed fixture'}]};
+  if(alternate)full.sections.push({label:'Or',cite:alternate,text:'Alternative Gospel fixture'});
+  const online=await exercise(null,{date,feed:{[date]:full},reject:true});
+  assert.equal(online.reading.full,full,date+' retains official feed precedence');
+  assert.equal(online.requests,0);
+  const fullHTML=render(online.reading,date);
+  assert.match(fullHTML,/Official feed fixture/);
+  assert.match(fullHTML,/tracks%2F123456/);
+  if(alternate)assert.equal(fullHTML.split(alternate).length-1,1,date);
+ }
+});

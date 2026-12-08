@@ -486,6 +486,45 @@
       acclamation: '1 Thessalonians 2:13',
       gospel: 'Mark 1:21-28',
       sourceNote: 'U.S. Lectionary 306 · verified references only; the approved reading text is on the USCCB site.'
+    }),
+    // The dated USCCB pages supply the references the citation API omits.
+    // https://bible.usccb.org/bible/readings/021027.cfm
+    '2027-02-10': Object.freeze({
+      first: 'Joel 2:12-18', psalm: 'Psalm 51:3-4, 5-6ab, 12-13, 14 and 17',
+      second: '2 Corinthians 5:20—6:2', acclamation: 'Psalm 95:8', gospel: 'Matthew 6:1-6, 16-18',
+      sourceNote: 'Ash Wednesday · U.S. Lectionary 219.'
+    }),
+    // https://bible.usccb.org/bible/readings/021127.cfm
+    '2027-02-11': Object.freeze({
+      first: 'Deuteronomy 30:15-20', psalm: 'Psalm 1:1-2, 3, 4 and 6',
+      acclamation: 'Matthew 4:17', gospel: 'Luke 9:22-25',
+      sourceNote: 'Thursday after Ash Wednesday · U.S. Lectionary 220.'
+    }),
+    // https://bible.usccb.org/bible/readings/031927.cfm
+    '2027-03-19': Object.freeze({
+      first: '2 Samuel 7:4-5a, 12-14a, 16', psalm: 'Psalm 89:2-3, 4-5, 27 and 29',
+      second: 'Romans 4:13, 16-18, 22', acclamation: 'Psalm 84:5',
+      gospel: 'Matthew 1:16, 18-21, 24a or Luke 2:41-51a',
+      sourceNote: 'Saint Joseph, Spouse of the Blessed Virgin Mary · U.S. Lectionary 543.'
+    }),
+    // https://bible.usccb.org/bible/readings/040527.cfm
+    '2027-04-05': Object.freeze({
+      first: 'Isaiah 7:10-14; 8:10', psalm: 'Psalm 40:7-8a, 8b-9, 10, 11',
+      second: 'Hebrews 10:4-10', acclamation: 'John 1:14ab', gospel: 'Luke 1:26-38',
+      sourceNote: 'Transferred Annunciation of the Lord · U.S. Lectionary 545.'
+    }),
+    // USCCB 2027 calendar (p. 45), with the USCCB Year I witness for Lectionary 508:
+    // https://bible.usccb.org/bible/readings/112721.cfm
+    '2027-11-27': Object.freeze({
+      first: 'Daniel 7:15-27', psalm: 'Daniel 3:82, 83, 84, 85, 86, 87',
+      acclamation: 'Luke 21:36', gospel: 'Luke 21:34-36',
+      sourceNote: 'Saturday of the Thirty-fourth Week in Ordinary Time · U.S. Lectionary 508.'
+    }),
+    // https://bible.usccb.org/bible/readings/112827.cfm
+    '2027-11-28': Object.freeze({
+      first: 'Jeremiah 33:14-16', psalm: 'Psalm 25:4-5, 8-9, 10, 14',
+      second: '1 Thessalonians 3:12—4:2', acclamation: 'Psalm 85:8', gospel: 'Luke 21:25-28, 34-36',
+      sourceNote: 'First Sunday of Advent, Year C · U.S. Lectionary 3.'
     })
   });
   function loadReadings(iso) {
@@ -3403,7 +3442,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v595';
+  const APP_BUILD = 'ora-v597';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
