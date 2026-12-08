@@ -77,3 +77,22 @@ test('eligible-text bundle contains no Scripture bodies, hymn lyrics, recordings
     for(const value of Object.values(r))if(typeof value==='string')assert.doesNotMatch(value,/Login to|Contribute now|Surgeworks|Recording copyright|\u3010/);
   }
 });
+
+test('Morning and Evening Prayer identify missing appointed text without changing the available prayers',()=>{
+ const {modern}=H;
+ for (const [iso,which,antiphon] of [
+  ['2027-07-03','L','Benedictus antiphon'],
+  ['2027-11-01','V','Magnificat antiphon']
+ ]){
+  const html=modern(L,date(iso),which,us);
+  const warning=html.match(/<details class="roman-office-coverage">([\s\S]+?)<\/details>/)?.[1];
+  assert.ok(warning,iso);
+  assert.match(warning,/Some appointed texts are missing/);
+  assert.ok(warning.includes(antiphon));
+  assert.match(warning,/Use your breviary/);
+  assert.match(html,/<b>Psalmody<\/b>/);
+  assert.match(html,/<b>Our Father<\/b>/);
+ }
+ const complete=modern(L,date('2027-01-11'),'L',us);
+ assert.doesNotMatch(complete,/roman-office-coverage/);
+});
