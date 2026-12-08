@@ -143,6 +143,53 @@
   // biblical selection. These are not the copyrighted ICEL/NAB wording.
   // Ephesians, Colossians, Philippians and Revelation 15 use the 1899 American Edition of the Douay–Rheims.
   const canticles={
+    'Jeremiah 14:17-21':{
+      officeRef:'Jeremiah 14:17–21',ref:'Jeremiah 14:17b–21',
+      translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      // Friday Week III Lauds begins at the lament within verse 17.
+      paragraphs:[
+        "Let my eyes shed down tears night and day, and let them not cease, because the virgin daughter of my people is afflicted with a great affliction, with an exceeding grievous evil.",
+        "If I go forth into the fields, behold the slain with the sword: and if I enter into the city, behold them that are consumed with famine. The prophet also and the priest are gone into a land which they knew not.",
+        "Hast thou utterly cast away Juda, or hath thy soul abhorred Sion? why then hast thou struck us, so that there is no healing for us? we have looked for peace, and there is no good: and for the time of healing, and behold trouble.",
+        "We acknowledge, O Lord, our wickedness, the iniquities of our fathers, because we have sinned against thee.",
+        "Give us not to be a reproach, for thy name’s sake, and do not disgrace in us the throne of thy glory: remember, break not thy covenant with us."
+      ]
+    },
+    'Jeremias 31:10-14':{
+      ref:'Jeremiah 31:10–14',translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      paragraphs:[
+        'Hear the word of the Lord, O ye nations, and declare it in the islands that are afar off, and say: He that scattered Israel will gather him: and he will keep him as the shepherd doth his flock.',
+        'For the Lord hath redeemed Jacob, and delivered him out of the hand of one that was mightier than he.',
+        'And they shall come, and shall give praise in mount Sion: and they shall flow together to the good things of the Lord, for the corn, and wine, and oil, and the increase of cattle and herds, and their soul shall be as a watered garden, and they shall be hungry no more.',
+        'Then shall the virgin rejoice in the dance, the young men and old men together: and I will turn their mourning into joy, and will comfort them, and make them joyful after their sorrow.',
+        'And I will fill the soul of the priests with fatness: and my people shall be filled with my good things, saith the Lord.'
+      ]
+    },
+    // Text: seven1m/open-bibles, eng-dra.usfx.xml, 3c3298f0e12b14f279c3080851e07745d8403d0a.
+    // The Office ends Isaiah 66:14a after the flourishing bones, before the Lord’s hand.
+    'Isaiah 40:10-17':{
+      ref:'Isaiah 40:10–17',translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      paragraphs:[
+        "Behold the Lord God shall come with strength, and his arm shall rule: Behold his reward is with him and his work is before him.",
+        "He shall feed his flock like a shepherd: he shall gather together the lambs with his arm, and shall take them up in his bosom, and he himself shall carry them that are with young.",
+        "Who hath measured the waters in the hollow of his hand, and weighed the heavens with his palm? who hath poised with three fingers the bulk of the earth, and weighed the mountains in scales, and the hills in a balance?",
+        "Who hath forwarded the spirit of the Lord? or who hath been his counsellor, and hath taught him?",
+        "With whom hath he consulted, and who hath instructed him, and taught him the path of justice, and taught him knowledge, and shewed him the way of understanding?",
+        "Behold the Gentiles are as a drop of a bucket, and are counted as the smallest grain of a balance: behold the islands are as a little dust.",
+        "And Libanus shall not be enough to burn, nor the beasts thereof sufficient for a burnt offering.",
+        "All nations are before him as if they had no being at all, and are counted to him as nothing, and vanity."
+      ]
+    },
+    'Isaiah 66:10-14':{
+      ref:'Isaiah 66:10–14a',translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      paragraphs:[
+        "Rejoice with Jerusalem, and be glad with her, all you that love her: rejoice for joy with her, all you that mourn for her.",
+        "That you may suck, and be filled with the breasts of her consolations: that you may milk out, and flow with delights, from the abundance of her glory.",
+        "For thus saith the Lord: Behold I will bring upon her as it were a river of peace, and as an overflowing torrent the glory of the Gentiles, which you shall suck; you shall be carried at the breasts, and upon the knees they shall caress you.",
+        "As one whom the mother caresseth, so will I comfort you, and you shall be comforted in Jerusalem.",
+        "You shall see and your heart shall rejoice, and your bones shall flourish like an herb."
+      ]
+    },
     'Ephesians 1:3-10':{
       ref:'Ephesians 1:3–10',translation:'Douay-Rheims',rights:'public-domain',
       paragraphs:[
@@ -179,6 +226,19 @@
         'For which cause God also hath exalted him, and hath given him a name which is above all names:',
         'That in the name of Jesus every knee should bow, of those that are in heaven, on earth, and under the earth:',
         'And that every tongue should confess that the Lord Jesus Christ is in the glory of God the Father.'
+      ]
+    },
+    'Revelation 4:11|Revelation 5:9-10|Revelation 5:12':{
+      officeRef:'Revelation 4:11; 5:9–10, 12',ref:'Revelation 4:11; 5:9b–10, 12b',
+      translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',tuesdayPsalter:true,
+      // Preserve the Office's six stanzas and start verses 9 and 12 at the sung praise.
+      paragraphs:[
+        'Thou art worthy, O Lord our God, to receive glory, and honour, and power:',
+        'because thou hast created all things; and for thy will they were, and have been created.',
+        'Thou art worthy, O Lord, to take the book, and to open the seals thereof;',
+        'because thou wast slain, and hast redeemed us to God, in thy blood, out of every tribe, and tongue, and people, and nation.',
+        'And hast made us to our God a kingdom and priests, and we shall reign on the earth.',
+        'The Lamb that was slain is worthy to receive power, and divinity, and wisdom, and strength, and honour, and glory, and benediction.'
       ]
     },
     'Revelation 15:3-4':{

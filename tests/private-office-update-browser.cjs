@@ -1,10 +1,12 @@
 'use strict';
+const openSavedOfficeInMore=require('./open-saved-office.cjs');
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const http=require('node:http');
 const path=require('node:path');
 const {once}=require('node:events');
 const {epub}=require('./epub-reader-browser.cjs');
+const {waitForAsyncBrowserState}=require('./wait-for-async-browser-state.cjs');
 
 module.exports=async function(browser){
  const root=path.resolve(__dirname,'..');
@@ -39,7 +41,7 @@ module.exports=async function(browser){
   await context.route(url=>!url.href.startsWith(base),route=>route.abort());
   const page=await context.newPage();
   const saved=page.locator('[data-text-id="roman-office"]');
-  const openSaved=()=>saved.locator('.reader-offline > summary').click();
+  const openSaved=async()=>{await openSavedOfficeInMore(page);await saved.locator('.reader-offline > summary').click();};
   const workerBuild=async expected=>{
    const controller=navigator.serviceWorker.controller;
    if(!controller)return false;
@@ -53,8 +55,8 @@ module.exports=async function(browser){
     controller.postMessage({type:'ORA_VERSION_QUERY'},[channel.port2]);
    });
   };
-  await page.goto(base+'index.html?tab=pray&rite=roman&kind=readings&date=2027-01-11');
-  await page.waitForFunction(workerBuild,older);
+  await page.goto(base+'index.html?tab=pray&rite=roman&kind=morning&date=2027-01-11');
+  await waitForAsyncBrowserState(page,workerBuild,older,{description:'old installed worker'});
   await openSaved();
   const fixture=epub(false,false,{office:true});
   await saved.getByLabel('Choose a PDF or EPUB').setInputFiles({
@@ -67,14 +69,14 @@ module.exports=async function(browser){
   await section.selectOption('2');
   const midday=reader.getByText('Fictional concluding prayer.',{exact:true});
   await midday.waitFor();
-  await page.waitForFunction(async()=> (await LiturgyReader.get('roman-office'))?.page===2);
+  await waitForAsyncBrowserState(page,async()=> (await LiturgyReader.get('roman-office'))?.page===2,undefined,{description:'saved Office bookmark'});
   await reader.getByRole('button',{name:'Close'}).click();
 
   const companionDate='2027-01-12';
   const companion=await context.newPage();
-  await companion.goto(base+'index.html?tab=pray&rite=roman&kind=readings&date='+companionDate);
-  await companion.waitForFunction(workerBuild,older);
-  const office=companion.locator('.office-readings-text');
+  await companion.goto(base+'index.html?tab=pray&rite=roman&kind=morning&date='+companionDate);
+  await waitForAsyncBrowserState(companion,workerBuild,older,{description:'old companion worker'});
+  const office=companion.locator('#st0 .roman-office-heading');
   await office.waitFor();
   const before=await office.innerText();
   assert.ok(before.trim().length>0,'the other tab starts with readable content');
@@ -91,9 +93,9 @@ module.exports=async function(browser){
    update.click()
   ]);
   assert.ok((await newScript.text()).includes(`const APP_BUILD = '${build}'`),'updated page loaded the new app script');
-  await page.waitForFunction(workerBuild,build);
+  await waitForAsyncBrowserState(page,workerBuild,build,{description:'new installed worker'});
   // Both tabs can acquire the new worker. Only the accepting tab should reload.
-  await companion.waitForFunction(workerBuild,build);
+  await waitForAsyncBrowserState(companion,workerBuild,build,{description:'new companion worker'});
   assert.equal(await companion.evaluate(()=>performance.timeOrigin),originalDocument);
   assert.equal(companion.url(),originalLink);
   assert.equal(await companion.locator('#dp').inputValue(),companionDate);

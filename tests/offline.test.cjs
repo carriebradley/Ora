@@ -7,13 +7,19 @@ function worker() {
   const origin = 'https://example.test/Ora/';
   const handlers = {}, stores = new Map();
   const key = r => new URL(typeof r === 'string' ? r : r.url, origin).href;
+  const Request = class {
+    constructor(url,options={}){this.url=key(url);this.cache=options.cache;}
+  };
   const cache = () => {
     const entries = new Map();
     return {
       match: async r => entries.get(key(r))?.clone(),
       put: async (r, value) => entries.set(key(r), value.clone()),
       keys: async () => [...entries.keys()].map(url => ({ url })),
-      addAll: async list => { for (const path of list) entries.set(key(path), new Response(['oortext.json','ukrainian-propers.json','melkite-propers-2026.json'].includes(path) ? fs.readFileSync(require.resolve('../'+path)) : '<html>Ora</html>')); }
+      addAll: async list => { for (const request of list) {
+        const file=new URL(request.url).pathname.split('/').pop();
+        entries.set(key(request), new Response(['ukrainian-propers.json','melkite-propers-2026.json'].includes(file) ? fs.readFileSync(require.resolve('../'+file)) : '<html>Ora</html>'));
+      } }
     };
   };
   const caches = {
@@ -23,7 +29,7 @@ function worker() {
     match: async request => { for (const c of stores.values()) { const found = await c.match(request); if (found) return found; } }
   };
   const context = {
-    URL, Response, caches,
+    URL, Response, Request, caches,
     fetch: async () => { throw new Error('offline'); },
     self: { location: new URL(origin), addEventListener: (name, fn) => { handlers[name] = fn; }, skipWaiting: async () => {}, clients: { claim: async () => {} } }
   };
@@ -37,11 +43,14 @@ function worker() {
   return { context, caches, lifecycle, request };
 }
 
-test('First installation bundles all bundled Office readings for offline use', async () => {
+test('First installation caches the retained Hours, not the retired Roman Office library', async () => {
   const w = worker(); await w.lifecycle('install'); await w.lifecycle('activate');
-  const response = await w.request('oortext.json');
-  assert.equal(response.status, 200);
-  assert.equal(Object.keys(await response.json()).length, require('../docs/office-of-readings-availability.json').bundled);
+  const version = fs.readFileSync(require.resolve('../sw.js'),'utf8').match(/const V = '(ora-v\d+)'/)[1];
+  const cache = await w.caches.open(version);
+  assert.ok(await cache.match('hours.js'));
+  assert.ok(await cache.match('roman-office.js'));
+  assert.equal(await cache.match('oor.js'), undefined);
+  assert.equal(await cache.match('oortext.json'), undefined);
 });
 
 test('Upgrade migrates downloaded texts and leaves unrelated application caches intact', async () => {
@@ -56,11 +65,11 @@ test('Upgrade migrates downloaded texts and leaves unrelated application caches 
   assert.equal((await w.request('fathers.json')).status, 503);
 });
 
-test('An old persistent Office library cannot hide the newly bundled reading', async () => {
+test('Old persistent Ukrainian propers cannot hide the current bundled edition', async () => {
   const w = worker(), data = await w.caches.open('ora-data-v1');
-  await data.put('oortext.json', Response.json({ old: 'library' }));
+  await data.put('ukrainian-propers.json', Response.json({ old: 'library' }));
   await w.lifecycle('install'); await w.lifecycle('activate');
-  assert.equal(Object.keys(await (await w.request('oortext.json')).json()).length, require('../docs/office-of-readings-availability.json').bundled);
+  assert.deepEqual(await (await w.request('ukrainian-propers.json')).json(), require('../ukrainian-propers.json'));
 });
 
 test('If migration runs out of storage, previously downloaded texts remain available', async () => {
@@ -179,7 +188,10 @@ test('Fresh Byzantine hymns update the installed shell and remain available offl
   const w = worker(); await w.lifecycle('install'); await w.lifecycle('activate');
   for (const file of ['ukrainian-propers.json', 'melkite-propers-2026.json']) {
     const fresh = { schema: 1, days: { fresh: {} } };
-    w.context.fetch = async () => Response.json(fresh);
+    const current=fs.readFileSync(require.resolve('../sw.js'),'utf8').match(/const V = '(ora-v\d+)'/)[1];
+    w.context.fetch = async request => String(request).includes('sw.js?build-check=')
+      ? new Response("const V = '"+current+"', DATA = 'ora-data-v1';")
+      : Response.json(fresh);
     assert.deepEqual(await (await w.request(file)).json(), fresh);
     w.context.fetch = async () => { throw new Error('offline'); };
     assert.deepEqual(await (await w.request(file)).json(), fresh, file + ' should retain the online refresh');
@@ -204,4 +216,77 @@ test('First-install readings without dated content fail explicitly instead of ca
   const w = worker(); await w.lifecycle('install'); await w.lifecycle('activate');
   w.context.fetch = async () => Response.json({});
   assert.equal((await w.request('readings.json')).status, 503);
+});
+
+test('new installations bypass HTTP cache for every application shell asset',async()=>{
+  const w=worker();
+  const build=fs.readFileSync(require.resolve('../sw.js'),'utf8').match(/const V = '(ora-v\d+)'/)[1];
+  const shell=await w.caches.open(build);
+  let requested=null;
+  const originalAddAll=shell.addAll;
+  shell.addAll=async files=>{requested=files;return originalAddAll(files);};
+  await w.lifecycle('install');
+  assert.ok(requested?.length>=30,'all app-shell assets are included');
+  assert.ok(requested.every(item=>item.url.startsWith('https://example.test/Ora/')&&item.cache==='reload'),
+    'each shell asset must bypass the browser HTTP cache during install');
+  const names=requested.map(item=>new URL(item.url).pathname.split('/').pop());
+  assert.ok(names.includes('app.js')&&names.includes('hours.js')&&names.includes('index.html'));
+  assert.equal((await shell.match('app.js')).status,200,'fresh app script is cached for offline use');
+});
+
+test('Interrupted publication keeps the installed shell intact online and offline', async () => {
+  const w=worker(); await w.lifecycle('install'); await w.lifecycle('activate');
+  const current=fs.readFileSync(require.resolve('../sw.js'),'utf8').match(/const V = '(ora-v\d+)'/)[1];
+  const shell=await w.caches.open(current);
+  const calls=[];
+  w.context.fetch=async (request, options)=>{
+    calls.push(String(request));
+    if(String(request).includes('sw.js?build-check='))
+      return new Response("const V = 'ora-v9999', DATA = 'ora-data-v1';");
+    return new Response('uninstalled newer script');
+  };
+  assert.equal(await (await w.request('index.html','navigate')).text(),'<html>Ora</html>');
+  for(const file of ['app.js','hours.js','vendor/pdfjs/pdf.mjs']){
+    assert.equal(await (await w.request(file)).text(),'<html>Ora</html>');
+    assert.equal(await (await shell.match(file)).text(),'<html>Ora</html>');
+  }
+  assert.deepEqual(calls.filter(value=>!value.includes('sw.js?build-check=')),[],
+    'no new shell files may be fetched while the published build differs');
+  const propers=await w.request('ukrainian-propers.json');
+  assert.deepEqual(await propers.json(),require('../ukrainian-propers.json'));
+  w.context.fetch=async()=>{throw new Error('offline');};
+  assert.equal(await (await w.request('hours.js')).text(),'<html>Ora</html>');
+});
+
+test('Unverifiable build and missing cached asset fail closed instead of mixing releases',async()=>{
+  const w=worker();await w.lifecycle('install');await w.lifecycle('activate');
+  let networkResources=0;
+  w.context.fetch=async request=>{
+    if(String(request).includes('sw.js?build-check='))return new Response('invalid version response');
+    networkResources++;return new Response('potentially incompatible online asset');
+  };
+  assert.equal(await (await w.request('app.js')).text(),'<html>Ora</html>');
+  assert.equal((await w.request('not-in-this-shell.js')).status,503);
+  assert.equal(networkResources,0,'no unverified newer scripts were served');
+});
+
+test('Verified current build continues refreshing shell assets online',async()=>{
+  const w=worker();await w.lifecycle('install');await w.lifecycle('activate');
+  const current=fs.readFileSync(require.resolve('../sw.js'),'utf8').match(/const V = '(ora-v\d+)'/)[1];
+  w.context.fetch=async request=>String(request).includes('sw.js?build-check=')
+    ? new Response("const V = '"+current+"', DATA = 'ora-data-v1';")
+    : new Response('refreshed current build asset');
+  assert.equal(await (await w.request('hours.js')).text(),'refreshed current build asset');
+  w.context.fetch=async()=>{throw new Error('offline');};
+  assert.equal(await (await w.request('hours.js')).text(),'refreshed current build asset');
+});
+
+test('Dynamic reading feeds remain refreshable during a shell update',async()=>{
+  const w=worker();await w.lifecycle('install');await w.lifecycle('activate');
+  const feed={'2030-02-04':{sections:[{label:'Gospel',text:'Synthetic new reading'}]}};
+  w.context.fetch=async request=>String(request).includes('sw.js?build-check=')
+    ? new Response("const V = 'ora-v9999';") : Response.json(feed);
+  assert.deepEqual(await (await w.request('readings.json')).json(),feed);
+  w.context.fetch=async()=>{throw new Error('offline');};
+  assert.deepEqual(await (await w.request('readings.json')).json(),feed);
 });

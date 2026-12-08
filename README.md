@@ -7,7 +7,7 @@ Run locally with `python3 -m http.server 8765`, then open `http://localhost:8765
 ## Main sections
 
 - Today: the selected tradition's day, fasting observance, quote and sacred art.
-- Pray: Roman and Byzantine morning, evening and night prayer; Traditional/Sarum hours. Roman hours are clearly labeled devotional adaptations, not the complete official modern Liturgy of the Hours. Text-to-speech sessions are currently disabled; linked Divine Office audio is separate.
+- Pray: Roman and Byzantine morning, evening and night prayer; Traditional/Sarum hours. Roman Pray is limited to Morning Prayer, Evening Prayer and Compline, not the complete official modern Liturgy of the Hours. Text-to-speech sessions are currently disabled; linked Divine Office audio is separate.
 - Readings: Roman daily readings, Byzantine references/text when available, and Traditional/Sarum Mass readings.
 - Liturgy: separate Roman Mass and Divine Liturgy prayer readers. Scripture stays in Readings; publisher references are consolidated in More. For dates with verified Edmonton source data, the Ukrainian Liturgy has English troparia, kontakia, prokeimenon, Alleluia verses and Communion hymn in the optional dated propers section; the Melkite calendar remains independent.
 - Justice: Catholic social teaching and spiritual readings.
@@ -26,7 +26,7 @@ Roman Ascension, Corpus Christi and Epiphany transfers and Sarum Lady-Day transf
 | `tools/import_melkite_calendar.py` | Reproducible import from the supplied calendar PDF; requires PyMuPDF |
 | `sarum.js`, `sarummass.js` | Traditional calendar and Mass texts |
 | `hours.js`, `content.js` | Prayer texts, devotional adaptations and prayer flows |
-| `oor.js`, `oortext.json` | Office of Readings index and 105 bundled second-reading records (historical alternatives and permitted translations; not the complete official Office) |
+| `oor.js`, `oortext.json` | Archived Roman Office of Readings index and source records; not loaded by the app or its offline shell |
 | `app.js`, `index.html` | UI |
 | `sw.js` | Versioned offline app shell and persistent downloaded texts |
 | `fetch_readings.py`, `fetch_divineoffice.py`, `fetch_angelus.py` | Scheduled content updates |

@@ -1,4 +1,5 @@
 'use strict';
+const openSavedOfficeInMore=require('./open-saved-office.cjs');
 // WebKit on Linux, with iPhone viewport/touch emulation. This is NOT iOS Safari
 // and cannot certify installed-PWA storage retention across OS updates.
 // Playwright WebKit ephemeral contexts cannot persist File/Blob in IndexedDB:
@@ -13,6 +14,7 @@ const {spawn}=require('node:child_process');
 const {once}=require('node:events');
 const {createInterface}=require('node:readline');
 const {epub}=require('./epub-reader-browser.cjs');
+const {waitForAsyncBrowserState}=require('./wait-for-async-browser-state.cjs');
 const out=process.env.ORA_WEBKIT_ARTIFACT_DIR||'/tmp/ora-webkit-audit';
 fs.mkdirSync(out,{recursive:true});
 
@@ -90,6 +92,38 @@ function pdf(){
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,
    '320px, large text and dark mode must not overflow');
   await page.setViewportSize({width:390,height:844});
+  const kateriFormulary='https://www.usccb.org/resources/st-kateri-tekakwitha-expanded-formulary-ENG.pdf';
+  const kateriCitations=new Map([
+   ['07-14.json',{firstReading:'Exodus 3:1-6, 9-12',psalm:'Psalm 103:1b-2, 3-4, 6-7',gospel:'Matthew 11:25-27'}],
+   ['07-15.json',{firstReading:'Exodus 3:13-20',psalm:'Psalm 105:1 and 5, 8-9, 24-25, 26-27',gospel:'Matthew 11:28-30'}]
+  ]);
+  const citationRoute=/^https:\/\/cpbjr\.github\.io\/catholic-readings-api\/readings\/2027\/07-1[45]\.json$/;
+  await page.route(citationRoute,route=>route.fulfill({
+   json:{readings:kateriCitations.get(route.request().url().split('/').at(-1))},headers:{'access-control-allow-origin':'*'}
+  }));
+  try{
+   await page.goto(base+'index.html?tab=liturgy&rite=roman&date=2027-07-14');
+   await page.getByRole('button',{name:'Roman Mass',exact:true}).click();
+   const propers=page.getByRole('link',{name:'Official Mass propers (USCCB PDF)',exact:true});
+   assert.equal(await propers.getAttribute('href'),kateriFormulary);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+   const inline=page.locator('.mass-inline-readings');
+   await inline.locator('summary').click();
+   await inline.getByText('Exodus 3:1-6, 9-12',{exact:true}).waitFor();
+   assert.equal(await inline.getByRole('link',{name:'USCCB page',exact:true}).getAttribute('href'),'https://bible.usccb.org/bible/readings/071427.cfm');
+   await page.getByRole('button',{name:'Open the Ordinary of Mass',exact:true}).click();
+   await page.getByText(/No Missal is saved here/).waitFor();
+   assert.equal(await propers.isVisible(),true);
+   await page.getByRole('button',{name:'Next day'}).click();
+   assert.equal(await propers.count(),0,'Bonaventure does not inherit the Kateri formulary');
+   await inline.locator('summary').click();
+   await inline.getByText('Exodus 3:13-20',{exact:true}).waitFor();
+   assert.equal(await inline.getByRole('link',{name:'USCCB page',exact:true}).getAttribute('href'),'https://bible.usccb.org/bible/readings/071527.cfm');
+   await page.getByRole('button',{name:'Previous day'}).click();
+   assert.equal(await propers.isVisible(),true);
+   await page.getByRole('button',{name:'Divine Liturgy',exact:true}).click();
+   assert.equal(await propers.count(),0,'the Roman formulary does not appear on Divine Liturgy');
+  }finally{await page.unroute(citationRoute);}
   await page.goto(base+'index.html?tab=liturgy&rite=byz&date=2026-11-11');
   const saved=page.locator('.liturgical-text[data-text-id="chrysostom"]');
   await saved.waitFor();
@@ -166,7 +200,7 @@ function pdf(){
   try{
    await pdfReader.getByRole('button',{name:'Previous page'}).click();
    await pdfReader.locator('#reader-text').filter({hasText:'Ora WebKit fixture page one'}).waitFor();
-   await page.waitForFunction(async()=> (await LiturgyReader.get('chrysostom'))?.page===1);
+   await waitForAsyncBrowserState(page,async()=> (await LiturgyReader.get('chrysostom'))?.page===1,undefined,{description:'WebKit PDF bookmark'});
    await pdfReader.getByRole('button',{name:'Close'}).click();
   }finally{
    await context.setOffline(false);
@@ -206,10 +240,11 @@ function pdf(){
   const officeUrl=base+'index.html?tab=pray&rite=roman&kind=morning&date=2027-01-11';
   await page.goto(officeUrl);
   const office=page.getByRole('region',{name:'Private Office book'});
-  const daytime=page.locator('.roman-daytime-access');
   const officeSummary=office.locator('summary').filter({hasText:'Saved Liturgy of the Hours book'});
-  assert.equal(await daytime.getAttribute('open'),null);
-  assert.equal(await officeSummary.isVisible(),true,'Lauds exposes the saved book while Daytime Prayer is collapsed');
+  assert.equal(await page.locator('.roman-daytime-access, .office-readings-text').count(),0);
+  assert.equal(await office.count(),0,'Lauds has no saved book controls');
+  await openSavedOfficeInMore(page);
+  assert.equal(await officeSummary.isVisible(),true,'More exposes the saved Office book');
   assert.equal(await page.locator('[data-text-id="roman-office"]').count(),1);
   await officeSummary.click();
   assert.match(await office.innerText(),/opens at your last saved place/);
@@ -232,9 +267,10 @@ function pdf(){
   await section.selectOption('2');
   const middayText=reader.getByText('Fictional concluding prayer.',{exact:true});
   await middayText.waitFor();
-  await page.waitForFunction(async()=> (await LiturgyReader.get('roman-office'))?.page===2);
+  await waitForAsyncBrowserState(page,async()=> (await LiturgyReader.get('roman-office'))?.page===2,undefined,{description:'WebKit Office bookmark'});
   await reader.getByRole('button',{name:'Close'}).click();
   await page.reload();
+  await openSavedOfficeInMore(page);
   await officeSummary.click();
   await office.getByRole('status').filter({hasText:'webkit-office-test.epub'}).waitFor();
   await context.setOffline(true);
@@ -261,11 +297,13 @@ function pdf(){
    await reader.getByRole('button',{name:'Close'}).click();
    await page.waitForFunction(()=>document.activeElement?.matches('[data-text-id="roman-office"] [data-reader="open"]'));
    await page.setViewportSize({width:390,height:844});
-   for(const kind of ['evening','night','readings']){
+   for(const kind of ['evening','night']){
+    await page.locator('#nav [data-tab="pray"]').click();
     await page.locator(`[data-act="kind"][data-v="${kind}"]`).click();
-    assert.equal(await daytime.getAttribute('open'),null);
-    assert.equal(await page.locator('[data-text-id="roman-office"]').count(),1,kind+' has one saved Office book entry');
-    assert.equal(await officeSummary.isVisible(),true,kind+' exposes the book while Daytime Prayer is collapsed');
+    assert.equal(await page.locator('.roman-daytime-access, .office-readings-text').count(),0);
+    assert.equal(await office.count(),0,kind+' has no saved Office controls in Pray');
+    await openSavedOfficeInMore(page);
+    assert.equal(await page.locator('[data-text-id="roman-office"]').count(),1,'More has one saved Office book entry');
     await officeSummary.click();
     await openOffice.click();
     await middayText.waitFor({timeout:8000});
@@ -313,6 +351,49 @@ function pdf(){
   assert.equal(beforeQuota.page,2);
   assert.deepEqual(afterQuota,beforeQuota,'quota abort preserves the previous book bytes and bookmark');
   assert.deepEqual(bookWrites,[],'saving and reading the private Office EPUB makes no write requests');
+  await page.goto(base+'index.html?tab=liturgy&rite=roman&date=2027-01-11');
+  await page.getByRole('button',{name:'Roman Mass',exact:true}).click();
+  const roman=page.locator('[data-text-id="roman"]'), romanManage=roman.locator('.reader-offline > summary');
+  await romanManage.click();
+  await roman.getByLabel('Choose a PDF or EPUB').setInputFiles({
+   name:'webkit-roman-missal-fixture.pdf',mimeType:'application/pdf',buffer:pdf()
+  });
+  await roman.getByText(/webkit-roman-missal-fixture.pdf/).waitFor();
+  await roman.getByRole('button',{name:'Open original book'}).click();
+  const romanReader=page.locator('#liturgical-reader');
+  await romanReader.getByRole('button',{name:'Next page'}).click();
+  await waitForAsyncBrowserState(page,async()=> (await LiturgyReader.get('roman'))?.page===2,undefined,{description:'WebKit saved Roman Missal PDF bookmark'});
+  await romanReader.getByRole('button',{name:'Close'}).click();
+  await page.reload();
+  await romanManage.click();
+  await context.setOffline(true);
+  try{
+   const record=await page.evaluate(async()=>{const r=await LiturgyReader.get('roman');return {page:r?.page,size:r?.bytes?.byteLength};});
+   assert.deepEqual(record,{page:2,size:pdf().length});
+   await roman.getByRole('button',{name:'Open original book'}).click();
+   const originalRomanPDF=romanReader.getByRole('link',{name:'Open original PDF'});
+   await originalRomanPDF.waitFor();
+   assert.match(await originalRomanPDF.getAttribute('href'),/^blob:/,'the original is offered without a rendering worker');
+   await romanReader.getByRole('button',{name:'Close'}).click();
+  }finally{await context.setOffline(false);}
+  await page.goto(base+'index.html?tab=liturgy&rite=roman&date=2026-12-25');
+  await page.getByRole('button',{name:'Roman Mass',exact:true}).click();
+  await romanManage.click();
+  await roman.getByText(/webkit-roman-missal-fixture.pdf/).waitFor();
+  const savedMissal=()=>page.evaluate(async()=>{
+   const book=await LiturgyReader.get('roman');
+   return {name:book.name,page:book.page,bytes:Array.from(new Uint8Array(book.bytes))};
+  });
+  const beforeDawn=await savedMissal();
+  await roman.evaluate(el=>{el.dataset.formSwitchCheck='saved-missal';});
+  const inlineChristmas=page.locator('[data-inline-mass-readings="2026-12-25"]');
+  await inlineChristmas.locator(':scope > summary').click();
+  await inlineChristmas.getByRole('button',{name:'Mass at Dawn',exact:true}).click();
+  await inlineChristmas.getByText('Luke 2:15-20',{exact:true}).waitFor();
+  assert.equal(await roman.getAttribute('data-form-switch-check'),'saved-missal');
+  assert.deepEqual(await savedMissal(),beforeDawn,'Dawn leaves the synthetic Missal and its page bookmark intact');
+  await page.getByRole('button',{name:'Divine Liturgy',exact:true}).click();
+  assert.equal(await page.getByRole('group',{name:'Christmas Mass form'}).count(),0);
   assert.deepEqual(pageErrors,[],'no uncaught app errors in WebKit');
   if(origin){
    // A persistent Playwright WebKit context can lose Cache Storage entries.
@@ -325,16 +406,200 @@ function pdf(){
    await page.goto(base);
    await page.waitForFunction(()=>Boolean(navigator.serviceWorker?.controller));
    assert.equal(await page.evaluate(async()=>Boolean(await caches.match('index.html'))),true,'Ora must cache its shell');
+   await page.evaluate(async()=>{
+    const data=await caches.open('ora-data-v1');
+    await data.put('readings.json',new Response(JSON.stringify({
+     '2026-12-25':{sections:[
+      {label:'Reading I',cite:'Isaiah 52:7-10',text:'Cached Day reading fixture.'},
+      {label:'Gospel',cite:'John 1:1-18',text:'Cached Day Gospel fixture.'}
+     ]}
+    }),{headers:{'content-type':'application/json'}}));
+   });
    // Stop the fixture instead of using Playwright's offline flag, which can
    // reject WebKit navigation before the worker can serve the cached shell.
    // https://github.com/microsoft/playwright/issues/42775
    origin.kill();
    await originClosed;
    await assert.rejects(fetch(base,{cache:'no-store'}));
+   const christmas=await page.goto(`${base}index.html?tab=readings&rite=roman&date=2026-12-25`);
+   assert.equal(christmas?.status(),200,'Christmas opens from the installed shell with the origin stopped');
+   await page.getByText('Cached Day reading fixture.',{exact:true}).waitFor();
+   const christmasForms=page.getByRole('group',{name:'Christmas Mass form'});
+   const day=christmasForms.getByRole('button',{name:'Mass during the Day'});
+   const night=christmasForms.getByRole('button',{name:'Mass during the Night'});
+   const dawn=christmasForms.getByRole('button',{name:'Mass at Dawn'});
+   const source=page.getByRole('link',{name:'USCCB page',exact:true});
+   assert.equal(await day.getAttribute('aria-pressed'),'true');
+   assert.match(await source.getAttribute('href'),/122526-Day\.cfm$/);
+   assert.equal(await page.locator('.readings-audio-player').count(),0,'cached Day citations do not borrow the Night player');
+   await night.click();
+   await page.getByText('Luke 2:1-14',{exact:true}).waitFor();
+   assert.equal(await night.getAttribute('aria-pressed'),'true');
+   assert.match(await source.getAttribute('href'),/122526-Night\.cfm$/);
+   assert.match(await page.getByRole('link',{name:'Christmas Mass during the Night recording'}).getAttribute('href'),/december-25-2026-night$/);
+   assert.equal(await page.getByText('Cached Day reading fixture.',{exact:true}).count(),0);
+   await dawn.click();
+   await page.getByText('Luke 2:15-20',{exact:true}).waitFor();
+   assert.equal(await dawn.getAttribute('aria-pressed'),'true');
+   assert.match(await source.getAttribute('href'),/122526-Dawn\.cfm$/);
+   assert.match(await page.getByRole('link',{name:'Christmas Mass at Dawn recording'}).getAttribute('href'),/december-25-2026-dawn$/);
+   assert.equal(await page.getByText('Luke 2:1-14',{exact:true}).count(),0);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Dawn readings and all three choices fit iPhone-width WebKit offline');
+   await day.click();
+   await page.getByText('Cached Day Gospel fixture.',{exact:true}).waitFor();
+   assert.match(await source.getAttribute('href'),/122526-Day\.cfm$/);
+   await page.getByRole('button',{name:'Previous day',exact:true}).click();
+   await page.getByText('Luke 1:67-79',{exact:true}).waitFor();
+   assert.match(await source.getAttribute('href'),/122426\.cfm$/);
+   const eveForms=page.getByRole('group',{name:'December 24 Mass form'});
+   await eveForms.getByRole('button',{name:'Christmas Vigil Mass'}).click();
+   await page.getByText('Matthew 1:1-25 or Matthew 1:18-25',{exact:true}).waitFor();
+   assert.match(await source.getAttribute('href'),/122526-Vigil\.cfm$/);
+   await eveForms.getByRole('button',{name:'Mass in the Morning'}).click();
+   await page.getByText('Luke 1:67-79',{exact:true}).waitFor();
+   assert.match(await source.getAttribute('href'),/122426\.cfm$/);
+   console.log('Dawn, Night, Day, and both December 24 forms switch independently at 390px with the origin stopped');
+   // Sarum Mass of St. John the Evangelist: the Ecclus. xv Lesson is bundled, so a first visit with the origin stopped still shows it.
+   const johnRequests=[];
+   page.on('request',request=>{
+    const url=new URL(request.url());
+    if(url.hostname==='bible-api.com')johnRequests.push(decodeURIComponent(url.pathname));
+   });
+   const johnResponse=await page.goto(`${base}index.html?tab=readings&rite=sarum&date=2026-12-27`);
+   assert.equal(johnResponse?.status(),200,'December 27 Sarum Mass opens from the cached shell');
+   const johnLesson=page.locator('.sarum-bundled-scripture');
+   await johnLesson.waitFor();
+   assert.equal(await johnLesson.count(),1);
+   const johnText=await johnLesson.innerText();
+   assert.match(johnText,/^1\s*He that feareth God, will do good/);
+   assert.match(johnText,/2a\s*And she will meet him as an honourable mother\.\s*3\s*With the bread of life/);
+   assert.match(johnText,/6\s*She shall heap upon him a treasure of joy and gladness, and shall cause him to inherit an everlasting name\.$/);
+   assert.doesNotMatch(johnText,/married of a virgin|Dominus Deus noster/);
+   assert.equal(await johnLesson.locator('sup').count(),6);
+   assert.equal(await page.getByText('Ecclus. xv. 1–6',{exact:true}).count(),1,'Warren’s citation is kept');
+   assert.match(await page.getByText(/^Alternative text: Douay–Rheims, 1899 American Edition \(pinned\)/).innerText(),/2a, 3–6/);
+   assert.equal(await page.locator('.asv[data-ref^="sirach"]').count(),0);
+   assert.equal(await page.locator('.asv[data-ref="john 21:19-24"]').count(),1,'the Gospel is still its own lookup');
+   await page.getByText('About this text',{exact:true}).click();
+   assert.match(await page.locator('.srcd p').innerText(),/omits verse 2b[\s\S]*Dominus Deus noster[\s\S]*not Bible text/);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'December 27 Lesson fits iPhone-width WebKit');
+   assert.deepEqual(johnRequests.filter(p=>/^\/sirach/i.test(p)),[],'December 27 requests no Sirach text from the Scripture service');
+   // Controls: the Latin Gate Mass keeps its live lookup, Ascension keeps May 6, and the neighbouring feast is unchanged.
+   for(const [date,selector] of [['2026-05-06','.asv[data-ref="sirach 15:1-6"]'],['2026-12-26','.asv[data-ref="acts 6:8-10|acts 7:54-60"]']]){
+    const response=await page.goto(`${base}index.html?tab=readings&rite=sarum&date=${date}`);
+    assert.equal(response?.status(),200,`${date} Sarum Mass opens from the cached shell`);
+    await page.locator(selector).waitFor({state:'attached'});
+    assert.equal(await page.locator('.sarum-bundled-scripture[data-bundled-ref="sirach 15:1-6"]').count(),0,`${date} has no bundled Lesson`);
+   }
+   await page.goto(`${base}index.html?tab=readings&rite=sarum&date=2027-05-06`);
+   await page.getByText('Mass: Ascension Day',{exact:true}).waitFor();
+   assert.equal(await page.locator('.sarum-bundled-scripture').count(),0,'Ascension keeps May 6 in 2027');
+   console.log('Sarum December 27 shows the bundled Ecclus. xv Lesson offline on first visit; May 6, Ascension and the St. Stephen Lesson are unchanged');
+   // Sarum Masses of St. Stephen: the Matthew xxiii. 34–39 Gospel is bundled, so a first visit with the origin stopped still shows it.
+   const stephenRequests=[];
+   page.on('request',request=>{
+    const url=new URL(request.url());
+    if(url.hostname==='bible-api.com')stephenRequests.push(decodeURIComponent(url.pathname));
+   });
+   for(const date of ['2026-12-26','2027-08-03']){
+    const response=await page.goto(`${base}index.html?tab=readings&rite=sarum&date=${date}`);
+    assert.equal(response?.status(),200,`${date} Sarum Mass opens from the cached shell`);
+    const gospel=page.locator('.sarum-bundled-scripture[data-bundled-ref="matthew 23:34-39"]');
+    await gospel.waitFor();
+    assert.equal(await gospel.count(),1);
+    const text=await gospel.innerText();
+    assert.match(text,/^34\s*Therefore behold I send to you prophets/);
+    assert.match(text,/38\s*Behold, your house shall be left to you, desolate\./);
+    assert.doesNotMatch(text,/you house/);
+    assert.match(text,/39\s*For I say to you, you shall not see me henceforth till you say: Blessed is he that cometh in the name of the Lord\.$/);
+    assert.equal(await gospel.locator('sup').count(),6);
+    assert.equal(await page.getByText('Douay-Rheims (1899 American Edition), public domain. Bundled with Ora; no connection needed.',{exact:true}).count(),1);
+    assert.equal(await page.locator('.asv[data-ref^="matthew"]').count(),0);
+    assert.equal(await page.locator('.asv[data-ref="acts 6:8-10|acts 7:54-60"]').count(),1,'the Acts reading is still its own lookup');
+    await page.getByText('About this text',{exact:true}).click();
+    assert.match(await page.locator('.srcd p').innerText(),/Ecce ego mitto[\s\S]*Benedictus qui venit in nomine Domini/);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${date} Gospel fits iPhone-width WebKit`);
+   }
+   // Adjacent controls keep their live Douay lookups instead of borrowing the bundle.
+   for(const [date,ref] of [['2026-12-27','john 21:19-24'],['2027-08-02','luke 19:12-28']]){
+    const response=await page.goto(`${base}index.html?tab=readings&rite=sarum&date=${date}`);
+    assert.equal(response?.status(),200,`${date} Sarum Mass opens from the cached shell`);
+    await page.locator(`.asv[data-ref="${ref}"]`).waitFor({state:'attached'});
+    assert.equal(await page.locator('.sarum-bundled-scripture[data-bundled-ref="matthew 23:34-39"]').count(),0,`${date} has no bundled Stephen Gospel`);
+   }
+   assert.equal(stephenRequests.some(p=>/matthew 23/i.test(p)),false,'neither Stephen date requests Matthew 23 from the Scripture service');
+   console.log('Sarum Masses of St. Stephen show the bundled Matthew 23:34–39 Gospel offline on first visit; adjacent days keep their live lookups');
+   const redemptionRequests=[];
+   page.on('request',request=>{
+    const url=new URL(request.url());
+    if(url.hostname==='bible-api.com' && /^\/Revelation [45]:/i.test(decodeURIComponent(url.pathname)))
+     redemptionRequests.push(request.url());
+   });
+   const redemption=page.locator('#st0 .psalm').filter({has:page.getByText('Canticle · Revelation 4:11; 5:9–10, 12',{exact:true})});
+   for(const date of ['2027-01-12','2027-04-20']){
+    const response=await page.goto(`${base}index.html?tab=pray&rite=roman&date=${date}&kind=evening`);
+    assert.equal(response?.status(),200,`${date} Vespers opens from the cached shell`);
+    await redemption.getByText('Douay–Rheims (1899 American Edition)',{exact:true}).waitFor();
+    const stanzas=await redemption.locator(':scope > p').allTextContents();
+    assert.equal(stanzas.length,6);
+    assert.match(stanzas[0],/^Thou art worthy, O Lord our God/);
+    assert.match(stanzas[2],/^Thou art worthy, O Lord, to take the book/);
+    assert.match(stanzas[4],/we shall reign on the earth\.$/);
+    assert.match(stanzas[5],/^The Lamb that was slain.*glory, and benediction\.$/);
+    assert.equal(await redemption.locator('[data-ref]').count(),0);
+   }
+   await page.getByRole('button',{name:'Lauds',exact:true}).click();
+   assert.equal(await page.locator('#dp').inputValue(),'2027-04-20');
+   assert.equal(await redemption.count(),0);
+   assert.equal(await page.locator('#st0 [data-ref="Daniel 3:26-27|Daniel 3:29|Daniel 3:34-41"][data-tr="dra"]').count(),1);
+   assert.deepEqual(redemptionRequests,[],'Vespers does not request Revelation 4–5 from the Scripture service');
+   console.log('January 12 and April 20 Tuesday Vespers render the complete Redemption hymn from the cached shell without fetching it');
+   const jeremiahRequests=[];
+   page.on('request',request=>{
+    const url=new URL(request.url());
+    if(url.hostname==='bible-api.com' && /^\/(?:Jeremias|Jeremiah) 31:/i.test(decodeURIComponent(url.pathname)))
+     jeremiahRequests.push(request.url());
+   });
+   const jeremiahLaudsResponse=await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-01-14&kind=morning`);
+   assert.equal(jeremiahLaudsResponse?.status(),200,'January 14 Lauds opens from the cached shell');
+   const jeremiahCanticle=page.locator('#st0 .psalm').filter({has:page.getByText('Canticle · Jeremiah 31:10–14',{exact:true})});
+   await jeremiahCanticle.getByText('Douay–Rheims (1899 American Edition)',{exact:true}).waitFor();
+   const verses=await jeremiahCanticle.locator(':scope > p').allTextContents();
+   assert.equal(verses.length,5);
+   assert.match(verses[0],/^Hear the word of the Lord, O ye nations/);
+   assert.match(verses.at(-1),/my people shall be filled with my good things, saith the Lord\.$/);
+   assert.equal(await jeremiahCanticle.locator('[data-ref]').count(),0);
+   await page.getByRole('button',{name:'Previous day'}).click();
+   assert.equal(await page.locator('#dp').inputValue(),'2027-01-13');
+   assert.equal(await jeremiahCanticle.count(),0);
+   assert.equal(await page.locator('#st0 [data-ref="Judith 16:2|Judith 16:15-19"]').count(),1);
+   assert.deepEqual(jeremiahRequests,[],'Lauds does not request Jeremiah 31 from the Scripture service');
+   console.log('January 14 Roman Lauds renders all five Jeremiah verses from the cached shell without fetching them');
+   const lamentRequests=[];
+   page.on('request',request=>{
+    const url=new URL(request.url());
+    if(url.hostname==='bible-api.com' && /^\/(?:Jeremias|Jeremiah) 14:/i.test(decodeURIComponent(url.pathname)))
+     lamentRequests.push(request.url());
+   });
+   const lamentResponse=await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-01-29&kind=morning`);
+   assert.equal(lamentResponse?.status(),200,'Friday Week III Lauds opens from the cached shell');
+   const lament=page.locator('#st0 .psalm').filter({has:page.getByText('Canticle · Jeremiah 14:17–21',{exact:true})});
+   await lament.getByText('Douay–Rheims (1899 American Edition)',{exact:true}).waitFor();
+   const lamentVerses=await lament.locator(':scope > p').allTextContents();
+   assert.equal(lamentVerses.length,5);
+   assert.match(lamentVerses[0],/^Let my eyes shed down tears night and day/);
+   assert.match(lamentVerses.at(-1),/remember, break not thy covenant with us\.$/);
+   assert.equal(await lament.locator('[data-ref]').count(),0);
+   const matthiasResponse=await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-05-14&kind=morning`);
+   assert.equal(matthiasResponse?.status(),200,'the feast also opens from the cached shell');
+   await page.locator('#st0').getByText(/All ye works of the Lord/).first().waitFor();
+   assert.equal(await lament.count(),0,'Matthias retains the proper psalmody');
+   assert.deepEqual(lamentRequests,[],'neither date requests Jeremiah 14');
+   console.log('Friday Week III Lauds opens the bounded Jeremiah lament offline and Matthias keeps the proper canticle');
    const isaiahRequests=[];
    page.on('request',request=>{
     const url=new URL(request.url());
-    if(url.hostname==='bible-api.com' && decodeURIComponent(url.pathname).startsWith('/Isaiah 45:'))
+    if(url.hostname==='bible-api.com' && /^\/Isaiah (40|45|66):/.test(decodeURIComponent(url.pathname)))
      isaiahRequests.push(request.url());
    });
    const laudsResponse=await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-01-15&kind=morning`);
@@ -346,13 +611,27 @@ function pdf(){
    assert.equal(isaiahLines[0],'Verily thou art a hidden God, the God of Israel the saviour.');
    assert.equal(isaiahLines.at(-1),'In the Lord shall all the seed of Israel be justified and praised.');
    assert.equal(await isaiah.locator('[data-ref]').count(),0);
-   await page.locator('#hdr [data-act="prev"]').click();
-   assert.equal(await page.locator('#dp').inputValue(),'2027-01-14');
+   await page.getByRole('button',{name:'Next day'}).click();
+   assert.equal(await page.locator('#dp').inputValue(),'2027-01-16');
    assert.equal(await isaiah.count(),0);
-   const jeremiah=page.locator('#st0 .psalm').filter({has:page.getByText('Canticle · Jeremiah 31',{exact:true})});
-   assert.equal(await jeremiah.locator('[data-ref="Jeremias 31:10-14"]').count(),1);
+   const exodus=page.locator('#st0 .psalm').filter({has:page.getByText('Canticle · Exodus 15',{exact:true})});
+   assert.equal(await exodus.locator('[data-ref="Exodus 15:1-4|Exodus 15:8-13|Exodus 15:17-18"][data-tr="dra"]').count(),1);
    assert.deepEqual(isaiahRequests,[],'Lauds does not request Isaiah 45 from the Scripture service');
    console.log('January 15 Roman Lauds renders the complete Isaiah 45 canticle from the cached shell without fetching it');
+   for(const [date,citation,count,last] of [
+    ['2026-12-17','Isaiah 40:10–17',8,/nothing, and vanity\.$/],
+    ['2026-12-24','Isaiah 66:10–14a',5,/your bones shall flourish like an herb\.$/]
+   ]){
+    const response=await page.goto(`${base}index.html?tab=pray&rite=roman&date=${date}&kind=morning`);
+    assert.equal(response?.status(),200,`${date} Lauds opens offline`);
+    const canticle=page.locator('#st0 .psalm').filter({has:page.getByText('Canticle · '+citation,{exact:true})});
+    await canticle.getByText('Douay–Rheims (1899 American Edition)',{exact:true}).waitFor();
+    const verses=await canticle.locator(':scope > p').allTextContents();
+    assert.equal(verses.length,count,date);
+    assert.match(verses.at(-1),last,date);
+    assert.equal(await canticle.locator('[data-ref]').count(),0,date);
+   }
+   assert.deepEqual(isaiahRequests,[],'Lauds uses all three bundled Isaiah canticles without network requests');
    const vespersCases=[
     ['2027-01-11','Ephesians 1',8,/^Blessed be the God and Father.*spiritual blessings in heavenly places, in Christ:$/,/to re-establish all things in Christ, that are in heaven and on earth, in him\.$/],
     ['2027-01-13','Colossians 1',9,/^Giving thanks to God the Father/,/making peace through the blood of his cross, both as to the things that are on earth, and the things that are in heaven\.$/],
@@ -371,77 +650,11 @@ function pdf(){
     assert.equal(await page.locator('#st0 .roman-psalmody-credit').textContent(),'Psalms and biblical canticles · Douay–Rheims');
     console.log(`Roman Vespers ${title} canticle is available on the first offline visit for ${date}`);
    }
-   const mondayRanges=['deuteronomy 4:1-8','deuteronomy 4:32-40'];
-   await page.addInitScript(ranges=>{
-    // Keep the remote fixture at the fetch boundary after the local origin shuts down.
-    const fetchFromBrowser=window.fetch.bind(window);
-    window.scriptureRequests=[];
-    window.fetch=async (input,options)=>{
-     const url=new URL(input instanceof Request?input.url:input,location.href);
-     if(url.hostname!=='bible-api.com')return fetchFromBrowser(input,options);
-     const ref=decodeURIComponent(url.pathname.slice(1));
-     window.scriptureRequests.push(ref);
-     const index=ranges.indexOf(ref);
-     if(index===-1||url.searchParams.get('translation')!=='dra')return new Response('',{status:404});
-     return Response.json({verses:[
-      {verse:index===0?1:32,text:index===0?'Monday first range fixture.':'Monday second range fixture.'}
-     ]});
-    };
-   },mondayRanges);
-   const jan17Response=await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-01-17&kind=readings`);
-   assert.equal(jan17Response?.status(),200,'January 17 Office of Readings opens from the cached shell');
-   const psalmPreview=page.locator('.office-psalmody-preview');
-   await psalmPreview.getByText('Psalmody preview · Douay–Rheims',{exact:true}).click();
-   assert.deepEqual(await psalmPreview.locator('h4').allTextContents(),[
-    'Psalm 104, Part I · 104:1–12','Psalm 104, Part II · 104:13–23','Psalm 104, Part III · 104:24–35'
-   ]);
-   assert.equal(await psalmPreview.locator('h4').last().isVisible(),true);
-   assert.deepEqual(await psalmPreview.locator('.office-preview-psalm').evaluateAll(parts=>
-    parts.map(part=>part.querySelectorAll('[data-verse]').length)),[13,11,12]);
-   assert.equal(await psalmPreview.locator('[data-ref], .asv').count(),0);
-   const firstReading=page.locator('.office-first-reading-preview');
-   assert.equal(await firstReading.locator('summary').textContent(),'First reading text · Douay–Rheims');
-   await firstReading.getByText('1899 American Edition · Historical translation. The approved First Edition uses different wording.',{exact:true}).waitFor();
-   assert.deepEqual(await firstReading.locator('h4').allTextContents(),['Deuteronomy 1:1','Deuteronomy 1:6–18']);
-   assert.deepEqual(await firstReading.locator('section').evaluateAll(parts=>parts.map(part=>
-    Array.from(part.querySelectorAll('sup'),verse=>Number(verse.textContent)))),[[1],[6,7,8,9,10,11,12,13,14,15,16,17,18]]);
-   assert.match(await firstReading.locator('section .tx').first().innerText(),/very much gold:$/);
-   assert.match(await firstReading.locator('section .tx').last().innerText(),/And I commanded you all things that you were to do\.$/);
-   assert.equal(await page.locator('[data-ref="deuteronomy 1:1|deuteronomy 1:6-18"]').count(),0);
-   assert.deepEqual(await page.evaluate(()=>window.scriptureRequests),[],'January 17 does not request the bundled reading');
-   await page.locator('#hdr [data-act="next"]').click();
-   assert.equal(await page.locator('#dp').inputValue(),'2027-01-18');
-   assert.equal(await psalmPreview.count(),0,'January 17 psalmody does not carry into Monday');
-   assert.equal(await firstReading.count(),0,'January 17 first reading does not carry into Monday');
-   const mondayReading=page.locator('[data-ref="deuteronomy 4:1-8|deuteronomy 4:32-40"]');
-   await mondayReading.filter({hasText:/Monday first range fixture\..*Monday second range fixture\./}).waitFor();
-   assert.deepEqual(await page.evaluate(()=>window.scriptureRequests),mondayRanges,'Monday still hydrates both requested ranges');
-   console.log('January 17 Office of Readings renders all three Psalm 104 parts on the first offline visit');
-   console.log('January 17 Deuteronomy renders in two parts on the first offline visit without a Scripture request');
-   const jeremiahResponse=await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-09-05&kind=readings`);
-   assert.equal(jeremiahResponse?.status(),200,'Week 23 Sunday opens from the cached shell');
-   const jeremiahPreview=page.locator('.office-first-reading-preview').filter({has:page.getByText('Jeremiah 37:20',{exact:true})});
-   assert.equal(await page.getByRole('link',{name:'Jer 37:21; 38:14-28',exact:true}).isVisible(),true);
-   assert.equal(await jeremiahPreview.getByText('First reading text · Douay–Rheims',{exact:true}).isVisible(),true);
-   assert.equal(await jeremiahPreview.getByText(/1899 American Edition · Historical translation/).isVisible(),true);
-   assert.deepEqual(await jeremiahPreview.locator('h4').allTextContents(),['Jeremiah 37:20','Jeremiah 38:14–28a']);
-   assert.equal(await jeremiahPreview.locator('sup').count(),16);
-   const scripture=await jeremiahPreview.locator('section p').last().textContent();
-   assert.match(scripture,/But Jeremias remained in the entry of the prison, until the day that Jerusalem was taken\.$/);
-   assert.doesNotMatch(scripture,/and it came to pass that Jerusalem was taken/);
-   assert.equal(await jeremiahPreview.locator('[data-ref]').count(),0);
-   assert.deepEqual(await page.evaluate(()=>window.scriptureRequests.filter(ref=>/^jeremiah (37|38):/i.test(ref))),[]);
-   await page.getByRole('button',{name:'Next day'}).click();
-   assert.equal(await page.locator('#dp').inputValue(),'2027-09-06');
-   assert.equal(await jeremiahPreview.count(),0);
-   assert.equal(await page.locator('[data-ref="jeremiah 42:1-46|jeremiah 43:4-7"]').count(),1);
-   await page.getByRole('button',{name:'Previous day'}).click();
-   assert.equal(await jeremiahPreview.isVisible(),true);
-   await page.getByRole('button',{name:'Previous day'}).click();
-   assert.equal(await page.locator('#dp').inputValue(),'2027-09-04');
-   assert.equal(await jeremiahPreview.count(),0);
-   assert.equal(await page.locator('[data-ref="jeremiah 31:15-22|jeremiah 31:27-34"]').count(),1);
-   console.log('Week 23 Sunday Office of Readings shows the bounded Jeremiah passage on its first offline visit');
+   const legacyResponse=await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-01-17&kind=readings`);
+   assert.equal(legacyResponse?.status(),200,'A retired Hour link opens from the cached shell');
+   assert.equal(await page.locator('[data-act="kind"][data-v="morning"].on').count(),1);
+   assert.equal(await page.locator('.roman-daytime-access, .office-readings-text').count(),0);
+   assert.equal(await page.locator('#dp').inputValue(),'2027-01-17','the old link keeps its date');
    const response=await page.goto(base+'index.html?tab=pray&rite=byz&date=2026-12-27&kind=morning');
    assert.equal(response?.status(),200,'The offline shell must serve the date link');
    const matins=page.locator('.divine-office-card');
