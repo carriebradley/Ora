@@ -1,6 +1,6 @@
 # Ora Version 1 — full Roman liturgical day fidelity gate (proposed)
 
-Proposed: November 22, 2026. **The owner's product priority is established: the complete liturgical day, with Roman liturgy first. The precise V1 coverage and accepted licensed-text delivery method are still to be agreed.** This supersedes the old assumption that a visually complete but approximate devotional adaptation is sufficient for V1. It does not claim that Ora is an approved liturgical book.
+**Current V1 scope (December 7, 2026):** Roman Mass and daily Readings plus Morning Prayer, Evening Prayer and Compline. Ora opens Morning Prayer with the Invitatory verse, using the permitted omission of the psalm and antiphon before Lauds (GILH 35). Roman Daytime Prayer and Office of Readings are removed from the app interface; the original full-day specification below is archival where it includes those two Hours. Byzantine and Traditional rites are unchanged. The retained services still require source-backed appointed text, accurate ordering, authorization for distribution, and green final automated checks. Real-device acceptance is deferred, not passed.
 
 ## Governing product objective
 

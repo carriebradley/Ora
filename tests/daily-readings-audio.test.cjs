@@ -25,13 +25,21 @@ test('missing or malformed IDs always retain official date-specific link', () =>
     assert.match(html, /podcasts\/audio\/daily-mass-reading-podcast-november-24-2026/);
   }
 });
-test('Christmas always links to the daytime recording and embeds only a verified daytime track', () => {
+test('Christmas normally links to the daytime recording and requires a daytime suffix to embed it', () => {
   for (const recording of [undefined, {audio:'111'}, {audio:'222', audio_suffix:'night'}, {audio:'333', audio_suffix:'day'}]) {
-    const html = audio('2026-12-25', recording);
-    assert.match(html, /podcasts\/audio\/daily-mass-reading-podcast-december-25-2026-day"/);
+    const html = audio('2027-12-25', recording);
+    assert.match(html, /podcasts\/audio\/daily-mass-reading-podcast-december-25-2027-day"/);
     assert.match(html, /Christmas Mass during the Day recording/);
     assert.equal(html.includes('<iframe'), recording?.audio_suffix === 'day');
   }
+});
+test('Christmas 2026 rejects a Night, Dawn or Vigil track mislabeled as Day', () => {
+  for (const track of ['2439185385', '2439185202', '2439185064']) {
+    const html = audio('2026-12-25', {audio:track, audio_suffix:'day'});
+    assert.doesNotMatch(html, /<iframe/);
+    assert.match(html, /december-25-2026-day"/);
+  }
+  assert.match(audio('2026-12-25', {audio:'2439185304', audio_suffix:'day'}), /tracks%2F2439185304\b/);
 });
 test('an imported alternate podcast uses the matching official page', () => {
   const html = audio('2026-11-26', {audio:'456', audio_suffix:'thanksgiving'});

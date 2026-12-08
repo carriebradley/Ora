@@ -29,7 +29,7 @@ test('January 13 offers Saint Hilary without displacing the Ordinary Time weekda
   assert.equal(day.title,'Wednesday of the 1st Week in Ordinary Time');
   assert.equal(day.temporal,true);
   assert.equal(day.weekdayCycle,'I');
-  assert.equal(L.oorKey(d,options),'o1-3');
+  assert.equal(day.color,'g');
   assert.deepEqual(day.also.filter(x=>x.title.includes('Hilary')),[
    {title:'Saint Hilary, Bishop and Doctor of the Church',note:'Optional commemoration'}
   ]);

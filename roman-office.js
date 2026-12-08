@@ -47,6 +47,9 @@
   }
   function night(L,date,options={}){
     const context=evening(L,date,options),day=context.observance;
+    // Holy Saturday has its own Night Prayer, only for those not at the Vigil (GILH 211).
+    if(days(date,L.westernEaster(date.getUTCFullYear()))===-1)
+      return {index:0,sunday:false,kind:'holy-saturday',observance:day.title,easter:false,octave:false,alleluia:false,reference};
     const solemnity=day.rank==='Solemnity';
     const sunday=context.d.getUTCDay()===0;
     const index=solemnity||sunday?(context.first?6:0):date.getUTCDay();
@@ -139,9 +142,116 @@
     if(day.rank==='Memorial'&&/^Saint Josaphat,/.test(day.title))return readings.peter;
     return null;
   }
-  // Public-domain clause excerpts following the First Edition canticle's
+  // Public-domain Scripture excerpts following the First Edition canticle's
   // biblical selection. These are not the copyrighted ICEL/NAB wording.
+  // Ephesians, Colossians, Philippians and Revelation 15 use the 1899 American Edition of the Douay–Rheims.
   const canticles={
+    'Jeremiah 14:17-21':{
+      officeRef:'Jeremiah 14:17–21',ref:'Jeremiah 14:17b–21',
+      translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      // Friday Week III Lauds begins at the lament within verse 17.
+      paragraphs:[
+        "Let my eyes shed down tears night and day, and let them not cease, because the virgin daughter of my people is afflicted with a great affliction, with an exceeding grievous evil.",
+        "If I go forth into the fields, behold the slain with the sword: and if I enter into the city, behold them that are consumed with famine. The prophet also and the priest are gone into a land which they knew not.",
+        "Hast thou utterly cast away Juda, or hath thy soul abhorred Sion? why then hast thou struck us, so that there is no healing for us? we have looked for peace, and there is no good: and for the time of healing, and behold trouble.",
+        "We acknowledge, O Lord, our wickedness, the iniquities of our fathers, because we have sinned against thee.",
+        "Give us not to be a reproach, for thy name’s sake, and do not disgrace in us the throne of thy glory: remember, break not thy covenant with us."
+      ]
+    },
+    'Jeremias 31:10-14':{
+      ref:'Jeremiah 31:10–14',translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      paragraphs:[
+        'Hear the word of the Lord, O ye nations, and declare it in the islands that are afar off, and say: He that scattered Israel will gather him: and he will keep him as the shepherd doth his flock.',
+        'For the Lord hath redeemed Jacob, and delivered him out of the hand of one that was mightier than he.',
+        'And they shall come, and shall give praise in mount Sion: and they shall flow together to the good things of the Lord, for the corn, and wine, and oil, and the increase of cattle and herds, and their soul shall be as a watered garden, and they shall be hungry no more.',
+        'Then shall the virgin rejoice in the dance, the young men and old men together: and I will turn their mourning into joy, and will comfort them, and make them joyful after their sorrow.',
+        'And I will fill the soul of the priests with fatness: and my people shall be filled with my good things, saith the Lord.'
+      ]
+    },
+    // Text: seven1m/open-bibles, eng-dra.usfx.xml, 3c3298f0e12b14f279c3080851e07745d8403d0a.
+    // The Office ends Isaiah 66:14a after the flourishing bones, before the Lord’s hand.
+    'Isaiah 40:10-17':{
+      ref:'Isaiah 40:10–17',translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      paragraphs:[
+        "Behold the Lord God shall come with strength, and his arm shall rule: Behold his reward is with him and his work is before him.",
+        "He shall feed his flock like a shepherd: he shall gather together the lambs with his arm, and shall take them up in his bosom, and he himself shall carry them that are with young.",
+        "Who hath measured the waters in the hollow of his hand, and weighed the heavens with his palm? who hath poised with three fingers the bulk of the earth, and weighed the mountains in scales, and the hills in a balance?",
+        "Who hath forwarded the spirit of the Lord? or who hath been his counsellor, and hath taught him?",
+        "With whom hath he consulted, and who hath instructed him, and taught him the path of justice, and taught him knowledge, and shewed him the way of understanding?",
+        "Behold the Gentiles are as a drop of a bucket, and are counted as the smallest grain of a balance: behold the islands are as a little dust.",
+        "And Libanus shall not be enough to burn, nor the beasts thereof sufficient for a burnt offering.",
+        "All nations are before him as if they had no being at all, and are counted to him as nothing, and vanity."
+      ]
+    },
+    'Isaiah 66:10-14':{
+      ref:'Isaiah 66:10–14a',translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      paragraphs:[
+        "Rejoice with Jerusalem, and be glad with her, all you that love her: rejoice for joy with her, all you that mourn for her.",
+        "That you may suck, and be filled with the breasts of her consolations: that you may milk out, and flow with delights, from the abundance of her glory.",
+        "For thus saith the Lord: Behold I will bring upon her as it were a river of peace, and as an overflowing torrent the glory of the Gentiles, which you shall suck; you shall be carried at the breasts, and upon the knees they shall caress you.",
+        "As one whom the mother caresseth, so will I comfort you, and you shall be comforted in Jerusalem.",
+        "You shall see and your heart shall rejoice, and your bones shall flourish like an herb."
+      ]
+    },
+    'Ephesians 1:3-10':{
+      ref:'Ephesians 1:3–10',translation:'Douay-Rheims',rights:'public-domain',
+      paragraphs:[
+        'Blessed be the God and Father of our Lord Jesus Christ, who hath blessed us with spiritual blessings in heavenly places, in Christ:',
+        'As he chose us in him before the foundation of the world, that we should be holy and unspotted in his sight in charity.',
+        'Who hath predestinated us unto the adoption of children through Jesus Christ unto himself: according to the purpose of his will:',
+        'Unto the praise of the glory of his grace, in which he hath graced us in his beloved son.',
+        'In whom we have redemption through his blood, the remission of sins, according to the riches of his grace,',
+        'Which hath superabounded in us in all wisdom and prudence,',
+        'That he might make known unto us the mystery of his will, according to his good pleasure, which he hath purposed in him,',
+        'In the dispensation of the fulness of times, to re-establish all things in Christ, that are in heaven and on earth, in him.'
+      ]
+    },
+    'Colossians 1:12-20':{
+      ref:'Colossians 1:12–20',translation:'Douay-Rheims',rights:'public-domain',
+      paragraphs:[
+        'Giving thanks to God the Father, who hath made us worthy to be partakers of the lot of the saints in light:',
+        'Who hath delivered us from the power of darkness, and hath translated us into the kingdom of the Son of his love,',
+        'In whom we have redemption through his blood, the remission of sins;',
+        'Who is the image of the invisible God, the firstborn of every creature:',
+        'For in him were all things created in heaven and on earth, visible and invisible, whether thrones, or dominations, or principalities, or powers: all things were created by him and in him.',
+        'And he is before all, and by him all things consist.',
+        'And he is the head of the body, the church, who is the beginning, the firstborn from the dead; that in all things he may hold the primacy:',
+        'Because in him, it hath well pleased the Father, that all fullness should dwell;',
+        'And through him to reconcile all things unto himself, making peace through the blood of his cross, both as to the things that are on earth, and the things that are in heaven.'
+      ]
+    },
+    'Philippians 2:6-11':{
+      ref:'Philippians 2:6–11',translation:'Douay-Rheims',rights:'public-domain',
+      paragraphs:[
+        'Who being in the form of God, thought it not robbery to be equal with God:',
+        'But emptied himself, taking the form of a servant, being made in the likeness of men, and in habit found as a man.',
+        'He humbled himself, becoming obedient unto death, even to the death of the cross.',
+        'For which cause God also hath exalted him, and hath given him a name which is above all names:',
+        'That in the name of Jesus every knee should bow, of those that are in heaven, on earth, and under the earth:',
+        'And that every tongue should confess that the Lord Jesus Christ is in the glory of God the Father.'
+      ]
+    },
+    'Revelation 4:11|Revelation 5:9-10|Revelation 5:12':{
+      officeRef:'Revelation 4:11; 5:9–10, 12',ref:'Revelation 4:11; 5:9b–10, 12b',
+      translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',tuesdayPsalter:true,
+      // Preserve the Office's six stanzas and start verses 9 and 12 at the sung praise.
+      paragraphs:[
+        'Thou art worthy, O Lord our God, to receive glory, and honour, and power:',
+        'because thou hast created all things; and for thy will they were, and have been created.',
+        'Thou art worthy, O Lord, to take the book, and to open the seals thereof;',
+        'because thou wast slain, and hast redeemed us to God, in thy blood, out of every tribe, and tongue, and people, and nation.',
+        'And hast made us to our God a kingdom and priests, and we shall reign on the earth.',
+        'The Lamb that was slain is worthy to receive power, and divinity, and wisdom, and strength, and honour, and glory, and benediction.'
+      ]
+    },
+    'Revelation 15:3-4':{
+      ref:'Revelation 15:3b–4',translation:'Douay-Rheims',rights:'public-domain',
+      // The Office heading includes verse 3; its canticle starts after the narration.
+      paragraphs:[
+        'Great and wonderful are thy works, O Lord God Almighty; just and true are thy ways, O King of ages.',
+        'Who shall not fear thee, O Lord, and magnify thy name? For thou only art holy: for all nations shall come, and shall adore in thy sight, because thy judgments are manifest.'
+      ]
+    },
     'Revelation 11:17-18|Revelation 12:10-12':{
       ref:'Revelation 11:17–18; 12:10b–12a',translation:'Douay-Rheims',rights:'public-domain',
       paragraphs:[

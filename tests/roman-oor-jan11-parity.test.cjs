@@ -15,7 +15,8 @@ const options={epiphany:'sunday',ascension:'sunday',corpus:'sunday',ladyDayTrans
 const d=L.D(2027,1,11);
 const sandbox={self:{}};
 vm.runInNewContext(bibleIndex,sandbox,{filename:'oor.js'});
-const start=app.indexOf('  const NAMEW ='); // Include the real optional-memorial name matcher.
+// Keep the archive-only extraction self-contained when a memorial is present.
+const start=app.indexOf('  const NAMEW =');
 const end=app.indexOf('  function sarumMassHTML(',start);
 assert.ok(start>=0&&end>start,'readings renderer exists');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -114,6 +115,65 @@ test('the three confirmed mismatches retain citations without hydration; a Deute
  const control=render('2027-01-18');
  assert.match(control,/data-tr="dra" data-ref="deuteronomy 4:1-8\|deuteronomy 4:32-40"/);
  assert.doesNotMatch(control,/office-reading-text-unavailable/);
+});
+
+test('January 17 shows only the three appointed Psalm 104 parts in the offline preview',()=>{
+ assert.equal(L.oorKey(L.D(2027,1,17),options),'o2-0');
+ const html=render('2027-01-17');
+ const preview=html.match(/<details class="sec office-psalmody-preview">([\s\S]*?)<\/details>/)?.[1];
+ assert.ok(preview,'January 17 has a dated psalmody preview');
+ assert.match(preview,/Psalmody preview · Douay–Rheims/);
+ assert.match(preview,/not the approved First Edition translation/);
+ assert.doesNotMatch(preview,/data-ref=|class="asv"/);
+ const sections=[...preview.matchAll(/<section class="office-preview-psalm">([\s\S]*?)<\/section>/g)];
+ assert.equal(sections.length,3);
+ const expected=[
+  ['I','1–12','1','12',13,/^Bless the Lord, O my soul/,/give forth their voices\.$/],
+  ['II','13–23','13','23',11,/^Thou waterest the hills/,/labour until the evening\.$/],
+  ['III','24–35','24','35',12,/^How great are thy works/,/O my soul, bless thou the Lord\.$/]
+ ];
+ sections.forEach(([,section],i)=>{
+  const [part,range,first,last,count,opening,ending]=expected[i];
+  assert.ok(section.includes(`<h4>Psalm 104, Part ${part} · 104:${range}</h4>`));
+  assert.ok(section.includes(`Douay–Rheims: 103:${range}`));
+  const verses=[...section.matchAll(/data-verse="([^"]+)">([^<]+)<\/span>/g)];
+  assert.deepEqual([verses[0][1],verses.at(-1)[1],verses.length],[first,last,count]);
+  assert.match(verses[0][2],opening);
+  assert.match(verses.at(-1)[2],ending);
+ });
+ assert.match(sections[1][1],/data-verse="17">[^<]*The high hills are a refuge for the harts, the rock for the irchins\./);
+ assert.match(html,/Ignatius of Antioch/);
+ assert.match(html,/20270117\/readings\.htm/);
+ for(const day of ['2027-01-16','2027-01-18','2028-01-16']){
+  assert.doesNotMatch(render(day),/office-psalmody-preview/,day);
+ }
+ assert.equal(L.oorKey(L.D(2028,1,16),options),'o2-0','the same appointment key on another date does not enable the preview');
+});
+
+test('January 17 renders the two appointed Deuteronomy ranges locally and preserves other fetches',()=>{
+ const html=render('2027-01-17');
+ const firstReading=html.match(/<details class="office-first-reading-preview"[^>]*>([\s\S]*?)<\/details>/)?.[1];
+ assert.ok(firstReading,'January 17 has a bundled first reading');
+ assert.match(firstReading,/First reading text · Douay–Rheims/);
+ assert.match(firstReading,/1899 American Edition.*approved First Edition uses different wording/);
+ assert.match(html,/>Deut 1:1, 6-18<\/a>/);
+ assert.doesNotMatch(html,/data-ref="deuteronomy 1:1\|deuteronomy 1:6-18"/);
+ const parts=[...firstReading.matchAll(/<h4>([^<]+)<\/h4>\s*<p class="tx">([\s\S]*?)<\/p>/g)];
+ assert.deepEqual(parts.map(([,ref])=>ref),['Deuteronomy 1:1','Deuteronomy 1:6–18']);
+ const verses=parts.map(([, ,body])=>[...body.matchAll(/<sup>(\d+)<\/sup>([^<]+)/g)]);
+ assert.deepEqual(verses.map(group=>group.map(([,verse])=>Number(verse))),[[1],[6,7,8,9,10,11,12,13,14,15,16,17,18]]);
+ assert.match(verses[0][0][2],/^These are the words, which Moses spoke.*very much gold:$/);
+ assert.equal(verses[1][0][2].trim(),'The Lord our God spoke to us in Horeb, saying: You have stayed long enough in this mountain:');
+ assert.match(verses[1][11][2],/any man’s person/);
+ assert.equal(verses[1].at(-1)[2],'And I commanded you all things that you were to do.');
+ for(const [iso,ref] of [
+  ['2027-01-18','deuteronomy 4:1-8|deuteronomy 4:32-40'],
+  ['2028-01-16','deuteronomy 1:1|deuteronomy 1:6-18']
+ ]){
+  const other=render(iso);
+  assert.doesNotMatch(other,/office-first-reading-preview/,iso);
+  assert.ok(other.includes(`data-tr="dra" data-ref="${ref}"`),iso);
+ }
 });
 
 test('three measured gaps are recorded without falsely certifying translation fidelity',()=>{
