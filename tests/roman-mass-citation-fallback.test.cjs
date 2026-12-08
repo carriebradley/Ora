@@ -38,8 +38,8 @@ async function exercise(payload,{cached=null,feed={},reject=false,date=iso,ascen
  await done;
  return {reading:st.readings[date],writes,requests};
 }
-const render=(reading,date=iso,showAudio=true,simple=false,ascension='sunday',epiphany='sunday')=>{
- const st={readings:{[date]:reading}};
+const render=(reading,date=iso,showAudio=true,simple=false,ascension='sunday',epiphany='sunday',christmasMassForm)=>{
+ const st={readings:{[date]:reading},christmasMassForm};
  const settings={ascension,epiphany};
  return htmlFactory(st,s=>String(s),s=>s,()=>'',()=>'',()=>' ',citationValidator,settings)(date,showAudio,simple);
 };
@@ -130,12 +130,12 @@ test('Christmas pairs the daytime recording and official page with daytime citat
   const date=year+'-12-25';
   const {reading,requests}=await exercise(null,{feed:{[date]:archive},date});
   assert.equal(requests,0);
-  assert.equal(reading.recording,archive);
+  assert.equal(reading.recording,year==='2026'?archive:undefined);
   assert.equal(reading.full,undefined);
   const html=render(reading,date);
   assert.match(html,/Isaiah 52:7-10/);
   assert.match(html,/John 1:1-18/);
-  assert.ok(html.includes('tracks%2F'+track+'&'));
+  assert.equal(html.includes('tracks%2F'+track+'&'),year==='2026');
   assert.ok(html.includes('/1225'+year.slice(2)+'-Day.cfm'));
   assert.doesNotMatch(html,/Night fixture|Luke 2:1-14/);
  }
@@ -601,4 +601,44 @@ test('November 18 2027 keeps the appointed weekday Mass without replacing the op
  const recording={audio:'111827'};
  const audioOnly=await exercise(null,{date,feed:{[date]:recording}});
  assert.equal(audioOnly.reading.recording,recording);
+});
+
+test('in 2027, Christmas Eve morning and Vigil offer the correct distinct references',async()=>{
+ const date='2027-12-24';
+ const mismatched={audio:'1234',audio_suffix:'vigil',sections:[
+  {label:'Reading I',cite:'Isaiah 62:1–5',text:'Local fixture.'},{label:'Gospel',cite:'Matthew 1:1–25'}]};
+ const {reading,requests}=await exercise(null,{date,feed:{[date]:mismatched},reject:true});
+ assert.equal(requests,0);
+ assert.equal(reading.full,undefined);
+ assert.equal(reading.recording,undefined);
+ const morning=render(reading,date);
+ assert.match(morning,/Luke 1:67-79/);
+ assert.match(morning,/readings\/122427\.cfm/);
+ assert.doesNotMatch(morning,/tracks%2F1234|Matthew 1:/);
+ const vigil=render(reading,date,true,false,'sunday','sunday','vigil');
+ assert.match(vigil,/Matthew 1:1-25 or Matthew 1:18-25/);
+ assert.match(vigil,/readings\/122527-Vigil\.cfm/);
+ assert.doesNotMatch(vigil,/tracks%2F|\/podcasts\/audio\//);
+ const official={sections:[{label:'Reading I',cite:'2 Samuel 7:1–5, 8b–12, 14a, 16',text:'Local fixture.'},
+  {label:'Gospel',cite:'Luke 1:67–79'}],audio:'4321'};
+ const result=await exercise(null,{date,feed:{[date]:official}});
+ assert.equal(result.reading.full,official);
+ assert.match(render(result.reading,date),/tracks%2F4321/);
+});
+
+test('in 2027, Christmas Day retains both complete Gospel forms and distinct Night and Dawn references',async()=>{
+ const date='2027-12-25';
+ const sections=[{label:'Reading I',cite:'Isaiah 52:7–10',text:'Local fixture.'}];
+ for(const [cite,valid] of [['John 1:1–18',true],['John 1:1–5, 9–14',true],['John 1:1–5',false]]){
+  const record={sections:[...sections,{label:'Gospel',cite,text:'Local fixture.'}],audio:'98765',audio_suffix:'day'};
+  const result=await exercise(null,{date,feed:{[date]:record}});
+  assert.equal(result.reading.full,valid?record:undefined,cite);
+  assert.equal(render(result.reading,date).includes('tracks%2F98765'),valid,cite);
+ }
+ for(const [form,source,gospel] of [['night','Night','Luke 2:1-14'],['dawn','Dawn','Luke 2:15-20']]){
+  const html=render(null,date,true,false,'sunday','sunday',form);
+  assert.ok(html.includes(gospel),gospel);
+  assert.ok(html.includes(`/122527-${source}.cfm`));
+  assert.doesNotMatch(html,/tracks%2F|\/podcasts\/audio\//);
+ }
 });
