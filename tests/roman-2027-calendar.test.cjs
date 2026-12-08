@@ -20,15 +20,49 @@ test('2027 Ascension follows configured US province',()=>{
  assert.match(title([2027,5,9],{ascension:'sunday'}),/Ascension/i);
 });
 
-test('the 2027 U.S. calendar keeps Irenaeus and the eligible Saturday option distinct from feasts',()=>{
- const roman=(m,d)=>L.roman(L.D(2027,m,d));
- assert.match(roman(6,28).title,/Irenaeus/);
- assert.equal(roman(6,28).rank,'Memorial');
- assert.match(roman(6,29).title,/Peter and Paul/);
- const basilicas=roman(11,18);
- assert.equal(basilicas.rank,'Weekday');
- assert.ok(basilicas.also.some(item=>/Dedication of the Basilicas/.test(item.title)&&/Optional/.test(item.note)));
- assert.match(roman(7,3).title,/Saint Thomas/);
- assert.ok(!roman(7,3).also.some(item=>/Saturday Memorial of the Blessed Virgin Mary/.test(item.title)));
- assert.ok(roman(7,10).also.some(item=>/Saturday Memorial of the Blessed Virgin Mary/.test(item.title)));
+test('Irenaeus keeps the memorial and names the Doctor from 2022 without displacing Sundays',()=>{
+ const date=(y,m,d)=>L.roman(L.D(y,m,d));
+ const pre=date(2021,6,28);
+ assert.equal(pre.rank,'Memorial');
+ assert.equal(pre.title,'Saint Irenaeus, Bishop and Martyr');
+ for(const y of [2022,2027]){
+  const day=date(y,6,28);
+  assert.equal(day.title,'Saint Irenaeus, Bishop, Martyr, and Doctor of the Church');
+  assert.equal(day.rank,'Memorial');
+  assert.equal(day.color,'r');
+ }
+ assert.match(date(2026,6,28).title,/Sunday/);
+ assert.match(date(2027,6,29).title,/Peter and Paul/);
+});
+
+test('the Dedication of the Basilicas is offered without replacing the ordinary weekday',()=>{
+ const day=L.roman(L.D(2027,11,18));
+ assert.equal(day.rank,'Weekday');
+ assert.equal(day.color,'g');
+ assert.equal(day.weekdayCycle,'I');
+ assert.ok(day.also.some(x=>x.title==='The Dedication of the Basilicas of Saints Peter and Paul, Apostles'&&x.note==='Optional commemoration'));
+});
+
+test('the optional Marian memorial is listed only on eligible Ordinary Time Saturdays',()=>{
+ const also=(...date)=>L.roman(L.D(...date)).also.some(x=>x.title==='Saturday Memorial of the Blessed Virgin Mary'&&x.note==='Optional commemoration');
+ assert.equal(also(2027,7,10),true,'unimpeded Ordinary Time Saturday');
+ for(const date of [[2027,7,3],[2027,8,14],[2027,2,13],[2027,5,15],[2027,7,11]])
+  assert.equal(also(...date),false,date.join('-'));
+ assert.match(title([2027,7,3]),/Saint Thomas/);
+});
+
+
+test('real calendar imports preserve the Irenaeus title and Saturday precedence',()=>{
+ const fs=require('node:fs'), vm=require('node:vm');
+ const sandbox={};
+ vm.runInNewContext(fs.readFileSync(require.resolve('../calendar.js'),'utf8'),sandbox);
+ const data=vm.runInNewContext(fs.readFileSync(require.resolve('../data.js'),'utf8')+'\nLITDATA',sandbox);
+ const lit=sandbox.LitCal;
+ lit.setData(data);
+ const opts={ascension:'thursday',epiphany:'sunday',corpus:'sunday'};
+ const get=(m,d)=>lit.roman(lit.D(2027,m,d),opts);
+ assert.match(get(6,28).title,/Irenaeus.*Doctor of the Church/);
+ assert.match(get(7,3).title,/Saint Thomas/);
+ assert.ok(get(7,10).also.some(x=>x.title==='Saturday Memorial of the Blessed Virgin Mary'));
+ assert.ok(get(11,18).also.some(x=>x.title.includes('Dedication of the Basilicas')));
 });

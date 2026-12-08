@@ -48,7 +48,7 @@
   // Preserve the Ukrainian/Melkite choice and move Ukrainian sources to Edmonton.
   if (!S.edmonton2026) { S.edmonton2026 = true; save(); }
   const st = { tab: 'today', date: todayISO(), followToday: true, month: null, sel: null, layers: { roman: true, byz: true, sarum: true }, readRite: S.rite || 'roman',
-    prayView: 'office', liturgyView: 'byz', kind: new Date().getHours() < 14 ? 'morning' : 'evening', artShift: 0, quoteShift: 0, popeShift: 0, shour: (h => h < 4 ? 'C' : h < 6 ? 'M' : h < 9 ? 'L' : h < 16 ? 'LH' : h < 20 ? 'V' : 'C')(new Date().getHours()), invitatoryDate: null, active: -1, readings: {}, art: {} };
+    prayView: 'office', liturgyView: 'byz', christmasMassForm: 'default', kind: new Date().getHours() < 14 ? 'morning' : 'evening', artShift: 0, quoteShift: 0, popeShift: 0, shour: (h => h < 4 ? 'C' : h < 6 ? 'M' : h < 9 ? 'L' : h < 16 ? 'LH' : h < 20 ? 'V' : 'C')(new Date().getHours()), active: -1, readings: {}, art: {} };
 
   {
     // Restore the current navigation after a refresh, without persisting the
@@ -58,15 +58,40 @@
     if (validTabs.includes(remembered.tab)) st.tab = remembered.tab;
     if (['roman', 'byz', 'sarum'].includes(remembered.readRite)) st.readRite = remembered.readRite;
     if (['mass', 'byz'].includes(remembered.liturgyView)) st.liturgyView = remembered.liturgyView;
+    const validDate = date => /^\d{4}-\d\d-\d\d$/.test(date || '') && +date.slice(0, 4) >= 1000 && L.iso(P(date)) === date;
     const q = new URLSearchParams(location.search), date = q.get('date');
-    if (['today', 'pray', 'readings', 'liturgy', 'justice', 'calendar', 'more'].includes(q.get('tab'))) st.tab = q.get('tab');
-    if (/^\d{4}-\d\d-\d\d$/.test(date || '') && +date.slice(0, 4) >= 1000 && L.iso(P(date)) === date) {
+    if (validTabs.includes(q.get('tab'))) st.tab = q.get('tab');
+    if (validDate(date)) {
       st.date = date;
       st.followToday = false;
     }
-    if (['morning', 'readings', 'evening', 'night'].includes(q.get('kind'))) st.kind = q.get('kind');
+    const requestedKind = q.get('kind');
+    if (['morning', 'evening', 'night'].includes(requestedKind)) st.kind = requestedKind;
+    else if (['readings', 'daytime', 'terce', 'sext', 'none'].includes(requestedKind)) st.kind = 'morning';
     if (Object.hasOwn(RITES, q.get('rite'))) S.rite = q.get('rite');
     if (Object.hasOwn(RITES, q.get('rite'))) st.readRite = S.rite;
+
+    // An accepted update gets one tab-local handoff. The original link is
+    // unchanged and still controls ordinary opens and subsequent reloads.
+    try {
+      const { oraUpdateResume, ...originalState } = history.state || {};
+      if (oraUpdateResume) {
+        history.replaceState(Object.keys(originalState).length ? originalState : null, '');
+        if (validTabs.includes(oraUpdateResume.tab)) st.tab = oraUpdateResume.tab;
+        if (Object.hasOwn(RITES, oraUpdateResume.rite)) S.rite = oraUpdateResume.rite;
+        if (Object.hasOwn(RITES, oraUpdateResume.readRite)) st.readRite = oraUpdateResume.readRite;
+        if (['mass', 'byz'].includes(oraUpdateResume.liturgyView)) st.liturgyView = oraUpdateResume.liturgyView;
+        if (['morning', 'evening', 'night'].includes(oraUpdateResume.kind)) st.kind = oraUpdateResume.kind;
+        if (['M', 'L', 'LH', 'V', 'C'].includes(oraUpdateResume.shour)) st.shour = oraUpdateResume.shour;
+        if (oraUpdateResume.followToday === true) {
+          st.date = todayISO();
+          st.followToday = true;
+        } else if (validDate(oraUpdateResume.date)) {
+          st.date = oraUpdateResume.date;
+          st.followToday = false;
+        }
+      }
+    } catch (_) { /* the day's reader still opens if history state is unavailable */ }
   }
 
   /* ---------- calendar data ---------- */
@@ -138,6 +163,69 @@
   const READINGS_API = 'https://cpbjr.github.io/catholic-readings-api/readings';
   const MONTHS = ['january','february','march','april','may','june','july','august','september','october','november','december'];
   const christmasMass = iso => iso.slice(5) === '12-25';
+  const CHRISTMAS_DAY_LABEL = 'Mass during the Day';
+  const CHRISTMAS_EVE_2026 = '2026-12-24';
+  const CHRISTMAS_DAY_2026 = '2026-12-25';
+  const CHRISTMAS_DAY_TRACK_2026 = '2439185304';
+  const CHRISTMAS_EVE_MORNING = Object.freeze({
+    first: '2 Samuel 7:1-5, 8b-12, 14a, 16',
+    psalm: 'Psalm 89:2-3, 4-5, 27 and 29',
+    gospel: 'Luke 1:67-79',
+    sourceNote: 'Thursday of the Fourth Week of Advent · U.S. Lectionary 200.',
+    track: '2439184818'
+  });
+  const CHRISTMAS_MASS_FORMS = {
+    [CHRISTMAS_EVE_2026]: {
+      defaultLabel: 'Mass in the Morning',
+      alternatives: {
+        vigil: {
+          label: 'Christmas Vigil Mass',
+          first: 'Isaiah 62:1-5',
+          psalm: 'Psalm 89:4-5, 16-17, 27, 29',
+          second: 'Acts 13:16-17, 22-25',
+          gospel: 'Matthew 1:1-25 or Matthew 1:18-25',
+          sourceNote: 'Christmas Eve Vigil · U.S. Lectionary 13.',
+          source: 'https://bible.usccb.org/bible/readings/122526-Vigil.cfm',
+          podcast: 'https://bible.usccb.org/podcasts/audio/daily-mass-reading-podcast-december-25-2026-vigil',
+          track: '2439185064'
+        }
+      }
+    },
+    [CHRISTMAS_DAY_2026]: {
+      defaultLabel: CHRISTMAS_DAY_LABEL,
+      alternatives: {
+        night: {
+          label: 'Mass during the Night',
+          first: 'Isaiah 9:1-6',
+          psalm: 'Psalm 96:1-2, 2-3, 11-12, 13',
+          second: 'Titus 2:11-14',
+          acclamation: 'Luke 2:10-11',
+          gospel: 'Luke 2:1-14',
+          sourceNote: 'Christmas Mass during the Night · U.S. Lectionary 14.',
+          source: 'https://bible.usccb.org/bible/readings/122526-Night.cfm',
+          podcast: 'https://bible.usccb.org/podcasts/audio/daily-mass-reading-podcast-december-25-2026-night',
+          track: '2439185385'
+        },
+        dawn: {
+          label: 'Mass at Dawn',
+          first: 'Isaiah 62:11-12',
+          psalm: 'Psalm 97:1, 6, 11-12',
+          second: 'Titus 3:4-7',
+          acclamation: 'Luke 2:14',
+          gospel: 'Luke 2:15-20',
+          sourceNote: 'Christmas Mass at Dawn · U.S. Lectionary 15.',
+          source: 'https://bible.usccb.org/bible/readings/122526-Dawn.cfm',
+          podcast: 'https://bible.usccb.org/podcasts/audio/daily-mass-reading-podcast-december-25-2026-dawn',
+          track: '2439185202'
+        }
+      }
+    }
+  };
+  const christmasAlternate = (iso, form) => CHRISTMAS_MASS_FORMS[iso]?.alternatives[form];
+  function christmasFormLabel(iso, form) {
+    const label = christmasAlternate(iso, form)?.label || CHRISTMAS_MASS_FORMS[iso]?.defaultLabel;
+    return christmasMass(iso) ? `Christmas ${label || CHRISTMAS_DAY_LABEL}` : label || '';
+  }
   // The USCCB publishes two different Masses on each of these dates.
   const ASCENSION_2027 = {
     first: 'Acts 1:1-11',
@@ -235,7 +323,29 @@
     }
   };
   const usesFixedEpiphany = iso => EPIPHANY_READINGS_2027[iso] && S.epiphany === 'jan6';
-  const selectedMass = iso => (iso === PENTECOST_DAY_DATE ? PENTECOST_DAY_MASS : null) || ascensionMass(iso) || EPIPHANY_READINGS_2027[iso]?.[usesFixedEpiphany(iso) ? 'jan6' : 'sunday'];
+  const ADVENT_MONDAY_2027 = '2027-11-29';
+  const ADVENT_MONDAY_2027_MASS = {
+    first: 'Isaiah 2:1-5', psalm: 'Psalm 122:1-2, 3-4b, 4cd-5, 6-7, 8-9',
+    acclamation: 'See Psalm 80:4', gospel: 'Matthew 8:5-11',
+    sourceNote: 'The U.S. calendar appoints Isaiah 2:1–5 for this Year C Monday (Lectionary 175). The matching USCCB reference is linked below.'
+  };
+  const IRENAEUS_DAY_2027 = '2027-06-28';
+  const PETER_PAUL_DAY_2027 = '2027-06-29';
+  const PETER_PAUL_READINGS_2027 = {
+    [IRENAEUS_DAY_2027]: {
+      first: 'Genesis 18:16-33', psalm: 'Psalm 103:1b-2, 3-4, 8-9, 10-11',
+      acclamation: 'Psalm 95:8', gospel: 'Matthew 8:18-22',
+      sourceNote: 'Saint Irenaeus, daytime · U.S. Lectionary 377.'
+    },
+    [PETER_PAUL_DAY_2027]: {
+      first: 'Acts 12:1-11', psalm: 'Psalm 34:2-3, 4-5, 6-7, 8-9',
+      second: '2 Timothy 4:6-8, 17-18', acclamation: 'Matthew 16:18', gospel: 'Matthew 16:13-19',
+      page: '062927-Day.cfm', sourceNote: 'Saints Peter and Paul, Mass during the Day · U.S. Lectionary 591.'
+    }
+  };
+  const selectedMass = iso => (iso === CHRISTMAS_EVE_2026 ? CHRISTMAS_EVE_MORNING : iso === PENTECOST_DAY_DATE ? PENTECOST_DAY_MASS : null) ||
+    (iso === ADVENT_MONDAY_2027 ? ADVENT_MONDAY_2027_MASS : null) || PETER_PAUL_READINGS_2027[iso] ||
+    ascensionMass(iso) || EPIPHANY_READINGS_2027[iso]?.[usesFixedEpiphany(iso) ? 'jan6' : 'sunday'];
   const romanReadingSource = iso => {
     if (usesFixedEpiphany(iso)) return {
       url: `https://www.vaticannews.va/it/vangelo-del-giorno-e-parola-del-giorno/${iso.replace(/-/g, '/')}.html`,
@@ -247,13 +357,23 @@
   };
   const usccbAudio = (iso, suffix) => {
     const [year, month, day] = iso.split('-');
-    const variant = christmasMass(iso) ? 'day' : suffix;
+    const variant = christmasMass(iso) ? 'day' : iso === CHRISTMAS_EVE_2026 ? '' : suffix;
     const ending = typeof variant === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(variant) ? `-${variant}` : '';
     return `https://bible.usccb.org/podcasts/audio/daily-mass-reading-podcast-${MONTHS[+month - 1]}-${+day}-${year}${ending}`;
   };
   const officialTrack = (iso, record) => {
     const track = String(record?.audio || '');
     if (!/^\d+$/.test(track)) return '';
+    if (iso === ADVENT_MONDAY_2027)
+      return !record.audio_suffix && hasReadingSections(record, iso) ? track : '';
+    if (PETER_PAUL_READINGS_2027[iso]) {
+      const suffix = record.audio_suffix || '';
+      if (suffix && !(iso === PETER_PAUL_DAY_2027 && suffix === 'day')) return '';
+      return hasReadingSections(record, iso) ||
+        (iso === PETER_PAUL_DAY_2027 && suffix === 'day' && !record.sections?.length) ? track : '';
+    }
+    if (iso === CHRISTMAS_EVE_2026) return track === CHRISTMAS_EVE_MORNING.track ? track : '';
+    if (iso === CHRISTMAS_DAY_2026 && track !== CHRISTMAS_DAY_TRACK_2026) return '';
     if (christmasMass(iso)) return record.audio_suffix === 'day' ? track : '';
     if (iso === PENTECOST_DAY_DATE) {
       const readsDay = hasReadingSections(record, iso);
@@ -273,7 +393,18 @@
   };
   const readingRecording = reading => reading?.recording || reading?.full;
   const offerRomanReadingsAudio = (iso, track) => !usesFixedEpiphany(iso) &&
-    (Boolean(track) || (!ascensionMass(iso) && iso !== PENTECOST_DAY_DATE));
+    (Boolean(track) || (!ascensionMass(iso) && iso !== PENTECOST_DAY_DATE && iso !== ADVENT_MONDAY_2027 && !PETER_PAUL_READINGS_2027[iso]));
+  function romanReadingAudio(iso, recording, alternate) {
+    if (alternate) {
+      const label = christmasMass(iso) ? `Christmas ${alternate.label}` : alternate.label;
+      return {track: alternate.track, url: alternate.podcast, label: `${label} recording`};
+    }
+    const track = officialTrack(iso, recording);
+    if (!offerRomanReadingsAudio(iso, track)) return null;
+    const label = christmasMass(iso) ? `Christmas ${CHRISTMAS_DAY_LABEL} recording`
+      : track ? 'Open official recording' : '▶ Listen to daily Mass readings';
+    return {track, label, url: usccbAudio(iso, recording?.audio_suffix)};
+  }
   const normalizeMassCitation = cite => String(cite || '').toLowerCase().replace(/[–—]/g, '-').replace(/\s+/g, '').replace(/\.$/, '');
   function hasReadingSections(record, iso) {
     const sections = record?.sections;
@@ -287,6 +418,14 @@
       return normalizeMassCitation(sections[0]?.cite) === 'acts2:1-11' && gospels.length > 0 &&
         gospels.every(s => dayGospels.includes(pentecostCite(s.cite))) &&
         !sections.some(s => pentecostCite(s?.cite).includes('john7:37-39'));
+    }
+    if (PETER_PAUL_READINGS_2027[iso]) {
+      const canon = cite => normalizeMassCitation(cite).replace(/^(gn|mt|jn|gal)(?=\d)/,
+        (_, book) => ({gn:'genesis', mt:'matthew', jn:'john', gal:'galatians'})[book]);
+      const vigilCites = new Set(['acts3:1-10', 'galatians1:11-20', 'john21:15-19']);
+      return canon(sections[0]?.cite) === canon(mass.first) && gospels.length > 0 &&
+        gospels.every(s => canon(s.cite) === canon(mass.gospel)) &&
+        !sections.some(s => vigilCites.has(canon(s?.cite)));
     }
     if (mass) {
       const matches = (actual, expected) => normalizeMassCitation(actual) === normalizeMassCitation(expected);
@@ -343,6 +482,15 @@
   });
   // Verified U.S. Lectionary references for dates that need a local fallback.
   const VERIFIED_MASS_CITATIONS = Object.freeze({
+    // Good Friday Celebration of the Lord’s Passion · USCCB, March 26, 2027.
+    '2027-03-26': Object.freeze({
+      first: 'Isaiah 52:13-53:12',
+      psalm: 'Psalm 31:2, 6, 12-13, 15-16, 17, 25',
+      second: 'Hebrews 4:14-16; 5:7-9',
+      acclamation: 'Philippians 2:8-9',
+      gospel: 'John 18:1-19:42',
+      sourceNote: 'Celebration of the Lord’s Passion · U.S. Lectionary 40 · verified references only.'
+    }),
     // The dated USCCB page is a menu. Lectionary 506 is the ordinary weekday form.
     '2026-11-26': Object.freeze({
       first: 'Revelation 18:1-2, 21-23; 19:1-3, 9a',
@@ -351,6 +499,38 @@
       gospel: 'Luke 21:20-28',
       sourceNote: 'Ordinary Time weekday · U.S. Lectionary 506.'
     }),
+    // https://bible.usccb.org/bible/readings/011327.cfm
+    '2027-01-13': Object.freeze({
+      first: 'Hebrews 2:14-18',
+      psalm: 'Psalm 105:1-2, 3-4, 6-7, 8-9',
+      acclamation: 'John 10:27',
+      gospel: 'Mark 1:29-39',
+      sourceNote: 'U.S. Lectionary 307 · verified references only; the approved reading text is on the USCCB site.'
+    }),
+    // https://bible.usccb.org/bible/readings/011427.cfm
+    '2027-01-14': Object.freeze({
+      first: 'Hebrews 3:7-14',
+      psalm: 'Psalm 95:6-7c, 8-9, 10-11',
+      acclamation: 'Matthew 4:23',
+      gospel: 'Mark 1:40-45',
+      sourceNote: 'U.S. Lectionary 308 · verified references only; the approved reading text is on the USCCB site.'
+    }),
+    // https://bible.usccb.org/bible/readings/011527.cfm
+    '2027-01-15': Object.freeze({
+      first: 'Hebrews 4:1-5, 11',
+      psalm: 'Psalm 78:3 & 4bc, 6c-7, 8',
+      acclamation: 'Luke 7:16',
+      gospel: 'Mark 2:1-12',
+      sourceNote: 'U.S. Lectionary 309 · verified references only; the approved reading text is on the USCCB site.'
+    }),
+    // https://bible.usccb.org/bible/readings/011627.cfm
+    '2027-01-16': Object.freeze({
+      first: 'Hebrews 4:12-16',
+      psalm: 'Psalm 19:8, 9, 10, 15',
+      acclamation: 'Luke 4:18',
+      gospel: 'Mark 2:13-17',
+      sourceNote: 'U.S. Lectionary 310 · verified references only; the approved reading text is on the USCCB site.'
+    }),
     // USCCB 2027 calendar, printed p. 15, and U.S. Lectionary no. 305.
     '2027-01-11': Object.freeze({
       first: 'Hebrews 1:1-6',
@@ -358,6 +538,53 @@
       acclamation: 'Mark 1:15',
       gospel: 'Mark 1:14-20',
       sourceNote: 'U.S. Lectionary 305 · verified references only; the approved reading text is on the USCCB site.'
+    }),
+    // USCCB dated page: https://bible.usccb.org/bible/readings/011227.cfm
+    '2027-01-12': Object.freeze({
+      first: 'Hebrews 2:5-12',
+      psalm: 'Psalm 8:2ab and 5, 6-7, 8-9',
+      acclamation: '1 Thessalonians 2:13',
+      gospel: 'Mark 1:21-28',
+      sourceNote: 'U.S. Lectionary 306 · verified references only; the approved reading text is on the USCCB site.'
+    }),
+    // The dated USCCB pages supply the references the citation API omits.
+    // https://bible.usccb.org/bible/readings/021027.cfm
+    '2027-02-10': Object.freeze({
+      first: 'Joel 2:12-18', psalm: 'Psalm 51:3-4, 5-6ab, 12-13, 14 and 17',
+      second: '2 Corinthians 5:20—6:2', acclamation: 'Psalm 95:8', gospel: 'Matthew 6:1-6, 16-18',
+      sourceNote: 'Ash Wednesday · U.S. Lectionary 219.'
+    }),
+    // https://bible.usccb.org/bible/readings/021127.cfm
+    '2027-02-11': Object.freeze({
+      first: 'Deuteronomy 30:15-20', psalm: 'Psalm 1:1-2, 3, 4 and 6',
+      acclamation: 'Matthew 4:17', gospel: 'Luke 9:22-25',
+      sourceNote: 'Thursday after Ash Wednesday · U.S. Lectionary 220.'
+    }),
+    // https://bible.usccb.org/bible/readings/031927.cfm
+    '2027-03-19': Object.freeze({
+      first: '2 Samuel 7:4-5a, 12-14a, 16', psalm: 'Psalm 89:2-3, 4-5, 27 and 29',
+      second: 'Romans 4:13, 16-18, 22', acclamation: 'Psalm 84:5',
+      gospel: 'Matthew 1:16, 18-21, 24a or Luke 2:41-51a',
+      sourceNote: 'Saint Joseph, Spouse of the Blessed Virgin Mary · U.S. Lectionary 543.'
+    }),
+    // https://bible.usccb.org/bible/readings/040527.cfm
+    '2027-04-05': Object.freeze({
+      first: 'Isaiah 7:10-14; 8:10', psalm: 'Psalm 40:7-8a, 8b-9, 10, 11',
+      second: 'Hebrews 10:4-10', acclamation: 'John 1:14ab', gospel: 'Luke 1:26-38',
+      sourceNote: 'Transferred Annunciation of the Lord · U.S. Lectionary 545.'
+    }),
+    // USCCB 2027 calendar (p. 45), with the USCCB Year I witness for Lectionary 508:
+    // https://bible.usccb.org/bible/readings/112721.cfm
+    '2027-11-27': Object.freeze({
+      first: 'Daniel 7:15-27', psalm: 'Daniel 3:82, 83, 84, 85, 86, 87',
+      acclamation: 'Luke 21:36', gospel: 'Luke 21:34-36',
+      sourceNote: 'Saturday of the Thirty-fourth Week in Ordinary Time · U.S. Lectionary 508.'
+    }),
+    // https://bible.usccb.org/bible/readings/112827.cfm
+    '2027-11-28': Object.freeze({
+      first: 'Jeremiah 33:14-16', psalm: 'Psalm 25:4-5, 8-9, 10, 14',
+      second: '1 Thessalonians 3:12—4:2', acclamation: 'Psalm 85:8', gospel: 'Luke 21:25-28, 34-36',
+      sourceNote: 'First Sunday of Advent, Year C · U.S. Lectionary 3.'
     })
   });
   function loadReadings(iso) {
@@ -401,7 +628,9 @@
   // References and partial text are useful, but keep checking for the day's
   // imported passages unless this archive was deliberately published without them.
   const romanReadingsVisible = () => document.visibilityState === 'visible' &&
-    st.tab === 'readings' && st.readRite !== 'byz' && st.readRite !== 'sarum';
+    ((st.tab === 'readings' && st.readRite !== 'byz' && st.readRite !== 'sarum') ||
+      ((st.tab === 'more' || st.tab === 'liturgy') &&
+        document.querySelector?.('#app [data-inline-mass-readings]')?.dataset.inlineMassReadings === st.date));
   function refreshReadingsFeed() {
     const iso = st.date;
     const previous = st.readings[iso];
@@ -433,27 +662,28 @@
     : `The Mass readings. First reading, ${r.first || ''}. Psalm, ${r.psalm || ''}. ${r.second ? 'Second reading, ' + r.second + '. ' : ''}${r.acclamation ? 'Gospel acclamation, ' + r.acclamation + '. ' : ''}Gospel, ${r.gospel || ''}.`;
   // The official recording must remain accessible even when the daily import
   // has not supplied a SoundCloud track, or the third-party iframe is blocked.
-  function romanReadingsAudioHTML(iso, recording) {
-    const track = officialTrack(iso, recording);
-    if (!offerRomanReadingsAudio(iso, track)) return '';
-    const label = christmasMass(iso) ? 'Christmas Mass during the Day recording' : track ? 'Open official recording' : '▶ Listen to daily Mass readings';
-    const link = `<div class="row"><a class="btn" target="_blank" rel="noopener" href="${usccbAudio(iso, recording?.audio_suffix)}">${label}</a></div>`;
+  function romanReadingsAudioHTML(iso, recording, alternate) {
+    const audio = romanReadingAudio(iso, recording, alternate);
+    if (!audio) return '';
+    const {track, url, label} = audio;
+    const link = `<div class="row"><a class="btn" target="_blank" rel="noopener" href="${url}">${label}</a></div>`;
     const player = track ? `<iframe class="readings-audio-player" title="USCCB audio of the readings" width="100%" height="88" scrolling="no" frameborder="0" loading="lazy" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F${track}&visual=false&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_reposts=false"></iframe>` : '';
     return player + link;
   }
   function romanReadingsHTML(iso, showAudio = true, simple = false) {
-    const r = st.readings[iso];
+    const alternate = christmasAlternate(iso, st.christmasMassForm);
+    const r = alternate || st.readings[iso];
     const title = `<div class="roman-readings-title">${romanReadingsTitleHTML(r, simple)}</div>`;
-    const audio = showAudio ? romanReadingsAudioHTML(iso, readingRecording(r)) : '';
-    return `<div data-roman-readings-date="${esc(iso)}">${title}${audio}<div class="roman-readings-content">${romanReadingsContentHTML(iso, r, showAudio, simple)}</div></div>`;
+    const audio = showAudio ? romanReadingsAudioHTML(iso, readingRecording(r), alternate) : '';
+    return `<div data-roman-readings-date="${esc(iso)}">${title}${audio}<div class="roman-readings-content">${romanReadingsContentHTML(iso, r, showAudio, simple, alternate)}</div></div>`;
   }
   function romanReadingsTitleHTML(r, simple = false) {
     return r?.full?.title && !simple ? `<h3 class="reading-main-title">${esc(displayTitle(r.full.title))}</h3>` : '';
   }
-  function romanReadingsContentHTML(iso, r, showAudio = true, simple = false) {
+  function romanReadingsContentHTML(iso, r, showAudio = true, simple = false, alternate) {
     let h = '';
     const recording = readingRecording(r);
-    const source = romanReadingSource(iso);
+    const source = alternate ? {url: alternate.source, label: 'USCCB page'} : romanReadingSource(iso);
     if (r === 'loading' || r?.citationsPending) h += '<p class="muted">Loading readings…</p>';
     else if (r && r.full) {
       const incompleteText = !completeReadingText(r.full);
@@ -468,7 +698,14 @@
       for (const [k, n] of [['first', 'First Reading'], ['psalm', 'Psalm'], ['second', 'Second Reading'], ['acclamation', 'Gospel Acclamation'], ['gospel', 'Gospel']]) if (typeof r[k] === 'string' && r[k].trim()) h += `<div class="cite"><span>${n}</span><span>${esc(r[k])}</span></div>`;
       if (r.sourceNote) h += `<p class="muted mass-citation-provenance" style="font-size:.8rem">${esc(r.sourceNote)}</p>`;
     } else h += '<p class="muted">Readings aren’t available offline or for this date yet — use the links below.</p>';
-    if (!simple) h += `<div class="row"><a class="btn fill" target="_blank" rel="noopener" href="${source.url}">${source.label}</a>${!showAudio && offerRomanReadingsAudio(iso, officialTrack(iso, recording)) ? `<a class="btn" target="_blank" rel="noopener" href="${usccbAudio(iso, recording?.audio_suffix)}">USCCB audio</a>` : ''}<a class="btn" target="_blank" rel="noopener" href="https://universalis.com/">Universalis</a></div>`;
+    if (!simple) {
+      const inlineAudio = !showAudio && romanReadingAudio(iso, recording, alternate);
+      const audioLink = inlineAudio ? `<a class="btn" target="_blank" rel="noopener" href="${inlineAudio.url}">USCCB audio</a>` : '';
+      const universalis = alternate ? '' : '<a class="btn" target="_blank" rel="noopener" href="https://universalis.com/">Universalis</a>';
+      h += `<div class="row"><a class="btn fill" target="_blank" rel="noopener" href="${source.url}">${source.label}</a>${audioLink}${universalis}</div>`;
+      if (iso === ADVENT_MONDAY_2027 && !completeReadingText(r?.full))
+        h += '<div class="row"><a class="btn" target="_blank" rel="noopener" href="https://bible.usccb.org/bible/readings/112921.cfm">Confirmed Year C readings (USCCB archive)</a></div>';
+    }
     if (r && r.full && !simple) h += `<p class="muted" style="font-size:.75rem">${esc(r.copyright || '')} Lectionary for Mass for Use in the Dioceses of the United States, second typical edition, © 2001, 1998, 1997, 1986, 1970 Confraternity of Christian Doctrine, Inc., Washington, DC. All rights reserved. Ora has not verified separate digital-application reproduction permission. Follow the source link for the approved readings.</p>`;
     return h;
   }
@@ -749,6 +986,11 @@
         ['Psalm 18, Part I', '18:2–7', '17(2-7)', '17:2–7'],
         ['Psalm 18, Part II', '18:8–20', '17(8-20)', '17:8–20'],
         ['Psalm 18, Part III', '18:21–30', '17(21-30)', '17:21–30']
+      ]],
+      '2027-01-17': ['o2-0', [
+        ['Psalm 104, Part I', '104:1–12', '103(1-12)', '103:1–12'],
+        ['Psalm 104, Part II', '104:13–23', '103(13-23)', '103:13–23'],
+        ['Psalm 104, Part III', '104:24–35', '103(24-35)', '103:24–35']
       ]]
     }[iso];
     const psalmRefs = psalmPlan?.[0] === k && r.temporal ? psalmPlan[1] : [];
@@ -765,8 +1007,39 @@
     </details>`;
     if (first && first.r) {
       h += cite('First reading', `<a href="${bible(first.r)}" target="_blank" rel="noopener">${esc(first.r)}</a>`);
+      let parts = first.firstReadingPreview;
+      if (iso === '2027-01-17' && k === 'o2-0' && r.temporal && first.q === 'deuteronomy 1:1|deuteronomy 1:6-18') {
+        // Public-domain Douay–Rheims 1899 American Edition, checked against the pinned source in the roadmap.
+        parts = [
+          ['Deuteronomy 1:1', 1, [
+            'These are the words, which Moses spoke to all Israel beyond the Jordan, in the plain wilderness, over against the Red Sea, between Pharan and Thophel and Laban and Haseroth, where there is very much gold:'
+          ]],
+          ['Deuteronomy 1:6–18', 6, [
+            'The Lord our God spoke to us in Horeb, saying: You have stayed long enough in this mountain:',
+            'Turn you, and come to the mountain of the Amorrhites, and to the other places that are next to it, the plains and the hills and the vales towards the south, and by the sea shore, the land of the Chanaanites, and of Libanus, as far as the great river Euphrates.',
+            'Behold, said he, I have delivered it to you: go in and possess it, concerning which the Lord swore to your fathers Abraham, Isaac, and Jacob, that he would give it to them, and to their seed after them.',
+            'And I said to you at that time:',
+            'I alone am not able to bear you: for the Lord your God hath multiplied you, and you are this day as the stars of heaven, for multitude.',
+            '(The Lord God of your fathers add to this number many thousands, and bless you as he hath spoken.)',
+            'I alone am not able to bear your business, and the charge of you and your differences.',
+            'Let me have from among you wise and understanding men, and such whose conversation is approved among your tribes, that I may appoint them your rulers.',
+            'Then you answered me: The thing is good which thou meanest to do.',
+            'And I took out of your tribes men wise and honourable, and appointed them rulers, tribunes, and centurions, and officers over fifties, and over tens, who might teach you all things.',
+            'And I commanded them, saying: Hear them, and judge that which is just: whether he be one of your country, or a stranger.',
+            'There shall be no difference of persons, you shall hear the little as well as the great: neither shall you respect any man’s person, because it is the judgment of God. And if any thing seem hard to you, refer it to me, and I will hear it.',
+            'And I commanded you all things that you were to do.'
+          ]]
+        ];
+      }
+      if (parts) {
+        h += `<details class="office-first-reading-preview" open style="margin:10px 0 16px">
+          <summary class="muted" style="font-size:.88rem">First reading text · Douay–Rheims</summary>
+          <p class="muted" style="font-size:.82rem">1899 American Edition · Historical translation. The approved First Edition uses different wording.</p>
+          ${first.firstReadingPreview ? '<p class="muted" style="font-size:.82rem">The final verse ends at the Office’s closing clause.</p>' : ''}
+          ${parts.map(([ref, start, verses]) => `<section><h4>${esc(ref)}</h4><p class="tx">${verses.map((verse, i) => `<sup>${start + i}</sup>${esc(verse)}`).join(' ')}</p></section>`).join('')}
+        </details>`;
+      } else if (first.q) h += `<details open style="margin:10px 0 16px"><summary class="muted" style="font-size:.88rem">First reading text · Douay–Rheims translation</summary>${first.draRef ? `<p class="muted" style="font-size:.82rem">In the Douay–Rheims this passage is numbered ${esc(first.draRef)}.</p>` : ''}<div class="asv" data-tr="dra" data-ref="${esc(first.q)}" style="font-family:var(--serif);font-size:1.02rem;line-height:1.55"></div></details>`;
       // A citation without a verified Douay search range must not hydrate an unrelated passage.
-      if (first.q) h += `<details open style="margin:10px 0 16px"><summary class="muted" style="font-size:.88rem">First reading text · Douay–Rheims translation</summary>${first.draRef ? `<p class="muted" style="font-size:.82rem">In the Douay–Rheims this passage is numbered ${esc(first.draRef)}.</p>` : ''}<div class="asv" data-tr="dra" data-ref="${esc(first.q)}" style="font-family:var(--serif);font-size:1.02rem;line-height:1.55"></div></details>`;
       else h += '<p class="muted office-reading-text-unavailable" style="font-size:.82rem">The Douay–Rheims verse numbers do not match this reading. Use Full office below for the appointed passage online.</p>';
     }
     if (second && second.a) {
@@ -787,10 +1060,14 @@
     if (!m) return `<h3 class="reading-main-title traditional-reading-title">${esc(displayTitle(v.sarum.title))}</h3><p class="muted">No traditional Mass is given for this day. Warren’s Sarum Missal has no Mass that matches this day’s feast, and no Irish proper has been found.</p>`;
     let h = `<h3 class="reading-main-title traditional-reading-title">${esc(displayTitle(m.title))}</h3>${m.note ? `<details class="srcd"><summary>About this text</summary><p>${esc(m.note)}</p></details>` : ''}`;
     for (const p of m.parts) {
-      if (p.ref) h += `<div class="reading-heading"><div class="reading-label">${esc(p.k)}</div><div class="reading-reference">${esc(p.pr)}</div></div>${p.inc ? `<p class="muted"><i>${esc(p.inc)}</i></p>` : ''}<div class="asv" data-tr="dra" data-ref="${esc(p.ref)}"></div>`;
+      if (p.douay) h += `<div class="reading-heading"><div class="reading-label">${esc(p.k)}</div><div class="reading-reference">${esc(p.pr)}</div></div>${p.inc ? `<p class="muted"><i>${esc(p.inc)}</i></p>` : ''}${p.douay.label ? `<p class="muted" style="font-size:.78rem">${esc(p.douay.label)}</p>` : ''}<div class="asv sarum-bundled-scripture" data-bundled-ref="${esc(p.ref)}">${p.douay.verses.map(([n, t]) => `<sup>${esc(n)}</sup>${esc(t)}`).join(' ')}</div><div class="muted" style="font-size:.74rem;margin-top:4px">${esc(p.douay.translation)} (${esc(p.douay.edition)}), public domain. Bundled with Ora; no connection needed.</div>`;
+      else if (p.ref) h += `<div class="reading-heading"><div class="reading-label">${esc(p.k)}</div><div class="reading-reference">${esc(p.pr)}</div></div>${p.inc ? `<p class="muted"><i>${esc(p.inc)}</i></p>` : ''}<div class="asv" data-tr="dra" data-ref="${esc(p.ref)}"></div>`;
       else h += `<div class="reading-heading"><div class="reading-label">${esc(p.k)}</div></div><p style="white-space:pre-line;font-family:var(--serif);font-size:1.02rem;line-height:1.55">${esc(p.tx)}</p>`;
     }
-    return h + `<p class="muted" style="font-size:.74rem">Source: ${esc(m.source)}. Epistle and Gospel in full: Douay-Rheims (public domain).</p>`;
+    const scriptureSource = m.parts.some(p => p.douay)
+      ? "Scripture translation: Douay-Rheims (public domain)."
+      : "Epistle and Gospel in full: Douay-Rheims (public domain).";
+    return h + `<p class="muted" style="font-size:.74rem">Source: ${esc(m.source)}. ${scriptureSource}</p>`;
   }
 
   /* ---------- at-a-glance: today ---------- */
@@ -818,7 +1095,9 @@
     const roseSunday = /\b(?:Gaudete|Laetare) Sunday\b/i.test(title);
     const rankLabel = /Solemnity/i.test(rk) ? 'Solemnity' : /Great Feast|Principal/i.test(rk) ? 'Major Feast' : feast ? 'Feast' : '';
     const melkiteCommemoration = rite === 'byz' && S.byzChurch === 'melkite' && rk === 'Diocesan calendar' && title !== 'Weekday' && !feast;
-    const badge = holySpirit ? 'Holy Spirit' : martyr ? 'Martyr' : roseSunday ? (/Gaudete/i.test(title) ? 'Gaudete' : /Laetare/i.test(title) ? 'Laetare' : 'Sunday') :
+    // Prefer the fasting badge to the generic feast badge for Roman Ash Wednesday.
+    const ashWednesday = rite === 'roman' && title === 'Ash Wednesday' && !!fast;
+    const badge = ashWednesday ? 'Fast Day' : holySpirit ? 'Holy Spirit' : martyr ? 'Martyr' : roseSunday ? (/Gaudete/i.test(title) ? 'Gaudete' : /Laetare/i.test(title) ? 'Laetare' : 'Sunday') :
       feast ? rankLabel : melkiteCommemoration ? 'Commemoration' : kind === 'fast' ? (/strict/i.test(fast) ? 'Strict Fast' : 'Fast Day') :
       sunday ? 'Sunday' : martin ? "St. Martin's Lent" : rk === 'Sunday' ? 'Sunday' :
       minor ? (/Octave/.test(rk) ? 'Octave' : /lessons/.test(rk) ? 'Feast' : 'Memorial') :
@@ -1986,7 +2265,7 @@
 
 
   const SHOURS = [['M', 'Matins'], ['L', 'Lauds'], ['LH', 'Little Hrs'], ['V', 'Vespers'], ['C', 'Compline']];
-  const kindOf = rite => rite === 'sarum' ? st.shour : rite === 'byz' && st.kind === 'readings' ? 'morning' : st.kind;
+  const kindOf = rite => rite === 'sarum' ? st.shour : st.kind;
   const edmontonMatinsFor = (rite, kind, iso) => rite === 'byz'
     ? ByzantineOffice.edmontonMatins(kind, S.byzChurch, iso, C.TEXTS) : null;
   function stepsFor(rite, kind, v, matins = edmontonMatinsFor(rite, kind, v.iso)) {
@@ -2050,7 +2329,7 @@
     return out;
   }
   const HOURLINKS = {
-    roman: { lauds: ['Universalis', 'https://universalis.com/'], vespers: ['Universalis', 'https://universalis.com/'], daytime: ['Universalis', 'https://universalis.com/'], compline: ['Universalis', 'https://universalis.com/'], any: ['Divine Office (audio & text)', 'https://divineoffice.org/'] },
+    roman: { lauds: ['Universalis', 'https://universalis.com/'], vespers: ['Universalis', 'https://universalis.com/'], compline: ['Universalis', 'https://universalis.com/'], any: ['Divine Office (audio & text)', 'https://divineoffice.org/'] },
     byz: { orthros: ['Horologion · MCI', 'https://mci.archpitt.org/liturgy/Horologion.html'], vespers: ['Horologion · MCI', 'https://mci.archpitt.org/liturgy/Horologion.html'], hours: ['Horologion · MCI', 'https://mci.archpitt.org/liturgy/Horologion.html'], compline: ['Horologion · MCI', 'https://mci.archpitt.org/liturgy/Horologion.html'], midnight: ['Horologion · MCI', 'https://mci.archpitt.org/liturgy/Horologion.html'], any: ['Horologion · MCI', 'https://mci.archpitt.org/liturgy/Horologion.html'] },
     sarum: { any: ['Breviary Offices — Sarum hours in English (1880)', 'https://commons.ptsem.edu/id/breviaryofficesf00cath'], more: [['Sarum Office with chant, English edition', 'https://www.sarum-chant.ca/'], ['Lesser Hours of the Sarum Breviary', 'https://archive.org/details/lesserhoursofsar00cathuoft']] }
   };
@@ -2084,15 +2363,47 @@
     </details>`;
   }
 
+  function peterPaulVigilHTML(iso) {
+    if (iso !== IRENAEUS_DAY_2027) return '';
+    return `<details class="roman-peter-paul-vigil" style="margin:8px 0 12px">
+      <summary>Monday evening: Saints Peter and Paul Vigil</summary>
+      <p class="muted">These are separate from the daytime readings and recording. U.S. Lectionary 590.</p>
+      <p>Acts 3:1–10 · Psalm 19:2–3, 4–5 · Galatians 1:11–20 · John 21:17 (Alleluia) · John 21:15–19</p>
+      <p><a class="btn sm" target="_blank" rel="noopener" href="https://bible.usccb.org/bible/readings/062927-Vigil.cfm">Read the Vigil Mass on USCCB</a></p>
+    </details>`;
+  }
+
+  function christmasMassControls(iso) {
+    const forms = CHRISTMAS_MASS_FORMS[iso];
+    if (!forms) return '';
+    const options = [['default', forms.defaultLabel], ...Object.entries(forms.alternatives).map(([form, mass]) => [form, mass.label])];
+    const buttons = options.map(([form, label]) => {
+      const selected = st.christmasMassForm === form;
+      return `<button type="button" class="${selected ? 'on' : ''}" aria-pressed="${selected}" data-act="christmasMassForm" data-v="${form}">${label}</button>`;
+    });
+    const groupLabel = iso === CHRISTMAS_EVE_2026 ? 'December 24 Mass form' : 'Christmas Mass form';
+    return `<div class="seg" role="group" aria-label="${groupLabel}" data-christmas-mass-forms>${buttons.join('')}</div>`;
+  }
+
   function viewReadings() {
     const v = dayInfo(st.date); loadReadings(st.date);
     const rr = st.readRite === 'byz' ? 'byz' : st.readRite === 'sarum' ? 'sarum' : 'roman';
     const b = (k, t) => `<button data-act="rr" data-v="${k}" class="${rr === k ? 'on' : ''}">${t}</button>`;
-    const body = rr === 'byz' ? byzReadingsHTML(v) : rr === 'sarum' ? sarumMassHTML(v) : pentecostVigilHTML(st.date) +
-      (st.date === PENTECOST_VIGIL_DATE ? '<h3>Saturday morning</h3>' : '') + romanReadingsHTML(st.date);
+    const body = rr === 'byz' ? byzReadingsHTML(v) : rr === 'sarum' ? sarumMassHTML(v) : pentecostVigilHTML(st.date) + peterPaulVigilHTML(st.date) +
+      (st.date === PENTECOST_VIGIL_DATE ? '<h3>Saturday morning</h3>' : '') + christmasMassControls(st.date) + romanReadingsHTML(st.date);
     return `<section class="card"><div class="office-card-eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C9 4.5 6 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-3-.5-6-.5-9 1.5zM12 6.5v13"/></svg><span>Today’s Readings</span></div><div class="seg">${b('roman', 'Roman')}${b('byz', 'Byzantine')}${b('sarum', 'Traditional')}</div>${body}</section>`;
   }
   function updateRomanReadingsView(iso) {
+    // The dated feed can update the default form without disturbing an alternate.
+    if (christmasAlternate(iso, st.christmasMassForm)) return;
+    const mass = document.querySelector('#app [data-inline-mass-readings]');
+    if (mass?.dataset.inlineMassReadings === iso) {
+      // Leave the private Missal preview, selected Eucharistic Prayer and
+      // management controls in place when the public readings arrive.
+      mass.querySelector('.roman-readings-title').innerHTML = romanReadingsTitleHTML(st.readings[iso]);
+      mass.querySelector('.roman-readings-content').innerHTML = romanReadingsContentHTML(iso, st.readings[iso], false);
+      return;
+    }
     const panel = document.querySelector('#app [data-roman-readings-date]');
     if (panel?.dataset.romanReadingsDate !== iso) return;
     if (!panel.querySelector('.readings-audio-player')) { render(); return; }
@@ -2167,26 +2478,42 @@
       (service.detailSource?'<a class="btn sm" target="_blank" rel="noopener noreferrer" href="'+
         esc(service.detailSource)+'">'+esc(service.detailSourceLabel||'Source service order')+'</a>':'')+'</details>';
   }
+  function inlineRomanMassReadings(iso, goodFriday=false) {
+    const label = christmasFormLabel(iso, st.christmasMassForm);
+    const form = iso === PENTECOST_VIGIL_DATE ? ' · Saturday morning' : label ? ` · <span data-christmas-mass-label>${label}</span>` : '';
+    return `<details class="mass-inline-readings" data-inline-mass-readings="${esc(iso)}"><summary>${goodFriday?'Read the appointed readings':'Read the day’s Mass readings'}${form}</summary>${christmasMassControls(iso)}${romanReadingsHTML(iso, false)}</details>`;
+  }
+  function romanMassPropersLink(day, settings) {
+    // Both U.S. Ascension choices use Sunday Epiphany and Corpus Christi.
+    const usCalendar = settings.epiphany === 'sunday' && settings.corpus === 'sunday'
+      && ['thursday', 'sunday'].includes(settings.ascension);
+    // The revised U.S. formulary was confirmed before the July 2023 memorial.
+    if (!usCalendar || day.kind !== 'M' || day.title !== 'Saint Kateri Tekakwitha, Virgin'
+        || day.date < '2023-07-14' || !day.date.endsWith('-07-14')) return '';
+    return '<div class="row"><a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.usccb.org/resources/st-kateri-tekakwitha-expanded-formulary-ENG.pdf">Official Mass propers (USCCB PDF)</a></div>';
+  }
   function viewLiturgy() {
     const v=dayInfo(st.date);loadReadings(st.date);
     const byzantine=st.liturgyView==='byz';
     const service=LiturgySchedule.service(st.date,S.byzLiturgyChurch);
     const day=byzantine?L.byzantine(P(st.date),{...S,byzChurch:S.byzLiturgyChurch}):v.roman;
+    const goodFriday=!byzantine&&day.title==='Good Friday of the Passion of the Lord';
     const manualAvailable=byzantine&&service.id==='unknown'&&service.verification==='unavailable';
     const choice=manualAvailable&&st.manualBook?.date===st.date&&st.manualBook?.church===S.byzLiturgyChurch?st.manualBook.id:'';
     const serviceId=choice||service.id;
     const bookId=byzantine&&['chrysostom','basil','presanctified'].includes(serviceId)&&S.byzLiturgyChurch==='melkite'?'melkite-'+serviceId:byzantine?serviceId:'roman';
-    const reader=choice||!manualAvailable?LiturgicalText.card(bookId,{church:S.byzLiturgyChurch,date:st.date,dayTitle:day.title,dayRank:day.rank,daySeason:byzantine?'':day.season,manual:!!choice}):'';
+    const reader=choice||!manualAvailable?LiturgicalText.card(bookId,{church:S.byzLiturgyChurch,date:st.date,dayTitle:day.title,dayRank:day.rank,daySeason:byzantine?'':day.season,manual:!!choice,massAppointed:!goodFriday}):'';
     const manualBooks=manualAvailable?`<details class="manual-service-books" ${choice?'open':''}><summary>Open a saved service book</summary><p class="muted">The service for this date has not been verified. Choose a book to read; this does not identify the appointed service.</p><div class="row" role="group" aria-label="Choose a service book">${[['chrysostom','St. John Chrysostom'],['basil','St. Basil'],['presanctified','Presanctified Gifts']].map(([id,label])=>`<button type="button" class="btn sm" data-act="manualBook" data-v="${id}" aria-pressed="${choice===id}">${label}</button>`).join('')}</div></details>`:'';
-    return `<div class="seg" aria-label="Liturgy type"><button data-act="liturgyview" data-v="mass" class="${byzantine?'':'on'}">Roman Mass</button><button data-act="liturgyview" data-v="byz" class="${byzantine?'on':''}">Divine Liturgy</button></div>
+    return `<div class="seg" aria-label="Liturgy type"><button data-act="liturgyview" data-v="mass" class="${byzantine?'':'on'}">${v.roman.title==='Good Friday of the Passion of the Lord'?'Roman Liturgy':'Roman Mass'}</button><button data-act="liturgyview" data-v="byz" class="${byzantine?'on':''}">Divine Liturgy</button></div>
     <section class="card simple-liturgy">
       <h2 class="simple-liturgy-title">${esc(day.title)}</h2>
-      ${byzantine?`<p class="service-summary"><strong>${esc(service.title)}</strong></p>`:''}
+      ${byzantine?`<p class="service-summary"><strong>${esc(service.title)}</strong></p>`:goodFriday?'<p class="service-summary"><strong>Celebration of the Lord’s Passion</strong></p><p class="muted">No Mass is celebrated on Good Friday.</p>':''}
       ${manualBooks}
-      ${byzantine?'':pentecostVigilHTML(st.date)}
+      ${byzantine?'':pentecostVigilHTML(st.date)+peterPaulVigilHTML(st.date)}
       ${reader}
-      ${byzantine?byzLiturgyDailyChanges(st.date,S.byzLiturgyChurch,day,service):''}
+      ${byzantine?byzLiturgyDailyChanges(st.date,S.byzLiturgyChurch,day,service):inlineRomanMassReadings(st.date,goodFriday)}
       <button class="btn sm" data-act="goReadings" data-v="${byzantine?'byz':'roman'}">Open the day’s readings</button>
+      ${byzantine?'':romanMassPropersLink(day,S)}
     </section>`;
   }
   function romanNightHTML() {
@@ -2206,6 +2533,8 @@
     const dow=plan.index, chosen=days[dow], official=RT.night(plan);
     // First Vespers can belong to tomorrow's Sunday or solemnity. Explain
     // the apparent date mismatch without adding another calendar card.
+    const holySaturday=plan.kind==='holy-saturday';
+    const triduumTitle=({'holy-thursday':'Holy Thursday','good-friday':'Good Friday','holy-saturday':'Holy Saturday'})[plan.kind];
     const vespersContext=/-(?:i|ii)$/.test(plan.kind)
       ? 'Night Prayer after '+(plan.kind.endsWith('-i')?'First':'Second')+' Vespers · '+esc(plan.observance)
       : '';
@@ -2221,10 +2550,11 @@
     }).join('');
     return `
       ${vespersContext?'<p class="roman-office-heading muted" style="font-size:.82rem">'+vespersContext+'</p>':''}
-      <div class="sec"><b>Opening</b>${RT.html(RT.ordinary.opening)}${RT.html(RT.ordinary.gloria+(plan.alleluia?' Alleluia.':''))}</div><details class="sec"><summary>Examination of conscience</summary><p>Recall the day before God in silence, giving thanks and asking forgiveness.</p></details>
+      ${triduumTitle?'<p class="roman-office-heading muted"><b>Night Prayer for '+triduumTitle+'</b>'+(holySaturday?'<br>Pray this Hour only if you do not attend the Easter Vigil.':'')+'</p>':''}
+      <div class="sec"><b>Opening</b>${RT.vr(RT.ordinary.opening)}${RT.vr(RT.ordinary.gloria+(plan.alleluia?' Alleluia.':''))}</div><details class="sec"><summary>Examination of conscience</summary><p>Recall the day before God in silence, giving thanks and asking forgiveness.</p></details>
       <div class="sec"><b>Hymn · historical English — Before the Ending of the Day (Neale, 1852)</b><p>Before the ending of the day,<br>Creator of the world, we pray<br>That with Thy wonted favor, Thou<br>Wouldst be our guard and keeper now.</p><p>From all ill dreams defend our sight,<br>From fears and terrors of the night;<br>Withhold from us our ghostly foe,<br>That spot of sin we may not know.</p><p>O Father, that we ask be done,<br>Through Jesus Christ, Thine only Son;<br>Who, with the Holy Ghost and Thee,<br>Doth live and reign eternally. Amen.</p></div>
       ${psalms}
-      <div class="sec"><b>Short reading · ${esc(chosen.reading)} · Douay–Rheims</b><p>${esc(chosen.verse)}</p></div><div class="sec"><b>Responsory</b>${RT.html(official.responsory)}</div>
+      <div class="sec"><b>Short reading · ${esc(chosen.reading)} · Douay–Rheims</b><p>${esc(chosen.verse)}</p></div>${official.responseAntiphon?'<div class="sec"><b>Antiphon after the reading</b>'+RT.html(official.responseAntiphon)+'</div>':'<div class="sec"><b>Responsory</b>'+RT.vr(official.responsory)+'</div>'}
       <div class="sec"><b>Canticle of Simeon (Nunc Dimittis)</b><p class="ant"><i>Ant.</i> ${esc(official.gospelAntiphon)}</p>${RT.html(RT.ordinary.nuncDimittis)}${RT.html(RT.ordinary.gloria)}<p class="ant"><i>Ant.</i> ${esc(official.gospelAntiphon)}</p></div>
       <div class="sec"><b>Concluding prayer</b>${RT.html(official.collect)}</div><div class="sec"><b>Blessing</b>${RT.html(RT.ordinary.nightBlessing)}</div><div class="sec"><b>${plan.easter?'Regina Caeli':'Salve Regina'}</b><p>${plan.easter?'Queen of heaven, rejoice, alleluia. For he whom thou didst merit to bear, alleluia, hath risen as he said, alleluia. Pray for us to God, alleluia.':'Hail, holy Queen, Mother of mercy, our life, our sweetness, and our hope. To thee do we cry, poor banished children of Eve; to thee do we send up our sighs, mourning and weeping in this valley of tears. Turn then, most gracious advocate, thine eyes of mercy toward us; and after this our exile, show unto us the blessed fruit of thy womb, Jesus. O clement, O loving, O sweet Virgin Mary.'}</p></div>${RT.acknowledgment()}`;
   }
@@ -2238,7 +2568,7 @@
     if(firstHour){
       const opening=container.querySelector('.sec');
       if(opening?.querySelector('b')?.textContent.trim()==='Opening')
-        opening.innerHTML='<b>Invitatory verse (psalm omitted)</b><p>Lord, open my lips.<br>— And my mouth will proclaim your praise.</p>';
+        opening.innerHTML='<b>Invitatory verse (psalm omitted)</b>'+self.RomanOfficeTexts.vr('Lord, open my lips.\n— And my mouth will proclaim your praise.');
     }
     const psalmodyHeading = Array.from(container.querySelectorAll('.sec > b'))
       .find(heading => heading.textContent === 'Psalmody');
@@ -2265,31 +2595,18 @@
     if(rite==='roman')return {L:'Morning Prayer',V:'Evening Prayer',C:'Night Prayer',O:'Office of Readings'}[which]||'Prayer text';
     return 'Prayer text';
   }
-  // Office of Readings already renders this same saved book below its index heading.
-  function romanDaytimeLinksHTML(iso, includeSavedBook) {
-    const calendar = S.ascension === 'thursday' ? 'usa.boston' : 'usa';
-    const dated = iso.replace(/-/g, '');
-    const base = 'https://universalis.com/' + calendar + '/' + dated + '/';
-    const hours = [['terce.htm', 'Midmorning · Terce'], ['sext.htm', 'Midday · Sext'], ['none.htm', 'Midafternoon · None']];
-    return `<details class="roman-daytime-access" style="margin:4px 0 12px"><summary>Daytime Prayer · Terce / Sext / None</summary>
-      <p class="muted" style="font-size:.82rem;margin:8px 0">Ora does not yet contain the complete Daytime Hours. Universalis requires internet and covers yesterday through the week ahead.</p>
-      <div class="row">${hours.map(([page,label])=>`<a class="btn sm" href="${esc(base+page)}" target="_blank" rel="noopener noreferrer">${label}</a>`).join('')}</div>
-      <p class="muted" style="font-size:.76rem;margin:8px 0 0">If praying one Daytime Hour, use the psalms of the day. If praying more than one, use complementary psalms for the other Hours (GILH 77–83). External texts and local observances may differ from Ora's chosen calendar options.</p>
-      ${includeSavedBook?LiturgicalText.card('roman-office',{daytime:true}):''}
-    </details>`;
-  }
   function viewPray() {
     const v = dayInfo(st.date); loadReadings(st.date);
     const rite = S.rite, kind = kindOf(rite), matins = edmontonMatinsFor(rite, kind, v.iso);
     const steps = stepsFor(rite, kind, v, matins);
     const inlinePsalms = rite === 'byz' && kind === 'morning' && S.byzChurch === 'ukrainian';
     let h = `<section class="card divine-office-card"><div class="office-card-eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21V11l2-5c.5-1.2 2-1 2 .4V14M16 21V11l-2-5c-.5-1.2-2-1-2 .4V14M8 15l-2-3c-.7-1.1-2.3-.4-1.8.8L8 21M16 15l2-3c.7-1.1 2.3-.4 1.8.8L16 21M12 14v7"/></svg><span>Today’s Prayers</span></div><div class="seg prayer-major" role="group" aria-label="Prayer tradition">${Object.keys(RITES).map(k => `<button data-act="rite" data-v="${k}" class="${rite === k ? 'on' : ''}">${k === 'roman' ? 'Roman' : k === 'byz' ? 'Byzantine' : 'Traditional'}</button>`).join('')}</div>
-      ${rite === 'sarum' ? `<div class="seg hrs prayer-minor" role="group" aria-label="Prayer hour">${SHOURS.map(([k, n]) => `<button data-act="shour" data-v="${k}" class="${st.shour === k ? 'on' : ''}">${n}</button>`).join('')}</div>` : `<div class="seg prayer-minor" role="group" aria-label="Prayer hour"><button data-act="kind" data-v="morning" class="${st.kind === 'morning' ? 'on' : ''}">${rite === 'byz' ? 'Orthros' : 'Lauds'}</button> ${rite === 'roman' ? `<button data-act="kind" data-v="readings" class="${st.kind === 'readings' ? 'on' : ''}">Office of Readings</button>` : ''}<button data-act="kind" data-v="evening" class="${st.kind === 'evening' ? 'on' : ''}">${rite === 'byz' ? 'Vespers' : 'Vespers'}</button><button data-act="kind" data-v="night" class="${st.kind === 'night' ? 'on' : ''}">${rite === 'byz' ? 'Compline' : 'Compline'}</button></div>`}`;
-    if (rite === 'roman') h += romanDaytimeLinksHTML(st.date,kind!=='readings');
+      ${rite === 'sarum' ? `<div class="seg hrs prayer-minor" role="group" aria-label="Prayer hour">${SHOURS.map(([k, n]) => `<button data-act="shour" data-v="${k}" class="${st.shour === k ? 'on' : ''}">${n}</button>`).join('')}</div>` : `<div class="seg prayer-minor" role="group" aria-label="Prayer hour"><button data-act="kind" data-v="morning" class="${st.kind === 'morning' ? 'on' : ''}">${rite === 'byz' ? 'Orthros' : 'Lauds'}</button> <button data-act="kind" data-v="evening" class="${st.kind === 'evening' ? 'on' : ''}">${rite === 'byz' ? 'Vespers' : 'Vespers'}</button><button data-act="kind" data-v="night" class="${st.kind === 'night' ? 'on' : ''}">${rite === 'byz' ? 'Compline' : 'Compline'}</button></div>`}`;
     if (rite === 'roman') {
-      const officeName = {morning:'Lauds',readings:'Office of Readings',evening:'Vespers',night:'Compline'}[st.kind] || 'Lauds';
-      const audioName = {morning:'Morning Prayer',readings:'Office of Readings',evening:'Evening Prayer',night:'Night Prayer'}[st.kind] || 'Morning Prayer';
-      h += `<div class="roman-office-player"><h3>${esc(officeName)}</h3>${doSlot(st.date,audioName)}</div>`;
+      const officeName = {morning:'Lauds',evening:'Vespers',night:'Compline'}[st.kind] || 'Lauds';
+      const audioName = {morning:'Morning Prayer',evening:'Evening Prayer',night:'Night Prayer'}[st.kind] || 'Morning Prayer';
+      const rubric=kind==='evening'?self.RomanOffice?.eveningPrayerRubric?.(L,P(st.date)):'';
+      h += `<div class="roman-office-player"><h3>${esc(officeName)}</h3>${rubric?`<p class="roman-office-rubric muted">${esc(rubric)}</p>`:''}${doSlot(st.date,audioName)}</div>`;
     }
     if (rite === 'byz') h += `<h3 class="prayer-rite-title">${{morning:'Orthros',evening:'Vespers',night:'Compline'}[kindOf(rite)]}</h3>`;
     if(matins){
@@ -2299,10 +2616,6 @@
       h+=`<div class="byz-office-guide"><p>${esc(plan.church)} · Prayer companion</p>${LiturgySchedule.paschalBasis(P(v.iso).getUTCFullYear(),S.byzChurch)?'':'<p class="muted byz-unverified-pascha">The seasonal prayer order uses a calculated Gregorian Pascha; this church’s calendar for the year has not yet been verified.</p>'}${kindOf(rite)==='morning'&&S.byzChurch==='melkite'&&Melkite.typicon(v.iso)?.orthrosGospel?`<p>Appointed Orthros Gospel${Melkite.typicon(v.iso).orthrosNumber?' '+Melkite.typicon(v.iso).orthrosNumber:''}: ${esc(Melkite.typicon(v.iso).orthrosGospel)} · November 2026 monthly typicon.</p>`:''}${plan.brightWeek?'<p>Bright Week: use the Paschal order in your church’s service book. The ordinary psalm selections and fixed Compline additions are omitted here.</p>':''}<details><summary>Order of the full office</summary><p>The prayers below are selections for personal prayer, with clergy litanies omitted. Historical fixed prayers and Resurrection troparia use Shann’s English translation (1891). The full office also includes the appointed hymns and daily propers.</p>${kindOf(rite)==='night'?'<p>The fixed additions use Shann’s public-domain English translation (1891), including the prayers to the Mother of God and before sleep. Follow your church’s service book for the canon, kontakion, seasonal variations, final petitions and forgiveness.</p>':''}<ol>${plan.outlines.map(line=>`<li>${esc(line)}</li>`).join('')}</ol><p>Psalm numbers follow the Septuagint. ${esc(plan.note)}</p>${plan.brightWeek?'<p>During Bright Week, use the Paschal order; this ordinary outline does not apply.</p>':''}<p>The liturgical day begins with Vespers. The full daily cycle also includes the Midnight Office and First, Third, Sixth and Ninth Hours (traditionally about 6 am, 9 am, noon and 3 pm). Parish service times vary.</p><div class="row">${linksHTML('byz','any')}</div></details></div>`;
     }
     if (rite === 'sarum') h += '<h3 class="prayer-rite-title">'+esc(((SHOURS.find(([k]) => k === st.shour) || SHOURS[0])[1] === 'Little Hrs') ? 'Little Hours' : (SHOURS.find(([k]) => k === st.shour) || SHOURS[0])[1])+'</h3>';
-    if (rite === 'roman' && st.kind === 'morning') {
-      const firstHour=st.invitatoryDate===st.date;
-      h += `<div class="row roman-invitatory-choice" style="margin:0 0 12px"><button class="btn sm" data-act="romaninvitatory" aria-pressed="${firstHour}" title="Use when Morning Prayer is your first Hour today; the Invitatory psalm may be omitted before Lauds.">${firstHour?'Invitatory verse at start ✓':'First prayer today? Use Invitatory verse'}</button></div>`;
-    }
     if (rite === 'roman') h += `<div class="step prayer-opening"><div class="t">Sign of the Cross</div><div class="tx">${esc(C.TEXTS.cross)}</div></div>`;
     if (hasTTS) h += '<div class="row" style="margin:0 0 14px"><button class="btn fill" data-act="play">▶ Play session aloud</button></div>';
     steps.forEach((s, i) => {
@@ -2324,7 +2637,7 @@
       else if (s.type === 'readings') h += (rite === 'byz' ? byzReadingsHTML(v) : rite === 'sarum' ? sarumMassHTML(v) : romanReadingsHTML(st.date));
       else if (s.type === 'office') h += window.Hours
         ? (rite === 'roman'
-            ? (s.which === 'C' ? romanNightHTML() : officePrayerMarkup(Hours.modern(L, P(st.date), s.which, S),s.which==='L'&&st.invitatoryDate===st.date))
+            ? (s.which === 'C' ? romanNightHTML() : officePrayerMarkup(Hours.modern(L, P(st.date), s.which, S),s.which==='L'))
             : rite === 'sarum'
               ? (Hours.sarum && Hours.sarum(L, P(st.date), s.which, window.Sarum) || '<p class="muted">This Sarum office is unavailable for this date.</p>')
               : Hours.hour(L, P(st.date), s.which))
@@ -2336,7 +2649,6 @@
       else if (s.type === 'little') h += `<div class="muted" style="font-size:.82rem">Prime at about 6, Terce at 9, Sext at noon, None at 3. Open each hour to pray it.</div>${[['P', 'Prime'], ['T', 'Terce'], ['S', 'Sext'], ['N', 'None']].map(([w, n]) => `<details style="margin:4px 0"><summary class="muted">${n}</summary>${Hours.sarum(L, P(st.date), w, window.Sarum) || ''}</details>`).join('')}`;
       else if (s.type === 'sarumhours') h += `<div class="muted" style="font-size:.82rem">Matins at night; Prime, Terce, Sext and None at about 6, 9, noon and 3.</div>${Hours.sarumMatins ? `<details class="matins-d" style="margin:4px 0"><summary class="muted">Matins</summary><div class="matins-slot" data-d="${esc(st.date)}"><p class="muted" style="font-size:.8rem">Loading Matins… (the first time, Ora downloads the Matins texts, about 3.6 MB; after that they work offline).</p></div></details>` : ''}${[['P', 'Prime'], ['T', 'Terce'], ['S', 'Sext'], ['N', 'None']].map(([w, n]) => `<details style="margin:4px 0"><summary class="muted">${n}</summary>${Hours.sarum(L, P(st.date), w, window.Sarum) || ''}</details>`).join('')}`;
       else if (s.type === 'bvm') h += `<div class="muted" style="font-size:.82rem">A short office of Mary, said on free days, chiefly Saturdays. Optional.</div>${s.hrs.map(([w, n]) => `<details style="margin:4px 0"><summary class="muted">${n}</summary>${Hours.sarumBVM(L, P(st.date), w, window.Sarum) || ''}</details>`).join('')}`;
-      else if (s.type === 'oor') h += `<div class="office-readings-text">${LiturgicalText.card('roman-office')}${oorHTML(st.date)}</div>`;
       else if (s.type === 'hourlink') h += rite==='byz'?`<details class="byz-propers-source"><summary>Read the appointed texts</summary><div class="row">${linksHTML(rite,s.hour)}</div></details>`:`<div class="row">${linksHTML(rite, s.hour)}</div>`;
       else if (s.type === 'silence') h += `<div class="tx">${esc(s.text || 'Be still before God.')}</div><div class="timer" id="tm${i}">${Math.floor(s.seconds / 60)}:${pad(s.seconds % 60)}</div><button class="btn sm" data-act="timer" data-i="${i}" data-s="${s.seconds}">Start timer</button>`;
       h += '</div>';
@@ -2489,12 +2801,19 @@
     h+='<p class="muted">These records verify the specified sources and dates, not a universal parish timetable. Unverified daily propers are never transferred from another Paschal cycle.</p>';
     return h;
   }
+  function savedOfficeInMore() {
+    const hour = ['morning','evening','night'].includes(st.kind) ? st.kind : 'morning';
+    const first = hour === 'evening' && !!window.Hours && Hours.modernPsalmody(L, P(st.date), 'V', S).first;
+    return `<section class="card more-office-book"><button class="btn sm" data-act="saved-office" data-v="close">Back to More</button>${LiturgicalText.card('roman-office', {date: st.date, hour, first})}</section>`;
+  }
   function viewMore() {
+    if (st.savedOffice) return savedOfficeInMore();
     return `<div class="more-section-heading">Preferences</div>
     <section class="card more-appearance"><h3>Appearance</h3><div class="seg" role="group" aria-label="Color theme">${[['light','Light'],['dark','Dark'],['system','System']].map(([value,label])=>`<button data-act="theme" data-v="${value}" class="${S.theme===value?'on':''}" aria-pressed="${S.theme===value}">${label}</button>`).join('')}</div><p class="muted">System follows your device’s appearance.</p></section>
     <section class="card more-settings"><h3>Settings</h3><div class="row"><button class="btn fill" data-act="settings">Open settings</button></div></section>
     <section class="card"><div class="lab"><span class="grow">Byzantine Calendar</span></div><div class="seg" role="group" aria-label="Byzantine Catholic Church calendar"><button data-act="byzchoice" data-v="ukrainian" class="${S.byzChurch === 'ukrainian' ? 'on' : ''}">Ukrainian · Edmonton</button><button data-act="byzchoice" data-v="melkite" class="${S.byzChurch === 'melkite' ? 'on' : ''}">Melkite</button></div><p class="muted" style="font-size:.83rem;margin:12px 0 0">This setting controls Byzantine dates and readings throughout Ora.</p><details class="more-paschal-basis"><summary>Paschal calendar coverage</summary><div class="more-source-content">${paschalCoverageHTML()}</div></details></section>
     <div class="more-section-heading">Prayer books</div>
+    <section class="card"><button class="btn fill" data-act="saved-office" data-v="open">Saved Liturgy of the Hours book</button></section>
     <details class="card more-liturgy"><summary><b>Sacred Liturgy</b></summary><div class="more-liturgy-content">${viewLiturgy()}</div></details>
     <div class="more-section-heading">Sources</div>
     <details class="card more-sources"><summary><b>Sources &amp; References</b></summary>
@@ -2514,7 +2833,6 @@
         <p class="muted"><b>US Roman Liturgy of the Hours, Second Edition:</b> According to DivineOffice.org’s October 2026 update, the new edition may be used beginning February 10, 2027, and becomes mandatory December 3, 2028. DivineOffice.org reports that applications for digital and audio licensing are expected to open in mid-2027. Ora has not obtained rights or approval to distribute that edition. Its eventual availability in Ora depends on USCCB licensing requirements and authorization. <a href="https://divineoffice.org/" target="_blank" rel="noopener noreferrer">DivineOffice.org</a></p>
         <p class="muted"><b>First Edition Roman Office:</b> Eligible ICEL prayer texts are reproduced under ICEL’s published permission for free, noncommercial websites, with exact wording and acknowledgments. The Benedictus, Magnificat, Nunc Dimittis and doxology use the older ICET texts under the published ICET/ELLC reproduction guidelines. Ora does not claim ICEL endorsement or ecclesiastical approval. <a href="https://www.icelweb.org/PubPolicy.PDF" target="_blank" rel="noopener noreferrer">ICEL policy</a> · <a href="https://www.englishtexts.org/permissions" target="_blank" rel="noopener noreferrer">ICET/ELLC permissions</a>.</p>
         <p class="muted"><b>Office coverage:</b> The four-week psalter supplies verified antiphons, responsories and intercessions in Ordinary Time, plus weekday concluding prayers. Sunday proper prayers and Gospel antiphons are selected separately when verified. Seasonal and feast-day coverage remains partial; identified historical or devotional alternatives remain where the appointed text has not yet been checked. Ora is not yet a complete reproduction of the approved First Edition.</p>
-        <p class="muted"><b>Office of Readings:</b> Individually credited historical translations are supplemented by selected approved First Edition ICEL nonbiblical readings and their responsories. These ICEL texts retain the required copyright notices in the reading pane and are used under the published noncommercial-website permission. This remains an incomplete annual reader.</p>
         <p class="muted"><b>Short readings:</b> Appointed Lauds and Vespers references are supplied in public-domain Douay–Rheims–Challoner wording where checked. When a reference specifies only part of a verse, an expanded whole verse is labelled. Biblical numbering differences are aligned separately; unresolved passages retain a labelled historical alternative. <a href="https://www.drbo.org/" target="_blank" rel="noopener noreferrer">Scripture source</a>. Judith 8:25–27 uses <a href="https://ebible.org/eng-lxx2012/JDT08.htm" target="_blank" rel="noopener noreferrer">LXX2012</a> to preserve the Greek passage rather than the differently divided Vulgate text.</p>
         <p class="muted"><b>Compline:</b> ICEL antiphons, responsory, concluding prayers and blessing follow the weekday or Sunday/solemnity arrangement. Psalms and short readings remain Douay–Rheims. The hymn is John Mason Neale’s public-domain 1852 translation of <i>Te lucis ante terminum</i>; the traditional Salve Regina is used outside Easter and Regina Caeli during Easter. Grail psalms, NAB Scripture, modern hymns and recordings have separate rights and are not covered by ICEL’s permission alone.</p>
         <p class="muted">The Byzantine prayer sequences in Ora are devotional adaptations, not complete official liturgical offices. Small Compline includes the Small Doxology, Symbol of Faith and Prayer of the Hours in G. V. Shann’s public-domain 1891 English translation; the concluding prayers to the Mother of God and before sleep, and all eight Resurrection troparia also use this historical translation. Daily canons, other hymns, seasonal orders and final petitions still follow the selected church’s service books. For the selected date’s Ukrainian Hours and Vespers, consult the <a href="https://eeparchy.com/calendar" target="_blank" rel="noopener noreferrer">Edmonton liturgical calendar</a>. Roman and Traditional texts also identify their sources within the prayers.</p>
@@ -2526,7 +2844,7 @@
       <p class="muted">Roman readings: USCCB daily readings feed (bible.usccb.org); fallback citations from the <a href="https://cpbjr.github.io/catholic-readings-api/">Catholic Readings API</a>. Art images: Wikipedia / Wikimedia Commons. Prayer texts: public domain (Douay-Rheims–Challoner wording, Keble’s Phos Hilaron). Official links: USCCB, Universalis, Divine Office and the Metropolitan Cantor Institute of Pittsburgh.</p>
       <p class="muted">Sarum Mass: F. E. Warren, <i>The Sarum Missal in English</i> (1911). Sarum Matins: Divinum Officium texts, with Irish Lives from the Book of Lismore (Stokes, 1890) and Plummer. Félire Óengusso: Whitley Stokes (1905). Texts read from scans, so an occasional misread word is possible.</p>
       <p class="muted"><b>Roman Liturgy of the Hours:</b> The English translation of The Liturgy of the Hours (Four Volumes) © 1974, International Commission on English in the Liturgy Corporation. All rights reserved. English translations of the Benedictus, Magnificat, Nunc Dimittis and Gloria Patri © 1998, International Consultation on English Texts (ICET), and used by permission. www.englishtexts.org. Prayer witnesses: <a href="https://divineoffice.org/">DivineOffice.org</a>. Psalms and other biblical texts: public-domain Douay–Rheims; Judith 8:25–27 uses the separately credited public-domain LXX2012 Septuagint. Historical alternatives remain individually identified.</p>
-      <p class="muted">Office of Readings: the table of readings from the four-volume <i>Liturgy of the Hours</i>, indexed by Felix Just, S.J. (catholic-resources.org). Full texts of the second readings, where public domain: Kirsopp Lake, <i>The Apostolic Fathers</i> (1912); A. Roberts &amp; J. Donaldson, <i>Ante-Nicene Fathers</i> vol. 1 (1885). Byzantine calendar: Edmonton daily facts and reading citations; New Westminster fixed Menaion; separately labelled computed cycles. Ukrainian heritage data from Winnipeg remains separate. Audio of the Roman hours: the free daily recordings of <a href="https://divineoffice.org" target="_blank" rel="noopener">Divine Office</a> (DivineOffice.org), streamed from their podcast.</p>
+      <p class="muted">Byzantine calendar: Edmonton daily facts and reading citations; New Westminster fixed Menaion; separately labelled computed cycles. Ukrainian heritage data from Winnipeg remains separate. Audio of the Roman hours: the free daily recordings of <a href="https://divineoffice.org" target="_blank" rel="noopener">Divine Office</a> (DivineOffice.org), streamed from their podcast.</p>
       <p class="muted">Papal quotations and the Sunday Angelus: the official English texts on <a href="https://www.vatican.va" target="_blank" rel="noopener">vatican.va</a> © Dicastero per la Comunicazione – Libreria Editrice Vaticana; only short excerpts are shown, with links to the full text.</p>
       <p class="muted">Quotations are modern renderings of public-domain translations; check the cited work before quoting in print.</p>
       </div></details>
@@ -2537,7 +2855,7 @@
     let cur = -1; hrs.forEach((x, i) => { if (x.start != null && x.start <= now) cur = i; });
     if (rite === 'byz' && now >= 0 && cur < 0) cur = 0;
     let h = `<div class="seg">${Object.keys(RITES).map(k => `<button data-act="rite" data-v="${k}" class="${rite === k ? 'on' : ''}">${k === 'roman' ? 'Roman' : k === 'byz' ? 'Byzantine' : 'Traditional'}</button>`).join('')}</div>`;
-    hrs.forEach((x, i) => { h += `<div class="cite" style="${i === cur ? 'background:var(--line);border-radius:8px;padding:7px 8px' : ''}"><span><b style="color:var(--ink)">${esc(x.n)}</b> <span class="muted">· ${esc(x.alt)}</span><br><span class="muted">${esc(x.d)}</span></span><span>${esc(x.at)}${i === cur ? '<br><b>now</b>' : ''}</span></div>`; if (rite === 'roman') h += doSlot(st.date, x.n, true); if (rite === 'roman' && x.oor) h += `<details style="margin:0 0 8px"><summary class="muted" style="font-size:.82rem">Pray the Office of Readings for ${esc(fmtShort(st.date))}</summary>${oorHTML(st.date)}</details>`; else if (rite === 'roman' && /^(lauds|vespers)$/.test(x.hour || '') && window.Hours && Hours.modern) h += `<details style="margin:0 0 8px"><summary class="muted" style="font-size:.82rem">Pray ${esc(x.n)} for ${esc(fmtShort(st.date))}</summary>${Hours.modern(L, P(st.date), x.hour === 'lauds' ? 'L' : 'V', S)}</details>`; else if (rite === 'sarum' && x.w === 'M' && window.Hours && Hours.sarumMatins) h += `<details class="matins-d" style="margin:0 0 8px"><summary class="muted" style="font-size:.82rem">Pray Matins for ${esc(fmtShort(st.date))}</summary><div class="matins-slot" data-d="${esc(st.date)}"><p class="muted" style="font-size:.8rem">Loading Matins… (the first time, Ora downloads the Matins texts, about 3.6 MB; after that they work offline).</p></div></details>`; else if (rite === 'sarum' && x.w && window.Hours && Hours.sarum) h += `<details style="margin:0 0 8px"><summary class="muted" style="font-size:.82rem">Pray ${esc(x.n)} for ${esc(fmtShort(st.date))}</summary>${Hours.sarum(L, P(st.date), x.w, window.Sarum) || ''}</details>`; });
+    hrs.forEach((x, i) => { h += `<div class="cite" style="${i === cur ? 'background:var(--line);border-radius:8px;padding:7px 8px' : ''}"><span><b style="color:var(--ink)">${esc(x.n)}</b> <span class="muted">· ${esc(x.alt)}</span><br><span class="muted">${esc(x.d)}</span></span><span>${esc(x.at)}${i === cur ? '<br><b>now</b>' : ''}</span></div>`; if (rite === 'roman') h += doSlot(st.date, x.n, true); if (rite === 'roman' && /^(lauds|vespers)$/.test(x.hour || '') && window.Hours && Hours.modern) h += `<details style="margin:0 0 8px"><summary class="muted" style="font-size:.82rem">Pray ${esc(x.n)} for ${esc(fmtShort(st.date))}</summary>${Hours.modern(L, P(st.date), x.hour === 'lauds' ? 'L' : 'V', S)}</details>`; else if (rite === 'sarum' && x.w === 'M' && window.Hours && Hours.sarumMatins) h += `<details class="matins-d" style="margin:0 0 8px"><summary class="muted" style="font-size:.82rem">Pray Matins for ${esc(fmtShort(st.date))}</summary><div class="matins-slot" data-d="${esc(st.date)}"><p class="muted" style="font-size:.8rem">Loading Matins… (the first time, Ora downloads the Matins texts, about 3.6 MB; after that they work offline).</p></div></details>`; else if (rite === 'sarum' && x.w && window.Hours && Hours.sarum) h += `<details style="margin:0 0 8px"><summary class="muted" style="font-size:.82rem">Pray ${esc(x.n)} for ${esc(fmtShort(st.date))}</summary>${Hours.sarum(L, P(st.date), x.w, window.Sarum) || ''}</details>`; });
     if (rite === 'sarum' && window.Hours && Hours.sarumBVM) h += `<details style="margin:10px 0 8px"><summary><b>The Commemoration of Our Lady</b> <span class="muted" style="font-size:.8rem">· a short office of Mary, said on free days, chiefly Saturdays</span></summary>${[['L', 'Lauds'], ['P', 'Prime'], ['T', 'Terce'], ['S', 'Sext'], ['N', 'None'], ['V', 'Vespers'], ['C', 'Compline']].map(([w, n]) => `<details style="margin:4px 0 4px 10px"><summary class="muted" style="font-size:.82rem">${n}</summary>${Hours.sarumBVM(L, P(st.date), w, window.Sarum) || ''}</details>`).join('')}</details>`;
     h += `<div class="row">${linksHTML(rite, 'any')}</div>`;
     return h;
@@ -2547,21 +2865,52 @@
 
   /* ---------- ASV text for Byzantine readings (public domain, fetched once, cached) ---------- */
   const asvCache = {};
+  // Douay–Rheims verses per chapter, pinned from seven1m/open-bibles 3c3298f (eng-dra.usfx.xml).
+  const DRA_CHAPTERS = Object.fromEntries('GEN:31,25,24,26,32,22,24,22,29,32,32,20,18,24,21,16,27,33,38,18,34,24,20,67,34,35,46,22,35,43,55,32,20,31,29,43,36,30,23,23,57,38,34,34,28,34,31,22,32,25;EXO:22,25,22,31,23,30,25,32,35,29,10,51,22,31,27,36,16,27,25,26,36,31,33,18,40,37,21,43,46,38,18,35,23,35,35,38,29,31,43,36;LEV:17,16,17,35,19,30,38,36,24,20,47,8,59,57,33,34,16,30,37,27,24,33,44,23,55,45,34;NUM:54,34,51,49,31,27,89,26,23,36,34,15,34,45,41,50,13,32,22,30,35,41,30,25,18,65,23,31,39,17,54,42,56,29,34,13;DEU:46,37,29,49,33,25,26,20,29,22,32,32,18,29,23,22,20,22,21,20,23,30,25,22,19,19,26,68,29,20,30,52,29,12;JOS:18,24,17,25,16,27,26,35,27,43,23,24,33,15,63,10,18,28,51,9,43,34,16,33;JDG:36,23,31,24,32,40,25,35,57,18,40,15,25,20,20,31,13,31,30,48,24;RUT:22,23,18,22;1SA:28,36,21,22,12,21,17,22,27,27,15,25,23,52,35,23,58,30,24,43,15,23,28,23,44,25,12,25,11,31,13;2SA:27,32,39,12,25,23,29,18,13,19,27,31,39,33,37,23,29,33,43,26,22,51,39,25;1KI:53,46,28,34,18,38,51,66,28,29,43,33,34,31,34,34,24,46,21,43,29,54;2KI:18,25,27,44,27,33,20,29,37,36,21,21,25,29,38,20,41,37,37,21,26,20,37,20,30;1CH:54,55,24,43,26,81,40,40,44,14,46,40,14,17,29,43,27,17,19,7,30,19,32,31,31,32,34,21,30;2CH:17,18,17,22,14,42,22,18,31,19,23,16,22,15,19,14,19,34,11,37,20,12,21,27,28,23,9,27,36,27,21,33,25,33,27,23;EZR:11,70,13,24,17,22,28,36,15,44;NEH:11,20,31,23,19,19,73,18,38,39,36,46,31;EST:22,23,15,17,14,14,10,17,32,13,12,6,18,19,19,24;JOB:22,13,26,21,27,30,21,22,35,22,20,25,28,22,35,23,16,21,29,29,34,30,17,25,6,14,23,28,25,31,40,22,33,37,16,33,24,41,35,28,25,16;PSA:6,13,9,10,13,11,18,10,39,8,9,6,7,5,11,15,51,15,9,14,32,6,10,22,12,14,9,11,13,25,11,22,23,28,13,40,23,14,18,14,12,6,26,18,12,10,15,21,23,21,11,7,9,24,13,12,12,18,14,9,13,12,11,14,20,8,36,37,6,24,20,28,23,11,13,21,72,13,20,17,8,19,13,14,17,7,19,53,17,16,16,5,23,11,13,12,9,9,5,8,29,22,35,45,48,43,14,31,7,10,10,9,26,9,10,2,29,176,7,8,9,4,8,5,7,5,6,8,8,3,18,3,3,21,27,9,8,24,14,10,8,12,15,21,10,11,9,14,9,6;PRO:33,22,35,27,23,35,27,36,18,32,31,28,25,35,33,33,28,24,29,30,31,29,35,34,28,28,27,28,27,33,31;ECC:18,26,22,17,19,11,30,17,18,20,10,14;SNG:16,17,11,16,17,12,13,14;ISA:31,22,26,6,30,13,25,22,21,34,16,6,22,32,9,14,14,7,25,6,17,25,18,23,12,21,13,29,24,33,9,20,24,17,10,22,38,22,8,31,29,25,28,28,26,12,15,22,26,11,23,15,12,17,13,12,21,14,21,22,11,12,19,12,25,24;JER:19,37,25,31,31,30,34,22,26,25,23,17,27,22,21,21,27,23,15,18,14,30,40,10,38,24,22,17,32,24,40,44,26,22,19,32,20,28,18,16,18,22,13,30,5,28,7,47,39,46,64,34;LAM:22,22,66,22,22;EZK:28,9,27,17,17,14,27,18,11,22,25,28,23,23,8,63,24,32,14,49,32,31,49,27,17,21,36,26,21,26,18,32,33,31,15,38,28,23,29,49,26,20,27,31,25,24,23,35;DAN:21,49,100,34,31,28,28,27,27,21,45,13,65,42;HOS:11,24,5,19,15,11,16,14,17,15,12,14,15,10;JOL:20,32,21;AMO:15,16,15,13,27,15,17,14,15;OBA:21;JON:16,11,10,11;MIC:16,13,12,13,14,16,20;NAM:15,13,19;HAB:17,20,19;ZEP:18,15,20;HAG:14,24;ZEC:21,13,10,14,11,15,14,23,17,12,17,14,9,21;MAL:14,17,18,6;TOB:25,23,25,23,28,22,20,24,12,13,21,22,23,17;JDT:12,18,15,16,29,21,25,34,19,20,21,20,31,18,15,31;WIS:16,25,19,20,24,27,30,21,19,21,27,27,19,31,19,29,20,25,20;SIR:40,23,34,36,18,37,40,22,25,34,36,19,32,27,22,31,31,33,28,33,31,33,38,47,36,28,33,30,34,27,42,28,33,31,26,28,34,39,41,32,28,26,37,27,31,23,31,28,19,31,38;BAR:22,35,38,37,9,72;1MA:67,70,60,61,68,63,50,32,73,89,74,54,54,49,41,24;2MA:36,33,40,50,27,31,42,36,29,38,38,46,26,46,40;MAT:25,23,17,25,48,34,29,34,38,42,30,50,58,36,39,28,26,35,30,34,46,46,39,51,46,75,66,20;MRK:45,28,35,40,43,56,37,39,49,52,33,44,37,72,47,20;LUK:80,52,38,44,39,49,50,56,62,42,54,59,35,35,32,31,37,43,48,47,38,71,56,53;JHN:51,25,36,54,47,72,53,59,41,42,57,50,38,31,27,33,26,40,42,31,25;ACT:26,47,26,37,42,15,59,40,43,48,30,25,52,27,41,40,34,28,40,38,40,30,35,27,27,32,44,31;ROM:32,29,31,25,21,23,25,39,33,21,36,21,14,23,33,27;1CO:31,16,23,21,13,20,40,13,27,33,34,31,13,40,58,24;2CO:24,17,18,18,21,18,16,24,15,18,33,21,13;GAL:24,21,29,31,26,18;EPH:23,22,21,32,33,24;PHP:30,30,21,23;COL:29,23,25,18;1TH:10,20,13,17,28;2TH:12,16,18;1TI:20,15,16,16,25,21;2TI:18,26,17,22;TIT:16,15,15;PHM:25;HEB:14,18,19,16,14,20,28,13,28,39,40,29,25;JAS:27,26,18,17,20;1PE:25,25,22,19,14;2PE:21,22,18;1JN:10,29,24,21,21;2JN:13;3JN:14;JUD:25;REV:20,29,22,11,14,17,17,13,21,11,19,18,18,20,8,21,18,24,21,15,27,21'
+    .split(';').map(book => { const [id, n] = book.split(':'); return [id, n.split(',').map(Number)]; }));
+  // Book names in Ora's Douay references, so that text saved before this check can be checked too.
+  const DRA_BOOKS = Object.fromEntries('genesis:GEN,exodus:EXO,leviticus:LEV,numbers:NUM,deuteronomy:DEU,joshua:JOS,josue:JOS,judges:JDG,ruth:RUT,1 samuel:1SA,2 samuel:2SA,1 kings:1KI,2 kings:2KI,1 chronicles:1CH,2 chronicles:2CH,ezra:EZR,nehemiah:NEH,tobit:TOB,tobias:TOB,judith:JDT,esther:EST,job:JOB,psalm:PSA,psalms:PSA,proverbs:PRO,ecclesiastes:ECC,song of songs:SNG,wisdom:WIS,sirach:SIR,ecclesiasticus:SIR,isaiah:ISA,isaias:ISA,jeremiah:JER,jeremias:JER,lamentations:LAM,baruch:BAR,ezekiel:EZK,daniel:DAN,hosea:HOS,joel:JOL,amos:AMO,obadiah:OBA,jonah:JON,micah:MIC,nahum:NAM,habakkuk:HAB,zephaniah:ZEP,haggai:HAG,zechariah:ZEC,malachi:MAL,1 maccabees:1MA,2 maccabees:2MA,matthew:MAT,mark:MRK,luke:LUK,john:JHN,acts:ACT,romans:ROM,1 corinthians:1CO,2 corinthians:2CO,galatians:GAL,ephesians:EPH,philippians:PHP,colossians:COL,1 thessalonians:1TH,2 thessalonians:2TH,1 timothy:1TI,2 timothy:2TI,titus:TIT,philemon:PHM,hebrews:HEB,james:JAS,1 peter:1PE,2 peter:2PE,1 john:1JN,2 john:2JN,3 john:3JN,jude:JUD,revelation:REV,apocalypse:REV,ezechiel:EZK,song of solomon:SNG'.split(',').map(pair => pair.split(':')));
+  // The chapter:verse list a Douay reference returns: exactly the requested verses, except where the
+  // Douay chapter ends before a requested verse. Null for other forms, which keep the earlier behaviour.
+  function draWanted(ref, bookId) {
+    const m = /^\s*(\S.*?)\s(\d+):(\d+)(?:-(?:(\d+):)?(\d+))?\s*$/.exec(ref);
+    const ends = m && DRA_CHAPTERS[DRA_BOOKS[m[1].toLowerCase()] || String(bookId || '').toUpperCase()];
+    if (!ends) return null;
+    const c1 = +m[2], v1 = +m[3], c2 = m[4] ? +m[4] : c1, v2 = m[5] ? +m[5] : v1, want = [];
+    for (let c = c1; c <= c2; c++)
+      for (let v = c === c1 ? v1 : 1; v <= Math.min(c === c2 ? v2 : Infinity, ends[c - 1] || 0); v++) want.push(c + ':' + v);
+    return want;
+  }
+  function draReplyMatches(ref, verses) {
+    const expectedBook = DRA_BOOKS[ref.trim().replace(/\s+\d.*$/, '').toLowerCase()];
+    if (!verses.every(v => v && typeof v.text === 'string' && v.text.trim() &&
+      (!expectedBook || String(v.book_id || '').toUpperCase() === expectedBook))) return false;
+    const want = draWanted(ref, verses[0].book_id);
+    return !want || (want.length > 0 && want.join() === verses.map(v => v.chapter + ':' + v.verse).join());
+  }
+  // Saved text keeps only verse numbers, so an incomplete copy saved by an earlier build is fetched again.
+  function draSavedMatches(ref, html) {
+    const want = draWanted(ref);
+    const legacy = String(html).split(/<sup>(\d+)<\/sup>/);
+    if (legacy.length < 3 || legacy[0] || legacy.some((part,i) => i > 0 && i % 2 === 0 && !part.trim())) return false;
+    return !want || (want.length > 0 && want.map(cv => cv.split(':')[1]).join() === legacy.filter((_,i) => i % 2 === 1).join());
+  }
   async function asvText(ref, tr) {
     const k = `ora.${tr}.` + ref;
     if (asvCache[k]) return asvCache[k];
-    const c = store.get(k, null); if (c) return (asvCache[k] = c);
+    const c = store.get(k, null); if (c && (tr !== 'dra' || draSavedMatches(ref, c))) return (asvCache[k] = c);
     const r = await fetch('https://bible-api.com/' + encodeURIComponent(ref) + '?translation=' + tr);
     if (!r.ok) throw new Error('http ' + r.status);
     const j = await r.json();
+    if (tr === 'dra' && j.verses && j.verses.length && !draReplyMatches(ref, j.verses)) throw new Error('reply does not match ' + ref);
     const html = (j.verses || []).map(v => `<sup>${v.verse}</sup>${esc(String(v.text).replace(/\s+/g, ' ').trim())}`).join(' ');
     if (!html) throw new Error('empty');
     store.set(k, html); return (asvCache[k] = html);
   }
   async function hydrateAsv() {
     for (const el of document.querySelectorAll('.asv[data-ref]:not([data-done])')) {
-      el.dataset.done = '1'; el.textContent = 'Loading text…';
-      const tr = el.dataset.tr || 'asv';
+      el.dataset.done = '1'; delete el.dataset.asvOffline; el.textContent = 'Loading text…';
+      const tr = el.dataset.tr || 'asv', office = !!el.closest('.divine-office-card');
       try {
         const parts = [];
         for (const reference of el.dataset.ref.split('|')) {
@@ -2576,9 +2925,37 @@
           }
         }
         el.innerHTML = parts.join(' ') + `<div class="muted" style="font-size:.74rem;margin-top:4px">${tr === 'dra' ? 'Douay-Rheims (public domain). Verse numbers can differ slightly from the Liturgy of the Hours.' : 'American Standard Version (1901, public domain) — close to the RSV but not identical.'}</div>`;
-      } catch (e) { el.innerHTML = '<span class="muted">Text unavailable offline — it loads and is saved the first time you open this day online.</span>'; }
+      } catch (e) {
+        if (office && navigator.onLine === false) {
+          el.dataset.asvOffline = '1';
+          el.innerHTML = '<span class="muted">Text unavailable offline. Reconnect to try loading this passage again.</span>';
+        } else if (office) {
+          el.innerHTML = '<span class="muted">This text could not be loaded just now, so none of it is shown. Tap Retry, or reopen this day later.</span> <button type="button" class="btn" data-asv-retry>Retry</button>';
+        } else {
+          el.innerHTML = '<span class="muted">Text unavailable offline — it loads and is saved the first time you open this day online.</span>';
+        }
+      }
     }
   }
+  // Retrying a failed Office reading does not discard already saved parts.
+  document.addEventListener('click',e=>{
+    const button=e.target.closest('[data-asv-retry]'); if(!button)return;
+    const el=button.closest('.asv[data-ref]'); if(!el)return;
+    delete el.dataset.done;
+    hydrateAsv().then(()=>{
+      if(!el.isConnected)return;
+      const next=el.querySelector('[data-asv-retry]');
+      if(next) next.focus();
+      else {el.setAttribute('tabindex','-1');el.focus({preventScroll:true});}
+    }).catch(error=>console.warn('Office text Retry failed',error));
+  });
+  // Only texts that failed while offline refresh on reconnect. An online
+  // failure remains deliberate until the reader taps Retry.
+  window.addEventListener('online',()=>{
+    const waiting=document.querySelectorAll('.divine-office-card .asv[data-asv-offline]');
+    for(const el of waiting){delete el.dataset.asvOffline;delete el.dataset.done;}
+    if(waiting.length)hydrateAsv();
+  });
   /* ---------- Divine Office recordings (DivineOffice.org podcast). office_audio.json holds only the links,
      refreshed twice a day by tools/fetch_divineoffice.py; the audio streams from Divine Office's own podcast host. ---------- */
   let doAudio = store.get('ora.doaudio', {}) || {};
@@ -2838,7 +3215,10 @@
   new MutationObserver(() => { hydrateAsv(); hydrateDo(); document.querySelectorAll('.office-readings-text details.oortx[open]:not([data-requested])').forEach(el => { el.dataset.requested='1'; el.dispatchEvent(new Event('toggle', {bubbles:true})); }); }).observe(document.getElementById('app'), { childList: true, subtree: true });
 
   function renderHeader() {
-    $('#hdr').innerHTML = `<button class="ib" data-act="prev" aria-label="Previous day">‹</button><button class="date" data-act="datepick" style="flex:1;text-align:center"><b>${esc(fmtShort(st.date))}</b><span class="muted" style="font-size:.74rem">${st.date === todayISO() ? 'Today' : 'Tap to choose date'}</span></button><input type="date" id="dp" aria-label="Choose date" min="1000-01-01" value="${st.date}"><button class="ib" data-act="next" aria-label="Next day">›</button>`;
+    const dateLabel = esc(fmtShort(st.date));
+    $('#hdr').innerHTML = `<button class="ib" data-act="prev" aria-label="Previous day">‹</button><button class="date" data-act="datepick" aria-haspopup="dialog" aria-label="Choose date, ${dateLabel}" style="flex:1;text-align:center"><b>${dateLabel}</b><span class="muted" style="font-size:.74rem">${st.date === todayISO() ? 'Today' : 'Tap to choose date'}</span></button><button class="ib" data-act="next" aria-label="Next day">›</button>`;
+    const input = $('#dp');
+    if (input && !$('#date-picker')?.open) input.value = st.date;
   }
   function setLitColour() {
     try {
@@ -2874,7 +3254,7 @@
     document.querySelectorAll('#nav button').forEach(b => { b.classList.toggle('on', b.dataset.tab === st.tab); if (b.dataset.tab === st.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     const content = st.tab === 'today' ? viewToday() : st.tab === 'pray' ? viewPray() : st.tab === 'readings' ? viewReadings() : st.tab === 'liturgy' ? viewLiturgy() : st.tab === 'calendar' ? viewCalendar() : st.tab === 'justice' ? viewJustice() : viewMore();
     $('#app').innerHTML = tabHeading() + content;
-    if (st.tab === 'liturgy' || st.tab === 'more' || (st.tab === 'pray' && S.rite === 'roman')) LiturgicalText.hydrate();
+    if (st.tab === 'liturgy' || st.tab === 'more') LiturgicalText.hydrate();
     document.querySelectorAll('.seg button[data-act], .legend button[data-act]').forEach(b => b.setAttribute('aria-pressed', b.classList.contains('on')));
     document.querySelectorAll('#app details').forEach(d => { const key = detailKey(d); if (opened.has(key)) d.open = opened.get(key); if (key === activeDetail && !active.isConnected) d.querySelector(':scope > summary')?.focus({ preventScroll: true }); });
     if (focusSelector && !active.isConnected) { const target = document.querySelector(focusSelector); if (target) target.focus({ preventScroll: true }); }
@@ -2955,18 +3335,34 @@
 
   /* ---------- events ---------- */
   function selectDate(iso) {
+    if (iso !== st.date) st.christmasMassForm = 'default';
     st.date = iso;
     st.followToday = iso === todayISO();
   }
   function syncCurrentDate() {
     const today = todayISO();
     if (!st.followToday || st.date === today) return false;
-    st.date = today;
+    selectDate(today);
     st.month = null;
     return true;
   }
+  function selectChristmasMassForm(button) {
+    const form = button.dataset.v;
+    const controls = button.closest('[data-christmas-mass-forms]');
+    const forms = CHRISTMAS_MASS_FORMS[st.date];
+    if (!forms || !controls || st.christmasMassForm === form || (form !== 'default' && !Object.hasOwn(forms.alternatives, form))) return;
+    st.christmasMassForm = form;
+    for (const option of controls.querySelectorAll('button')) {
+      option.classList.toggle('on', option === button);
+      option.setAttribute('aria-pressed', String(option === button));
+    }
+    const inline = controls.closest('[data-inline-mass-readings]');
+    if (inline) inline.querySelector('[data-christmas-mass-label]').textContent = christmasFormLabel(st.date, form);
+    controls.nextElementSibling.outerHTML = romanReadingsHTML(st.date, !inline);
+  }
   function openTab(tab, fromSwipe = false) {
     syncCurrentDate();
+    if (tab !== st.tab || tab === 'more') st.savedOffice = false;
     st.tab = tab; render(); window.scrollTo(0, 0);
     if (fromSwipe) $('#app').focus({preventScroll:true});
   }
@@ -3042,14 +3438,21 @@
       case 'prev': selectDate(addISO(st.date, -1)); st.month = null; break;
       case 'next': selectDate(addISO(st.date, 1)); st.month = null; break;
       case 'today': selectDate(todayISO()); st.month = null; break;
-      case 'datepick': { const dp = $('#dp'); if (dp.showPicker) dp.showPicker(); else dp.click(); return; }
+      case 'datepick': {
+        const picker = $('#date-picker');
+        if (picker && !picker.open) {
+          $('#dp').value = st.date;
+          picker.showModal();
+        }
+        return;
+      }
       case 'byzchoice': if (!['ukrainian','melkite'].includes(v)) return; S.byzChurch = v; S.byzLiturgyChurch = v; save(); infoCache.clear(); break;
       case 'rr': st.readRite = v; break;
+      case 'christmasMassForm': selectChristmasMassForm(b); return;
       case 'goReadings': st.readRite=v==='byz'?'byz':'roman'; openTab('readings'); return;
       case 'jtab': st.jtab = v; break;
       case 'rite': if (!Object.hasOwn(RITES, v)) return; S.rite = v; st.readRite = v; save(); break;
-      case 'kind': st.kind = v; break;
-      case 'romaninvitatory': if(st.tab!=='pray'||S.rite!=='roman'||st.kind!=='morning')return; st.invitatoryDate=st.invitatoryDate===st.date?null:st.date; break;
+      case 'kind': if (!['morning','evening','night'].includes(v)) return; st.kind = v; break;
       case 'prayview': st.prayView = v === 'mass' ? 'mass' : 'office'; break;
       case 'liturgyview': st.liturgyView = v === 'byz' ? 'byz' : 'mass'; break;
       case 'manualBook': {
@@ -3058,7 +3461,7 @@
         st.manualBook={date:st.date,church:S.byzLiturgyChurch,id:v};break;
       }
       case 'shour': st.shour = v; break;
-      case 'goPray': st.kind = b.dataset.k; st.tab = 'pray'; window.scrollTo(0, 0); break;
+      case 'goPray': st.kind = ['morning','evening','night'].includes(b.dataset.k) ? b.dataset.k : 'morning'; st.tab = 'pray'; window.scrollTo(0, 0); break;
       case 'qnext': st.quoteShift++; break;
       case 'pnext': st.popeShift++; break;
       case 'artnext': {
@@ -3072,6 +3475,14 @@
       case 'layer': st.layers[v] = !st.layers[v]; break;
       case 'pick': selectDate(b.dataset.d); break;
       case 'theme': if(['light','dark','system'].includes(v)){S.theme=v;save();applyTheme();} break;
+      case 'saved-office': {
+        if (st.tab !== 'more') return;
+        st.savedOffice = v === 'open';
+        render();
+        window.scrollTo(0, 0);
+        document.querySelector(st.savedOffice ? '.more-office-book summary' : '[data-act="saved-office"]')?.focus();
+        return;
+      }
       case 'settings': openSettings(); return;
       case 'savesettings': saveSettings(); return;
       case 'closedlg': $('#dlg').close(); return;
@@ -3084,7 +3495,27 @@
     render();
   });
   document.addEventListener('keydown', e => { const el = e.target.closest('.glance .gl[role="button"]'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); el.click(); } });
-  document.addEventListener('change', e => { if (e.target.id === 'dp' && e.target.value) { selectDate(e.target.value); st.month = null; render(); } });
+  const datePicker = $('#date-picker');
+  datePicker?.addEventListener('submit', e => {
+    e.preventDefault();
+    const field = $('#dp'), date = field.value;
+    if (e.submitter?.value === 'apply') {
+      if (!date || !field.validity.valid) return;
+      if (date !== st.date) {
+        selectDate(date);
+        st.month = null;
+        render();
+      }
+    }
+    field.value = st.date;
+    datePicker.close();
+  });
+  datePicker?.addEventListener('cancel', () => { $('#dp').value = st.date; });
+  datePicker?.addEventListener('close', () => {
+    // Closing queues an event. A later opening owns its own draft and focus.
+    if (datePicker.open) return;
+    $('#hdr [data-act="datepick"]')?.focus({preventScroll:true});
+  });
   if (hasTTS) speechSynthesis.onvoiceschanged = () => { };
 
   // Refresh Today at local midnight. Other open tabs can finish what they
@@ -3115,7 +3546,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v548';
+  const APP_BUILD = 'ora-v606';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
@@ -3177,6 +3608,10 @@
         }
         worker?.removeEventListener('controllerchange', onControllerChange);
         if (activated) {
+          const { tab, date, followToday, readRite, liturgyView, kind, shour } = st;
+          try {
+            history.replaceState({ ...history.state, oraUpdateResume: { tab, date, followToday, readRite, liturgyView, kind, shour, rite: S.rite } }, '');
+          } catch (_) { /* an unavailable handoff must not prevent updating */ }
           location.reload();
           return;
         }
