@@ -121,10 +121,10 @@
   const EP1 = { 1: ['p140(1-9)', 'p141', PHIL], 2: ['p118(105-112)', 'p15', PHIL], 3: ['p112', 'p115', PHIL], 4: ['p121', 'p129', PHIL] };
   const SUN_V = { 1: ['p109(1-5,7)', 'p113(1-8)', R19], 2: ['p109(1-5,7)', 'p113(9-26)', R19], 3: ['p109(1-5,7)', 'p110', R19], 4: ['p109(1-5,7)', 'p111', R19] };
   const MP = {
-    1: [['p62(2-9)', 'c210', 'p149'], ['p5(2-10,12-13)', 'c211', 'p28'], ['p23', B('Canticle · Tobit 13', 'Tobit 13:1-8'), 'p32'], ['p35', B('Canticle · Judith 16', 'Judith 16:2-3', 'Judith 16:13-15'), 'p46'], ['p56', B('Canticle · Jeremiah 31', 'Jeremias 31:10-14'), 'p47'], ['p50', B('Canticle · Isaiah 45', 'Isaiah 45:15-25'), 'p99'], ['p118(145-152)', B('Canticle · Exodus 15', 'Exodus 15:1-4', 'Exodus 15:8-13', 'Exodus 15:17-18'), 'p116']],
+    1: [['p62(2-9)', 'c210', 'p149'], ['p5(2-10,12-13)', 'c211', 'p28'], ['p23', B('Canticle · Tobit 13', 'Tobit 13:1-8'), 'p32'], ['p35', B('Canticle · Judith 16:2–3a, 13–15 · Douay–Rheims 16:2, 15–19', 'Judith 16:2', 'Judith 16:15-19'), 'p46'], ['p56', B('Canticle · Jeremiah 31', 'Jeremias 31:10-14'), 'p47'], ['p50', B('Canticle · Isaiah 45', 'Isaiah 45:15-25'), 'p99'], ['p118(145-152)', B('Canticle · Exodus 15', 'Exodus 15:1-4', 'Exodus 15:8-13', 'Exodus 15:17-18'), 'p116']],
     2: [['p117', 'c220', 'p150'], ['p41', B('Canticle · Sirach 36', 'Sirach 36:1-5', 'Sirach 36:10-13'), 'p18(2-7)'], ['p42', B('Canticle · Isaiah 38', 'Isaiah 38:10-14', 'Isaiah 38:17-20'), 'p64'], ['p76', B('Canticle · 1 Samuel 2', '1 Samuel 2:1-10'), 'p96'], ['p79', B('Canticle · Isaiah 12', 'Isaiah 12:1-6'), 'p80'], ['p50', B('Canticle · Habakkuk 3', 'Habakkuk 3:2-4', 'Habakkuk 3:13', 'Habakkuk 3:15-19'), 'p147'], ['p91', B('Canticle · Deuteronomy 32', 'Deuteronomy 32:1-12'), 'p8']],
-    3: [['p92', 'c210', 'p148'], ['p83', B('Canticle · Isaiah 2', 'Isaiah 2:2-5'), 'p95'], ['p84', B('Canticle · Isaiah 26', 'Isaiah 26:1-4', 'Isaiah 26:7-9', 'Isaiah 26:12'), 'p66'], ['p85', B('Canticle · Isaiah 33', 'Isaiah 33:13-16'), 'p97'], ['p86', B('Canticle · Isaiah 40', 'Isaiah 40:10-17'), 'p98'], ['p50', B('Canticle · Jeremiah 14', 'Jeremias 14:17-21'), 'p99'], ['p118(145-152)', B('Canticle · Wisdom 9', 'Wisdom 9:1-6', 'Wisdom 9:9-11'), 'p116']],
-    4: [['p117', 'c220', 'p150'], ['p89', B('Canticle · Isaiah 42', 'Isaiah 42:10-16'), 'p134(1-12)'], ['p100', B('Canticle · Daniel 3', 'Daniel 3:26-27', 'Daniel 3:29', 'Daniel 3:34-41'), 'p143(1-10)'], ['p107', B('Canticle · Isaiah 61', 'Isaiah 61:10-11', 'Isaiah 62:1-5'), 'p145'], ['p142(1-11)', B('Canticle · Isaiah 66', 'Isaiah 66:10-14'), 'p146'], ['p50', B('Canticle · Tobit 13', 'Tobit 13:8-11', 'Tobit 13:13-15'), 'p147'], ['p91', B('Canticle · Ezekiel 36', 'Ezechiel 36:24-28'), 'p8']]
+    3: [['p92', 'c210', 'p148'], ['p83', B('Canticle · Isaiah 2', 'Isaiah 2:2-5'), 'p95'], ['p84', B('Canticle · Isaiah 26', 'Isaiah 26:1-4', 'Isaiah 26:7-9', 'Isaiah 26:12'), 'p66'], ['p85', B('Canticle · Isaiah 33', 'Isaiah 33:13-16'), 'p97'], ['p86', B('Canticle · Isaiah 40', 'Isaiah 40:10-17'), 'p98'], ['p50', B('Canticle · Jeremiah 14', 'Jeremiah 14:17-21'), 'p99'], ['p118(145-152)', B('Canticle · Wisdom 9', 'Wisdom 9:1-6', 'Wisdom 9:9-11'), 'p116']],
+    4: [['p117', 'c220', 'p150'], ['p89', B('Canticle · Isaiah 42', 'Isaiah 42:10-16'), 'p134(1-12)'], ['p100', B('Canticle · Daniel 3', 'Daniel 3:26-27', 'Daniel 3:29', 'Daniel 3:34-41'), 'p143(1-10)'], ['p107', B('Canticle · Isaiah 61', 'Isaiah 61:10-11', 'Isaiah 62:1-5'), 'p145'], ['p142(1-11)', B('Canticle · Isaiah 66', 'Isaiah 66:10-14'), 'p146'], ['p50', B('Canticle · Tobit 13', 'Tobit 13:8-11', 'Tobit 13:13-15'), 'p147'], ['p91', B('Canticle · Ezekiel 36', 'Ezekiel 36:24-28'), 'p8']]
   };
   const EP = {
     1: [null, ['p10', 'p14', EPH], ['p19', 'p20(2-8,14)', R4], ['p26(1-6)', 'p26(7-14)', COL], ['p29', 'p31', R11], ['p40', 'p45', R15], null],
@@ -135,11 +135,17 @@
   function psalterWeek(L, date, options) {
     return RO.psalterWeek(L,date,options);
   }
-  function canticleBlock(label, refs) {
-    const bundled=RO.canticleText(refs);
-    const body=bundled?bundled.paragraphs.map(text=>`<p>${esc(text).replace(/\n/g,'<br>')}</p>`).join('')
+  function canticleBlock(label, refs, which, verifiedTuesday) {
+    const isaiahLauds=which==='L' && refs==='Isaiah 45:15-25';
+    // The Office's last line is Douay verse 26, at chant line 30.
+    const candidate=RO.canticleText(refs);
+    const bundled=candidate?.tuesdayPsalter && !verifiedTuesday?null:candidate;
+    const paragraphs=isaiahLauds?psalm('215(15-30)',true)[0].rows.map(row=>row[2]):bundled?.paragraphs;
+    const heading=isaiahLauds?'Canticle · Isaiah 45:15–25':bundled?.edition?'Canticle · '+(bundled.officeRef||bundled.ref):label;
+    const credit=isaiahLauds?'<div class="muted roman-reading-credit">Douay–Rheims (Roman Breviary) · Isaiah 45:15–26</div>':bundled?.edition?'<div class="muted roman-reading-credit">Douay–Rheims ('+esc(bundled.edition)+')</div>':'';
+    const body=paragraphs?paragraphs.map(text=>`<p>${esc(text).replace(/\n/g,'<br>')}</p>`).join('')
       : `<div class="asv" data-ref="${esc(refs)}" data-tr="dra"></div>`;
-    return `<div class="psalm"><div class="muted" style="font-size:.78rem">${esc(label)}</div>${body}<div class="muted" style="margin-top:6px">${esc(RT.ordinary.gloria).replace(/\n/g, '<br>')}</div></div>`;
+    return `<div class="psalm"><div class="muted" style="font-size:.78rem">${esc(heading)}</div>${credit}${body}<div class="muted" style="margin-top:6px">${esc(RT.ordinary.gloria).replace(/\n/g, '<br>')}</div></div>`;
   }
   function modernPsalmody(L, date, which, options) {
     const context=which==='V'?RO.evening(L,date,options):{d:date,first:false,observance:L.roman(date,options)};
@@ -180,12 +186,17 @@
     const plan=modernPsalmody(L,date,which,options);
     const {d,first,dow,pw,items}=plan,official=RT.select(L,plan.d,which,options,plan);
     const wk = week(L, d), tmp = H.temp[`${wk}-${dow}`] || {}, sun = H.temp[`${wk}-0`] || {}, D = H.days[dow][which];
-    const season=L.roman(d,options).season;
+    const observance=L.roman(d,options),season=observance.season;
+    // Match the verified Tuesday psalter slot, since some propers use the same citation.
+    const verifiedTuesday=which==='V' && !first && dow===2 && items===EP[pw][2]
+      && (observance.rank==='Weekday' || observance.title==='Saints Timothy and Titus, Bishops')
+      && (['Ordinary Time','Lent','Holy Week','Easter Time'].includes(season)
+        || (season==='Advent' && (d.getUTCMonth()===10 || d.getUTCDate()<17)));
     const seasonal=season==='Advent'?'Adv':season==='Easter Time'?'Pasch':season==='Holy Week'||season==='Paschal Triduum'?'Quad5':season==='Lent'?(d>=L.add(L.westernEaster(d.getUTCFullYear()),-14)?'Quad5':'Quad'):'';
     const hymn = (seasonal && H.seas[seasonal][which]) || D.hymn, coll = tmp.O || sun.O || '';
     const name = which === 'L' ? 'Morning Prayer (Lauds)' : 'Evening Prayer (Vespers)';
     let h = `<p class="roman-office-heading muted" style="font-size:.82rem">${first ? 'Evening Prayer I · ' : ''}${name} · Psalter Week ${['', 'I', 'II', 'III', 'IV'][pw]}</p>`;
-    h += `<div class="sec"><b>Opening</b>${RT.html(RT.ordinary.opening)}${RT.html(RT.ordinary.gloria + (RO.night(L,d,options).alleluia ? ' Alleluia.' : ''))}</div>`;
+    h += `<div class="sec"><b>Opening</b>${RT.vr(RT.ordinary.opening)}${RT.vr(RT.ordinary.gloria + (RO.night(L,d,options).alleluia ? ' Alleluia.' : ''))}</div>`;
     if (hymn) h += `<div class="sec"><b>Hymn · historical English</b>${lines(hymn)}</div>`;
     h += '<div class="sec"><b>Psalmody</b>' + items.map((it,index) => {
       const ant=official?.antiphons?.[index];
@@ -193,7 +204,7 @@
       let body='';
       if (it[0] === 'p') { const pp = psalm(it.slice(1),true)[0], fallback = pp && pp.rows[0] ? vclean(pp.rows[0][2]).replace(/\s*\*\s*/g, ' ') : ''; body=psalmHTML(it.slice(1),true); if(!ant&&fallback)return `<div class="ant"><i>Scriptural refrain:</i> ${esc(fallback)}</div>`+body+`<div class="ant"><i>Scriptural refrain:</i> ${esc(fallback)}</div>`; }
       else if (it[0] === 'c') body=canticle(it.slice(1),true);
-      else { const [label,...refs]=it.slice(2).split('|');body=canticleBlock(label,refs.join('|')); }
+      else { const [label,...refs]=it.slice(2).split('|');body=canticleBlock(label,refs.join('|'),which,verifiedTuesday); }
       const prayer=official?.psalmPrayers?.[index];
       return refrain+body+(prayer?`<details class="roman-psalm-prayer"><summary>Psalm-prayer</summary>${RT.html(prayer)}</details>`:'')+refrain;
     }).join('') + '</div>';
@@ -201,7 +212,7 @@
     const properReading=RO.properReading(L,d,which,options,first) || SR.records[official?.readingRef];
     if(properReading)h += `<div class="sec"><b>Short reading · ${esc(properReading.ref)}</b><div>${esc(properReading.text)}</div>${properReading.translation==='LXX2012'?'<p class="muted roman-reading-credit">LXX2012 · public-domain Septuagint.</p>':(properReading.translation||'').startsWith('Douay-Rheims')?'<p class="muted roman-reading-credit">Douay–Rheims (alternative translation) · '+(properReading.boundedOfficeExcerpt?'appointed excerpt':properReading.wholeVerses?'whole verses':'biblical passage')+'.</p>':''}</div>`;
     else if (cap) h += `<div class="sec"><b>Short reading (traditional chapter)</b>${lines(cap)}</div>`;
-    if (official?.responsory) h += `<div class="sec"><b>Responsory</b>${RT.html(official.responsory)}</div>`;
+    if (official?.responsory) h += `<div class="sec"><b>Responsory</b>${RT.vr(official.responsory)}</div>`;
     else if (D.resp) h += `<div class="sec"><b>Short responsory (traditional)</b>${lines(D.resp)}</div>`;
     const gospelAnt=official?.gospelAntiphon?`<div class="ant"><i>Ant.</i> ${esc(official.gospelAntiphon)}</div>`:'';
     h += `<div class="sec"><b>${which === 'L' ? 'Benedictus' : 'Magnificat'}</b>${gospelAnt}${RT.html(which==='L'?RT.ordinary.benedictus:RT.ordinary.magnificat)}${RT.html(RT.ordinary.gloria)}${gospelAnt}</div>`;
@@ -339,6 +350,12 @@
       return `<div class="psalm"><div class="muted" style="font-size:.78rem">${esc(lab)}</div>${p.rows.map(r => `<div>${esc(vclean(r[2]))}</div>`).join('')}</div>`;
     }
     const glo = () => `<div class="muted" style="margin-top:6px">${esc(H.g.Gloria).replace(/\n/g, '<br>')}</div>`;
+    // Sarum Compline prints the "Glory be" as V. and R. lines with the same bold red labels as its opening
+    // (.sec b). Only the markup differs from glo(): words, asterisks and line breaks are those of H.g.Gloria.
+    // Used by compline() alone; the other Sarum Hours keep their plain doxology until reviewed on their own.
+    const gloLabelled = () => `<div class="muted" style="margin-top:6px">${lines(H.g.Gloria)}</div>`;
+    // The Nunc dimittis ends with the same doxology (the Triduum drops it and calls canticle() directly).
+    const nuncDimittis = () => canticle('233').replace(/<div class="muted" style="margin-top:6px">[^]*?<\/div>(?=<\/div>$)/, gloLabelled);
     const ant = (t, pre) => `<div class="ant"><i>Ant.</i> ${esc(t)}${pre ? ' …' : ''}</div>`;
     const incipit = t => t.split(/[:;,?]/)[0];
     const sec = (title, inner) => `<div class="sec"><b>${esc(title)}</b>${inner}</div>`;
@@ -1835,6 +1852,7 @@
     const C_BLESS = 'V. The Lord be with you.\nR. And with thy spirit.\nV. Bless we the Lord.\nR. Thanks be to God.';
     const BVM_RX = /Blessed Virgin|Virgin Mary|of Mary|Purification|Candlemas|Annunciation|Lady Day|Visitation|Assumption|Conception of/;
     function compline(L, date, Sar, forceBVM) {
+      const glo = gloLabelled;
       const y = date.getUTCFullYear(), m = date.getUTCMonth() + 1, d = date.getUTCDate(), dow = date.getUTCDay(), E = L.westernEaster(y);
       const tom = L.add(date, 1), de = dd(date, E), adv = L.advent(y);
       const ft = feastOf(Sar, date), fm = feastOf(Sar, tom);
@@ -1881,7 +1899,7 @@
         h += `<p class="muted" style="font-size:.82rem"><b>Compline · ${name}</b>. Sarum Compline from the Hayes <i>Breviary Offices</i> (1880), Easter Day. Through Easter Week the opening "Turn us" is said in silence; there is no chapter, hymn or petitions, and the psalms and Nunc dimittis are all said under one antiphon · psalms in the Douay version.</p>`;
         h += sec('Opening', lines(OPEN));
         const a = 'Alleluia. Alleluia. Alleluia. Alleluia.';
-        h += sec('Psalms and Nunc dimittis', ant(a) + ['4', '30(2-6)', '133'].map(r => body(r) + glo()).join('') + canticle('233') + ant(a));
+        h += sec('Psalms and Nunc dimittis', ant(a) + ['4', '30(2-6)', '133'].map(r => body(r) + glo()).join('') + nuncDimittis() + ant(a));
         if (de > 0) h += sec('Gradual', lines('This is the day which the Lord hath made: we will rejoice and be glad in it.\nV. In Thy Resurrection, O Christ.\nR. Let heaven and earth rejoice.'));
         h += sec('Collect', lines('V. The Lord be with you.\nR. And with thy spirit.\nLet us pray.\n' + C_EASTER + '\n' + C_BLESS));
         return h;
@@ -1915,7 +1933,7 @@
       if (resp) h += sec('Respond', lines(resp));
       h += H(hymn, xd) + (hymn === 'alma' ? '' : '') + sec('Versicle', lines(C_KEEP));
       if (xd && hymn !== 'alma') h += '<p class="muted" style="font-size:.78rem">The hymn ends with the Christmas doxology, as on feasts of Our Lady and in the Octave of Corpus Christi.</p>';
-      h += sec('Nunc dimittis', ant(incipit(nunc), true) + canticle('233') + ant(nunc) + (after ? lines(after) : ''));
+      h += sec('Nunc dimittis', ant(incipit(nunc), true) + nuncDimittis() + ant(nunc) + (after ? lines(after) : ''));
       // petitions
       if (!(m === 11 && d === 2)) {
         let p = lines(C_PETITIONS) + '<div class="muted" style="font-size:.78rem;margin:6px 0 2px">Confession and absolution, said in a low voice:</div>' + lines(C_CONF) + lines(C_PRECES2);

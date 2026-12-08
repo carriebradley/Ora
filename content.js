@@ -212,7 +212,8 @@ const CONTENT = (() => {
     "p": "Painted for the convent of San Marco, this fresco sets Gabriel and Mary beneath a restrained Renaissance loggia.",
     "created": "ca. 1440–1445",
     "origin": "Convent of San Marco, Florence, Italy",
-    "source": "https://en.wikipedia.org/wiki/Annunciation_(Fra_Angelico,_San_Marco)"
+    "source": "https://en.wikipedia.org/wiki/Annunciation_(Fra_Angelico,_San_Marco)",
+    "adventTheme": "incarnation"
   },
   {
     "t": "Sistine Madonna",
@@ -228,7 +229,8 @@ const CONTENT = (() => {
     "p": "Raphael frames the Virgin and Child with opening curtains, Saints Sixtus and Barbara, and two cherubs below.",
     "created": "1512–1513",
     "origin": "Made for San Sisto, Piacenza, Italy",
-    "source": "https://www.skd.museum/fileadmin/userfiles/SKD_allgemein/Publikationen/Jahresberichte/SKD-annual-report-2012.pdf"
+    "source": "https://www.skd.museum/fileadmin/userfiles/SKD_allgemein/Publikationen/Jahresberichte/SKD-annual-report-2012.pdf",
+    "adventTheme": "incarnation"
   },
   {
     "t": "Christ Crucified",
@@ -594,6 +596,543 @@ const CONTENT = (() => {
     "credit": "Cleveland Museum of Art",
     "license": "CC0",
     "p": "Mary and Christ touch cheeks in a painted icon of tenderness, with rich gold details against the dark robes."
+  },
+  {
+    "t": "The Annunciation",
+    "a": "Sandro Botticelli",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "q": "met-artwork-459016",
+    "created": "ca. 1490",
+    "origin": "Florence, Italy",
+    "source": "https://www.metmuseum.org/art/collection/search/459016",
+    "image": "https://images.metmuseum.org/CRDImages/rl/web-large/DP267397.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "The row of columns draws your eye from Gabriel to Mary’s quiet room.",
+    "adventTheme": "incarnation"
+  },
+  {
+    "t": "The Visitation",
+    "a": "Attributed to Master Heinrich of Constance",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "q": "met-artwork-464596",
+    "created": "ca. 1310–1320",
+    "origin": "German",
+    "source": "https://www.metmuseum.org/art/collection/search/464596",
+    "image": "https://images.metmuseum.org/CRDImages/md/web-large/DP344571.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "Notice how Mary and Elizabeth greet each other with the smallest gestures.",
+    "adventTheme": "visit"
+  },
+  {
+    "t": "The Annunciation from a Psalter",
+    "a": "Unknown German illuminator",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "q": "met-artwork-466622",
+    "created": "Mid-13th century",
+    "origin": "German",
+    "source": "https://www.metmuseum.org/art/collection/search/466622",
+    "image": "https://images.metmuseum.org/CRDImages/md/web-large/sf25-204-1s1at.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "An Annunciation on a psalter leaf puts the Gospel scene beside a book of prayer.",
+    "adventTheme": "incarnation"
+  },
+  {
+    "t": "The Visitation in an Initial A",
+    "a": "Unknown Italian illuminator",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "q": "met-artwork-468975",
+    "created": "ca. 1400",
+    "origin": "Italy",
+    "source": "https://www.metmuseum.org/art/collection/search/468975",
+    "image": "https://images.metmuseum.org/CRDImages/md/web-large/DP158501.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "Find Mary and Elizabeth inside the illuminated initial of this choir book.",
+    "adventTheme": "visit"
+  },
+  {
+    "t": "The Prophet Ezechiel, from a Tree of Jesse Window",
+    "a": "Unknown British glassmaker",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "q": "met-artwork-467934",
+    "created": "Mid-15th century",
+    "origin": "Britain",
+    "source": "https://www.metmuseum.org/art/collection/search/467934",
+    "image": "https://images.metmuseum.org/CRDImages/md/web-large/cdi41-170-94.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "A prophet in stained glass survives from a larger window of Christ’s ancestry.",
+    "adventTheme": "promise"
+  },
+  {
+    "t": "The Tree of Jesse",
+    "a": "Unknown illuminator",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "q": "cleveland-artwork-1949.202",
+    "created": "ca. 1115–1125",
+    "origin": "Meuse Valley",
+    "source": "https://www.clevelandart.org/art/1949.202",
+    "image": "https://openaccess-cdn.clevelandart.org/1949.202/1949.202_web.jpg",
+    "credit": "Cleveland Museum of Art",
+    "license": "CC0",
+    "p": "Follow the tendrils linking the figures in this illuminated choir-book initial.",
+    "adventTheme": "promise"
+  },
+  {
+    "t": "St. John the Baptist Preaching",
+    "a": "Master of the First Prayerbook of Maximilian and associates",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "q": "cleveland-artwork-1963.256.169.b",
+    "created": "ca. 1500",
+    "origin": "Ghent and Bruges, Flanders",
+    "source": "https://www.clevelandart.org/art/1963.256.169.b",
+    "image": "https://openaccess-cdn.clevelandart.org/1963.256.169.b/1963.256.169.b_web.jpg",
+    "credit": "Cleveland Museum of Art",
+    "license": "CC0",
+    "p": "Look at the listeners gathered around John in this Book of Hours.",
+    "adventTheme": "prepare"
+  },
+  {
+    "t": "Saint John the Baptist",
+    "a": "Unknown artist",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "adventTheme": "prepare",
+    "q": "met-artwork-463895",
+    "created": "14th century with later recarving",
+    "origin": "Northern France",
+    "source": "https://www.metmuseum.org/art/collection/search/463895",
+    "image": "https://images.metmuseum.org/CRDImages/md/web-large/cds16-32-29.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "Notice which details identify the standing figure as John the Baptist."
+  },
+  {
+    "t": "David",
+    "a": "Lorenzo Monaco (Piero di Giovanni)",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "adventTheme": "promise",
+    "q": "met-artwork-436912",
+    "created": "ca. 1408–10",
+    "origin": "Florence, Italy",
+    "source": "https://www.metmuseum.org/art/collection/search/436912",
+    "image": "https://images.metmuseum.org/CRDImages/ep/web-large/DP-19552-001.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "Look at how Lorenzo Monaco sets the figure of David against the gold ground."
+  },
+  {
+    "t": "Prophet Isaiah",
+    "a": "Unknown artist",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "adventTheme": "promise",
+    "q": "met-artwork-471029",
+    "created": "ca. 1325",
+    "origin": "France",
+    "source": "https://www.metmuseum.org/art/collection/search/471029",
+    "image": "https://images.metmuseum.org/CRDImages/cl/web-large/cdi28-107-1.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "Look for Isaiah’s name and scroll in this surviving piece of medieval glass."
+  },
+  {
+    "t": "Tree of Jesse Window: The Reclining Jesse, King David, and Scenes from the Life of Jesus",
+    "a": "Unknown artist",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "adventTheme": "promise",
+    "q": "met-artwork-466377",
+    "created": "1280–1300",
+    "origin": "Germany",
+    "source": "https://www.metmuseum.org/art/collection/search/466377",
+    "image": "https://images.metmuseum.org/CRDImages/md/web-large/DP275860.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "Start with Jesse reclining at the base, then follow his family tree upwards."
+  },
+  {
+    "t": "Prophet King from a Tree of Jesse Window",
+    "a": "Unknown artist",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "adventTheme": "promise",
+    "q": "met-artwork-473277",
+    "created": "ca. 1260–70",
+    "origin": "Germany",
+    "source": "https://www.metmuseum.org/art/collection/search/473277",
+    "image": "https://images.metmuseum.org/CRDImages/cl/web-large/DT4693.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "Look at how much of the figure is made from just a few pieces of colored glass."
+  },
+  {
+    "t": "Prophet holding a Banderole, from a Tree of Jesse Window",
+    "a": "Unknown artist",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "adventTheme": "promise",
+    "q": "met-artwork-467935",
+    "created": "ca. 1500",
+    "origin": "Britain",
+    "source": "https://www.metmuseum.org/art/collection/search/467935",
+    "image": "https://images.metmuseum.org/CRDImages/md/web-large/cdi41-170-95.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "The prophet’s long banner makes speech visible in a fragment of a larger window."
+  },
+  {
+    "t": "An Unidentified Prophet, from a Tree of Jesse Window",
+    "a": "Unknown artist",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "adventTheme": "promise",
+    "q": "met-artwork-467936",
+    "created": "ca. 1500",
+    "origin": "Britain",
+    "source": "https://www.metmuseum.org/art/collection/search/467936",
+    "image": "https://images.metmuseum.org/CRDImages/md/web-large/cdi41-170-96.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "The prophet’s name is unknown. Imagine seeing this small figure high up in the complete window."
+  },
+  {
+    "t": "Roundel with Saint John the Baptist",
+    "a": "Unknown artist",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "adventTheme": "prepare",
+    "q": "met-artwork-469885",
+    "created": "ca. 1500",
+    "origin": "Southern Netherlands",
+    "source": "https://www.metmuseum.org/art/collection/search/469885",
+    "image": "https://images.metmuseum.org/CRDImages/cl/web-large/cdi1984-205.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "Look at how the round frame focuses attention on John."
+  },
+  {
+    "t": "Saint John the Baptist Bearing Witness",
+    "a": "Workshop of Francesco Granacci",
+    "tr": "West",
+    "tags": [
+      "advent"
+    ],
+    "adventTheme": "prepare",
+    "q": "met-artwork-436568",
+    "created": "ca. 1506–7",
+    "origin": "Florence, Italy",
+    "source": "https://www.metmuseum.org/art/collection/search/436568",
+    "image": "https://images.metmuseum.org/CRDImages/ep/web-large/DT11166.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "Notice how the rocky slopes frame John as he bears witness in the wilderness."
+  },
+  {
+    "t": "John the Baptist in the Wilderness",
+    "a": "Giulio Sanuto",
+    "tr": "West",
+    "tags": [
+      "advent"
+    ],
+    "adventTheme": "prepare",
+    "q": "met-artwork-371659",
+    "created": "ca. 1545–55",
+    "origin": "Italy",
+    "source": "https://www.metmuseum.org/art/collection/search/371659",
+    "image": "https://images.metmuseum.org/CRDImages/dp/web-large/DP820875.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "Look at how the engraving’s fine lines build the wilderness around John."
+  },
+  {
+    "t": "John the Baptist Preaching in the Wilderness",
+    "a": "Battista Franco",
+    "tr": "West",
+    "tags": [
+      "advent"
+    ],
+    "adventTheme": "prepare",
+    "q": "met-artwork-371747",
+    "created": "16th century",
+    "origin": "Italy",
+    "source": "https://www.metmuseum.org/art/collection/search/371747",
+    "image": "https://images.metmuseum.org/CRDImages/dp/web-large/DP822196.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "Notice how the crowd gathers around John in the open landscape."
+  },
+  {
+    "t": "The Visitation",
+    "a": "Master ES",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "adventTheme": "visit",
+    "q": "met-artwork-367053",
+    "created": "mid-15th century",
+    "origin": "Germany",
+    "source": "https://www.metmuseum.org/art/collection/search/367053",
+    "image": "https://images.metmuseum.org/CRDImages/dp/web-large/DP836391.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "Look at Mary and Elizabeth’s greeting in this small engraving."
+  },
+  {
+    "t": "The Visitation, from \"The Life of The Virgin\"",
+    "a": "Albrecht Dürer",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "adventTheme": "visit",
+    "q": "met-artwork-388603",
+    "created": "1503–4",
+    "origin": "Germany",
+    "source": "https://www.metmuseum.org/art/collection/search/388603",
+    "image": "https://images.metmuseum.org/CRDImages/dp/web-large/DP816270.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "Notice how Dürer sets the encounter between the two women in a much wider landscape."
+  },
+  {
+    "t": "Diptych with Annunciation, Visitation, Nativity, Crucifixion, and Coronation of the Virgin",
+    "a": "Unknown artist",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "adventTheme": "visit",
+    "q": "met-artwork-464076",
+    "created": "14th century",
+    "origin": "France",
+    "source": "https://www.metmuseum.org/art/collection/search/464076",
+    "image": "https://images.metmuseum.org/CRDImages/md/web-large/sf17-190-167s1.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "Find the meeting of Mary and Elizabeth among the scenes of Christ’s life."
+  },
+  {
+    "t": "Leaf from a Diptych with the Coronation, Annunciation, and Visitation",
+    "a": "Unknown artist",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "adventTheme": "visit",
+    "q": "met-artwork-464276",
+    "created": "ca. 1325–50",
+    "origin": "Northern France",
+    "source": "https://www.metmuseum.org/art/collection/search/464276",
+    "image": "https://images.metmuseum.org/CRDImages/md/web-large/sf17-190-277s1.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "Look for the Annunciation and the Visitation in neighboring compartments."
+  },
+  {
+    "t": "Plaque with the Visitation",
+    "a": "Unknown artist",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "adventTheme": "visit",
+    "q": "met-artwork-468683",
+    "created": "14th century",
+    "origin": "France",
+    "source": "https://www.metmuseum.org/art/collection/search/468683",
+    "image": "https://images.metmuseum.org/CRDImages/md/web-large/sf64-27-19s1.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "The close fit of the figures makes the greeting the focus of this small plaque."
+  },
+  {
+    "t": "Stained Glass Panel with the Visitation",
+    "a": "Unknown artist",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "adventTheme": "visit",
+    "q": "met-artwork-463648",
+    "created": "1444",
+    "origin": "Germany",
+    "source": "https://www.metmuseum.org/art/collection/search/463648",
+    "image": "https://images.metmuseum.org/CRDImages/md/web-large/DT249934.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "Look at how colored glass and the dark joins together draw the two women."
+  },
+  {
+    "t": "Leaf from a Diptych with the Crucifixion and Annunciation",
+    "a": "Unknown artist",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "adventTheme": "incarnation",
+    "q": "met-artwork-464149",
+    "created": "ca. 1300–1350",
+    "origin": "France",
+    "source": "https://www.metmuseum.org/art/collection/search/464149",
+    "image": "https://images.metmuseum.org/CRDImages/md/web-large/sf17-190-192s1.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "Find the Annunciation beneath the Crucifixion, two episodes set on the same ivory leaf."
+  },
+  {
+    "t": "Virgin of the Annunciation",
+    "a": "Unknown artist",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "adventTheme": "incarnation",
+    "q": "met-artwork-464297",
+    "created": "late 13th century",
+    "origin": "France",
+    "source": "https://www.metmuseum.org/art/collection/search/464297",
+    "image": "https://images.metmuseum.org/CRDImages/md/web-large/sf17-190-299s1a.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "This small ivory asks you to look at Mary herself rather than the whole encounter."
+  },
+  {
+    "t": "Manuscript Leaf with the Annunciation, from a Book of Hours",
+    "a": "Unknown artist",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "adventTheme": "incarnation",
+    "q": "met-artwork-466685",
+    "created": "ca. 1500–1525",
+    "origin": "Netherlands",
+    "source": "https://www.metmuseum.org/art/collection/search/466685",
+    "image": "https://images.metmuseum.org/CRDImages/md/web-large/sf27-248-2s1.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "Notice how the painted scene and surrounding decoration share the page of this Book of Hours."
+  },
+  {
+    "t": "The Annunciation",
+    "a": "Unknown artist",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "adventTheme": "incarnation",
+    "q": "met-artwork-467632",
+    "created": "ca. 1440",
+    "origin": "France",
+    "source": "https://www.metmuseum.org/art/collection/search/467632",
+    "image": "https://images.metmuseum.org/CRDImages/md/web-large/sf36-91-1s1.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "Look first at Mary’s space, then at how the messenger enters it."
+  },
+  {
+    "t": "Relief with the Annunciation",
+    "a": "Unknown artist",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "adventTheme": "incarnation",
+    "q": "met-artwork-471848",
+    "created": "ca. 1180–1200",
+    "origin": "Italy",
+    "source": "https://www.metmuseum.org/art/collection/search/471848",
+    "image": "https://images.metmuseum.org/CRDImages/cl/web-large/DP102906.jpg",
+    "credit": "The Metropolitan Museum of Art",
+    "license": "Public domain",
+    "p": "Follow the carved figures against the contrasting stones."
+  },
+  {
+    "t": "Isaiah, from a Reliquary Shrine",
+    "a": "Unknown enameller",
+    "tr": "West",
+    "traditional": true,
+    "tags": [
+      "advent"
+    ],
+    "adventTheme": "promise",
+    "q": "cleveland-artwork-1950.574.a",
+    "created": "ca. 1170–1180",
+    "origin": "Hildesheim, Germany",
+    "source": "https://www.clevelandart.org/art/1950.574.a",
+    "image": "https://openaccess-cdn.clevelandart.org/1950.574.a/1950.574.a_web.jpg",
+    "credit": "Cleveland Museum of Art",
+    "license": "CC0",
+    "p": "Look at the prophet’s scroll and the colored enamel surrounding him."
   }
 ];
 
@@ -743,11 +1282,7 @@ const CONTENT = (() => {
   /* ---------- hours (traditional times) ---------- */
   const HOURS = {
     roman: [
-      { n: 'Office of Readings', alt: 'Matins', at: 'Any time', start: null, d: 'A long Scripture reading and a reading from a Father or saint.', oor: true },
       { n: 'Morning Prayer', alt: 'Lauds', at: 'Dawn', start: 5, d: 'Hymn, three psalms, short reading, Canticle of Zechariah (Benedictus).', hour: 'lauds' },
-      { n: 'Midmorning Prayer', alt: 'Terce', at: '9 am', start: 9, d: 'Short daytime office.', hour: 'daytime' },
-      { n: 'Midday Prayer', alt: 'Sext', at: 'Noon', start: 12, d: 'Short daytime office.', hour: 'daytime' },
-      { n: 'Midafternoon Prayer', alt: 'None', at: '3 pm', start: 15, d: 'Short daytime office.', hour: 'daytime' },
       { n: 'Evening Prayer', alt: 'Vespers', at: 'Sunset', start: 17, d: 'Psalms, reading, Canticle of Mary (Magnificat), intercessions.', hour: 'vespers' },
       { n: 'Night Prayer', alt: 'Compline', at: 'Before sleep', start: 21, d: 'Examination of conscience, psalm, Canticle of Simeon.', hour: 'compline' }
     ],

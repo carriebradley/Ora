@@ -3,6 +3,19 @@ Updated: November 15, 2026
 
 **When to use this:** After GitHub Actions' **Verify Ora** and GitHub Pages deployment checks are both green for the same commit. This is real-device testing that automated Chromium checks cannot replace. Private books stay on the device; do not upload them to GitHub to troubleshoot.
 
+## Owner-device spot check (#171)
+
+**Already covered by automation:** iPhone-width WebKit navigation and large-text layout, reopening synthetic PDF/EPUB records, and offline bookmark persistence. This does not prove how an installed app behaves on a real iPhone.
+
+**Still to check on your iPhone:**
+
+1. **Install/open:** In Safari, open Ora and add it to your Home Screen if it is not already there. Launch from the icon and note the Ora version.
+2. **Save and reopen books:** Open a small PDF and an unencrypted EPUB you own, using the relevant Ora slots. Move to a memorable page in each, close Ora, then reopen and confirm both positions. Do not remove the existing install or clear Safari data.
+3. **Reopen offline:** With Ora already installed, turn on Airplane Mode and confirm Wi-Fi is off. Close and reopen Ora from the Home Screen. Check Today, a previously opened prayer, and both saved book positions. Then turn Airplane Mode off.
+4. **Large text:** Set Ora’s text size to Large. Open Calendar, Readings and a saved book. Verify headings wrap, buttons remain tappable, and nothing requires sideways scrolling. If an update banner is already available, use it and check the two bookmarks again afterward.
+
+Report each step as **pass**, **failed**, or **not tested**. For a failure, note the app version, iOS version, date, rite, and screen. A screenshot of the app controls is enough; do not share the private book itself.
+
 ## Quick iPhone pass (approximately 10 minutes)
 
 1. **Open the installed Ora app**, and open the GitHub Pages URL separately in Safari. Check that the Today's Liturgical Day card fits without horizontal scrolling; no stale update banner persists after reloading.

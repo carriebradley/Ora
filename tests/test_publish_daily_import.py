@@ -1,4 +1,6 @@
+import json
 import os
+import subprocess
 import unittest
 from unittest.mock import patch
 
@@ -8,38 +10,44 @@ from tools import publish_daily_import as publisher
 class ProtectedDailyImportTests(unittest.TestCase):
     def setUp(self):
         self.env = {'GH_TOKEN': 'fixture', 'GITHUB_REPOSITORY': 'owner/repo',
-                    'GITHUB_RUN_ID': '12', 'GITHUB_RUN_ATTEMPT': '1'}
+                    'ORA_CHECKS_TOKEN': 'checks-read-only', 'GITHUB_RUN_ID': '12', 'GITHUB_RUN_ATTEMPT': '1'}
         self.url = 'https://github.com/owner/repo/pull/3'
 
     def run_publish(self, replies, **overrides):
         with patch.dict(os.environ, {**self.env, **overrides}), \
                 patch.object(publisher, 'command', side_effect=replies) as cmd, \
+                patch.object(publisher, 'wait_for_merge') as wait, \
                 patch.object(publisher, 'output') as out:
             publisher.publish()
-            return [c.args for c in cmd.call_args_list], [c.args for c in out.call_args_list]
+            return [c.args for c in cmd.call_args_list], [c.args for c in out.call_args_list], wait
 
     def test_unchanged_needs_no_token_or_remote_write(self):
-        calls, outputs = self.run_publish([''], GH_TOKEN='')
+        calls, outputs, wait = self.run_publish([''], GH_TOKEN='')
         self.assertEqual(calls, [('git', 'diff', '--cached', '--name-only')])
         self.assertEqual(outputs, [('publication', 'unchanged')])
 
-    def test_queues_data_only_pr_without_direct_push_or_admin_bypass(self):
-        calls, outputs = self.run_publish([
+    def test_creates_and_queues_data_only_pr_before_confirming_merge(self):
+        calls, outputs, wait = self.run_publish([
             'readings.json\noffice_audio.json', '', '[]', 'base', 'base\trefs/heads/main',
-            '', 'head', '', self.url, '', 'OPEN',
+            '', 'head', '', self.url, '',
         ])
         self.assertIn(('git', 'push', 'origin', 'HEAD:refs/heads/ora-import/daily-12-1'), calls)
         merge = next(c for c in calls if c[:3] == ('gh', 'pr', 'merge'))
         self.assertIn('--auto', merge)
         self.assertIn('--match-head-commit', merge)
         self.assertNotIn('--admin', merge)
-        self.assertEqual(outputs, [('pull_request', self.url), ('publication', 'queued')])
+        wait.assert_called_once_with('owner/repo', self.url, 'ora-import/daily-12-1', 'head')
+        self.assertEqual(outputs, [('pull_request', self.url), ('publication', 'merged')])
 
     def test_refuses_unexpected_files_or_missing_token(self):
         with self.assertRaisesRegex(ValueError, 'Unexpected staged files'):
             self.run_publish(['app.js'])
         with self.assertRaisesRegex(ValueError, 'ORA_IMPORT_TOKEN'):
             self.run_publish(['readings.json'], GH_TOKEN='')
+
+    def test_refuses_missing_read_token_before_any_pr_writes(self):
+        with self.assertRaisesRegex(ValueError, 'read-only workflow-check credential'):
+            self.run_publish(['readings.json'], ORA_CHECKS_TOKEN='')
 
     def test_refuses_overlapping_pending_import(self):
         with self.assertRaisesRegex(ValueError, 'earlier daily import PR'):
@@ -48,6 +56,86 @@ class ProtectedDailyImportTests(unittest.TestCase):
     def test_refuses_stale_checkout(self):
         with self.assertRaisesRegex(ValueError, 'Main advanced'):
             self.run_publish(['readings.json', '', '[]', 'base', 'new\trefs/heads/main'])
+
+
+class ProtectedMergeWaitTests(unittest.TestCase):
+    repo = 'owner/repo'
+    url = 'https://github.com/owner/repo/pull/3'
+    branch = 'ora-import/daily-12-1'
+    head = 'expected-head'
+
+    def wait(self):
+        with patch.dict(os.environ, {'ORA_CHECKS_TOKEN': 'checks-read-only',
+                                    'GH_TOKEN': 'publishing-token'}), patch.object(publisher.time, 'sleep'):
+            publisher.wait_for_merge(self.repo, self.url, self.branch, self.head)
+
+    def test_waits_for_both_checks_then_uses_ordinary_head_pinned_merge(self):
+        with patch.object(publisher, 'pr_state', side_effect=['OPEN'] * 4 + ['MERGED']), \
+                patch.object(publisher, 'check_result', side_effect=[
+                    'success', None, 'success', 'success', 'success', 'success']) as check, \
+                patch.object(publisher, 'command') as cmd:
+            self.wait()
+        cmd.assert_called_once_with('gh', 'pr', 'merge', self.url, '--repo', self.repo,
+                                    '--squash', '--match-head-commit', self.head)
+        self.assertEqual(check.call_args.args[-1]['GH_TOKEN'], 'checks-read-only')
+
+    def test_already_merged_skips_checks_and_fallback(self):
+        with patch.object(publisher, 'pr_state', return_value='MERGED'), \
+                patch.object(publisher, 'check_result') as check, patch.object(publisher, 'command') as cmd:
+            self.wait()
+        check.assert_not_called()
+        cmd.assert_not_called()
+
+    def test_failed_check_never_attempts_fallback(self):
+        with patch.object(publisher, 'pr_state', return_value='OPEN'), \
+                patch.object(publisher, 'check_result', side_effect=['success', 'failure']), \
+                patch.object(publisher, 'command') as cmd, \
+                self.assertRaisesRegex(ValueError, 'verify-webkit.yml'):
+            self.wait()
+        cmd.assert_not_called()
+
+    def test_missing_checks_time_out_without_merge(self):
+        with patch.object(publisher.time, 'monotonic',
+                          side_effect=[0, 0, publisher.WAIT_SECONDS, publisher.WAIT_SECONDS]), \
+                patch.object(publisher, 'pr_state', return_value='OPEN'), \
+                patch.object(publisher, 'check_result', return_value=None), \
+                patch.object(publisher, 'command') as cmd, self.assertRaisesRegex(ValueError, 'Timed out'):
+            self.wait()
+        cmd.assert_not_called()
+
+    def test_rejects_changed_head(self):
+        with patch.object(publisher, 'command', return_value=json.dumps(
+                {'state': 'OPEN', 'headRefOid': 'other'})), self.assertRaisesRegex(ValueError, 'head changed'):
+            publisher.pr_state(self.repo, self.url, self.head)
+
+    def test_reports_merge_race_only_after_confirming_the_expected_head_merged(self):
+        err = subprocess.CalledProcessError(1, ['gh', 'pr', 'merge'])
+        for state in ('MERGED', 'OPEN'):
+            with self.subTest(final_state=state), \
+                    patch.object(publisher, 'pr_state', side_effect=['OPEN'] * 3 + [state]), \
+                    patch.object(publisher, 'check_result', return_value='success'), \
+                    patch.object(publisher, 'command', side_effect=err):
+                if state == 'MERGED':
+                    self.wait()
+                else:
+                    with self.assertRaises(subprocess.CalledProcessError):
+                        self.wait()
+
+    def test_ignores_other_sha_branch_event_and_workflow_and_uses_latest_run(self):
+        wf = 'verify.yml'
+        valid = {'event': 'pull_request', 'head_sha': self.head, 'head_branch': self.branch,
+                 'path': '.github/workflows/verify.yml', 'status': 'completed',
+                 'conclusion': 'success', 'run_number': 4, 'run_attempt': 1}
+        bad = [{**valid, k: v, 'run_number': 99, 'conclusion': 'failure'} for k, v in
+               [('event', 'push'), ('head_sha', 'other'), ('head_branch', 'other'),
+                ('path', '.github/workflows/other.yml')]]
+        older = {**valid, 'run_number': 3, 'conclusion': 'failure'}
+        retry = {**valid, 'run_attempt': 2, 'status': 'in_progress', 'conclusion': None}
+        for runs, expected in [(bad, None), ([valid, older, *bad], 'success'),
+                               ([valid, older, retry, *bad], None)]:
+            with self.subTest(expected=expected), patch.object(publisher, 'command', return_value=json.dumps(
+                    {'workflow_runs': runs})):
+                self.assertEqual(publisher.check_result(self.repo, self.branch, self.head, wf, {}), expected)
 
 
 if __name__ == '__main__':

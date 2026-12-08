@@ -107,3 +107,11 @@ test('Pentecost daytime preview isolates explicitly marked forms in a saved Miss
  assert.equal(M.select([combined,separate],day.title),null,
   'duplicate eligible sections are not selected automatically');
 });
+
+test('Ordinary navigation is based on explicit book headings, not the date or a guessed page',()=>{
+ const order=t=>M.order(t.map(title=>({title})));
+ assert.deepEqual(order(['Today’s Mass','The Order of Mass','Introductory Rites']),[{title:'Introductory Rites',page:3}]);
+ assert.deepEqual(order(['Today’s Mass','Order of Mass with the People']),[{title:'Order of Mass with the People',page:2}]);
+ assert.deepEqual(order(['The Introductory Rites','Introductory Rites']),[]);
+ assert.deepEqual(order(['Gloria','Funeral Order of Mass','Eucharistic Prayer II']),[]);
+});

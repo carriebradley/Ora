@@ -148,6 +148,10 @@ h3::before{content:"";width:4px;height:1em;border-radius:2px;background:var(--li
 /* Keep the selected icon in the day's colour, tempered for contrast. */
 nav button.on b{color:color-mix(in srgb,var(--lit) 50%,var(--ink))}
 .sec b,.sec>div>b{color:var(--rubric)}
+/* Roman V./R. rows: a small gap where the source starts a new part, as its paragraphs had. */
+.sec>div+div.roman-vr-start{margin-top:6px}
+/* Text for screen readers only, such as "Verse" and "Response" beside the V. and R. marks. */
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .sec>b{color:var(--muted)}
 .cell.today{border-color:var(--lit);box-shadow:inset 0 0 0 1px var(--lit)}
 .tab-heading{padding:6px 4px 16px}.tab-heading h1{font-family:var(--serif);font-size:1.5rem;line-height:1.2;margin:0 0 6px;font-weight:600}.tab-heading p{font-size:.9rem;line-height:1.45;color:var(--muted);margin:0}
@@ -159,6 +163,7 @@ nav button.on b{color:color-mix(in srgb,var(--lit) 50%,var(--ink))}
 #liturgical-reader [hidden]{display:none!important}
 #reader-page{width:100%;background:white;display:block}
 #reader-text{white-space:pre-wrap;font-family:var(--serif);line-height:1.65;overflow-wrap:anywhere}
+.saved-office-reader #reader-text{font-size:calc(1rem * var(--reading-scale,1))}
 .reader-file{max-width:100%;font:inherit;color:var(--ink)}
 .reader-status{overflow-wrap:anywhere}
 #reader-chapters input,#reader-chapters select{width:100%;max-width:100%;min-height:44px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:8px}
@@ -252,7 +257,7 @@ nav button.on b{color:color-mix(in srgb,var(--lit) 50%,var(--ink))}
 .byz-daily-propers .byz-proper-group{border-top:1px solid var(--line);padding-top:15px;margin-top:17px}
 .byz-daily-propers .byz-proper-group h3{font-family:var(--serif);font-size:1.13em;font-weight:650;margin:0 0 12px;line-height:1.4;letter-spacing:normal;text-transform:none}
 .byz-daily-propers .byz-proper-group p{margin:0 0 .8em;line-height:1.72;hyphens:none}
-.simple-liturgical-text{margin:0}.simple-liturgical-text .reader-inline-text.reader-inline-missal{font-size:1.09rem;line-height:1.65}.simple-liturgical-text .reader-inline-missal p{margin:.35em 0 .75em;white-space:pre-line}.simple-liturgical-text .reader-inline-missal h3{font-size:1.16rem;margin:20px 0 9px}.simple-liturgical-text .reader-offline{margin-top:20px;border-top:1px solid var(--line);padding-top:10px}.simple-liturgy-readings{margin-top:28px}.simple-liturgy-readings>h3{font-family:var(--serif);font-size:1.18rem}.simple-liturgy-readings .reading-group{margin-top:12px}.simple-liturgy-readings .tx{line-height:1.65}
+.simple-liturgical-text{margin:0}.simple-liturgical-text .reader-inline-text.reader-inline-missal{font-size:1.09rem;line-height:1.65}.simple-liturgical-text .reader-inline-missal p{margin:.35em 0 .75em;white-space:pre-line}.simple-liturgical-text .reader-inline-missal h3{font-size:1.16rem;margin:20px 0 9px}.simple-liturgical-text .reader-offline{margin-top:20px;border-top:1px solid var(--line);padding-top:10px}.reader-offline .btn[hidden]{display:none}.simple-liturgy-readings{margin-top:28px}.simple-liturgy-readings>h3{font-family:var(--serif);font-size:1.18rem}.simple-liturgy-readings .reading-group{margin-top:12px}.simple-liturgy-readings .tx{line-height:1.65}
 .roman-fixed-prayers{margin-top:22px}.roman-fixed-prayers h3{font-family:var(--serif);font-size:1.17rem;margin:24px 0 10px}.roman-fixed-prayers p,.roman-eucharistic-text p{font-family:var(--serif);font-size:1.08rem;line-height:1.68;white-space:pre-line;margin:.55em 0}.roman-eucharistic-options{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.roman-eucharistic-options .btn{min-width:50px;padding:9px 14px}.roman-eucharistic-text{margin-top:10px}
 .simple-liturgical-text .reader-inline-text.reader-byzantine-prayers{display:block;width:100%;max-width:100%;height:auto;max-height:none;overflow:visible;white-space:normal;overflow-wrap:break-word;word-break:normal;position:static;contain:none}.reader-byzantine-prayers p{display:block;width:100%;margin:.55em 0;line-height:1.7;white-space:normal}.reader-byzantine-prayers h3,.reader-byzantine-prayers h4{position:static;break-after:avoid;line-height:1.4}
 .reader-byzantine-prayers{font-family:var(--serif);font-size:1.06rem;line-height:1.68;white-space:normal!important}.reader-byzantine-prayers h3{font-size:1.25rem;margin:24px 0 12px}.reader-byzantine-prayers h4{font-size:1.1rem;margin:18px 0 7px}.reader-byzantine-prayers p{margin:.45em 0;white-space:normal}
@@ -474,7 +479,7 @@ nav button.on b{color:color-mix(in srgb,var(--lit) 50%,var(--ink))}
 <script src="byzlect.js"></script>
 <script src="justice.js"></script>
 <script src="justice-readings.js"></script>
-<script src="felire.js"></script><script src="oor.js"></script>
+<script src="felire.js"></script>
 <script src="roman-office-texts-data.js"></script>
 <script src="roman-office-texts.js"></script>
 <script src="roman-office.js"></script>
@@ -486,6 +491,7 @@ nav button.on b{color:color-mix(in srgb,var(--lit) 50%,var(--ink))}
 <script src="liturgical-format.js"></script>
 <script src="liturgy-reader.js"></script>
 <script src="liturgy-document.js"></script>
+<script src="roman-office-book.js"></script>
 <script src="liturgy-reader-ui.js"></script>
 <script src="source-reader.js"></script>
 <script src="app.js"></script>
