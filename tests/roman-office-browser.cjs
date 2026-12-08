@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const path=require('node:path');
 module.exports=async function(page,base,artifacts){
   await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-01-11&kind=morning`);
-  for(const kind of ['morning','readings','evening','night']){
+  for(const kind of ['morning','evening','night']){
     await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-01-11&kind=${kind}`);
     assert.equal(await page.locator('.prayer-opening').count(),1);
     assert.equal(await page.locator('.prayer-opening .tx').innerText(),await page.evaluate(()=>CONTENT.TEXTS.cross));
@@ -20,36 +20,30 @@ module.exports=async function(page,base,artifacts){
       assert.equal(await psalmodyCredit.count(),0,kind);
     }  }
   await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-01-11&kind=morning`);
-  const toggle=page.locator('[data-act="romaninvitatory"]');
-  assert.equal(await toggle.getAttribute('aria-pressed'),'false','regular Lauds opening is default');
-  assert.equal(await page.locator('#st0 .sec').first().locator('b').textContent(),'Opening');
-  await toggle.click();
-  const intro=page.locator('#st0 .sec').first();
-  assert.equal(await toggle.getAttribute('aria-pressed'),'true');
-  assert.match(await intro.textContent(),/Invitatory verse.*Lord, open my lips.*mouth will proclaim your praise/s);
-  assert.doesNotMatch(await intro.textContent(),/God, come to my assistance|Glory to the Father/);
+  const assertInvitatory=async()=>{
+    const intro=page.locator('#st0 .sec').first();
+    assert.equal(await page.locator('[data-act="romaninvitatory"]').count(),0,'no optional button');
+    assert.match(await intro.textContent(),/Invitatory verse.*Lord, open my lips.*mouth will proclaim your praise/s);
+    assert.doesNotMatch(await intro.textContent(),/God, come to my assistance|Glory to the Father/);
+  };
+  await assertInvitatory();
   assert.match(await page.locator('#st0').innerText(),/I lift up my heart to you, O Lord/,'proper psalms unchanged');
-  await page.locator('[data-act="kind"][data-v="evening"]').click();
-  assert.equal(await page.locator('[data-act="romaninvitatory"]').count(),0,'Vespers has no first-Lauds option');
-  assert.equal(await page.locator('#st0 .sec').first().locator('b').textContent(),'Opening','Vespers stays unchanged');
+  for(const other of ['evening','night']){
+    await page.locator('[data-act="kind"][data-v="'+other+'"]').click();
+    const intro=page.locator('#st0 .sec').first();
+    assert.equal(await intro.locator(':scope > b').textContent(),'Opening',other+' opening unchanged');
+    assert.doesNotMatch(await intro.textContent(),/Invitatory verse/);
+  }
   await page.locator('[data-act="kind"][data-v="morning"]').click();
-  assert.equal(await page.locator('[data-act="romaninvitatory"]').getAttribute('aria-pressed'),'true','same-day session choice preserved');
-  // Navigate inside the same running app, rather than reloading and losing
-  // session state. The first-Hour choice is specific to the selected date.
+  await assertInvitatory();
   await page.locator('#hdr [data-act="next"]').click();
   assert.equal(await page.locator('#dp').inputValue(),'2027-01-12');
-  assert.equal(await toggle.getAttribute('aria-pressed'),'false','choice not reused on another date');
-  assert.equal(await page.locator('#st0 .sec').first().locator('b').textContent(),'Opening');
+  await assertInvitatory();
   await page.locator('#hdr [data-act="prev"]').click();
   assert.equal(await page.locator('#dp').inputValue(),'2027-01-11');
-  assert.equal(await toggle.getAttribute('aria-pressed'),'true','original choice survives navigation back');
-  assert.match(await intro.textContent(),/Invitatory verse/);
-  await toggle.click();
-  assert.equal(await toggle.getAttribute('aria-pressed'),'false');
-  assert.equal(await page.locator('#st0 .sec').first().locator('b').textContent(),'Opening','toggle restores original opening');
-  await page.locator('#hdr [data-act="next"]').click();
-  assert.equal(await toggle.getAttribute('aria-pressed'),'false','cleared choice does not leak to next day');
-  await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-01-11&kind=morning`);
+  await assertInvitatory();
+  await page.reload();
+  await assertInvitatory();
   const official=page.locator('#st0');
   assert.match(await official.innerText(),/I lift up my heart to you, O Lord/);
   assert.match(await official.locator('.sec').filter({hasText:/Hymn · historical English/i}).first().textContent(),/historical English/);
@@ -136,19 +130,14 @@ module.exports=async function(page,base,artifacts){
     assert.doesNotMatch(text,/Intercessions \(devotional\)|Short reading \(traditional chapter\)|Scriptural refrain:/);
     assert.equal(await page.locator('.prayer-opening').count(),1);
   }
-  for(const [date,pattern]of [['2026-12-02',/God’s Word will come to us/],['2026-12-04',/Desire for the vision of God/],['2026-12-05',/We hope for what we do not see/],['2026-12-06',/The voice in the wilderness/],['2026-12-09',/God’s promises are held out/],['2026-12-10',/Love desires to see God/],['2026-12-13',/The voice is John/],['2026-12-15',/On humility and peace/],['2026-11-17',/Elizabeth recognized and loved Christ/],['2026-11-29',/On the twofold coming of Christ/],['2026-11-30',/We have found the Messiah/],['2026-12-01',/The marvel of the Incarnation/],['2026-12-07',/By the grace of your words/],['2027-03-23',/By one death and resurrection/],['2027-03-24',/The perfection of love/]]){
-    await page.goto(`${base}index.html?tab=pray&rite=roman&date=${date}&kind=readings`);
-    await page.locator('.oortx-slot').filter({hasText:pattern}).waitFor();
-    const slot=page.locator('.oortx-slot').first();assert.match(await slot.innerText(),/Responsory/);
-    assert.equal(await slot.locator('.roman-office-credit').count(),2);
-    assert.match(await slot.locator('.oortx-source').textContent(),/No ICEL affiliation or endorsement/);
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  for(const kind of ['readings','daytime','terce','sext','none']){
+    await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-01-11&kind=${kind}`);
+    assert.deepEqual(await page.locator('.prayer-minor [data-act="kind"]').evaluateAll(nodes=>nodes.map(node=>node.dataset.v)),['morning','evening','night']);
+    assert.equal(await page.locator('[data-act="kind"][data-v="morning"].on').count(),1,'retired hours open Lauds');
+    assert.equal(await page.locator('.office-readings-text, .roman-daytime-access').count(),0);
   }
-  for(const colorScheme of ['light','dark']){
-    await page.emulateMedia({colorScheme});await page.evaluate(()=>{const h=document.querySelector('.oortx-slot h4');if(!h)throw Error('Second-reading title missing');scrollTo(0,h.getBoundingClientRect().top+scrollY-document.querySelector('header').getBoundingClientRect().height-16);});
-    await page.screenshot({path:path.join(artifacts,`oor-expanded-preview-${colorScheme}.jpg`),type:'jpeg',quality:30});
-  }
-  await page.emulateMedia({colorScheme:'light'});
+  await page.locator('#nav [data-tab="readings"]').click();
+  assert.equal(await page.locator('[data-act="rr"][data-v="roman"]').count(),1,'daily Roman Readings remains reachable');
   // First Edition uses these same hour-specific Sunday antiphons in A/B/C.
   for(const [date,kind,pattern]of [
     ['2026-11-14','evening',/Well done, my good and faithful servant/],
@@ -214,6 +203,47 @@ module.exports=async function(page,base,artifacts){
     'examination is available but optional');
   assert.match(await mondayNight.innerText(),/Into your hands, Lord/i,'appointed responsory visible');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Monday Compline fits narrow phone');
+  for(const [date,title,end] of [
+    ['2027-03-25','Holy Thursday',/accepting even death\.$/i],
+    ['2027-03-26','Good Friday',/death on a cross\.$/i]
+  ]){
+    await page.goto(`${base}index.html?tab=pray&rite=roman&date=${date}&kind=night`);
+    const office=page.locator('#st0'),text=await office.innerText();
+    assert.match(text,new RegExp('Night Prayer for '+title));
+    assert.deepEqual((await office.locator('div.sec > b').allTextContents())
+      .filter(value=>value.startsWith('Psalm ')),['Psalm 91 · Douay–Rheims']);
+    assert.match(text,/Revelation 22:4–5/i);
+    assert.match(await office.locator('div.sec').filter({has:page.getByText('Antiphon after the reading',{exact:true})}).innerText(),end);
+    assert.match(text,/beg you to visit this house/i);
+    assert.doesNotMatch(text,/Alleluia|Into your hands, Lord|Pray this Hour only if/i);
+  }
+  for(const [date,service] of [
+    ['2027-03-25',/evening Mass of the Lord’s Supper/],
+    ['2027-03-26',/Celebration of the Lord’s Passion/]
+  ]){
+    await page.goto(`${base}index.html?tab=pray&rite=roman&date=${date}&kind=evening`);
+    const office=page.locator('#st0');
+    const notice=page.locator('.roman-office-rubric');
+    assert.match(await notice.innerText(),service);
+    assert.ok(await office.getByText('Psalmody',{exact:true}).isVisible());
+    await page.locator('[data-act="kind"][data-v="morning"]').click();
+    assert.equal(await notice.count(),0);
+  }
+  // GILH 211; First Edition Night Prayer for Holy Saturday, Vol. II p. 1628.
+  await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-03-27&kind=night`);
+  {
+    const office=page.locator('#st0'), text=await office.innerText();
+    assert.match(text,/only if you do not attend the Easter Vigil/i);
+    assert.deepEqual((await office.locator('div.sec > b').allTextContents())
+      .filter(value=>value.startsWith('Psalm ')),['Psalm 91 · Douay–Rheims']);
+    assert.match(text,/Revelation 22:4–5/i);
+    assert.match(text,/Antiphon after the reading[\s\S]*raised him on high/i);
+    assert.match(text,/beg you to visit this house/i);
+    assert.doesNotMatch(text,/Alleluia|Into your hands, Lord|Deuteronomy 6/i);
+  }
+  await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-03-29&kind=night`);
+  assert.match(await page.locator('#st0').innerText(),/mystery of the rising of Christ to new life/i);
+
   // GILH 88, 230: the Immaculate Conception's First Vespers begin on
   // December 7, and its Second Vespers are December 8. The approved
   // First Edition source selects Sunday I / II patterns respectively.
@@ -258,19 +288,6 @@ module.exports=async function(page,base,artifacts){
   await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-05-06&kind=night`);
   assert.match(await page.locator('#st0 .roman-office-heading').innerText(),
     /Second Vespers.*Ascension of the Lord/i);
-  await page.goto(`${base}index.html?tab=pray&rite=roman&date=2026-11-25&kind=readings`);
-  await page.setViewportSize({width:320,height:720});
-  const ordinaryOffice=page.getByRole('link',{name:'Full office (Universalis)',exact:true});
-  const firstOffice=page.getByRole('link',{name:'First Hour · with Invitatory',exact:true});
-  for(const date of ['20261125','20261126']){
-    if(date==='20261126')await page.locator('#hdr [data-act="next"]').click();
-    const datedBostonOffice=`https://universalis.com/usa.boston/${date}/`;
-    assert.equal(await ordinaryOffice.getAttribute('href'),datedBostonOffice+'readings.htm');
-    assert.equal(await firstOffice.getAttribute('href'),datedBostonOffice+'i-readings.htm');
-    assert.equal(await ordinaryOffice.isVisible(),true);
-    assert.equal(await firstOffice.isVisible(),true);
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-  }
   await page.setViewportSize({width:390,height:844});
   await page.goto(`${base}index.html?tab=more&date=2027-05-08`);
   await page.locator('[data-act="settings"]').click();
