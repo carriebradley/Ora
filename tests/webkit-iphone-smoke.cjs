@@ -18,6 +18,43 @@ const {waitForAsyncBrowserState}=require('./wait-for-async-browser-state.cjs');
 const out=process.env.ORA_WEBKIT_ARTIFACT_DIR||'/tmp/ora-webkit-audit';
 fs.mkdirSync(out,{recursive:true});
 
+async function checkBlockedMassPlayer(browser,base){
+ const context=await browser.newContext({...devices['iPhone 13'],serviceWorkers:'block'});
+ const date='2030-02-03';
+ const track='987654321';
+ const official='https://bible.usccb.org/podcasts/audio/daily-mass-reading-podcast-february-3-2030';
+ try{
+  await context.route('**/*',route=>{
+   const url=route.request().url();
+   if(url===base+'readings.json')return route.fulfill({json:{
+    [date]:{title:'Synthetic Mass',audio:track,sections:[
+     {label:'Gospel',cite:'Fixture 3:1',text:'Synthetic passage stays available.'}
+    ]}
+   }});
+   if(url===official)return route.fulfill({contentType:'text/html',body:'<p>Synthetic official recording page</p>'});
+   return url.startsWith(base)?route.continue():route.abort();
+  });
+  const page=await context.newPage();
+  const playerFailed=page.waitForEvent('requestfailed',{
+   predicate:request=>request.url().startsWith('https://w.soundcloud.com/player/')&&
+    request.url().includes('tracks%2F'+track)
+  });
+  await page.goto(base+'index.html?tab=readings&rite=roman&date='+date);
+  await playerFailed;
+  const passage=page.getByText('Synthetic passage stays available.',{exact:true});
+  await passage.waitFor();
+  const fallback=page.getByRole('link',{name:'Open official recording',exact:true});
+  assert.equal(await fallback.getAttribute('href'),official);
+  const [popup]=await Promise.all([page.waitForEvent('popup'),fallback.click()]);
+  await popup.getByText('Synthetic official recording page',{exact:true}).waitFor();
+  await popup.close();
+  assert.equal(await passage.isVisible(),true,'closing the fallback leaves the original readings usable');
+  assert.equal(await page.getByText('Loading readings…',{exact:true}).count(),0);
+ }finally{
+  await context.close();
+ }
+}
+
 function pdf(){
  const objects=['<< /Type /Catalog /Pages 2 0 R >>',
   '<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>',
@@ -415,6 +452,13 @@ function pdf(){
   await page.getByRole('button',{name:'Divine Liturgy',exact:true}).click();
   assert.equal(await page.getByRole('group',{name:'Christmas Mass form'}).count(),0);
   assert.deepEqual(pageErrors,[],'no uncaught app errors in WebKit');
+  const playerBrowser=await webkit.launch();
+  try{
+   await checkBlockedMassPlayer(playerBrowser,base);
+   console.log('Blocked Mass player leaves the dated official link and reading text usable');
+  }finally{
+   await playerBrowser.close();
+  }
   if(origin){
    // A persistent Playwright WebKit context can lose Cache Storage entries.
    // Keep that context for the book tests and use a fresh one for the shell.
