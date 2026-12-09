@@ -122,6 +122,9 @@
         ? ['p116','p147',eph]:['p115','p125',eph];
       if(/^Saint Matthias, Apostle/.test(day.title)&&day.season==='Easter Time')return ['p115','p125',eph];
       if(!first&&/^(?:The Conversion of Saint Paul|Conversion of Saint Paul|The Chair of Saint Peter|Chair of Saint Peter|Saints Philip and James)/.test(day.title))return ['p115','p125',eph];
+      // August 10: the feast uses both halves of Psalm 116 and the martyr canticle.
+      if(!first&&day.title==='Saint Lawrence, Deacon and Martyr')
+        return ['p114','p115','b:Canticle · Revelation 4–5|Revelation 4:11|Revelation 5:9-10|Revelation 5:12'];
       if(!first&&/^Nativity of the Blessed Virgin Mary$/.test(day.title))return ['p121','p126',eph];
       if(!first&&/^Visitation of the Blessed Virgin Mary/.test(day.title))return ['p121','p126','b:Canticle · Revelation 19|Revelation 19:1-7'];
       // October 18: the feast uses the evening psalmody of the Common of Apostles.
@@ -276,6 +279,14 @@
     ref:'Romans 9:4-5',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
     text:"Who are Israelites, to whom belongeth the adoption as of children, and the glory, and the testament, and the giving of the law, and the service of God, and the promises: Whose are the fathers, and of whom is Christ, according to the flesh, who is over all things, God blessed for ever. Amen."
   });
+  const lawrenceMorning=Object.freeze({
+    ref:'2 Corinthians 1:3-5',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
+    text:"Blessed be the God and Father of our Lord Jesus Christ, the Father of mercies, and the God of all comfort. Who comforteth us in all our tribulation; that we also may be able to comfort them who are in all distress, by the exhortation wherewith we also are exhorted by God. For as the sufferings of Christ abound in us: so also by Christ doth our comfort abound."
+  });
+  const lawrenceEvening=Object.freeze({
+    ref:'1 Peter 4:13-14',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
+    text:"But if you partake of the sufferings of Christ, rejoice that when his glory shall be revealed, you may also be glad with exceeding joy. If you be reproached for the name of Christ, you shall be blessed: for that which is of the honour, glory, and power of God, and that which is his Spirit, resteth upon you."
+  });
   function properReading(L,date,which,options={},first=false){
     const day=L.roman(date,options);
     if(!first&&isAllSouls(day)){
@@ -305,6 +316,10 @@
     if(!first&&day.title==='Nativity of the Blessed Virgin Mary'){
       if(which==='L')return birthOfMaryMorning;
       if(which==='V')return birthOfMaryEvening;
+    }
+    if(!first&&day.title==='Saint Lawrence, Deacon and Martyr'){
+      if(which==='L')return lawrenceMorning;
+      if(which==='V')return lawrenceEvening;
     }
     if(day.title==='Assumption of the Blessed Virgin Mary')return assumptionReading(which,first);
     if(day.title==='All Saints'){
