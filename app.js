@@ -634,6 +634,22 @@
   });
   // Verified U.S. Lectionary references for dates that need a local fallback.
   const VERIFIED_MASS_CITATIONS = Object.freeze({
+    // Dated USCCB Lectionary pages 011727.cfm, 012427.cfm and 013127.cfm (Year B).
+    '2027-01-17': Object.freeze({
+      first: '1 Samuel 3:3b-10, 19', psalm: 'Psalm 40:2, 4, 7-8, 8-9, 10',
+      second: '1 Corinthians 6:13c-15a, 17-20', acclamation: 'John 1:41, 17b', gospel: 'John 1:35-42',
+      sourceNote: 'Second Sunday in Ordinary Time · U.S. Lectionary 65.'
+    }),
+    '2027-01-24': Object.freeze({
+      first: 'Jonah 3:1-5, 10', psalm: 'Psalm 25:4-5, 6-7, 8-9',
+      second: '1 Corinthians 7:29-31', acclamation: 'Mark 1:15', gospel: 'Mark 1:14-20',
+      sourceNote: 'Third Sunday in Ordinary Time · U.S. Lectionary 68.'
+    }),
+    '2027-01-31': Object.freeze({
+      first: 'Deuteronomy 18:15-20', psalm: 'Psalm 95:1-2, 6-7, 7-9',
+      second: '1 Corinthians 7:32-35', acclamation: 'Matthew 4:16', gospel: 'Mark 1:21-28',
+      sourceNote: 'Fourth Sunday in Ordinary Time · U.S. Lectionary 71.'
+    }),
     // Dated USCCB page 121326.cfm.
     '2026-12-13': Object.freeze({
       first: 'Isaiah 61:1-2a, 10-11', psalm: 'Luke 1:46-48, 49-50, 53-54',
@@ -3750,7 +3766,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v643';
+  const APP_BUILD = 'ora-v644';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

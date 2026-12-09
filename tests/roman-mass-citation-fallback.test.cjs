@@ -926,3 +926,32 @@ for(const [day,number,refs] of adventDec13And17To18){
   assert.match(rendered,/12345/);
  });
 }
+
+const january2027Sundays=[
+ ['17',65,['1 Samuel 3:3b-10, 19','Psalm 40:2, 4, 7-8, 8-9, 10','1 Corinthians 6:13c-15a, 17-20','John 1:41, 17b','John 1:35-42']],
+ ['24',68,['Jonah 3:1-5, 10','Psalm 25:4-5, 6-7, 8-9','1 Corinthians 7:29-31','Mark 1:15','Mark 1:14-20']],
+ ['31',71,['Deuteronomy 18:15-20','Psalm 95:1-2, 6-7, 7-9','1 Corinthians 7:32-35','Matthew 4:16','Mark 1:21-28']]
+];
+for(const [day,lectionary,refs] of january2027Sundays){
+ const date='2027-01-'+day;
+ test(date+' shows the five verified Sunday references offline and preserves the dated official feed',async()=>{
+  const offline=await exercise(null,{date,reject:true});
+  assert.equal(offline.requests,0);
+  assert.ok(!offline.reading.full);
+  const html=render(offline.reading,date,true);
+  for(const ref of refs)assert.ok(html.includes(ref),ref);
+  assert.match(html,new RegExp('Lectionary '+lectionary+'[.]'));
+  assert.match(html,new RegExp('01'+day+'27[.]cfm'));
+  assert.match(html,new RegExp('daily-mass-reading-podcast-january-'+day+'-2027'));
+  const labels=['Reading 1','Responsorial Psalm',day==='17'?'Reading II':'Reading 2','Alleluia','Gospel'];
+  const full={audio:'12345',sections:refs.map((cite,i)=>({
+   cite,label:labels[i],text:'Synthetic '+labels[i]
+  }))};
+  const online=await exercise(null,{date,feed:{[date]:full},reject:true});
+  assert.equal(online.requests,0);
+  assert.equal(online.reading.full,full);
+  const rendered=render(online.reading,date,true);
+  assert.match(rendered,/Synthetic Gospel/);
+  assert.match(rendered,/12345/);
+ });
+}
