@@ -346,3 +346,26 @@ test('Saint Matthew uses the Common of Apostles without replacing Sunday prayer'
   assert.notEqual(L.roman(other.d,us).title,'Saint Matthew, Apostle and Evangelist');
  }
 });
+
+test('Archangels select their fixed-feast psalmody and bounded Scripture excerpts',()=>{
+ const RO=require('../roman-office.js'),d=date('2027-09-29');
+ assert.deepEqual(H.modernPsalmody(L,d,'L',us).items,['p62(2-9)','c210','p149']);
+ assert.deepEqual(H.modernPsalmody(L,d,'V',us).items,['p8','p137','b:Canticle · Colossians 1|Colossians 1:12-20']);
+ for(const [hour,ref,start,end,excluded] of [
+  ['L','Genesis 28:12-13a',/^And he saw in his sleep/,/God of Isaac[.]$/,/wherein thou sleepest/],
+  ['V','Revelation 1:4b-5',/^Grace be unto you/,/his own blood[.]$/,/seven churches|made us a kingdom/]
+ ]){
+  const reading=RO.properReading(L,d,hour,us);
+  assert.equal(reading?.ref,ref);assert.equal(reading.rights,'public-domain');
+  assert.match(reading.text,start);assert.match(reading.text,end);assert.doesNotMatch(reading.text,excluded);
+  assert.ok(H.modern(L,d,hour,us).includes(ref));
+ }
+ for(const [iso,resolved,first] of [
+  ['2027-09-28','2027-09-28',false],['2027-09-30','2027-09-30',false],
+  ['2029-09-29','2029-09-30',true],['2030-09-29','2030-09-29',false]
+ ]){
+  const other=H.modernPsalmody(L,date(iso),'V',us);
+  assert.equal(L.iso(other.d),resolved);assert.equal(other.first,first);
+  assert.notEqual(L.roman(other.d,us).title,'Saints Michael, Gabriel and Raphael, Archangels');
+ }
+});
