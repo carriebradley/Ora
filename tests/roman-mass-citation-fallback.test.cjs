@@ -721,3 +721,31 @@ test('Immaculate Conception 2027 preserves appointed citations and rejects unrel
  assert.equal(control.reading.full,wrong);
  assert.match(render(control.reading,neighbor,true),/887654/);
 });
+
+test('First Sunday of Lent 2027 preserves appointed citations and rejects unrelated feeds',async()=>{
+ const date='2027-02-14';
+ const refs=['Genesis 9:8-15','Psalm 25:4-5, 6-7, 8-9','1 Peter 3:18-22','Matthew 4:4b','Mark 1:12-15'];
+ const labels=['Reading 1','Responsorial Psalm','Reading 2','Verse Before the Gospel','Gospel'];
+ const full={title:'First Sunday of Lent',audio:'987654',sections:refs.map((cite,i)=>({label:labels[i],cite,text:'Fixture only for '+labels[i]}))};
+ const wrong={title:'Saturday after Ash Wednesday',audio:'887654',sections:[{label:'Reading 1',cite:'Isaiah 58:9b-14',text:'Unrelated weekday fixture'},{label:'Gospel',cite:'Luke 5:27-32',text:'Unrelated weekday fixture'}]};
+ for(const feed of [{},{[date]:wrong}]){
+  const r=await exercise(null,{date,feed,reject:true});
+  assert.equal(r.requests,0);assert.ok(!r.reading.full);
+  const html=render(r.reading,date,true);
+  for(const ref of refs)assert.ok(html.includes(ref),ref);
+  assert.match(html,/021427[.]cfm/);assert.match(html,/Lectionary 23/);
+  assert.doesNotMatch(html,/Unrelated weekday|887654/);
+ }
+ const r=await exercise(null,{date,feed:{[date]:full},reject:true});
+ assert.equal(r.requests,0);assert.equal(r.reading.full,full);
+ assert.match(render(r.reading,date,true),/Fixture only for Verse Before the Gospel/);
+ assert.match(render(r.reading,date,true),/987654/);
+ const ra=await exercise(null,{date,feed:{[date]:{...full,audio_suffix:'vigil'}},reject:true});
+ const html=render(ra.reading,date,true);
+ assert.match(html,/Fixture only for Gospel/);
+ assert.doesNotMatch(html,/987654|2027-vigil/);
+ assert.match(html,/daily-mass-reading-podcast-february-14-2027/);
+ const neighbor='2027-02-13',control=await exercise(null,{date:neighbor,feed:{[neighbor]:wrong}});
+ assert.equal(control.reading.full,wrong);
+ assert.match(render(control.reading,neighbor,true),/887654/);
+});

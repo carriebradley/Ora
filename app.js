@@ -412,6 +412,13 @@
     second: 'Ephesians 1:3-6, 11-12', acclamation: 'See Luke 1:28', gospel: 'Luke 1:26-38',
     sourceNote: 'Immaculate Conception of the Blessed Virgin Mary · U.S. Lectionary 689.'
   });
+  // USCCB 021427.cfm, U.S. Lectionary 23 (Year B).
+  const FIRST_LENT_SUNDAY_2027 = '2027-02-14';
+  const FIRST_LENT_MASS_2027 = Object.freeze({
+    first: 'Genesis 9:8-15', psalm: 'Psalm 25:4-5, 6-7, 8-9',
+    second: '1 Peter 3:18-22', acclamation: 'Matthew 4:4b', gospel: 'Mark 1:12-15',
+    sourceNote: 'First Sunday of Lent · U.S. Lectionary 23.'
+  });
   const selectedMass = iso => (iso === CHRISTMAS_EVE_2026 ? CHRISTMAS_EVE_MORNING : iso === PENTECOST_DAY_DATE ? PENTECOST_DAY_MASS : null) ||
     (iso === ADVENT_MONDAY_2027 ? ADVENT_MONDAY_2027_MASS : null) || PETER_PAUL_READINGS_2027[iso] ||
     (iso === CHRISTMAS_EVE_2027 ? CHRISTMAS_EVE_2027_MORNING : null) ||
@@ -420,6 +427,7 @@
     (iso === SORROWS_2027 ? SORROWS_2027_MASS : null) ||
     (iso === NOVEMBER_18_2027 ? NOVEMBER_18_2027_MASS : null) || OCTOBER_FEAST_READINGS_2027[iso] ||
     (iso === IMMACULATE_CONCEPTION_2027 ? IMMACULATE_CONCEPTION_MASS_2027 : null) ||
+    (iso === FIRST_LENT_SUNDAY_2027 ? FIRST_LENT_MASS_2027 : null) ||
     ascensionMass(iso) || EPIPHANY_READINGS_2027[iso]?.[usesFixedEpiphany(iso) ? 'jan6' : 'sunday'];
   const romanReadingSource = iso => {
     if (usesFixedEpiphany(iso)) return {
@@ -447,7 +455,7 @@
       return hasReadingSections(record, iso) ||
         (iso === PETER_PAUL_DAY_2027 && suffix === 'day' && !record.sections?.length) ? track : '';
     }
-    if (iso === TRANSFIGURATION_2027 || iso === VISITATION_2027 || iso === SORROWS_2027 || iso === NOVEMBER_18_2027 || iso === IMMACULATE_CONCEPTION_2027 || OCTOBER_FEAST_READINGS_2027[iso])
+    if (iso === TRANSFIGURATION_2027 || iso === VISITATION_2027 || iso === SORROWS_2027 || iso === NOVEMBER_18_2027 || iso === IMMACULATE_CONCEPTION_2027 || iso === FIRST_LENT_SUNDAY_2027 || OCTOBER_FEAST_READINGS_2027[iso])
       return !record.audio_suffix && (!record.sections?.length || hasReadingSections(record, iso)) ? track : '';
     if (iso === CHRISTMAS_EVE_2026) return track === CHRISTMAS_EVE_MORNING.track ? track : '';
     if (iso === CHRISTMAS_EVE_2027)
@@ -485,7 +493,7 @@
     if (!offerRomanReadingsAudio(iso, track)) return null;
     const label = christmasMass(iso) ? `Christmas ${CHRISTMAS_DAY_LABEL} recording`
       : track ? 'Open official recording' : '▶ Listen to daily Mass readings';
-    return {track, label, url: usccbAudio(iso, OCTOBER_FEAST_READINGS_2027[iso] || iso === IMMACULATE_CONCEPTION_2027 ? undefined : recording?.audio_suffix)};
+    return {track, label, url: usccbAudio(iso, OCTOBER_FEAST_READINGS_2027[iso] || iso === IMMACULATE_CONCEPTION_2027 || iso === FIRST_LENT_SUNDAY_2027 ? undefined : recording?.audio_suffix)};
   }
   const normalizeMassCitation = cite => String(cite || '').toLowerCase().replace(/[–—]/g, '-').replace(/\s+/g, '').replace(/\.$/, '');
   function hasReadingSections(record, iso) {
@@ -3653,7 +3661,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v637';
+  const APP_BUILD = 'ora-v638';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
