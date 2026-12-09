@@ -387,10 +387,10 @@ test('Fourth Advent Sunday short readings follow the observed Hour rather than t
   assert.match(reading.text,phrase);
   assert.ok(H.modern(L,d,hour,us).includes(ref));
  }
- for(const [iso,hour] of [['2027-12-16','L'],['2027-12-16','V']]){
+ for(const [iso,hour,expected] of [['2027-12-07','L',null],['2027-12-08','V','Romans 5:20-21']]){
   const d=date(iso),ps=H.modernPsalmody(L,d,hour,us);
   assert.notEqual(L.roman(ps.d,us).title,'4th Sunday of Advent');
-  assert.equal(RO.properReading(L,ps.d,hour,us,ps.first),null);
+  assert.equal(RO.properReading(L,ps.d,hour,us,ps.first)?.ref||null,expected);
  }
 });
 
@@ -454,5 +454,28 @@ test('Late Advent weekday short readings retain exact boundaries and do not over
  ]){
   const ps=H.modernPsalmody(L,date(iso),hour,us);
   assert.equal(RO.properReading(L,ps.d,hour,us,ps.first)?.ref,ref,iso+hour);
+ }
+});
+
+test('Verified early Advent weekday readings cover both November and December without replacing propers',()=>{
+ const RO=require('../roman-office.js');
+ for(const [iso,hour,ref] of [
+  ['2027-11-29','L','Isaiah 2:3b'],['2027-11-29','V','Philippians 3:20b-21'],
+  ['2027-12-02','L','Isaiah 45:8'],['2027-12-02','V','James 5:7-8, 9b'],
+  ['2027-12-06','L','Isaiah 2:3b'],['2027-12-06','V','Philippians 3:20b-21'],
+  ['2027-12-11','L','Isaiah 11:1-3a'],
+  ['2027-12-16','L','Isaiah 45:8'],['2027-12-16','V','James 5:7-8, 9b']
+ ]){
+  const d=date(iso),ps=H.modernPsalmody(L,d,hour,us);
+  assert.equal(ps.first,false);
+  assert.equal(RO.properReading(L,ps.d,hour,us,ps.first)?.ref,ref,iso+hour);
+  assert.ok(H.modern(L,d,hour,us).includes(ref));
+ }
+ for(const [iso,hour,oldRef] of [
+  ['2027-12-11','V',null],['2027-12-13','L','2 Corinthians 1:3-5'],
+  ['2027-12-13','V','1 Peter 4:13-14'],['2027-11-22','L',null]
+ ]){
+  const ps=H.modernPsalmody(L,date(iso),hour,us);
+  assert.equal(RO.properReading(L,ps.d,hour,us,ps.first)?.ref||null,oldRef,iso+hour);
  }
 });
