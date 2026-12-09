@@ -634,6 +634,22 @@
   });
   // Verified U.S. Lectionary references for dates that need a local fallback.
   const VERIFIED_MASS_CITATIONS = Object.freeze({
+    // Dated USCCB pages 121426.cfm through 121626.cfm.
+    '2026-12-14': Object.freeze({
+      first: 'Numbers 24:2-7, 15-17a', psalm: 'Psalm 25:4-5ab, 6 and 7bc, 8-9',
+      acclamation: 'Psalm 85:8', gospel: 'Matthew 21:23-27',
+      sourceNote: 'Memorial of Saint John of the Cross · U.S. Lectionary 187.'
+    }),
+    '2026-12-15': Object.freeze({
+      first: 'Zephaniah 3:1-2, 9-13', psalm: 'Psalm 34:2-3, 6-7, 17-18, 19 and 23',
+      acclamation: 'Come, O Lord, do not delay', gospel: 'Matthew 21:28-32',
+      sourceNote: 'Tuesday of the Third Week of Advent · U.S. Lectionary 188.'
+    }),
+    '2026-12-16': Object.freeze({
+      first: 'Isaiah 45:6c-8, 18, 21c-25', psalm: 'Psalm 85:9ab, 10, 11-12, 13-14',
+      acclamation: 'See Isaiah 40:9-10', gospel: 'Luke 7:18b-23',
+      sourceNote: 'Wednesday of the Third Week of Advent · U.S. Lectionary 189.'
+    }),
     // Dated USCCB pages 121926.cfm and 122126.cfm. Acclamation incipits only.
     '2026-12-19': Object.freeze({
       first: 'Judges 13:2-7, 24-25a', psalm: 'Psalm 71:3-4a, 5-6ab, 16-17',
@@ -3715,7 +3731,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v641';
+  const APP_BUILD = 'ora-v642';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
