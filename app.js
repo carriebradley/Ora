@@ -439,6 +439,19 @@
       sourceNote: 'The Most Holy Body and Blood of Christ · U.S. Lectionary 168.'
     })
   });
+  const ADVENT_DEC22_23_MASSES_2026 = Object.freeze({
+    // Dated USCCB pages and their corresponding official podcasts.
+    '2026-12-22': Object.freeze({
+      first: '1 Samuel 1:24-28', psalm: '1 Samuel 2:1, 4-5, 6-7, 8abcd',
+      acclamation: 'O King of all nations', gospel: 'Luke 1:46-56',
+      track: '2439184614', sourceNote: 'Fourth Week of Advent · U.S. Lectionary 198.'
+    }),
+    '2026-12-23': Object.freeze({
+      first: 'Malachi 3:1-4, 23-24', psalm: 'Psalm 25:4-5ab, 8-9, 10 and 14',
+      acclamation: 'O King of all nations', gospel: 'Luke 1:57-66',
+      track: '2439184740', sourceNote: 'Fourth Week of Advent · U.S. Lectionary 199.'
+    })
+  });
   const selectedMass = iso => (iso === CHRISTMAS_EVE_2026 ? CHRISTMAS_EVE_MORNING : iso === PENTECOST_DAY_DATE ? PENTECOST_DAY_MASS : null) ||
     (iso === ADVENT_MONDAY_2027 ? ADVENT_MONDAY_2027_MASS : null) || PETER_PAUL_READINGS_2027[iso] ||
     (iso === CHRISTMAS_EVE_2027 ? CHRISTMAS_EVE_2027_MORNING : null) ||
@@ -449,7 +462,7 @@
     (iso === IMMACULATE_CONCEPTION_2027 ? IMMACULATE_CONCEPTION_MASS_2027 : null) ||
     (iso === FIRST_LENT_SUNDAY_2027 ? FIRST_LENT_MASS_2027 : null) ||
     (iso === FOURTH_ADVENT_2026 ? FOURTH_ADVENT_MASS_2026 : null) || LATE_MAY_SOLEMNITY_MASSES_2027[iso] ||
-    ascensionMass(iso) || EPIPHANY_READINGS_2027[iso]?.[usesFixedEpiphany(iso) ? 'jan6' : 'sunday'];
+    ADVENT_DEC22_23_MASSES_2026[iso] || ascensionMass(iso) || EPIPHANY_READINGS_2027[iso]?.[usesFixedEpiphany(iso) ? 'jan6' : 'sunday'];
   const romanReadingSource = iso => {
     if (usesFixedEpiphany(iso)) return {
       url: `https://www.vaticannews.va/it/vangelo-del-giorno-e-parola-del-giorno/${iso.replace(/-/g, '/')}.html`,
@@ -468,8 +481,9 @@
   const officialTrack = (iso, record) => {
     const track = String(record?.audio || '');
     if (!/^\d+$/.test(track)) return '';
-    if (iso === FOURTH_ADVENT_2026)
-      return track === FOURTH_ADVENT_MASS_2026.track && !record.audio_suffix &&
+    const adventMass = iso === FOURTH_ADVENT_2026 ? FOURTH_ADVENT_MASS_2026 : ADVENT_DEC22_23_MASSES_2026[iso];
+    if (adventMass)
+      return track === adventMass.track && !record.audio_suffix &&
         (!record.sections?.length || hasReadingSections(record, iso)) ? track : '';
     if (iso === ADVENT_MONDAY_2027)
       return !record.audio_suffix && hasReadingSections(record, iso) ? track : '';
@@ -517,7 +531,7 @@
     if (!offerRomanReadingsAudio(iso, track)) return null;
     const label = christmasMass(iso) ? `Christmas ${CHRISTMAS_DAY_LABEL} recording`
       : track ? 'Open official recording' : '▶ Listen to daily Mass readings';
-    return {track, label, url: usccbAudio(iso, OCTOBER_FEAST_READINGS_2027[iso] || iso === IMMACULATE_CONCEPTION_2027 || iso === FIRST_LENT_SUNDAY_2027 || iso === FOURTH_ADVENT_2026 || LATE_MAY_SOLEMNITY_MASSES_2027[iso] ? undefined : recording?.audio_suffix)};
+    return {track, label, url: usccbAudio(iso, OCTOBER_FEAST_READINGS_2027[iso] || iso === IMMACULATE_CONCEPTION_2027 || iso === FIRST_LENT_SUNDAY_2027 || iso === FOURTH_ADVENT_2026 || ADVENT_DEC22_23_MASSES_2026[iso] || LATE_MAY_SOLEMNITY_MASSES_2027[iso] ? undefined : recording?.audio_suffix)};
   }
   const normalizeMassCitation = cite => String(cite || '').toLowerCase().replace(/[–—]/g, '-').replace(/\s+/g, '').replace(/\.$/, '');
   function hasReadingSections(record, iso) {
@@ -3701,7 +3715,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v640';
+  const APP_BUILD = 'ora-v641';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

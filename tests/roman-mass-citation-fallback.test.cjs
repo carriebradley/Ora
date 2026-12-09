@@ -831,3 +831,40 @@ for (const [date,page,number,refs] of lateMay2027Cases) {
   assert.match(html,/Synthetic Gospel/);assert.doesNotMatch(html,/987654|2027-vigil/);
  });
 }
+
+const dec22And23=[
+ ['2026-12-22','22','198','2439184614',['1 Samuel 1:24-28','1 Samuel 2:1, 4-5, 6-7, 8abcd','O King of all nations','Luke 1:46-56']],
+ ['2026-12-23','23','199','2439184740',['Malachi 3:1-4, 23-24','Psalm 25:4-5ab, 8-9, 10 and 14','O King of all nations','Luke 1:57-66']]
+];
+for(const [date,day,number,track,refs] of dec22And23){
+ test(date+' keeps complete offline citations and rejects the neighboring Mass and recording',async()=>{
+  const labels=['Reading 1','Responsorial Psalm','Alleluia','Gospel'];
+  const fixture=(cites,audio)=>({audio,sections:cites.map((cite,i)=>({
+    label:labels[i],cite:i===2?'':cite,text:'Synthetic '+labels[i]
+  }))});
+  const [neighbor,,,neighborTrack,otherRefs]=dec22And23.find(c=>c[0]!==date);
+  const valid=fixture(refs,track), swapped=fixture(otherRefs,neighborTrack);
+  for(const feed of [{},{[neighbor]:swapped},{[date]:swapped}]){
+   const r=await exercise(null,{date,feed,reject:true});
+   assert.equal(r.requests,0);assert.ok(!r.reading.full);
+   const html=render(r.reading,date,true);
+   for(const ref of refs)assert.ok(html.includes(ref),ref);
+   assert.match(html,new RegExp('Lectionary '+number));
+   assert.doesNotMatch(html,/Synthetic|2439184614|2439184740/);
+  }
+  for(const [sample,full,audio] of [
+   [valid,true,true],[{audio:track,sections:[]},false,true],
+   [{audio:neighborTrack,sections:[]},false,false],
+   [{...valid,audio:neighborTrack},true,false],[{...valid,audio_suffix:'vigil'},true,false],
+   [{...swapped,audio:track},false,false]
+  ]){
+   const r=await exercise(null,{date,feed:{[date]:sample},reject:true});
+   assert.equal(Boolean(r.reading.full),full);
+   const html=render(r.reading,date,true);
+   assert.equal(html.includes('Synthetic Gospel'),full);
+   assert.equal(html.includes(track),audio);
+   assert.ok(!html.includes(neighborTrack));
+   assert.match(html,new RegExp('daily-mass-reading-podcast-december-'+day+'-2026(?:["?]|$)'));
+  }
+ });
+}
