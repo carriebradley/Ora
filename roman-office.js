@@ -303,6 +303,11 @@
   });
   function properReading(L,date,which,options={},first=false){
     const day=L.roman(date,options);
+    // Fourth Sunday of Advent keeps its Sunday readings even within December 17–24.
+    if(day.title==='4th Sunday of Advent'){
+      const ref=which==='L'?'Romans 13:11-12':which==='V'?(first?'1 Thessalonians 5:23-24':'Philippians 4:4-5'):null;
+      return ref?shortReadingData()?.records[ref]||null:null;
+    }
     if(!first&&day.title==='Saints Michael, Gabriel and Raphael, Archangels'){
       if(which==='L')return archangelsMorning;
       if(which==='V')return archangelsEvening;
