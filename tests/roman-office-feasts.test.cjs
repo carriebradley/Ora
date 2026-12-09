@@ -247,3 +247,30 @@ test('December 27 keeps the feast’s Lauds and Octave Vespers short readings wi
   assert.doesNotMatch(H.modern(L,d,hour,us),/Short reading · (?:Acts 4:19-20|Romans 8:3-4)/);
  }
 });
+
+test('the Nativity of Mary selects the Marian psalmody and appointed Isaiah and Romans readings',()=>{
+ const RO=require('../roman-office.js');
+ for(const iso of ['2026-09-08','2027-09-08']){
+  const d=date(iso),m=H.modernPsalmody(L,d,'L',us),v=H.modernPsalmody(L,d,'V',us);
+  assert.deepEqual(m.items,['p62(2-9)','c210','p149']);
+  assert.deepEqual(v.items,['p121','p126','b:Canticle · Ephesians 1|Ephesians 1:3-10']);
+  for(const [hour,ref,start,end] of [
+   ['L','Isaiah 11:1-3a',/^And there shall come forth a rod/,/spirit of the fear of the Lord\.$/],
+   ['V','Romans 9:4-5',/^Who are Israelites/,/God blessed for ever\. Amen\.$/]
+  ]){
+   const reading=RO.properReading(L,d,hour,us);
+   assert.equal(reading.ref,ref);assert.equal(reading.rights,'public-domain');
+   assert.match(reading.text,start);assert.match(reading.text,end);
+   assert.doesNotMatch(reading.text,/he shall not judge|Paul, a servant/);
+   assert.ok(H.modern(L,d,hour,us).includes(ref));
+  }
+ }
+ for(const [iso,hour,resolved,first] of [
+  ['2027-09-07','V','2027-09-07',false], ['2027-09-09','V','2027-09-09',false],
+  ['2029-09-08','V','2029-09-09',true], ['2030-09-08','L','2030-09-08',false]
+ ]){
+  const d=date(iso),p=H.modernPsalmody(L,d,hour,us);
+  assert.equal(L.iso(p.d),resolved);assert.equal(p.first,first);
+  assert.doesNotMatch(H.modern(L,d,hour,us),/Short reading · (?:Isaiah 11:1-3a|Romans 9:4-5)/);
+ }
+});
