@@ -369,3 +369,27 @@ test('Archangels select their fixed-feast psalmody and bounded Scripture excerpt
   assert.notEqual(L.roman(other.d,us).title,'Saints Michael, Gabriel and Raphael, Archangels');
  }
 });
+
+test('Fourth Advent Sunday short readings follow the observed Hour rather than the December date',()=>{
+ const RO=require('../roman-office.js');
+ for(const [iso,hour,resolved,first,ref,phrase] of [
+  ['2027-12-18','V','2027-12-19',true,'1 Thessalonians 5:23-24',/God of peace/],
+  ['2027-12-19','L','2027-12-19',false,'Romans 13:11-12',/armour of light/],
+  ['2027-12-19','V','2027-12-19',false,'Philippians 4:4-5',/The Lord is nigh/],
+  ['2026-12-19','V','2026-12-20',true,'1 Thessalonians 5:23-24',/God of peace/],
+  ['2026-12-20','L','2026-12-20',false,'Romans 13:11-12',/armour of light/],
+  ['2026-12-20','V','2026-12-20',false,'Philippians 4:4-5',/The Lord is nigh/]
+ ]){
+  const d=date(iso),ps=H.modernPsalmody(L,d,hour,us);
+  assert.equal(L.iso(ps.d),resolved);assert.equal(ps.first,first);
+  const reading=RO.properReading(L,ps.d,hour,us,first);
+  assert.equal(reading?.ref,ref);assert.equal(reading.rights,'public-domain');
+  assert.match(reading.text,phrase);
+  assert.ok(H.modern(L,d,hour,us).includes(ref));
+ }
+ for(const [iso,hour] of [['2027-12-17','L'],['2027-12-18','L'],['2027-12-20','V'],['2027-12-24','L']]){
+  const d=date(iso),ps=H.modernPsalmody(L,d,hour,us);
+  assert.notEqual(L.roman(ps.d,us).title,'4th Sunday of Advent');
+  assert.equal(RO.properReading(L,ps.d,hour,us,ps.first),null);
+ }
+});
