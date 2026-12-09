@@ -301,8 +301,42 @@
     ref:'Revelation 1:4b-5',translation:'Douay-Rheims',rights:'public-domain',boundedOfficeExcerpt:true,
     text:"Grace be unto you and peace from him that is, and that was, and that is to come, and from the seven spirits which are before his throne, And from Jesus Christ, who is the faithful witness, the first begotten of the dead, and the prince of the kings of the earth, who hath loved us, and washed us from our sins in his own blood."
   });
+  // December 17–24 weekday short readings (First Edition): source appointments are
+  // date-specific. Keep the selected Sunday/Christmas Hours outside this table.
+  const lateAdventDates = {
+    17:['Isaiah 11:1-3a','1 Thessalonians 5:23-24'],
+    18:['Romans 13:11-12','Philippians 4:4-5'],
+    19:['Isaiah 2:3b','Philippians 3:20b-21'],
+    20:['Genesis 49-10','1 Corinthians 1:7b-9'],
+    21:['Isaiah 7:14b-15','1 Corinthians 4:5'],
+    22:['Isaiah 45:8','James 5:7-8, 9b'],
+    23:['Jeremiah 30:21a, 22','2 Peter 3:8b-9'],
+    24:['Isaiah 11:1-3a',null]
+  };
+  // Bounded DRA excerpts follow the appointed start/stop, not the full API verses.
+  const lateAdventExcerpts = {
+    'Isaiah 2:3b':"Come and let us go up to the mountain of the Lord, and to the house of the God of Jacob, and he will teach us his ways, and we will walk in his paths: for the law shall come forth from Sion, and the word of the Lord from Jerusalem.",
+    'Philippians 3:20b-21':"From whence also we look for the Saviour, our Lord Jesus Christ, who will reform the body of our lowness, made like to the body of his glory, according to the operation whereby also he is able to subdue all things unto himself.",
+    '1 Corinthians 1:7b-9':"Waiting for the manifestation of our Lord Jesus Christ. Who also will confirm you unto the end without crime, in the day of the coming of our Lord Jesus Christ. God is faithful: by whom you are called unto the fellowship of his Son Jesus Christ our Lord.",
+    'Isaiah 7:14b-15':"Behold a virgin shall conceive, and bear a son, and his name shall be called Emmanuel. He shall eat butter and honey, that he may know to refuse the evil, and to choose the good.",
+    'James 5:7-8, 9b':"Be patient therefore, brethren, until the coming of the Lord. Behold, the husbandman waiteth for the precious fruit of the earth: patiently bearing till he receive the early and latter rain. Be you therefore also patient, and strengthen your hearts: for the coming of the Lord is at hand. Behold the judge standeth before the door.",
+    'Jeremiah 30:21a, 22':"And their leader shall be of themselves: and their prince shall come forth from the midst of them: and I will bring him near, and he shall come to me. And you shall be my people: and I will be your God.",
+    '2 Peter 3:8b-9':"One day with the Lord is as a thousand years, and a thousand years as one day. The Lord delayeth not his promise, as some imagine, but dealeth patiently for your sake, not willing that any should perish, but that all should return to penance."
+  };
+  function lateAdventReading(which,dayOfMonth){
+    const ref=lateAdventDates[dayOfMonth]?.[which==='L'?0:which==='V'?1:-1];
+    if(!ref)return null;
+    if(ref==='Isaiah 11:1-3a')return birthOfMaryMorning;
+    const text=lateAdventExcerpts[ref];
+    if(text)return {ref,text,translation:'Douay-Rheims',rights:'public-domain',boundedOfficeExcerpt:true};
+    return shortReadingData()?.records[ref]||null;
+  }
   function properReading(L,date,which,options={},first=false){
     const day=L.roman(date,options);
+    if(!first&&day.season==='Advent'&&day.rank==='Weekday'&&date.getUTCMonth()===11){
+      const late=lateAdventReading(which,date.getUTCDate());
+      if(late)return late;
+    }
     // Fourth Sunday of Advent keeps its Sunday readings even within December 17–24.
     if(day.title==='4th Sunday of Advent'){
       const ref=which==='L'?'Romans 13:11-12':which==='V'?(first?'1 Thessalonians 5:23-24':'Philippians 4:4-5'):null;

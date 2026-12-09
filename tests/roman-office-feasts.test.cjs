@@ -387,7 +387,7 @@ test('Fourth Advent Sunday short readings follow the observed Hour rather than t
   assert.match(reading.text,phrase);
   assert.ok(H.modern(L,d,hour,us).includes(ref));
  }
- for(const [iso,hour] of [['2027-12-17','L'],['2027-12-18','L'],['2027-12-20','V'],['2027-12-24','L']]){
+ for(const [iso,hour] of [['2027-12-16','L'],['2027-12-16','V']]){
   const d=date(iso),ps=H.modernPsalmody(L,d,hour,us);
   assert.notEqual(L.roman(ps.d,us).title,'4th Sunday of Advent');
   assert.equal(RO.properReading(L,ps.d,hour,us,ps.first),null);
@@ -418,5 +418,41 @@ test('Saint Lucy uses the Common of One Martyr short readings only where the mem
  for(const iso of ['2026-12-13','2027-12-14']){
   assert.notEqual(L.roman(date(iso),us).title,'Saint Lucy, Virgin and Martyr');
   assert.notEqual(RO.properReading(L,date(iso),'L',us)?.ref,'2 Corinthians 1:3-5');
+ }
+});
+
+test('Late Advent weekday short readings retain exact boundaries and do not override Sunday or Christmas',()=>{
+ const RO=require('../roman-office.js');
+ for(const [iso,hour,ref,open,close,omit] of [
+  ['2027-12-17','L','Isaiah 11:1-3a',/rod out of the root/,/fear of the Lord[.]$/,/shall not judge/],
+  ['2027-12-17','V','1 Thessalonians 5:23-24',/God of peace/,/will do it[.]$/],
+  ['2027-12-18','L','Romans 13:11-12',/ris[e] from sleep/,/armour of light[.]$/],
+  ['2026-12-18','V','Philippians 4:4-5',/Rejoice in the Lord/,/Lord is nigh[.]$/],
+  ['2025-12-19','L','Isaiah 2:3b',/^Come and let us go/,/word of the Lord from Jerusalem[.]$/,/many people shall go|plowshares/],
+  ['2025-12-19','V','Philippians 3:20b-21',/^From whence also/,/subdue all things unto himself[.]$/,/conversation is in heaven/],
+  ['2027-12-20','L','Genesis 49:10',/sceptre shall not be taken/,/expectation of nations[.]$/],
+  ['2027-12-20','V','1 Corinthians 1:7b-9',/^Waiting for the manifestation/,/Son Jesus Christ our Lord[.]$/,/nothing is wanting/],
+  ['2027-12-21','L','Isaiah 7:14b-15',/^Behold a virgin/,/choose the good[.]$/,/give you a sign/],
+  ['2027-12-21','V','1 Corinthians 4:5',/judge not before the time/,/praise from God[.]$/],
+  ['2027-12-22','L','Isaiah 45:8',/Drop down dew/,/have created him[.]$/],
+  ['2027-12-22','V','James 5:7-8, 9b',/^Be patient/,/judge standeth before the door[.]$/,/Grudge not/],
+  ['2027-12-23','L','Jeremiah 30:21a, 22',/their leader/,/I will be your God[.]$/,/who is this that setteth/],
+  ['2027-12-23','V','2 Peter 3:8b-9',/^One day with the Lord/,/return to penance[.]$/,/be not ignorant/],
+  ['2027-12-24','L','Isaiah 11:1-3a',/rod out of the root/,/fear of the Lord[.]$/,/shall not judge/]
+ ]){
+  const d=date(iso),ps=H.modernPsalmody(L,d,hour,us);
+  assert.equal(ps.first,false,iso+hour);
+  const r=RO.properReading(L,ps.d,hour,us,ps.first);
+  assert.equal(r?.ref,ref,iso+hour); assert.equal(r.rights,'public-domain');
+  assert.match(r.text,open);assert.match(r.text,close);if(omit)assert.doesNotMatch(r.text,omit);
+  assert.ok(H.modern(L,d,hour,us).includes(ref));
+ }
+ for(const [iso,hour,ref] of [
+  ['2027-12-18','V','1 Thessalonians 5:23-24'],
+  ['2027-12-19','L','Romans 13:11-12'],['2027-12-19','V','Philippians 4:4-5'],
+  ['2026-12-20','L','Romans 13:11-12'],['2027-12-24','V','Galatians 4:4-5']
+ ]){
+  const ps=H.modernPsalmody(L,date(iso),hour,us);
+  assert.equal(RO.properReading(L,ps.d,hour,us,ps.first)?.ref,ref,iso+hour);
  }
 });
