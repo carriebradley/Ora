@@ -880,7 +880,7 @@
 },
 "NightPrayer": {
 "u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-ord-sun-np2.w1-w3.mp3?prayer=NightPrayer&date=20261213&episode=202612139",
-"t": "Night Prayer"
+"t": "Night Prayer II"
 }
 },
 "2026-12-14": {
@@ -1016,6 +1016,40 @@
 },
 "NightPrayer": {
 "u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-ord-thu-np.w1-w3.mp3?prayer=NightPrayer&date=20261217&episode=202612178",
+"t": "Night Prayer"
+}
+},
+"2026-12-18": {
+"Invitatory": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-ip-1218.psalm95.mp3?prayer=Invitatory&date=20261218&episode=202612181",
+"t": "Invitatory"
+},
+"OfficeOfReadings": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-1218-or-fri.mp3?prayer=OfficeOfReadings&date=20261218&episode=202612182",
+"t": "Office of Readings"
+},
+"MorningPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-1218-mp-fri.mp3?prayer=MorningPrayer&date=20261218&episode=202612183",
+"t": "Morning Prayer"
+},
+"MidmorningPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-1218-dp1.mp3?prayer=MidmorningPrayer&date=20261218&episode=202612184",
+"t": "Midmorning Prayer"
+},
+"MiddayPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-1218-dp2-fri.mp3?prayer=MiddayPrayer&date=20261218&episode=202612185",
+"t": "Midday Prayer"
+},
+"MidafternoonPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-1218-dp3.mp3?prayer=MidafternoonPrayer&date=20261218&episode=202612186",
+"t": "Midafternoon Prayer"
+},
+"EveningPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-1218-ep2.2026.mp3?prayer=EveningPrayer&date=20261218&episode=202612187",
+"t": "Evening Prayer"
+},
+"NightPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-ord-fri-np.w1-w3.mp3?prayer=NightPrayer&date=20261218&episode=202612188",
 "t": "Night Prayer"
 }
 }
