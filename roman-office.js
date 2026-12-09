@@ -80,6 +80,11 @@
   // Match resolved observances so transferred celebrations keep their own Office.
   function properPsalmody(L,date,which,options={},first=false){
     const day=L.roman(date,options),easter=L.westernEaster(date.getUTCFullYear()),offset=days(date,easter);
+    // September 29, Proper of Saints (U.S. First Edition).
+    if(!first&&day.title==='Saints Michael, Gabriel and Raphael, Archangels'){
+      if(which==='L')return ['p62(2-9)','c210','p149'];
+      if(which==='V')return ['p8','p137',canticle('Colossians 1','Colossians 1:12-20')];
+    }
     // Office of the Dead in the U.S. First Edition: divineoffice.org/1102-mp/ and /1102-ep2/.
     if(!first&&isAllSouls(day)){
       if(which==='L')return ['p50',isaiahDead,'p145'];
@@ -287,8 +292,21 @@
     ref:'1 Peter 4:13-14',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
     text:"But if you partake of the sufferings of Christ, rejoice that when his glory shall be revealed, you may also be glad with exceeding joy. If you be reproached for the name of Christ, you shall be blessed: for that which is of the honour, glory, and power of God, and that which is his Spirit, resteth upon you."
   });
+  // September 29: remove the land promise from Genesis and the address from Revelation.
+  const archangelsMorning=Object.freeze({
+    ref:'Genesis 28:12-13a',translation:'Douay-Rheims',rights:'public-domain',boundedOfficeExcerpt:true,
+    text:"And he saw in his sleep a ladder standing upon the earth, and the top thereof touching heaven: the angels also of God ascending and descending by it; And the Lord leaning upon the ladder, saying to him: I am the Lord God of Abraham thy father, and the God of Isaac."
+  });
+  const archangelsEvening=Object.freeze({
+    ref:'Revelation 1:4b-5',translation:'Douay-Rheims',rights:'public-domain',boundedOfficeExcerpt:true,
+    text:"Grace be unto you and peace from him that is, and that was, and that is to come, and from the seven spirits which are before his throne, And from Jesus Christ, who is the faithful witness, the first begotten of the dead, and the prince of the kings of the earth, who hath loved us, and washed us from our sins in his own blood."
+  });
   function properReading(L,date,which,options={},first=false){
     const day=L.roman(date,options);
+    if(!first&&day.title==='Saints Michael, Gabriel and Raphael, Archangels'){
+      if(which==='L')return archangelsMorning;
+      if(which==='V')return archangelsEvening;
+    }
     if(!first&&isAllSouls(day)){
       if(which==='L')return allSoulsMorning;
       if(which==='V')return allSoulsEvening;
