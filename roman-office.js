@@ -85,6 +85,13 @@
       if(which==='L')return ['p50',isaiahDead,'p145'];
       if(which==='V')return ['p120','p129',canticle('Philippians 2','Philippians 2:6-11')];
     }
+    // Transfiguration, August 6: the weekday feast has no First Vespers.
+    if(day.title==='Transfiguration of the Lord'){
+      if(which==='L')return ['p62(2-9)','c210','p149'];
+      if(which==='V')return first
+        ? ['p112','p116',canticle('Revelation 19','Revelation 19:1-7')]
+        : ['p109(1-5,7)','p120',canticle('1 Timothy 3','1 Timothy 3:16')];
+    }
     // Exaltation of the Holy Cross: Divine Office 0914-mp-cross, 0914-ep1 and 0914-ep2-cross.
     if(day.title==='Exaltation of the Holy Cross'){
       if(which==='L')return ['p62(2-9)','c210','p149'];
@@ -238,6 +245,18 @@
     ref:'Colossians 1:3-6a',translation:'Douay-Rheims',rights:'public-domain',boundedOfficeExcerpt:true,
     text:"We give thanks to God, and the Father of our Lord Jesus Christ, praying always for you. Hearing your faith in Christ Jesus, and the love which you have towards all the saints. For the hope that is laid up for you in heaven, which you have heard in the word of the truth of the gospel, Which is come unto you, as also it is in the whole world, and bringeth forth fruit and groweth."
   });
+  const transfigurationMorning=Object.freeze({
+    ref:'Revelation 21:10, 23',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
+    text:"And he took me up in spirit to a great and high mountain: and he shewed me the holy city Jerusalem coming down out of heaven from God. And the city hath no need of the sun, nor of the moon, to shine in it. For the glory of God hath enlightened it, and the Lamb is the lamp thereof."
+  });
+  const transfigurationEveningI=Object.freeze({
+    ref:'Philippians 3:20-21',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
+    text:"But our conversation is in heaven; from whence also we look for the Saviour, our Lord Jesus Christ, Who will reform the body of our lowness, made like to the body of his glory, according to the operation whereby also he is able to subdue all things unto himself."
+  });
+  const transfigurationEveningII=Object.freeze({
+    ref:'Romans 8:16-17',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
+    text:"For the Spirit himself giveth testimony to our spirit, that we are the sons of God. And if sons, heirs also; heirs indeed of God, and joint heirs with Christ: yet so, if we suffer with him, that we may be also glorified with him."
+  });
   function properReading(L,date,which,options={},first=false){
     const day=L.roman(date,options);
     if(!first&&isAllSouls(day)){
@@ -255,6 +274,10 @@
     if(!first&&day.title==='Saint Luke, Evangelist'){
       if(which==='L')return lukeMorning;
       if(which==='V')return lukeEvening;
+    }
+    if(day.title==='Transfiguration of the Lord'){
+      if(which==='L')return transfigurationMorning;
+      if(which==='V')return first?transfigurationEveningI:transfigurationEveningII;
     }
     if(day.title==='Assumption of the Blessed Virgin Mary')return assumptionReading(which,first);
     if(day.title==='All Saints'){
