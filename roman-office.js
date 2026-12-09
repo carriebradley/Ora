@@ -116,6 +116,8 @@
       if(/^Saint Matthias, Apostle/.test(day.title)&&day.season==='Easter Time')return ['p115','p125',eph];
       if(!first&&/^(?:The Conversion of Saint Paul|Conversion of Saint Paul|The Chair of Saint Peter|Chair of Saint Peter|Saints Philip and James)/.test(day.title))return ['p115','p125',eph];
       if(!first&&/^Visitation of the Blessed Virgin Mary/.test(day.title))return ['p121','p126','b:Canticle · Revelation 19|Revelation 19:1-7'];
+      // October 18: the feast uses the evening psalmody of the Common of Apostles.
+      if(!first&&day.title==='Saint Luke, Evangelist')return ['p115','p125',eph];
       // October 28, from Divine Office 1028-ep2: the Common of Apostles.
       if(!first&&(/^Saint (?:Andrew|Thomas), Apostle/.test(day.title)||day.title==='Saints Simon and Jude, Apostles'))return ['p115','p125',eph];
       if(!first&&isMaryMagdaleneFeast(day,date))return ['p121','p126',eph];
@@ -227,6 +229,15 @@
     ref:'Revelation 21:2-3, 22, 27',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
     text:"And I, John, saw the holy city, the new Jerusalem, coming down out of heaven from God, prepared as a bride adorned for her husband. And I heard a great voice from the throne, saying: Behold the tabernacle of God with men: and he will dwell with them. And they shall be his people: and God himself with them shall be their God. And I saw no temple therein. For the Lord God Almighty is the temple thereof, and the Lamb. There shall not enter into it any thing defiled or that worketh abomination or maketh a lie: but they that are written in the book of life of the Lamb."
   });
+  // U.S. First Edition appointments for October 18; partial verses are bounded.
+  const lukeMorning=Object.freeze({
+    ref:'1 Corinthians 15:1-2a, 3-4',translation:'Douay-Rheims',rights:'public-domain',boundedOfficeExcerpt:true,
+    text:"Now I make known unto you, brethren, the gospel which I preached to you, which also you have received, and wherein you stand; By which also you are saved. For I delivered unto you first of all, which I also received: how that Christ died for our sins, according to the scriptures: And that he was buried, and that he rose again the third day, according to the scriptures."
+  });
+  const lukeEvening=Object.freeze({
+    ref:'Colossians 1:3-6a',translation:'Douay-Rheims',rights:'public-domain',boundedOfficeExcerpt:true,
+    text:"We give thanks to God, and the Father of our Lord Jesus Christ, praying always for you. Hearing your faith in Christ Jesus, and the love which you have towards all the saints. For the hope that is laid up for you in heaven, which you have heard in the word of the truth of the gospel, Which is come unto you, as also it is in the whole world, and bringeth forth fruit and groweth."
+  });
   function properReading(L,date,which,options={},first=false){
     const day=L.roman(date,options);
     if(!first&&isAllSouls(day)){
@@ -240,6 +251,10 @@
     if(day.title==='Dedication of the Lateran Basilica'){
       if(which==='L')return lateranMorning;
       if(which==='V')return first ? shortReadingData()?.records['Ephesians 2:19-22']||null : lateranEvening;
+    }
+    if(!first&&day.title==='Saint Luke, Evangelist'){
+      if(which==='L')return lukeMorning;
+      if(which==='V')return lukeEvening;
     }
     if(day.title==='Assumption of the Blessed Virgin Mary')return assumptionReading(which,first);
     if(day.title==='All Saints'){

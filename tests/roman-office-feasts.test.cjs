@@ -170,3 +170,28 @@ test('Simon and Jude uses the Common of Apostles only when its feast is selected
   assert.equal(RO.properReading(L,day,'V',us),null);
  }
 });
+
+test('Saint Luke uses the appointed partial short readings and the Common of Apostles psalmody',()=>{
+ const RO=require('../roman-office.js'),d=date('2027-10-18');
+ const m=H.modernPsalmody(L,d,'L',us),v=H.modernPsalmody(L,d,'V',us);
+ assert.deepEqual(m.items,['p62(2-9)','c210','p149']);
+ assert.deepEqual(v.items,['p115','p125','b:Canticle · Ephesians 1|Ephesians 1:3-10']);
+ for(const [hour,ref,required,excluded] of [
+  ['L','1 Corinthians 15:1-2a, 3-4',/By which also you are saved\. For I delivered.*rose again the third day/,/hold fast|believed in vain|seen by Cephas/],
+  ['V','Colossians 1:3-6a',/^We give thanks.*bringeth forth fruit and groweth\.$/,/Grace be to you|even as it doth in you|Epaphras/]
+ ]){
+  const reading=RO.properReading(L,d,hour,us);
+  assert.equal(reading.ref,ref);assert.equal(reading.rights,'public-domain');
+  assert.equal(reading.boundedOfficeExcerpt,true);
+  assert.match(reading.text,required);assert.doesNotMatch(reading.text,excluded);
+  const html=H.modern(L,d,hour,us);
+  assert.ok(html.includes(ref));assert.match(html,/appointed excerpt/);assert.doesNotMatch(html,excluded);
+ }
+ for(const iso of ['2026-10-18','2027-10-17','2027-10-19']){
+  const day=date(iso),p=H.modernPsalmody(L,day,'V',us);
+  assert.equal(L.iso(p.d),iso);
+  assert.equal(p.first,false);
+  assert.notEqual(RO.properReading(L,day,'L',us)?.ref,'1 Corinthians 15:1-2a, 3-4');
+  assert.notEqual(RO.properReading(L,day,'V',us)?.ref,'Colossians 1:3-6a');
+ }
+});
