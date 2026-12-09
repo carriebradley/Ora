@@ -244,12 +244,12 @@ test('the verified Tuesday Vespers slots render the Redemption hymn without a fa
 });
 
 test('proper and unverified Evening Prayer selections retain their existing canticle paths',()=>{
- for(const [iso,label] of [['2027-02-02','Colossians 1'],['2027-03-30','Revelation 19']]){
+ for(const [iso,label] of [['2027-02-02','Colossians 1'],['2027-03-30','Revelation 19'],['2027-08-24','Ephesians 1']]){
   const html=H.modern(L,date(iso),'V',us);
   assert.ok(html.includes(`Canticle · ${label}`),iso);
   assert.doesNotMatch(html,/Canticle · Revelation 4:11/,iso);
  }
- for(const iso of ['2027-01-05','2027-06-03','2027-08-24','2027-12-21']){
+ for(const iso of ['2027-01-05','2027-06-03','2027-12-21']){
   const html=H.modern(L,date(iso),'V',us);
   assert.ok(html.includes(`data-ref="${redemptionRef}" data-tr="dra"`),iso);
  }
