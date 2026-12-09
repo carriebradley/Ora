@@ -793,3 +793,41 @@ test('December 19–21 keep all Mass citations and reject the wrong Sunday text 
   const r=await exercise(null,{date,feed});assert.equal(r.reading.full,full);
  }
 });
+
+const lateMay2027Cases=[
+ ['2027-05-23','052327','165',['Deuteronomy 4:32-34, 39-40','Psalm 33:4-5, 6, 9, 18-19, 20, 22','Romans 8:14-17','Revelation 1:8','Matthew 28:16-20']],
+ ['2027-05-30','053027','168',['Exodus 24:3-8','Psalm 116:12-13, 15-16, 17-18','Hebrews 9:11-15','John 6:51','Mark 14:12-16, 22-26']]
+];
+const lateMayFixture=(refs, audio, corpusChristi=false)=>{
+ const labels=['Reading 1','Responsorial Psalm','Reading 2','Alleluia','Gospel'];
+ const sections=refs.map((cite,i)=>({label:labels[i],cite,text:'Synthetic '+labels[i]}));
+ if(corpusChristi)sections.splice(3,0,{label:'Sequence',text:'Synthetic longer sequence'},{label:'OR',text:'Synthetic shorter sequence'});
+ return {sections,audio};
+};
+for (const [date,page,number,refs] of lateMay2027Cases) {
+ test(date+' solemnity keeps its own readings, audio, and offline citations',async()=>{
+  const full=lateMayFixture(refs,'987654',number==='168');
+  const other=lateMay2027Cases.find(c=>c[0]!==date);
+  const wrong=lateMayFixture(other[3],'887654',number==='165');
+  for(const feed of [{},{[date]:wrong}]){
+   const r=await exercise(null,{date,feed,reject:true});
+   assert.equal(r.requests,0);assert.ok(!r.reading.full);
+   const html=render(r.reading,date,true);
+   for(const ref of refs)assert.ok(html.includes(ref),ref);
+   assert.ok(html.includes(page+'.cfm'));assert.ok(html.includes('Lectionary '+number));
+   assert.doesNotMatch(html,/887654|Synthetic/);
+  }
+  const ok=await exercise(null,{date,feed:{[date]:full},reject:true});
+  assert.equal(ok.reading.full,full);
+  assert.match(render(ok.reading,date,true),/987654/);
+  if(number==='168'){
+   assert.match(render(ok.reading,date,true),/Synthetic longer sequence[\s\S]*Synthetic shorter sequence/);
+   const shorter={...full,sections:full.sections.filter(s=>!['Sequence','OR'].includes(s.label))};
+   const r=await exercise(null,{date,feed:{[date]:shorter},reject:true});
+   assert.equal(r.reading.full,shorter);
+  }
+  const wrongAudio=await exercise(null,{date,feed:{[date]:{...full,audio_suffix:'vigil'}},reject:true});
+  const html=render(wrongAudio.reading,date,true);
+  assert.match(html,/Synthetic Gospel/);assert.doesNotMatch(html,/987654|2027-vigil/);
+ });
+}
