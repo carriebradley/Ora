@@ -122,6 +122,7 @@
         ? ['p116','p147',eph]:['p115','p125',eph];
       if(/^Saint Matthias, Apostle/.test(day.title)&&day.season==='Easter Time')return ['p115','p125',eph];
       if(!first&&/^(?:The Conversion of Saint Paul|Conversion of Saint Paul|The Chair of Saint Peter|Chair of Saint Peter|Saints Philip and James)/.test(day.title))return ['p115','p125',eph];
+      if(!first&&/^Nativity of the Blessed Virgin Mary$/.test(day.title))return ['p121','p126',eph];
       if(!first&&/^Visitation of the Blessed Virgin Mary/.test(day.title))return ['p121','p126','b:Canticle · Revelation 19|Revelation 19:1-7'];
       // October 18: the feast uses the evening psalmody of the Common of Apostles.
       if(!first&&day.title==='Saint Luke, Evangelist')return ['p115','p125',eph];
@@ -266,6 +267,15 @@
     ref:'Romans 8:3-4',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
     text:"For what the law could not do, in that it was weak through the flesh; God sending his own Son, in the likeness of sinful flesh and of sin, hath condemned sin in the flesh; That the justification of the law might be fulfilled in us, who walk not according to the flesh, but according to the spirit."
   });
+  // The Nativity of Mary: September 8 First Edition short readings.
+  const birthOfMaryMorning=Object.freeze({
+    ref:'Isaiah 11:1-3a',translation:'Douay-Rheims',rights:'public-domain',boundedOfficeExcerpt:true,
+    text:"And there shall come forth a rod out of the root of Jesse, and a flower shall rise up out of his root. And the spirit of the Lord shall rest upon him: the spirit of wisdom, and of understanding, the spirit of counsel, and of fortitude, the spirit of knowledge, and of godliness. And he shall be filled with the spirit of the fear of the Lord."
+  });
+  const birthOfMaryEvening=Object.freeze({
+    ref:'Romans 9:4-5',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
+    text:"Who are Israelites, to whom belongeth the adoption as of children, and the glory, and the testament, and the giving of the law, and the service of God, and the promises: Whose are the fathers, and of whom is Christ, according to the flesh, who is over all things, God blessed for ever. Amen."
+  });
   function properReading(L,date,which,options={},first=false){
     const day=L.roman(date,options);
     if(!first&&isAllSouls(day)){
@@ -291,6 +301,10 @@
     if(!first&&day.title==='Saint John, Apostle and Evangelist'){
       if(which==='L')return johnChristmasMorning;
       if(which==='V')return johnChristmasEvening;
+    }
+    if(!first&&day.title==='Nativity of the Blessed Virgin Mary'){
+      if(which==='L')return birthOfMaryMorning;
+      if(which==='V')return birthOfMaryEvening;
     }
     if(day.title==='Assumption of the Blessed Virgin Mary')return assumptionReading(which,first);
     if(day.title==='All Saints'){
