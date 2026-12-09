@@ -257,6 +257,15 @@
     ref:'Romans 8:16-17',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
     text:"For the Spirit himself giveth testimony to our spirit, that we are the sons of God. And if sons, heirs also; heirs indeed of God, and joint heirs with Christ: yet so, if we suffer with him, that we may be also glorified with him."
   });
+  // December 27: the feast's own Lauds and the Octave's evening reading.
+  const johnChristmasMorning=Object.freeze({
+    ref:'Acts 4:19-20',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
+    text:"But Peter and John answering, said to them: If it be just in the sight of God, to hear you rather than God, judge ye. For we cannot but speak the things which we have seen and heard."
+  });
+  const johnChristmasEvening=Object.freeze({
+    ref:'Romans 8:3-4',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
+    text:"For what the law could not do, in that it was weak through the flesh; God sending his own Son, in the likeness of sinful flesh and of sin, hath condemned sin in the flesh; That the justification of the law might be fulfilled in us, who walk not according to the flesh, but according to the spirit."
+  });
   function properReading(L,date,which,options={},first=false){
     const day=L.roman(date,options);
     if(!first&&isAllSouls(day)){
@@ -278,6 +287,10 @@
     if(day.title==='Transfiguration of the Lord'){
       if(which==='L')return transfigurationMorning;
       if(which==='V')return first?transfigurationEveningI:transfigurationEveningII;
+    }
+    if(!first&&day.title==='Saint John, Apostle and Evangelist'){
+      if(which==='L')return johnChristmasMorning;
+      if(which==='V')return johnChristmasEvening;
     }
     if(day.title==='Assumption of the Blessed Virgin Mary')return assumptionReading(which,first);
     if(day.title==='All Saints'){
