@@ -642,3 +642,53 @@ test('in 2027, Christmas Day retains both complete Gospel forms and distinct Nig
   assert.doesNotMatch(html,/tracks%2F|\/podcasts\/audio\//);
  }
 });
+
+test('October 2027 apostolic feasts retain their appointed citations and reject unrelated weekday feeds',async()=>{
+ for(const [date,first,psalm,acclamation,gospel,page,number,slug] of [
+  ['2027-10-18','2 Timothy 4:10-17b','Psalm 145:10-11, 12-13, 17-18','See John 15:16','Luke 10:1-9','101827','661','october-18-2027'],
+  ['2027-10-28','Ephesians 2:19-22','Psalm 19:2-3, 4-5','See Te Deum','Luke 6:12-16','102827','666','october-28-2027']
+ ]){
+  const section=(label,cite)=>({label,cite,text:'Local fixture.'});
+  const good={audio:'123456',sections:[section('Reading 1',first.replace(/-/g,'–')),section('Responsorial Psalm',psalm),
+   section('Alleluia',acclamation),section('Gospel',gospel.replace(/-/g,'–'))]};
+  const weekday={audio:'654321',sections:[section('Reading 1','Romans 4:20-25'),section('Gospel','Luke 12:13-21')]};
+  for(const feed of [{},{[date]:weekday},{[date]:{...good,sections:[good.sections[0],weekday.sections[1]]}},
+    {[date]:{...good,sections:[weekday.sections[0],good.sections[3]]}},{[date]:{audio:'654321',audio_suffix:'weekday'}}]){
+   const {reading,requests}=await exercise(null,{date,feed,reject:true,cached:{gospel:'Luke 12:13-21'}});
+   assert.equal(requests,0);
+   assert.equal(reading.full,undefined);
+   assert.equal(reading.recording,undefined);
+   assert.equal(reading.second,undefined);
+   const html=render(reading,date);
+   for(const cite of [first,psalm,acclamation,gospel])assert.ok(html.includes(cite),cite);
+   assert.ok(html.includes('readings/'+page+'.cfm'));
+   assert.ok(html.includes('U.S. Lectionary '+number));
+   assert.ok(html.includes(slug+'"'));
+   assert.doesNotMatch(html,/<iframe|Luke 12:13-21/);
+  }
+  const offline=await exercise(null,{date,reject:true});
+  assert.equal(offline.requests,0);
+  assert.equal(offline.reading.gospel,gospel);
+  const supplied=await exercise(null,{date,feed:{[date]:good}});
+  assert.equal(supplied.reading.full,good);
+  assert.equal(supplied.requests,0);
+  assert.match(render(supplied.reading,date),/tracks%2F123456/);
+  const badSuffix=await exercise(null,{date,feed:{[date]:{...good,audio_suffix:'weekday'}}});
+  assert.equal(badSuffix.reading.full.sections,good.sections);
+  assert.doesNotMatch(render(badSuffix.reading,date),/<iframe|2027-weekday/);
+  const recording={audio:'234567'};
+  const audioOnly=await exercise(null,{date,feed:{[date]:recording}});
+  assert.equal(audioOnly.reading.recording,recording);
+  assert.match(render(audioOnly.reading,date),/tracks%2F234567/);
+ }
+ // Adjacent dates still use the normal provider and retain ordinary feeds.
+ for(const date of ['2027-10-19','2027-10-27']){
+  const ordinary={sections:[{label:'Gospel',cite:'Luke 12:35-38',text:'Local fixture.'}],audio:'111111'};
+  const loaded=await exercise(null,{date,feed:{[date]:ordinary}});
+  assert.equal(loaded.reading.full,ordinary);
+  assert.match(render(loaded.reading,date),/tracks%2F111111/);
+  const offline=await exercise(null,{date,reject:true});
+  assert.equal(offline.requests,1);
+  assert.equal(offline.reading,null);
+ }
+});
