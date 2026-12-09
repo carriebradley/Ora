@@ -284,11 +284,11 @@
     ref:'Romans 9:4-5',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
     text:"Who are Israelites, to whom belongeth the adoption as of children, and the glory, and the testament, and the giving of the law, and the service of God, and the promises: Whose are the fathers, and of whom is Christ, according to the flesh, who is over all things, God blessed for ever. Amen."
   });
-  const lawrenceMorning=Object.freeze({
+  const martyrsLaudsReading=Object.freeze({
     ref:'2 Corinthians 1:3-5',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
     text:"Blessed be the God and Father of our Lord Jesus Christ, the Father of mercies, and the God of all comfort. Who comforteth us in all our tribulation; that we also may be able to comfort them who are in all distress, by the exhortation wherewith we also are exhorted by God. For as the sufferings of Christ abound in us: so also by Christ doth our comfort abound."
   });
-  const lawrenceEvening=Object.freeze({
+  const martyrsVespersReading=Object.freeze({
     ref:'1 Peter 4:13-14',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
     text:"But if you partake of the sufferings of Christ, rejoice that when his glory shall be revealed, you may also be glad with exceeding joy. If you be reproached for the name of Christ, you shall be blessed: for that which is of the honour, glory, and power of God, and that which is his Spirit, resteth upon you."
   });
@@ -341,8 +341,13 @@
       if(which==='V')return birthOfMaryEvening;
     }
     if(!first&&day.title==='Saint Lawrence, Deacon and Martyr'){
-      if(which==='L')return lawrenceMorning;
-      if(which==='V')return lawrenceEvening;
+      if(which==='L')return martyrsLaudsReading;
+      if(which==='V')return martyrsVespersReading;
+    }
+    // December 13: Common of One Martyr short readings for the observed memorial.
+    if(!first&&day.title==='Saint Lucy, Virgin and Martyr'){
+      if(which==='L')return martyrsLaudsReading;
+      if(which==='V')return martyrsVespersReading;
     }
     if(day.title==='Assumption of the Blessed Virgin Mary')return assumptionReading(which,first);
     if(day.title==='All Saints'){

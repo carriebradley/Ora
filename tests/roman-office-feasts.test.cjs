@@ -393,3 +393,30 @@ test('Fourth Advent Sunday short readings follow the observed Hour rather than t
   assert.equal(RO.properReading(L,ps.d,hour,us,ps.first),null);
  }
 });
+
+test('Saint Lucy uses the Common of One Martyr short readings only where the memorial is observed',()=>{
+ const RO=require('../roman-office.js');
+ for(const iso of ['2021-12-13','2025-12-13','2027-12-13']){
+  const d=date(iso);
+  assert.equal(L.roman(d,us).title,'Saint Lucy, Virgin and Martyr');
+  const reading=RO.properReading(L,d,'L',us);
+  assert.equal(reading?.ref,'2 Corinthians 1:3-5');
+  assert.equal(reading.rights,'public-domain');
+  assert.match(reading.text,/Father of mercies/);
+  assert.ok(H.modern(L,d,'L',us).includes('2 Corinthians 1:3-5'));
+  if(iso!=='2025-12-13'){
+   const evening=RO.properReading(L,d,'V',us);
+   assert.equal(evening?.ref,'1 Peter 4:13-14');
+   assert.equal(evening.rights,'public-domain');
+   assert.ok(H.modern(L,d,'V',us).includes('1 Peter 4:13-14'));
+  }else{
+   const ps=H.modernPsalmody(L,d,'V',us);
+   assert.equal(L.iso(ps.d),'2025-12-14');assert.equal(ps.first,true);
+   assert.notEqual(RO.properReading(L,ps.d,'V',us,ps.first)?.ref,'1 Peter 4:13-14');
+  }
+ }
+ for(const iso of ['2026-12-13','2027-12-14']){
+  assert.notEqual(L.roman(date(iso),us).title,'Saint Lucy, Virgin and Martyr');
+  assert.notEqual(RO.properReading(L,date(iso),'L',us)?.ref,'2 Corinthians 1:3-5');
+ }
+});
