@@ -129,8 +129,8 @@
       if(!first&&/^Visitation of the Blessed Virgin Mary/.test(day.title))return ['p121','p126','b:Canticle · Revelation 19|Revelation 19:1-7'];
       // October 18: the feast uses the evening psalmody of the Common of Apostles.
       if(!first&&day.title==='Saint Luke, Evangelist')return ['p115','p125',eph];
-      // October 28, from Divine Office 1028-ep2: the Common of Apostles.
-      if(!first&&(/^Saint (?:Andrew|Thomas), Apostle/.test(day.title)||day.title==='Saints Simon and Jude, Apostles'))return ['p115','p125',eph];
+      // The Common of Apostles for these fixed feasts.
+      if(!first&&(/^Saint (?:Andrew|Thomas), Apostle/.test(day.title)||day.title==='Saints Simon and Jude, Apostles'||day.title==='Saint Bartholomew, Apostle'))return ['p115','p125',eph];
       if(!first&&isMaryMagdaleneFeast(day,date))return ['p121','p126',eph];
       if(!first&&/^Presentation of the Lord$/.test(day.title))return [...christmasSecond];
       if(/^Annunciation of the Lord$/.test(day.title))return [...(first?christmasFirst:christmasSecond)];
@@ -326,7 +326,7 @@
       if(which==='L')return allSaintsMorning;
       if(which==='V')return first ? shortReadingData()?.records['Hebrews 12:22-24']||null : allSaintsEveningII;
     }
-    if(!first&&(/^Saint Thomas, Apostle/.test(day.title)||day.title==='Saints Simon and Jude, Apostles')){
+    if(!first&&(/^Saint Thomas, Apostle/.test(day.title)||day.title==='Saints Simon and Jude, Apostles'||day.title==='Saint Bartholomew, Apostle')){
       const ref=which==='L'?'Ephesians 2:19-22':which==='V'?'Ephesians 4:11-13':null;
       return ref?shortReadingData()?.records[ref]||null:null;
     }

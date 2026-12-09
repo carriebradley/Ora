@@ -301,3 +301,28 @@ test('Saint Lawrence uses the martyr psalmody and proper short readings without 
   assert.doesNotMatch(H.modern(L,d,hour,us),/Short reading · (?:2 Corinthians 1:3-5|1 Peter 4:13-14)/);
  }
 });
+
+test('Saint Bartholomew selects the Common of Apostles without stealing the preceding evening',()=>{
+ const RO=require('../roman-office.js'),d=date('2027-08-24');
+ const m=H.modernPsalmody(L,d,'L',us),v=H.modernPsalmody(L,d,'V',us);
+ assert.deepEqual(m.items,['p62(2-9)','c210','p149']);
+ assert.deepEqual(v.items,['p115','p125','b:Canticle · Ephesians 1|Ephesians 1:3-10']);
+ for(const [hour,ref,anchor] of [
+  ['L','Ephesians 2:19-22',/fellow citizens/],
+  ['V','Ephesians 4:11-13',/unity of faith/]
+ ]){
+  const reading=RO.properReading(L,d,hour,us);
+  assert.equal(reading?.ref,ref);assert.equal(reading.rights,'public-domain');
+  assert.match(reading.text,anchor);
+  assert.ok(H.modern(L,d,hour,us).includes(ref));
+ }
+ for(const [iso,resolved,first] of [
+  ['2027-08-23','2027-08-23',false],['2027-08-25','2027-08-25',false],
+  ['2030-08-24','2030-08-25',true],['2031-08-24','2031-08-24',false]
+ ]){
+  const before=H.modernPsalmody(L,date(iso),'V',us);
+  assert.equal(L.iso(before.d),resolved);assert.equal(before.first,first);
+  assert.notDeepEqual(before.items,v.items);
+  assert.notEqual(RO.properReading(L,before.d,'V',us,before.first)?.ref,'Ephesians 4:11-13');
+ }
+});
