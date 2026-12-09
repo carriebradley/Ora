@@ -326,3 +326,23 @@ test('Saint Bartholomew selects the Common of Apostles without stealing the prec
   assert.notEqual(RO.properReading(L,before.d,'V',us,before.first)?.ref,'Ephesians 4:11-13');
  }
 });
+
+test('Saint Matthew uses the Common of Apostles without replacing Sunday prayer',()=>{
+ const RO=require('../roman-office.js'),d=date('2027-09-21');
+ assert.deepEqual(H.modernPsalmody(L,d,'L',us).items,['p62(2-9)','c210','p149']);
+ assert.deepEqual(H.modernPsalmody(L,d,'V',us).items,['p115','p125','b:Canticle · Ephesians 1|Ephesians 1:3-10']);
+ for(const [hour,ref] of [['L','Ephesians 2:19-22'],['V','Ephesians 4:11-13']]){
+  const reading=RO.properReading(L,d,hour,us);
+  assert.equal(reading?.ref,ref);assert.equal(reading.rights,'public-domain');
+  assert.ok(H.modern(L,d,hour,us).includes(ref));
+ }
+ for(const [iso,hour,resolved,first] of [
+  ['2027-09-20','V','2027-09-20',false],['2027-09-22','L','2027-09-22',false],
+  ['2030-09-21','V','2030-09-22',true],['2031-09-21','L','2031-09-21',false],
+  ['2031-09-21','V','2031-09-21',false]
+ ]){
+  const other=H.modernPsalmody(L,date(iso),hour,us);
+  assert.equal(L.iso(other.d),resolved);assert.equal(other.first,first);
+  assert.notEqual(L.roman(other.d,us).title,'Saint Matthew, Apostle and Evangelist');
+ }
+});
