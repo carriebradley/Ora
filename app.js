@@ -634,6 +634,13 @@
   });
   // Verified U.S. Lectionary references for dates that need a local fallback.
   const VERIFIED_MASS_CITATIONS = Object.freeze({
+    // Dated USCCB page 121326.cfm.
+    '2026-12-13': Object.freeze({
+      first: 'Isaiah 61:1-2a, 10-11', psalm: 'Luke 1:46-48, 49-50, 53-54',
+      second: '1 Thessalonians 5:16-24',
+      acclamation: 'Isaiah 61:1 (cited in Luke 4:18)', gospel: 'John 1:6-8, 19-28',
+      sourceNote: 'Third Sunday of Advent · U.S. Lectionary 8.'
+    }),
     // Dated USCCB pages 121426.cfm through 121626.cfm.
     '2026-12-14': Object.freeze({
       first: 'Numbers 24:2-7, 15-17a', psalm: 'Psalm 25:4-5ab, 6 and 7bc, 8-9',
@@ -649,6 +656,18 @@
       first: 'Isaiah 45:6c-8, 18, 21c-25', psalm: 'Psalm 85:9ab, 10, 11-12, 13-14',
       acclamation: 'See Isaiah 40:9-10', gospel: 'Luke 7:18b-23',
       sourceNote: 'Wednesday of the Third Week of Advent · U.S. Lectionary 189.'
+    }),
+    // Dated USCCB page 121726.cfm.
+    '2026-12-17': Object.freeze({
+      first: 'Genesis 49:2, 8-10', psalm: 'Psalm 72:1-2, 3-4ab, 7-8, 17',
+      acclamation: 'O Wisdom of our God Most High', gospel: 'Matthew 1:1-17',
+      sourceNote: 'Thursday of the Third Week of Advent · U.S. Lectionary 193.'
+    }),
+    // Dated USCCB page 121826.cfm.
+    '2026-12-18': Object.freeze({
+      first: 'Jeremiah 23:5-8', psalm: 'Psalm 72:1-2, 12-13, 18-19',
+      acclamation: 'O Leader of the House of Israel', gospel: 'Matthew 1:18-25',
+      sourceNote: 'Friday of the Third Week of Advent · U.S. Lectionary 194.'
     }),
     // Dated USCCB pages 121926.cfm and 122126.cfm. Acclamation incipits only.
     '2026-12-19': Object.freeze({
@@ -3731,7 +3750,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v642';
+  const APP_BUILD = 'ora-v643';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
