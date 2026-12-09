@@ -692,3 +692,32 @@ test('October 2027 apostolic feasts retain their appointed citations and reject 
   assert.equal(offline.reading,null);
  }
 });
+
+test('Immaculate Conception 2027 preserves appointed citations and rejects unrelated feeds',async()=>{
+ const date='2027-12-08';
+ const refs=['Genesis 3:9-15, 20','Psalm 98:1, 2-3ab, 3cd-4','Ephesians 1:3-6, 11-12','See Luke 1:28','Luke 1:26-38'];
+ const labels=['Reading 1','Responsorial Psalm','Reading 2','Alleluia','Gospel'];
+ const full={title:'Solemnity of the Immaculate Conception',audio:'987654',sections:refs.map((cite,i)=>({label:labels[i],cite,text:'Fixture only for '+labels[i]}))};
+ const wrong={title:'Wednesday of Advent',audio:'887654',sections:[{label:'Reading 1',cite:'Isaiah 40:25-31',text:'Unrelated weekday fixture'},{label:'Gospel',cite:'Matthew 11:28-30',text:'Unrelated weekday fixture'}]};
+ for(const feed of [{},{[date]:wrong}]){
+  const r=await exercise(null,{date,feed,reject:true});
+  assert.equal(r.requests,0);assert.ok(!r.reading.full);
+  const html=render(r.reading,date,true);
+  for(const ref of refs)assert.ok(html.includes(ref),ref);
+  assert.match(html,/120827[.]cfm/);assert.match(html,/Lectionary 689/);
+  assert.doesNotMatch(html,/Unrelated weekday|887654/);
+ }
+ const r=await exercise(null,{date,feed:{[date]:full},reject:true});
+ assert.equal(r.requests,0);assert.equal(r.reading.full,full);
+ assert.match(render(r.reading,date,true),/Fixture only for Gospel/);
+ assert.match(render(r.reading,date,true),/987654/);
+ const wrongTrack={...full,audio_suffix:'vigil'};
+ const ra=await exercise(null,{date,feed:{[date]:wrongTrack},reject:true});
+ const html=render(ra.reading,date,true);
+ assert.match(html,/Fixture only for Gospel/);
+ assert.doesNotMatch(html,/987654|2027-vigil/);
+ assert.match(html,/daily-mass-reading-podcast-december-8-2027/);
+ const neighbor='2027-12-09',control=await exercise(null,{date:neighbor,feed:{[neighbor]:wrong}});
+ assert.equal(control.reading.full,wrong);
+ assert.match(render(control.reading,neighbor,true),/887654/);
+});
