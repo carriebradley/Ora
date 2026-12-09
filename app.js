@@ -426,6 +426,19 @@
     second: 'Romans 16:25-27', acclamation: 'Luke 1:38', gospel: 'Luke 1:26-38',
     track: '2439184323', sourceNote: 'Fourth Sunday of Advent · U.S. Lectionary 11.'
   });
+  const LATE_MAY_SOLEMNITY_MASSES_2027 = Object.freeze({
+    // Dated USCCB pages 052327.cfm and 053027.cfm.
+    '2027-05-23': Object.freeze({
+      first: 'Deuteronomy 4:32-34, 39-40', psalm: 'Psalm 33:4-5, 6, 9, 18-19, 20, 22',
+      second: 'Romans 8:14-17', acclamation: 'Revelation 1:8', gospel: 'Matthew 28:16-20',
+      sourceNote: 'The Most Holy Trinity · U.S. Lectionary 165.'
+    }),
+    '2027-05-30': Object.freeze({
+      first: 'Exodus 24:3-8', psalm: 'Psalm 116:12-13, 15-16, 17-18',
+      second: 'Hebrews 9:11-15', acclamation: 'John 6:51', gospel: 'Mark 14:12-16, 22-26',
+      sourceNote: 'The Most Holy Body and Blood of Christ · U.S. Lectionary 168.'
+    })
+  });
   const selectedMass = iso => (iso === CHRISTMAS_EVE_2026 ? CHRISTMAS_EVE_MORNING : iso === PENTECOST_DAY_DATE ? PENTECOST_DAY_MASS : null) ||
     (iso === ADVENT_MONDAY_2027 ? ADVENT_MONDAY_2027_MASS : null) || PETER_PAUL_READINGS_2027[iso] ||
     (iso === CHRISTMAS_EVE_2027 ? CHRISTMAS_EVE_2027_MORNING : null) ||
@@ -435,7 +448,7 @@
     (iso === NOVEMBER_18_2027 ? NOVEMBER_18_2027_MASS : null) || OCTOBER_FEAST_READINGS_2027[iso] ||
     (iso === IMMACULATE_CONCEPTION_2027 ? IMMACULATE_CONCEPTION_MASS_2027 : null) ||
     (iso === FIRST_LENT_SUNDAY_2027 ? FIRST_LENT_MASS_2027 : null) ||
-    (iso === FOURTH_ADVENT_2026 ? FOURTH_ADVENT_MASS_2026 : null) ||
+    (iso === FOURTH_ADVENT_2026 ? FOURTH_ADVENT_MASS_2026 : null) || LATE_MAY_SOLEMNITY_MASSES_2027[iso] ||
     ascensionMass(iso) || EPIPHANY_READINGS_2027[iso]?.[usesFixedEpiphany(iso) ? 'jan6' : 'sunday'];
   const romanReadingSource = iso => {
     if (usesFixedEpiphany(iso)) return {
@@ -466,7 +479,7 @@
       return hasReadingSections(record, iso) ||
         (iso === PETER_PAUL_DAY_2027 && suffix === 'day' && !record.sections?.length) ? track : '';
     }
-    if (iso === TRANSFIGURATION_2027 || iso === VISITATION_2027 || iso === SORROWS_2027 || iso === NOVEMBER_18_2027 || iso === IMMACULATE_CONCEPTION_2027 || iso === FIRST_LENT_SUNDAY_2027 || OCTOBER_FEAST_READINGS_2027[iso])
+    if (iso === TRANSFIGURATION_2027 || iso === VISITATION_2027 || iso === SORROWS_2027 || iso === NOVEMBER_18_2027 || iso === IMMACULATE_CONCEPTION_2027 || iso === FIRST_LENT_SUNDAY_2027 || LATE_MAY_SOLEMNITY_MASSES_2027[iso] || OCTOBER_FEAST_READINGS_2027[iso])
       return !record.audio_suffix && (!record.sections?.length || hasReadingSections(record, iso)) ? track : '';
     if (iso === CHRISTMAS_EVE_2026) return track === CHRISTMAS_EVE_MORNING.track ? track : '';
     if (iso === CHRISTMAS_EVE_2027)
@@ -504,7 +517,7 @@
     if (!offerRomanReadingsAudio(iso, track)) return null;
     const label = christmasMass(iso) ? `Christmas ${CHRISTMAS_DAY_LABEL} recording`
       : track ? 'Open official recording' : '▶ Listen to daily Mass readings';
-    return {track, label, url: usccbAudio(iso, OCTOBER_FEAST_READINGS_2027[iso] || iso === IMMACULATE_CONCEPTION_2027 || iso === FIRST_LENT_SUNDAY_2027 || iso === FOURTH_ADVENT_2026 ? undefined : recording?.audio_suffix)};
+    return {track, label, url: usccbAudio(iso, OCTOBER_FEAST_READINGS_2027[iso] || iso === IMMACULATE_CONCEPTION_2027 || iso === FIRST_LENT_SUNDAY_2027 || iso === FOURTH_ADVENT_2026 || LATE_MAY_SOLEMNITY_MASSES_2027[iso] ? undefined : recording?.audio_suffix)};
   }
   const normalizeMassCitation = cite => String(cite || '').toLowerCase().replace(/[–—]/g, '-').replace(/\s+/g, '').replace(/\.$/, '');
   function hasReadingSections(record, iso) {
@@ -3688,7 +3701,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v639';
+  const APP_BUILD = 'ora-v640';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
