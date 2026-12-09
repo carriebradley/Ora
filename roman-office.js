@@ -333,9 +333,15 @@
   }
   function properReading(L,date,which,options={},first=false){
     const day=L.roman(date,options);
-    if(!first&&day.season==='Advent'&&day.rank==='Weekday'&&date.getUTCMonth()===11){
-      const late=lateAdventReading(which,date.getUTCDate());
-      if(late)return late;
+    if(!first&&day.season==='Advent'&&day.rank==='Weekday'){
+      const inDecember=date.getUTCMonth()===11;
+      const afterSixteenth=inDecember&&date.getUTCDate()>16;
+      // Verified early-Advent weekdays share the same short readings as these
+      // fixed late-Advent dates. Saturday evenings instead use Sunday's Hour.
+      const earlyAdventEquivalent={1:19,4:22,6:17};
+      const citationDay=afterSixteenth?date.getUTCDate():earlyAdventEquivalent[date.getUTCDay()];
+      const advent=(!afterSixteenth&&date.getUTCDay()===6&&which==='V')?null:lateAdventReading(which,citationDay);
+      if(advent)return advent;
     }
     // Fourth Sunday of Advent keeps its Sunday readings even within December 17–24.
     if(day.title==='4th Sunday of Advent'){
