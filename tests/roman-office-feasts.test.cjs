@@ -195,3 +195,26 @@ test('Saint Luke uses the appointed partial short readings and the Common of Apo
   assert.notEqual(RO.properReading(L,day,'V',us)?.ref,'Colossians 1:3-6a');
  }
 });
+
+test('Transfiguration keeps its distinctive Lauds and both Vespers when August 6 is a Sunday',()=>{
+ const RO=require('../roman-office.js');
+ for(const [iso,hour,resolved,first,psalms,third,ref,opening,closing] of [
+  ['2028-08-05','V','2028-08-06',true,['p112','p116'],/Revelation 19:1-7/,'Philippians 3:20-21',/^But our conversation is in heaven/,/subdue all things unto himself\.$/],
+  ['2028-08-06','V','2028-08-06',false,['p109(1-5,7)','p120'],/1 Timothy 3:16/,'Romans 8:16-17',/^For the Spirit himself giveth testimony/,/also glorified with him\.$/],
+  ['2027-08-06','L','2027-08-06',false,['p62(2-9)','c210'],/^p149$/,'Revelation 21:10, 23',/^And he took me up in spirit/,/the Lamb is the lamp thereof\.$/],
+  ['2027-08-06','V','2027-08-06',false,['p109(1-5,7)','p120'],/1 Timothy 3:16/,'Romans 8:16-17',/^For the Spirit himself giveth testimony/,/also glorified with him\.$/]
+ ]){
+  const d=date(iso),p=H.modernPsalmody(L,d,hour,us);
+  assert.equal(L.iso(p.d),resolved);assert.equal(p.first,first);
+  assert.deepEqual(p.items.slice(0,2),psalms);assert.match(p.items[2],third);
+  const reading=RO.properReading(L,p.d,hour,us,p.first);
+  assert.equal(reading.ref,ref);assert.equal(reading.rights,'public-domain');
+  assert.match(reading.text,opening);assert.match(reading.text,closing);
+  assert.doesNotMatch(reading.text,/the light thereof was like|I saw no temple/);
+  assert.ok(H.modern(L,d,hour,us).includes(ref));
+ }
+ for(const iso of ['2027-08-05','2027-08-07']){
+  const p=evening(iso);assert.equal(L.iso(p.d),iso==='2027-08-07'?'2027-08-08':iso);
+  assert.notEqual(RO.properReading(L,p.d,'V',us,p.first)?.ref,'Philippians 3:20-21');
+ }
+});
