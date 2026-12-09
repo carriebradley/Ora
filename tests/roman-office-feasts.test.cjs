@@ -274,3 +274,30 @@ test('the Nativity of Mary selects the Marian psalmody and appointed Isaiah and 
   assert.doesNotMatch(H.modern(L,d,hour,us),/Short reading · (?:Isaiah 11:1-3a|Romans 9:4-5)/);
  }
 });
+
+test('Saint Lawrence uses the martyr psalmody and proper short readings without displacing Sunday',()=>{
+ const RO=require('../roman-office.js');
+ for(const iso of ['2026-08-10','2027-08-10']){
+  const d=date(iso),m=H.modernPsalmody(L,d,'L',us),v=H.modernPsalmody(L,d,'V',us);
+  assert.deepEqual(m.items,['p62(2-9)','c210','p149']);
+  assert.deepEqual(v.items,['p114','p115','b:Canticle · Revelation 4–5|Revelation 4:11|Revelation 5:9-10|Revelation 5:12']);
+  for(const [hour,ref,start,end] of [
+   ['L','2 Corinthians 1:3-5',/^Blessed be the God and Father/,/Christ doth our comfort abound\.$/],
+   ['V','1 Peter 4:13-14',/^But if you partake/,/his Spirit, resteth upon you\.$/]
+  ]){
+   const reading=RO.properReading(L,d,hour,us);
+   assert.equal(reading.ref,ref);assert.equal(reading.rights,'public-domain');
+   assert.match(reading.text,start);assert.match(reading.text,end);
+   assert.doesNotMatch(reading.text,/Pa[u]l, an apostle|suffer as a murderer/);
+   assert.ok(H.modern(L,d,hour,us).includes(ref));
+  }
+ }
+ for(const [iso,hour,resolved,first] of [
+  ['2027-08-09','V','2027-08-09',false], ['2027-08-11','V','2027-08-11',false],
+  ['2030-08-10','V','2030-08-11',true], ['2031-08-10','L','2031-08-10',false]
+ ]){
+  const d=date(iso),p=H.modernPsalmody(L,d,hour,us);
+  assert.equal(L.iso(p.d),resolved);assert.equal(p.first,first);
+  assert.doesNotMatch(H.modern(L,d,hour,us),/Short reading · (?:2 Corinthians 1:3-5|1 Peter 4:13-14)/);
+ }
+});
