@@ -218,3 +218,32 @@ test('Transfiguration keeps its distinctive Lauds and both Vespers when August 6
   assert.notEqual(RO.properReading(L,p.d,'V',us,p.first)?.ref,'Philippians 3:20-21');
  }
 });
+
+test('December 27 keeps the feast’s Lauds and Octave Vespers short readings without displacing Holy Family',()=>{
+ const RO=require('../roman-office.js');
+ for(const [iso,hour,psalms,third,ref,opening,closing] of [
+  ['2025-12-27','L',['p62(2-9)','c210'],/^p149$/,'Acts 4:19-20',/^But Peter and John answering/,/which we have seen and heard\.$/],
+  ['2027-12-27','L',['p62(2-9)','c210'],/^p149$/,'Acts 4:19-20',/^But Peter and John answering/,/which we have seen and heard\.$/],
+  ['2027-12-27','V',['p109(1-5,7)','p129'],/Colossians 1:12-20$/,'Romans 8:3-4',/^For what the law could not do/,/but according to the spirit\.$/]
+ ]){
+  const d=date(iso),p=H.modernPsalmody(L,d,hour,us);
+  assert.equal(L.iso(p.d),iso);assert.equal(p.first,false);
+  assert.deepEqual(p.items.slice(0,2),psalms);assert.match(p.items[2],third);
+  const reading=RO.properReading(L,p.d,hour,us,p.first);
+  assert.equal(reading.ref,ref);assert.equal(reading.rights,'public-domain');
+  assert.match(reading.text,opening);assert.match(reading.text,closing);
+  assert.ok(H.modern(L,d,hour,us).includes(ref));
+ }
+ for(const [iso,hour,resolved,first,title] of [
+  ['2025-12-27','V','2025-12-28',true,/Holy Family/],
+  ['2026-12-27','L','2026-12-27',false,/Holy Family/],
+  ['2026-12-27','V','2026-12-27',false,/Holy Family/],
+  ['2027-12-26','V','2027-12-26',false,/Holy Family/],
+  ['2027-12-28','V','2027-12-28',false,/Holy Innocents/]
+ ]){
+  const d=date(iso),p=H.modernPsalmody(L,d,hour,us);
+  assert.equal(L.iso(p.d),resolved);assert.equal(p.first,first);
+  assert.match(L.roman(p.d,us).title,title);
+  assert.doesNotMatch(H.modern(L,d,hour,us),/Short reading · (?:Acts 4:19-20|Romans 8:3-4)/);
+ }
+});
