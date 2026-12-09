@@ -895,3 +895,34 @@ for(const [day,number,refs] of adventDec14To16){
   assert.match(render(supplied.reading,date,true),/12345/);
  });
 }
+
+const adventDec13And17To18=[
+ ['13','8',['Isaiah 61:1-2a, 10-11','Luke 1:46-48, 49-50, 53-54','1 Thessalonians 5:16-24','Isaiah 61:1 (cited in Luke 4:18)','John 1:6-8, 19-28']],
+ ['17','193',['Genesis 49:2, 8-10','Psalm 72:1-2, 3-4ab, 7-8, 17','O Wisdom of our God Most High','Matthew 1:1-17']],
+ ['18','194',['Jeremiah 23:5-8','Psalm 72:1-2, 12-13, 18-19','O Leader of the House of Israel','Matthew 1:18-25']]
+];
+for(const [day,number,refs] of adventDec13And17To18){
+ const date='2026-12-'+day;
+ test(date+' provides the verified Advent references, without overriding a valid official feed',async()=>{
+  const fallback=await exercise(null,{date,reject:true});
+  assert.equal(fallback.requests,0);
+  assert.ok(!fallback.reading.full);
+  assert.equal(Boolean(fallback.reading.second),day==='13');
+  const html=render(fallback.reading,date,true);
+  for(const ref of refs)assert.ok(html.includes(ref),ref);
+  assert.match(html,new RegExp('Lectionary '+number+'[.]'));
+  assert.match(html,new RegExp('12'+day+'26[.]cfm'));
+  assert.match(html,new RegExp('daily-mass-reading-podcast-december-'+day+'-2026'));
+  const labels=day==='13'?['Reading 1','Responsorial Psalm','Reading 2','Alleluia','Gospel']:
+   ['Reading 1','Responsorial Psalm','Alleluia','Gospel'];
+  const full={audio:'12345',sections:refs.map((cite,i)=>({
+   label:labels[i],cite:labels[i]==='Alleluia'&&day!=='13'?'':cite,text:'Synthetic '+labels[i]
+  }))};
+  const supplied=await exercise(null,{date,feed:{[date]:full},reject:true});
+  assert.equal(supplied.requests,0);
+  assert.equal(supplied.reading.full,full);
+  const rendered=render(supplied.reading,date,true);
+  assert.match(rendered,/Synthetic Gospel/);
+  assert.match(rendered,/12345/);
+ });
+}
