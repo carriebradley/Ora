@@ -149,3 +149,24 @@ test('Lateran dedication uses its appointed Common and retains Sunday precedence
   assert.notEqual(RO.properReading(L,d,'V',us)?.ref,'Revelation 21:2-3, 22, 27');
  }
 });
+
+test('Simon and Jude uses the Common of Apostles only when its feast is selected',()=>{
+ const RO=require('../roman-office.js'),d=date('2027-10-28');
+ const m=H.modernPsalmody(L,d,'L',us),v=H.modernPsalmody(L,d,'V',us);
+ assert.deepEqual(m.items,['p62(2-9)','c210','p149']);
+ assert.deepEqual(v.items,['p115','p125','b:Canticle · Ephesians 1|Ephesians 1:3-10']);
+ for(const [hour,ref,anchor] of [
+  ['L','Ephesians 2:19-22',/fellow citizens/],
+  ['V','Ephesians 4:11-13',/unity of faith/]
+ ]){
+  const reading=RO.properReading(L,d,hour,us);
+  assert.equal(reading.ref,ref);assert.equal(reading.rights,'public-domain');
+  assert.match(reading.text,anchor);
+  assert.ok(H.modern(L,d,hour,us).includes(ref));
+ }
+ for(const iso of ['2027-10-27','2027-10-29','2029-10-28']){
+  const day=date(iso);
+  assert.notDeepEqual(H.modernPsalmody(L,day,'V',us).items,v.items);
+  assert.equal(RO.properReading(L,day,'V',us),null);
+ }
+});
