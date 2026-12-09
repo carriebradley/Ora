@@ -749,3 +749,47 @@ test('First Sunday of Lent 2027 preserves appointed citations and rejects unrela
  assert.equal(control.reading.full,wrong);
  assert.match(render(control.reading,neighbor,true),/887654/);
 });
+
+test('December 19–21 keep all Mass citations and reject the wrong Sunday text or recording',async()=>{
+ const saturday='2026-12-19', sunday='2026-12-20', monday='2026-12-21';
+ const sets={
+  [saturday]:['Judges 13:2-7, 24-25a','Psalm 71:3-4a, 5-6ab, 16-17','O Root of Jesse','Luke 1:5-25'],
+  [sunday]:['2 Samuel 7:1-5, 8b-12, 14a, 16','Psalm 89:2-3, 4-5, 27, 29','Romans 16:25-27','Luke 1:38','Luke 1:26-38'],
+  [monday]:['Song of Songs 2:8-14 or Zephaniah 3:14-18a','Psalm 33:2-3, 11-12, 20-21','O Emmanuel','Luke 1:39-45']
+ };
+ const recording='2439184323', wrongTrack='2439184251';
+ const standard=(date,audio,refs=sets[date])=>{
+  const labels=date===sunday?['Reading 1','Responsorial Psalm','Reading 2','Alleluia','Gospel']:
+   ['Reading 1','Responsorial Psalm','Alleluia','Gospel'];
+  return {audio,sections:refs.map((cite,i)=>({label:labels[i],cite,text:'Fixture '+labels[i]}))};
+ };
+ const good=standard(sunday,recording);
+ const sat=standard(saturday,wrongTrack),mon=standard(monday,'778899');
+ for(const [date,refs] of Object.entries(sets)){
+  const r=await exercise(null,{date,feed:{},reject:true});
+  assert.equal(r.requests,0);assert.ok(!r.reading.full);
+  const html=render(r.reading,date,true);
+  for(const ref of refs)assert.ok(html.includes(ref),ref);
+ }
+ for(const wrong of [sat,mon,{...good,sections:good.sections.filter(s=>s.label!=='Reading 2')},
+   {...good,sections:good.sections.map(s=>s.label==='Reading 2'?{...s,cite:'Romans 8:14-17'}:s)}]){
+  const r=await exercise(null,{date:sunday,feed:{[sunday]:wrong},reject:true});
+  assert.equal(r.requests,0);assert.ok(!r.reading.full);
+  const html=render(r.reading,sunday,true);assert.match(html,/Lectionary 11/);
+  assert.doesNotMatch(html,/Fixture|2439184251|2439184323|778899/);
+ }
+ for(const [sample,isFull,isAudio] of [[good,true,true],[{audio:recording,sections:[]},false,true],
+   [{...good,audio:wrongTrack,audio_suffix:'vigil'},true,false],[{audio:wrongTrack,sections:[]},false,false]]){
+  const r=await exercise(null,{date:sunday,feed:{[sunday]:sample},reject:true});
+  assert.equal(Boolean(r.reading.full),isFull);
+  const html=render(r.reading,sunday,true);
+  assert.equal(html.includes(recording),isAudio);assert.doesNotMatch(html,/2439184251|2026-vigil/);
+  assert.match(html,/daily-mass-reading-podcast-december-20-2026/);
+ }
+ const feed={[saturday]:sat,[monday]:mon};
+ const neighbors=await exercise(null,{date:sunday,feed,reject:true});
+ assert.ok(!neighbors.reading.full);assert.match(render(neighbors.reading,sunday,true),/Lectionary 11/);
+ for(const [date,full] of Object.entries(feed)){
+  const r=await exercise(null,{date,feed});assert.equal(r.reading.full,full);
+ }
+});

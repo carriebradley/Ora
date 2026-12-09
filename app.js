@@ -419,6 +419,13 @@
     second: '1 Peter 3:18-22', acclamation: 'Matthew 4:4b', gospel: 'Mark 1:12-15',
     sourceNote: 'First Sunday of Lent · U.S. Lectionary 23.'
   });
+  // USCCB 122026.cfm and its dated USCCB podcast; Lectionary 11, Year B.
+  const FOURTH_ADVENT_2026 = '2026-12-20';
+  const FOURTH_ADVENT_MASS_2026 = Object.freeze({
+    first: '2 Samuel 7:1-5, 8b-12, 14a, 16', psalm: 'Psalm 89:2-3, 4-5, 27, 29',
+    second: 'Romans 16:25-27', acclamation: 'Luke 1:38', gospel: 'Luke 1:26-38',
+    track: '2439184323', sourceNote: 'Fourth Sunday of Advent · U.S. Lectionary 11.'
+  });
   const selectedMass = iso => (iso === CHRISTMAS_EVE_2026 ? CHRISTMAS_EVE_MORNING : iso === PENTECOST_DAY_DATE ? PENTECOST_DAY_MASS : null) ||
     (iso === ADVENT_MONDAY_2027 ? ADVENT_MONDAY_2027_MASS : null) || PETER_PAUL_READINGS_2027[iso] ||
     (iso === CHRISTMAS_EVE_2027 ? CHRISTMAS_EVE_2027_MORNING : null) ||
@@ -428,6 +435,7 @@
     (iso === NOVEMBER_18_2027 ? NOVEMBER_18_2027_MASS : null) || OCTOBER_FEAST_READINGS_2027[iso] ||
     (iso === IMMACULATE_CONCEPTION_2027 ? IMMACULATE_CONCEPTION_MASS_2027 : null) ||
     (iso === FIRST_LENT_SUNDAY_2027 ? FIRST_LENT_MASS_2027 : null) ||
+    (iso === FOURTH_ADVENT_2026 ? FOURTH_ADVENT_MASS_2026 : null) ||
     ascensionMass(iso) || EPIPHANY_READINGS_2027[iso]?.[usesFixedEpiphany(iso) ? 'jan6' : 'sunday'];
   const romanReadingSource = iso => {
     if (usesFixedEpiphany(iso)) return {
@@ -447,6 +455,9 @@
   const officialTrack = (iso, record) => {
     const track = String(record?.audio || '');
     if (!/^\d+$/.test(track)) return '';
+    if (iso === FOURTH_ADVENT_2026)
+      return track === FOURTH_ADVENT_MASS_2026.track && !record.audio_suffix &&
+        (!record.sections?.length || hasReadingSections(record, iso)) ? track : '';
     if (iso === ADVENT_MONDAY_2027)
       return !record.audio_suffix && hasReadingSections(record, iso) ? track : '';
     if (PETER_PAUL_READINGS_2027[iso]) {
@@ -493,7 +504,7 @@
     if (!offerRomanReadingsAudio(iso, track)) return null;
     const label = christmasMass(iso) ? `Christmas ${CHRISTMAS_DAY_LABEL} recording`
       : track ? 'Open official recording' : '▶ Listen to daily Mass readings';
-    return {track, label, url: usccbAudio(iso, OCTOBER_FEAST_READINGS_2027[iso] || iso === IMMACULATE_CONCEPTION_2027 || iso === FIRST_LENT_SUNDAY_2027 ? undefined : recording?.audio_suffix)};
+    return {track, label, url: usccbAudio(iso, OCTOBER_FEAST_READINGS_2027[iso] || iso === IMMACULATE_CONCEPTION_2027 || iso === FIRST_LENT_SUNDAY_2027 || iso === FOURTH_ADVENT_2026 ? undefined : recording?.audio_suffix)};
   }
   const normalizeMassCitation = cite => String(cite || '').toLowerCase().replace(/[–—]/g, '-').replace(/\s+/g, '').replace(/\.$/, '');
   function hasReadingSections(record, iso) {
@@ -525,6 +536,11 @@
       return normalizeMassCitation(sections[0]?.cite) === normalizeMassCitation(mass.first) &&
         gospels.length > 0 && [...gospels, ...alternateGospels].every(s =>
           choices.includes(normalizeMassCitation(s.cite)));
+    }
+    if (iso === FOURTH_ADVENT_2026) {
+      const seconds = sections.filter(s => /^Reading 2\s*$/i.test(s?.label || ''));
+      if (seconds.length !== 1 || normalizeMassCitation(seconds[0].cite) !== normalizeMassCitation(mass.second))
+        return false;
     }
     if (mass) {
       const matches = (actual, expected) => normalizeMassCitation(actual) === normalizeMassCitation(expected);
@@ -591,6 +607,17 @@
   });
   // Verified U.S. Lectionary references for dates that need a local fallback.
   const VERIFIED_MASS_CITATIONS = Object.freeze({
+    // Dated USCCB pages 121926.cfm and 122126.cfm. Acclamation incipits only.
+    '2026-12-19': Object.freeze({
+      first: 'Judges 13:2-7, 24-25a', psalm: 'Psalm 71:3-4a, 5-6ab, 16-17',
+      acclamation: 'O Root of Jesse', gospel: 'Luke 1:5-25',
+      sourceNote: 'Saturday of the Third Week of Advent · U.S. Lectionary 195.'
+    }),
+    '2026-12-21': Object.freeze({
+      first: 'Song of Songs 2:8-14 or Zephaniah 3:14-18a', psalm: 'Psalm 33:2-3, 11-12, 20-21',
+      acclamation: 'O Emmanuel', gospel: 'Luke 1:39-45',
+      sourceNote: 'Monday of the Fourth Week of Advent · U.S. Lectionary 197.'
+    }),
     // U.S. Lectionary 593: https://bible.usccb.org/bible/readings/070327.cfm
     '2027-07-03': Object.freeze({
       first: 'Ephesians 2:19-22', psalm: 'Psalm 117:1bc, 2',
@@ -3661,7 +3688,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v638';
+  const APP_BUILD = 'ora-v639';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
