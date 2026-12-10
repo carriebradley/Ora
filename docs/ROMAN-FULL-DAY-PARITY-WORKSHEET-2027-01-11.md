@@ -37,7 +37,7 @@ At this checkpoint, the canonical JSON contains **27/27 bounded component compar
 - [Evening Prayer: ordinary Monday, Week I](https://divineoffice.org/ord-w01-mon-ep/) — the witness identifies Psalm 11, Psalm 15, Ephesians 1:3–10 and short reading Colossians 1:9b–11.
 - [Monday Night Prayer](https://divineoffice.org/ord-mon-np-w1-w3/) — source comparison must account for the weekday/solemnity context and permitted optional prayers.
 - [GILH](https://divineoffice.org/general-instructions/), especially nos. 76–79: outside choir, a person may choose the most appropriate of Midmorning, Midday or Midafternoon Prayer. These remain separate Hours; do not collapse them into Lauds.
-- [Reference-edition decision, Issue #154](ROMAN-LITURGICAL-REFERENCE-BASELINE-2026-2027.md); rights and publisher-specific distribution remain [Issue #166](https://github.com/carriebradley/Ora/issues/166).
+- [Reference-edition decision, Issue #154](ROMAN-LITURGICAL-REFERENCE-BASELINE-2026-2027.md).
 
 ## Initial source-to-Ora selection comparison — November 22, 2026
 

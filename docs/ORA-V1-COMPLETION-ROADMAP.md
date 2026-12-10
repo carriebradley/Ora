@@ -75,7 +75,7 @@ The Roman, Ukrainian Greek Catholic (Edmonton-first), Melkite Greek Catholic (Ne
 
 - `ora-v534` restores the Monday Week 33 Joel preview (#163). The [U.S. Office witness](https://divineoffice.org/ord-w33-mon-or/) appoints [Joel 4:1–3, 9–21](https://bible.usccb.org/bible/joel/4); the corresponding [Douay–Rheims–Challoner passage](https://ccel.org/c/challoner/douayrheims/Joel/03.html) is Joel 3:1–3, 9–21. Verified both endpoints and the split against the online editions; the old Douay chapter 4 request returned 404, and the corrected chapter 3 queries returned all 16 verses in the 1899 American Edition. Ora keeps the appointed citation, labels the historical numbering and preserves the dated Full Office link. No new text is bundled. Rollback: `7185d83f5bb7155afc6bc71e132deae0f241b721` (v533).
 
-- `ora-v533` preserves the appointed Sirach citations for January 11–13, 2027 and withholds three known mismatched Douay–Rheims previews (#163). The dated Full office links and the second readings remain, with historical translations visibly identified. See [the passage comparison](ROMAN-OOR-JAN11-PARITY-v462.md#follow-up-douayrheims-preview-boundaries-v533). Other ranges, complete First Edition wording and rights remain open. Rollback: `a62acd06f716d23c4b55fb27fb74705b0b4d293c` (v532).
+- `ora-v533` preserves the appointed Sirach citations for January 11–13, 2027 and withholds three known mismatched Douay–Rheims previews (#163). The dated Full office links and the second readings remain, with historical translations visibly identified. See [the passage comparison](ROMAN-OOR-JAN11-PARITY-v462.md#follow-up-douayrheims-preview-boundaries-v533). Other ranges and complete First Edition wording remain outside this change. Rollback: `a62acd06f716d23c4b55fb27fb74705b0b4d293c` (v532).
 
 - The [Daytime Prayer follow-up](ROMAN-DAYTIME-ACCESS-v463.md) makes the private Roman Office book available from the Daytime disclosure, sharing the original file and bookmark with Office of Readings. Bundled Daytime text and approved-edition comparison remain open under #162 and #166. Owner-device acceptance remains pending under #171.
 - See the [December 4 Roman V1 audit](ROMAN-V1-FOLLOW-THROUGH-2026-12-04.md) for the remaining source gaps and owner-device acceptance checklist.
@@ -91,7 +91,7 @@ The Roman, Ukrainian Greek Catholic (Edmonton-first), Melkite Greek Catholic (Ne
   2. **UNRESOLVED: Nativity repetitions.** How each ode reaches four, especially Odes 5 and 6, where the available first-canon parallel prints two stanzas. The exact repeats in Odes 1, 3, 4, 7, 8 and 9 are unconfirmed.
   3. **UNRESOLVED: Nativity irmos count.** Dolnytsky’s general rule counts the first canon’s irmos and treats the closing katavasia separately. No dated Edmonton source confirms how the Nativity irmos is counted in this service.
 - Edmonton assigns Tone 6 and Resurrection Gospel 9 (John 20:19–31). The Patriarchal Liturgical Commission's calendar for Ukraine assigns Tone 5 and Gospel 8 (John 20:11–18). Its detailed calendar, printed p. 237, confirms the four canon groups, the Nativity katavasia and the hymns after Odes 3 and 6. Use those shared appointments with Edmonton's local Resurrection tone and Gospel. The difference is recorded in the reader's scope note. [Edmonton calendar](https://www.eeparchy.com/calendar/2026-12-27) · [UGCC calendar](https://ugcc.ua/data/tserkovnyy-kalendar-ugkts-na-2026-rik-8059/) · [Detailed liturgical calendar, p. 237](https://www.scribd.com/document/1053828224)
-- The public reproduction question remains a Version 1 blocker, with a tested references-only fallback awaiting a release decision. Keep [publication rights #166](https://github.com/carriebradley/Ora/issues/166), [device acceptance #171](https://github.com/carriebradley/Ora/issues/171) and [final verification #172](https://github.com/carriebradley/Ora/issues/172) open. Review the older open PRs against `main` before merging or closing any of them.
+- Keep [device acceptance #171](https://github.com/carriebradley/Ora/issues/171) and [final verification #172](https://github.com/carriebradley/Ora/issues/172) visible. Review older open PRs against `main` before merging or closing them.
 
 ## Baseline confirmed on November 15, 2026
 
@@ -99,7 +99,7 @@ The Roman, Ukrainian Greek Catholic (Edmonton-first), Melkite Greek Catholic (Ne
 - `docs/roman-office-section-coverage-2026-2027.json` currently records 462/462 structurally present Morning/Evening sections in all eight configured transfer combinations. This is not an official complete Liturgy of the Hours certification.
 - The historical source imports are not a Version 1 release gate: 105/562 indexed unique second readings are internally bundled as of this review.
 - Older pull requests #31 (Byzantine minister labels) and #42 (Gregory Scholastica) overlap functionality already on the main branch; do not merge them blindly. Close or reconcile with current code before the final release.
-- Remaining independent checks: Edmonton's quarantined dated data and December 24 conflict, Newton typikon service appointment confirmation, real iPhone/Safari and private book behavior, and the public text reproduction/review policy.
+- Remaining independent checks: Edmonton's quarantined dated data and December 24 conflict, Newton typikon service appointment confirmation, real iPhone/Safari and private book behavior.
 
 ## Execution order
 
@@ -124,12 +124,11 @@ The Roman, Ukrainian Greek Catholic (Edmonton-first), Melkite Greek Catholic (Ne
 4. Test cache upgrades: app build and service worker match, last valid downloaded texts retained, no empty cards from missing network resources, no loss of saved local books.
 5. Finish mobile visual and accessibility audit (320 and 390px; light/dark; user font setting).
 
-### P3 — Rights, labels, and content coverage
-1. Keep Scripture, Office readings, full liturgical translations, and source editions distinguished; copyright status, publisher permission and ecclesiastical approval are separate questions.
-2. Verify current conditions for public PWA publication and offline caching before bundling restricted official translations, especially with the approaching USCCB effective date of November 29, 2026. Never infer rights from private devotional intent alone.
-3. Treat USCCB's RSS-display website allowance and digital-application licensing as distinct: the existing fetch job stores up to 800 days in public `readings.json`, so an Ora-specific permission or a lower-risk source/reference-only alternative must be resolved before declaring a fully cleared public release. See `docs/ORA-V1-PUBLICATION-RIGHTS.md`.
-4. Use linked publisher resources or the private on-device reader when rights/translation identity cannot be verified.
-5. Maintain the Office of Readings inventory as an honest count of indexed, bundled and missing references. Do not block v1 on importing all remaining patristic texts.
+### P3 — Text sources, labels, and coverage
+1. Distinguish Scripture translations, Office texts, and historical source editions. Preserve publisher credits and identify any alternative wording in the reader.
+2. Keep the daily Readings tab and its in-app text and audio. See [readings delivery](ORA-V1-PUBLICATION-RIGHTS.md) for archive and offline behavior.
+3. Use publisher links or the private on-device reader for material not included in Ora. Keep private books out of the repository.
+4. Retain historical Office of Readings inventories as reference material, not V1 requirements.
 
 ### P4 — Release verification
 1. Run the Node regression suite, browser/mobile audit and GitHub Pages published-build checks against the actual final commit.
@@ -138,9 +137,9 @@ The Roman, Ukrainian Greek Catholic (Edmonton-first), Melkite Greek Catholic (Ne
 4. Do not declare v1 finished until checks succeed and owner reports device acceptance.
 
 ## What the owner needs to provide
-- **Now:** One scope decision only: approve the v1 criteria above, allowing missing copyrighted or unverified texts to stay clearly linked/labeled rather than preventing release. Prior general implementation permissions remain in effect.
+- **Now:** Keep missing or unverified text clearly labeled and link the source where available.
 - **Later:** A short iPhone acceptance pass on a release candidate. Report visible defects or Safari-specific problems. No need to repeat design requests.
-- **Only if needed:** Authoritative correction from Edmonton for the December 24 service conflict, or a specific rights-holder grant if importing a protected translation becomes essential. The assistant should research and prepare citations or a draft inquiry first, rather than asking the owner to search for documents.
+- **Only if needed:** Obtain an authoritative Edmonton correction for the December 24 service conflict.
 
 ## Status discipline
 Every subsequent work session should report: (1) changes actually committed; (2) verification and deployment status separately; (3) remaining release blockers; and (4) the next highest-priority task. Avoid claiming background progress. Do not say a source is verified merely because a URL exists. Prefer fewer comprehensive releases to a stream of microscopic commits.

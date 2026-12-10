@@ -30,7 +30,7 @@ Primary sources:
 3. **Chrysostom**: Newton-hosted https://melkite.org/wp-content/uploads/2012/02/LITURGY2009.pdf . Source is the 2009 draft supplied by the user; continuing approval was not established. It is labelled accordingly and is not copied into the public repository.
 4. **Chrysostom, Basil, Presanctified**: Isabel F. Hapgood, *Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church*, 1906. Primary scan: https://archive.org/download/cu31924029363128/cu31924029363128.pdf . Edition metadata and US public-domain status: https://commons.wikimedia.org/wiki/File:Service_book_of_the_Holy_Orthodox-Catholic_apostolic_(Greco-Russian)_church;_(IA_cu31924029363128).pdf . This historical Orthodox translation contains all three services; it is **not** presented as an approved contemporary Melkite edition. Native, proofread transcription and a verified PDF service-page index are not included in this release.
 
-These source links remove the need to search for documents. A user can save a source to Files and select it once in Ora. The app cannot prepopulate another device’s private IndexedDB. No claim is made that a private website automatically clears reproduction rights; reading a locally held document is distinct from publishing it. See the earlier permissions audit for official publication policies.
+These source links remove the need to search for documents. A user can save a source to Files and select it once in Ora. The app cannot prepopulate another device’s private IndexedDB.
 
 ## Verification
 
