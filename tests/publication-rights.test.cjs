@@ -7,21 +7,21 @@ const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 
 test('public Ora does not claim an unverified CCD digital-app license from RSS access',()=>{
- const app=read('app.js'),readme=read('README.md'),rights=read('docs/ORA-V1-PUBLICATION-RIGHTS.md');
+ const app=read('app.js'),readme=read('README.md'),delivery=read('docs/DAILY-IMPORT-PUBLISHING.md');
  assert.doesNotMatch(app,/Used with permission via the USCCB daily readings feed/i);
  assert.match(app,/digital-application reproduction permission/i);
  assert.match(readme,/official USCCB RSS feed/i);
  assert.match(readme,/Private service books stay on the device/i);
- assert.match(rights,/^# Ora Roman Mass readings delivery/m);
- assert.match(rights,/November 29, 2026/);
- assert.match(rights,/up to 800 dates/);
- assert.match(rights,/the default remains full readings/i);
+ assert.match(delivery,/up to 800 dates/);
+ assert.match(delivery,/the default remains full readings/i);
+ assert.match(delivery,/User-imported PDF and EPUB books stay on the device/i);
 });
 
-test('feed material remains explicitly distinguished from permission for installing an offline PWA',()=>{
+test('the archive keeps source attribution and the app and worker use the same build',()=>{
  const importer=read('fetch_readings.py'),sw=read('sw.js'),app=read('app.js');
  assert.match(importer,/KEEP_DAYS = 800/);
- assert.match(importer,/rights for that distribution are \*\*not verified\*\*/i);
+ assert.match(importer,/old\['_copyright'\] = copyright_/);
+ assert.match(importer,/ORA_READINGS_PUBLICATION_MODE', 'full'/);
  assert.match(sw,/readings\.json/);
  assert.match(app,/fetch\('readings\.json'/);
  const appBuild=app.match(/const APP_BUILD = '(ora-v\d+)'/);

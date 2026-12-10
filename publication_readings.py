@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Generate a citation-only USCCB feed archive. No source body redistribution.
 
-The JSON conversion does not grant permissions or clear historical Git content.
-See docs/ORA-V1-PUBLICATION-RIGHTS.md. No effect on Ora unless explicitly used.
+The conversion leaves Git history and client caches unchanged.
+See docs/DAILY-IMPORT-PUBLISHING.md. No effect on Ora unless explicitly used.
 """
 import argparse
 import json
