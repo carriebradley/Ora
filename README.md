@@ -39,7 +39,7 @@ Before marking Version 1 complete, follow the [iPhone acceptance checklist](docs
 
 ## Text sources and credits
 
-Newton calendar facts are attributed by date and page. Roman daily readings come from the official USCCB RSS feed and are served through Ora’s dated readings archive. Selected First Edition Roman Office prayers, Douay–Rheims Scripture, and historical translations are identified in the app. See [Roman prayer sources](docs/ROMAN-PRAYER-SOURCES.md) for editions and credits, and [readings delivery](docs/ORA-V1-PUBLICATION-RIGHTS.md) for archive and offline behavior. Private service books stay on the device.
+Newton calendar facts are attributed by date and page. Roman daily readings come from the official USCCB RSS feed and are served through Ora’s dated readings archive. Selected First Edition Roman Office prayers, Douay–Rheims Scripture, and historical translations are identified in the app. See [Roman prayer sources](docs/ROMAN-PRAYER-SOURCES.md) for editions and credits, and [readings delivery](docs/DAILY-IMPORT-PUBLISHING.md) for archive and offline behavior. Private service books stay on the device.
 
 ## Verification
 

@@ -126,7 +126,7 @@ The Roman, Ukrainian Greek Catholic (Edmonton-first), Melkite Greek Catholic (Ne
 
 ### P3 — Text sources, labels, and coverage
 1. Distinguish Scripture translations, Office texts, and historical source editions. Preserve publisher credits and identify any alternative wording in the reader.
-2. Keep the daily Readings tab and its in-app text and audio. See [readings delivery](ORA-V1-PUBLICATION-RIGHTS.md) for archive and offline behavior.
+2. Keep the daily Readings tab and its in-app text and audio. See [readings delivery](DAILY-IMPORT-PUBLISHING.md) for archive and offline behavior.
 3. Use publisher links or the private on-device reader for material not included in Ora. Keep private books out of the repository.
 4. Retain historical Office of Readings inventories as reference material, not V1 requirements.
 

@@ -21,7 +21,7 @@ Scope: Read-only source audit, regression gate and release-risk classification. 
 ### Text sources
 The [USCCB publication guidelines](https://www.usccb.org/committees/divine-worship/policies/guidelines-for-the-publication-of-liturgical-books) take effect November 29, 2026.
 
-Ora is publicly hosted on GitHub Pages. Preserve source credits, edition labels, and the distinction between app content and private on-device books. See [readings delivery](ORA-V1-PUBLICATION-RIGHTS.md) and [Roman prayer sources](ROMAN-PRAYER-SOURCES.md).
+Ora is publicly hosted on GitHub Pages. Preserve source credits, edition labels, and the distinction between app content and private on-device books. See [readings delivery](DAILY-IMPORT-PUBLISHING.md) and [Roman prayer sources](ROMAN-PRAYER-SOURCES.md).
 
 ### P1: Device testing
 - A GitHub Actions Chromium/axe audit does not certify Safari rendering, VoiceOver, installed-app behavior or the owner's private PDF/EPUBs. Before calling Version 1 complete, run an owner acceptance pass on the iPhone in Safari and as installed PWA.

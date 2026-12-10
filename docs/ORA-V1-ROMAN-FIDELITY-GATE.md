@@ -50,6 +50,6 @@ The first priority is to verify the **Roman Mass and Roman Hours together**; fix
 - [Ora dated Roman Office audit](roman-office-audit-2026-2027.md)
 - [Ora current Roman structural coverage report](roman-office-section-coverage-2026-2027.json)
 - [Ora private Roman Missal implementation and limitations](PRIVATE-MISSAL-2026-11-12.md)
-- [Ora Roman Mass readings delivery](ORA-V1-PUBLICATION-RIGHTS.md)
+- [Ora Roman Mass readings delivery](DAILY-IMPORT-PUBLISHING.md)
 
 **Status:** proposed acceptance criteria, not a claim of complete liturgical parity, authenticated official publication or clearance to distribute all requested text in the public PWA.
