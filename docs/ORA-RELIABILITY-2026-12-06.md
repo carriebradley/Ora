@@ -19,7 +19,7 @@ The candidate combines three independently proposed runtime fixes into **one** i
 - A partially downloaded next release can still mix old and new online scripts while a shell file fails. The larger atomic-build patch has a regular-release extra-tap UX cost; review separately with targeted browser acceptance.
 - An HTTP-successful but incomplete Bible API verse response still needs source-aware completeness verification; the separate Retry v3 range check was not bundled because its endpoint ambiguity can accept shortened text.
 - Repeated generic chapter titles and Back navigation in saved EPUBs remain open. Accented search alone does not fix them.
-- Publication rights, verified liturgical source coverage, and owner-device acceptance are unresolved; a green test is not ecclesiastical text certification.
+- Automated checks do not establish complete liturgical source coverage or installed-device acceptance.
 
 Draft evidence: PRs #333 (Unicode), #334 (fresh installation), #335 (Office retry/reconnect), and merged PR #332 (effective waits). The separate drafts are review artifacts and **must not be merged again** after this combined change is accepted.
 

@@ -19,4 +19,4 @@ Ora `ora-v575` (proposed) keeps the appointed Office citation **2 Thess 2:1–17
 On 5 February 2027 St. Agatha's memorial is also kept. The weekday first reading stands and her second reading, Methodius of Sicily, replaces the weekday's; the test records this existing behavior. The weekday's second reading (a fourth-century author, Homily 18) is unchanged and shows on days without a proper memorial.
 
 ## Still open
-The Douay preview is a historical translation, not the approved First Edition wording. Whether the full First Edition text may be bundled remains a separate rights question. The Friday second-reading entry was not re-reviewed here.
+The Douay preview is a historical translation, not the approved First Edition wording. The Friday second-reading entry was not re-reviewed here.

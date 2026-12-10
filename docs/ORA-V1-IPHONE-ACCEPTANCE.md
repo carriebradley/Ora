@@ -36,7 +36,6 @@ For each issue, record **date, rite/church, tab, expected versus actual behavior
 - The Office of Readings corpus and copyrighted official service-book texts are incomplete; absence of a complete book is not by itself a v1 failure.
 - Edmonton's December 24, 2026 service choice remains an unresolved source conflict.
 - Some Melkite daily service selections are calculated common practice rather than independently verified monthly appointments.
-- Ora is publicly hosted; permission for official liturgical texts and ecclesiastical publication review remain separate matters.
 
 Only mark Version 1 released when the final commit passes the automated checks **and** the user reports this iPhone acceptance pass.
 

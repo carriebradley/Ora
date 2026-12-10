@@ -30,7 +30,7 @@ The first priority is to verify the **Roman Mass and Roman Hours together**; fix
 - The Roman Missal feature currently **navigates sections of a device-local EPUB**. Its recorded design is explicitly *not yet a fully assembled or independently certified daily Mass*: alternatives, prefaces, Eucharistic Prayers, Commons and vigils may require human selection. Scripture is separately displayed in Readings.
 - Office of Readings coverage is incomplete, and Daytime Prayer and other hours still need independent side-by-side audit. Do not infer certification from the existence of a UI tab.
 - Local PDF/EPUB reading and bookmarking are present, but their correctness with a specific user's approved book and daily liturgical text selection requires real-device testing.
-- Public distribution permissions for official Roman translations and the daily USCCB Lectionary text corpus remain unresolved. A private imported approved book may enable exact personal reading without bundling the licensed words publicly. The distribution pathway must not dictate the wrong appointed content.
+- The private book reader supports personal reading from a device-local edition. The delivery method must not dictate the wrong appointed content.
 
 ## Recommended execution sequence
 
@@ -50,6 +50,6 @@ The first priority is to verify the **Roman Mass and Roman Hours together**; fix
 - [Ora dated Roman Office audit](roman-office-audit-2026-2027.md)
 - [Ora current Roman structural coverage report](roman-office-section-coverage-2026-2027.json)
 - [Ora private Roman Missal implementation and limitations](PRIVATE-MISSAL-2026-11-12.md)
-- [Ora public text publication-rights review](ORA-V1-PUBLICATION-RIGHTS.md)
+- [Ora Roman Mass readings delivery](ORA-V1-PUBLICATION-RIGHTS.md)
 
 **Status:** proposed acceptance criteria, not a claim of complete liturgical parity, authenticated official publication or clearance to distribute all requested text in the public PWA.

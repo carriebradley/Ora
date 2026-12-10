@@ -37,9 +37,9 @@ The active feed workflow is `.github/workflows/readings.yml`. The verification w
 
 Before marking Version 1 complete, follow the [iPhone acceptance checklist](docs/ORA-V1-IPHONE-ACCEPTANCE.md) after the automated release gate passes. The real-device check is essential for installed Safari behavior and private PDF/EPUB persistence; these are not covered by Chromium alone.
 
-## Sources and reproduction
+## Text sources and credits
 
-Newton calendar facts are attributed by date/page. Ora includes some ICEL First Edition Office prayers under ICEL's conditional free-website policy, but the USCCB's publication/authentication requirements are separate. Roman daily readings are presently imported from the official USCCB RSS feed into a publicly downloadable JSON file; whether that accumulated use in an installable PWA is licensed has **not** been verified. The public-release decision and alternatives are documented in [the Version 1 rights review](docs/ORA-V1-PUBLICATION-RIGHTS.md). Complete copyrighted liturgical service books are not bundled by Ora; private books stay on the user's device. Public-domain Douay, patristic and historical Sarum sources and modern quotation links are credited within the app. See [release report](docs/ORA-RELEASE-2026-11-11.md) for exact source checks, limitations and remaining blockers.
+Newton calendar facts are attributed by date and page. Roman daily readings come from the official USCCB RSS feed and are served through Ora’s dated readings archive. Selected First Edition Roman Office prayers, Douay–Rheims Scripture, and historical translations are identified in the app. See [Roman prayer sources](docs/ROMAN-PRAYER-SOURCES.md) for editions and credits, and [readings delivery](docs/ORA-V1-PUBLICATION-RIGHTS.md) for archive and offline behavior. Private service books stay on the device.
 
 ## Verification
 

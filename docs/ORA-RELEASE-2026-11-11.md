@@ -25,11 +25,11 @@ Official source links:
 - [Diocese-hosted 2009 Liturgy and decree](https://melkite.org/faith/faith-worship/new-english-translation-of-the-divine-liturgy).
 - [USCCB reproduction requirements](https://www.usccb.org/committees/divine-worship/policies/copyright-permissions-requirements).
 
-The supplied `LITURGY2009.pdf` identifies itself as a final draft with experimental approval through October 2010. The diocese still links it, but no general grant to republish the full translation in a separate public app was found in the PDF or source page. It is linked from Ora, with its edition disclosed. Modern Roman Missal propers likewise remain link-only pending applicable permission; the USCCB daily-readings RSS exception is not a general Missal license.
+The supplied `LITURGY2009.pdf` identifies itself as a final draft with experimental approval through October 2010. Ora links the diocesan copy with its edition identified. Modern Roman Missal propers remain source-linked.
 
 ## Remaining blockers and limits
 
-- Complete in-app modern Roman Missal and Melkite Divine Liturgy translations: reproduction permission and confirmation of the currently prescribed Melkite edition are outstanding. No email or other message has been sent on the user's behalf.
+- Complete modern Roman Missal and Melkite Divine Liturgy text is not included in the app. Confirm the currently prescribed Melkite edition against the diocesan source.
 - Melkite 2027 and later dates: need the corresponding annual official source. The app discloses the fallback.
 - Complete Melkite service propers and precedence: this dated calendar is not a full typikon. Existing computed seasonal/color cues remain; ranks are labeled “Diocesan calendar.” The printed Holy Week references are preserved, including unusual entries, and are not represented as every reading of every service. Full combinations need the annual typikon/parish book.
 - Full Ukrainian heritage biographies: the small existing verified collection remains separate from the Melkite daily calendar. Dates without sourced biographies are left empty.
@@ -68,8 +68,8 @@ The view explicitly distinguishes the current daily lectionary from the complete
 
 Current Roman Mass verification passed: 25 Node tests plus the 21-view browser audit and the specific Traditional-selected Mass regression, with no JavaScript errors or detected accessibility violations. [Verified run](https://github.com/carriebradley/Ora/actions/runs/43105541737).
 
-## Follow-up: text permissions and approved Roman sources
+## Follow-up: Roman and Melkite sources
 
-See [the text permissions/source review](LITURGY-TEXT-PERMISSIONS-2026-11-11.md), which supersedes any earlier blanket claim that every ICEL text needs separate permission. ICEL publishes a conditional noncommercial-website grant. The newer USCCB guidelines enter into force on November 29, 2026, and their interaction with that grant for this devotional PWA needs clarification. The review separates confirmed terms, retrieval limits, future effective dates and unresolved questions; no external inquiries have been sent.
+See the [Roman and Melkite source inventory](LITURGY-TEXT-PERMISSIONS-2026-11-11.md) for publisher links, editions, and source notes.
 
 Added official USCCB fixed-prayer/response and Order of Mass resources to Liturgy → Mass. These are accurately labeled selections of current texts, rather than a complete imported Missal. The Melkite edition/reuse questions remain separate. Cache version: ora-v147.

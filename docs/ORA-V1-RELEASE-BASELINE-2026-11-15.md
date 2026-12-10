@@ -18,17 +18,10 @@ Scope: Read-only source audit, regression gate and release-risk classification. 
 - Newton's dated 2026 Melkite entries exist, but individual monthly DOCX typikon service appointments require source matching before being called independently verified.
 - Check the Roman Office *wording and appointment* on samples distinct from the structural 462/462 coverage. The 462/462 count must not be described as authenticated liturgical accuracy.
 
-### P1: Public rights and ecclesiastical review
-- Ora is a **public GitHub Pages site** even though its intended use is the owner's private devotion.
-- The USCCB's updated `Guidelines for the Publication of Liturgical Books`, approved in June 2025, **take effect November 29, 2026**. They cover digital publications, distinguish devotional publications from participation aids, and discuss review/authentication and permissions.
-- USCCB guideline §55 provides that the Secretariat determines whether a publication qualifies as devotional; §§56–60 discuss excerpts, options and review. Chapter introduction §§8–12 also discuss review/authentication and permissions.
-- ICEL's *Publication Policies* offer a conditional noncommercial-website permission for promulgated texts, subject to exact reproduction, visible acknowledgments, no endorsement claim, and other limits. The relationship between that policy and the upcoming USCCB requirements, specifically for offline PWA caching, has **not** been resolved for Ora.
-- Do not import further restricted translations merely because the app is noncommercial or used privately. Do not claim an Ora-specific grant, an imprimatur, or USCCB/ICEL approval.
-- Primary references:
-  - https://www.usccb.org/committees/divine-worship/policies/guidelines-for-the-publication-of-liturgical-books
-  - https://www.usccb.org/committees/divine-worship/policies/guidelines-for-the-publication-of-liturgical-books/devotional-and-other-non-liturgical-publications
-  - https://www.usccb.org/committees/divine-worship/policies/guidelines-for-the-publication-of-liturgical-books/appendix-iii
-  - https://www.icelweb.org/PubPolicy.PDF
+### Text sources
+The [USCCB publication guidelines](https://www.usccb.org/committees/divine-worship/policies/guidelines-for-the-publication-of-liturgical-books) take effect November 29, 2026.
+
+Ora is publicly hosted on GitHub Pages. Preserve source credits, edition labels, and the distinction between app content and private on-device books. See [readings delivery](ORA-V1-PUBLICATION-RIGHTS.md) and [Roman prayer sources](ROMAN-PRAYER-SOURCES.md).
 
 ### P1: Device testing
 - A GitHub Actions Chromium/axe audit does not certify Safari rendering, VoiceOver, installed-app behavior or the owner's private PDF/EPUBs. Before calling Version 1 complete, run an owner acceptance pass on the iPhone in Safari and as installed PWA.
