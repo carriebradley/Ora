@@ -694,6 +694,7 @@ function pdf(){
     ['2026-12-22','Daniel 3:26–27, 29, 34–41',11,/and seek thy face\.$/],
     ['2026-12-23','Isaiah 61:10–62:5',7,/thy God shall rejoice over thee\.$/],
     ['2026-12-24','Isaiah 66:10–14a',5,/your bones shall flourish like an herb\.$/],
+    ['2027-01-06','1 Samuel 2:1–10',10,/exalt the horn of his Christ\.$/],
     ['2027-01-07','Isaiah 12:1–6',6,/the Holy One of Israel\.$/]
    ]){
     const response=await page.goto(`${base}index.html?tab=pray&rite=roman&date=${date}&kind=morning`);
