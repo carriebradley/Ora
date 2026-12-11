@@ -127,5 +127,20 @@
     "psalm": "Psalm 98:1, 2-3ab, 3cd-4",
     "gospel": "John 1:19-28",
     "source": "https://bible.usccb.org/bible/readings/010227.cfm"
+  },
+  "2026-12-24": {
+    "first": "2 Samuel 7:1-5, 8b-12, 14a, 16",
+    "psalm": "Psalm 89:2-3, 4-5, 27 and 29",
+    "gospel": "Luke 1:67-79",
+    "source": "https://bible.usccb.org/bible/readings/122426.cfm",
+    "mass_form": "morning"
+  },
+  "2026-12-25": {
+    "first": "Isaiah 52:7-10",
+    "psalm": "Psalm 98:1, 2-3, 3-4, 5-6",
+    "second": "Hebrews 1:1-6",
+    "gospel": "John 1:1-18 or John 1:1-5, 9-14",
+    "source": "https://bible.usccb.org/bible/readings/122526-Day.cfm",
+    "mass_form": "day"
   }
 }

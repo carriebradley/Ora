@@ -498,6 +498,28 @@ def verified_pins(entry: dict) -> dict:
 
 
 _VERIFIABLE_KINDS = ('weekday', 'sunday-or-solemnity', 'saint-feast', 'two-reading-feast')
+# Date-only storage can hold only one Christmas Mass per date. Enable the
+# two verified defaults explicitly; a row cannot enable any alternate Mass.
+_CHRISTMAS_RECOVERY = {
+    '2026-12-24': ('christmas-eve', CHRISTMAS_MORNING),
+    '2026-12-25': ('christmas', _CHRISTMAS_DAY),
+}
+
+
+def _verified_christmas_default(exp: Expectation, row: dict) -> Expectation:
+    entry = _CHRISTMAS_RECOVERY.get(exp.date.isoformat())
+    if entry is None or entry[0] != exp.kind:
+        return _unsupported(exp.date, exp.calendar, 'verified_christmas_calendar_mismatch')
+    spec = entry[1]
+    if row.get('mass_form') != spec.key or row.get('source') != page_url(exp.date, spec.variants[0]):
+        return _unsupported(exp.date, exp.calendar, 'verified_christmas_source_or_form_mismatch')
+    keys = {R1: 'first', PS: 'psalm', R2: 'second', GOS: 'gospel'}
+    if any(not isinstance(row.get(keys[r]), str) or
+           cite_alts(row[keys[r]]) != cite_alts(citation)
+           for r, citation in spec.pins.items()):
+        return _unsupported(exp.date, exp.calendar, 'verified_christmas_pins_mismatch')
+    exp.forms = {spec.key: spec}
+    return exp
 
 
 def _apply_verified(exp: Expectation, verified: dict) -> Expectation:
@@ -514,7 +536,11 @@ def _apply_verified(exp: Expectation, verified: dict) -> Expectation:
         if isinstance(mem, dict) and mem.get('first') and mem.get('gospel'):
             exp.known[f'verified-{k}#memorial'] = FormSpec('known', k, ('',), (), verified_pins(mem))
     row = verified.get(iso)
-    if not exp.supported or exp.kind not in _VERIFIABLE_KINDS or not isinstance(row, dict):
+    if not exp.supported or not isinstance(row, dict):
+        return exp
+    if iso in _CHRISTMAS_RECOVERY:
+        return _verified_christmas_default(exp, row)
+    if exp.kind not in _VERIFIABLE_KINDS:
         return exp
     if not row.get('first') or not row.get('gospel'):
         return _unsupported(exp.date, exp.calendar, 'verified_row_incomplete')
@@ -541,7 +567,11 @@ def expectation_for(d: dt.date, cal: Optional[dict], verified: Optional[dict] = 
     exp = _expectation_for(d, cal)
     if verified:
         exp = _apply_verified(exp, verified)
-    if require_verified and exp.supported and exp.kind not in _VERIFIABLE_KINDS:
+    christmas = _CHRISTMAS_RECOVERY.get(d.isoformat())
+    special_verified = (christmas is not None and exp.kind == christmas[0] and
+                        tuple(exp.forms) == (christmas[1].key,) and
+                        isinstance((verified or {}).get(d.isoformat()), dict))
+    if require_verified and exp.supported and exp.kind not in _VERIFIABLE_KINDS and not special_verified:
         return _unsupported(d, exp.calendar, 'unverified_date_pilot_mode')   # a row exists but cannot pin this kind of day
     return exp
 
@@ -698,7 +728,10 @@ def validate_record(record, target: dt.date, exp: Expectation, archive: dict, *,
     spec = exp.forms[form or exp.default]
     if not isinstance(record, dict):
         return ['not_a_record']
-    bad = validate_link(record.get('link', ''), target, spec, strict_https_host=False)
+    link = record.get('link', '')
+    bad = validate_link(link, target, spec, strict_https_host=False)
+    if spec is _CHRISTMAS_DAY and link == page_url(target) and bad == ['url_form_mismatch:(none)']:
+        bad = []  # a stored Day record from RSS still has to pass all citation and section checks
     bad += check_sections(record.get('sections'), spec, exp.known)
     bad += neighbour_duplicates(record.get('sections'), target, archive)
     return bad
@@ -743,6 +776,10 @@ def validate_page(page: Page, final_url: str, target: dt.date, exp: Expectation,
             return bad, []
         sections = [s for s in sections if s['group'] == idx[0]]
     bad += check_sections(sections, spec, exp.known)
+    if spec is _CHRISTMAS_DAY and target.isoformat() in _CHRISTMAS_RECOVERY:
+        gospel = roles_of(sections).get(GOS, {})
+        if not cite_matches(gospel.get('cite', ''), 'John 1:1-18'):
+            bad.append('christmas_day_default_gospel_missing')
     bad += neighbour_duplicates(sections, target, archive)
     return bad, sections
 

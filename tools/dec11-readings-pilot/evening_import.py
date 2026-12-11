@@ -145,6 +145,10 @@ def plan_scheduled(now: dt.datetime, archive: dict, fetch: Callable, calendar: C
         if refusal:
             entry['reasons'].append(f'dated_page:{refusal}')
             continue
+        old = candidate.get(iso) if isinstance(candidate.get(iso), dict) else {}
+        if iso == '2026-12-25' and old.get('audio') and old.get('audio_suffix') != 'day':
+            entry['reasons'].append('dated_page:christmas_day_audio_form_unverified')
+            continue
         res = U.prepare_date(target, candidate, {}, fetch, calendar, verified=verified, require_verified=True)
         entry.update(source=res.source if res.accepted else 'none', form=res.expected_form,
                      reasons=list(res.reasons), fetched=list(res.tried))
@@ -152,7 +156,6 @@ def plan_scheduled(now: dt.datetime, archive: dict, fetch: Callable, calendar: C
             continue
         if res.source == 'dated-page':
             # prepare_date reaches the page only when the saved record failed the verified checks.
-            old = candidate.get(iso) if isinstance(candidate.get(iso), dict) else {}
             lost = [k for k in U.AUDIO_KEYS if k in old and res.record.get(k) != old[k]]
             if lost:
                 raise Refused(f'{iso}: dated page would change existing audio ({", ".join(lost)}); refusing')
