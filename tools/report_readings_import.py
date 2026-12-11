@@ -53,6 +53,11 @@ def main(today=None):
         lines.append(f'| {label} | {outcome} |')
         failed |= outcome != 'success'
 
+    # Informational: the dated-page step is skipped outside full mode and does nothing for unverified dates.
+    dated = os.environ.get('DATED')
+    if dated:
+        lines.append(f'| Verified dated-page fill | {dated} |')
+
     publication = os.environ.get('PUBLICATION')
     saved = os.environ.get('SAVE') == 'success' and publication not in ('queued', 'pending-existing')
     if publication == 'queued' and os.environ.get('SAVE') == 'success':

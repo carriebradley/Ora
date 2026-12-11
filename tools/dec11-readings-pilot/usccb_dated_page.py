@@ -22,6 +22,10 @@ sandbox. The parser understands (a) the RSS-description shape Ora already parses
 (<h4>Label <a>cite</a></h4> + body) and (b) a "b-verse" block shape recalled from memory. Both are
 tested only against synthetic fixtures. Validate a real saved page with:
     python3 usccb_dated_page.py --page saved.html --url <final url> --date YYYY-MM-DD --calendar cal.json
+
+Checked against the live 2026-12-11 page (tests/test_usccb_dated_page.py): readings sit in one
+div.b-verse container; a section ends when that container closes, so the memorial links and the
+podcast / Español / calendar / e-mail buttons after it are never read as Gospel text.
 """
 from __future__ import annotations
 
@@ -176,6 +180,7 @@ class _PageParser(HTMLParser):
         self.in_a = False
         self.addr_tag, self.addr_depth = None, 0
         self.cap_tag, self.cap_depth, self.cap_buf = None, 0, []
+        self.verse_tag, self.verse_depth = None, 0   # the dated page's reading container (div.b-verse)
         self.group = -1
 
     # -- helpers
@@ -218,6 +223,10 @@ class _PageParser(HTMLParser):
             self.addr_depth += 1
         if self.cap_tag == tag:
             self.cap_depth += 1
+        if self.verse_tag == tag:
+            self.verse_depth += 1
+        elif self.verse_tag is None and 'b-verse' in classes:
+            self.verse_tag, self.verse_depth = tag, 1
         if tag == 'title':
             self.in_title = True
         elif tag == 'link' and a.get('rel', '').lower() == 'canonical':
@@ -283,6 +292,15 @@ class _PageParser(HTMLParser):
             if self.cap_depth <= 0:
                 self._evidence('date-element', ''.join(self.cap_buf))
                 self.cap_tag, self.cap_depth, self.cap_buf = None, 0, []
+        if self.verse_tag == tag:
+            self.verse_depth -= 1
+            if self.verse_depth <= 0:
+                # The last reading ends with its container. What follows on the live page (memorial
+                # links, podcast / Español / calendar / e-mail buttons) is site navigation, not text.
+                self._flush()
+                if self.mode in ('label', 'body'):
+                    self.mode = None
+                self.verse_tag, self.verse_depth = None, 0
 
     def handle_data(self, data):
         if self.skip or self.stop:
@@ -320,9 +338,15 @@ def parse_page(html_text: str) -> Page:
     return p
 
 
+_SITE_H1 = re.compile(r'^daily readings$', re.I)   # the live page's <h1> is the site section, not the day
+
+
+def day_heading(page: Page) -> str:
+    return page.h1 if page.h1 and not _SITE_H1.match(page.h1.strip()) else page.title
+
+
 def clean_title(page: Page) -> str:
-    t = page.h1 or page.title
-    return re.sub(r'\s*[|–—-]\s*USCCB.*$', '', t, flags=re.I).strip()
+    return re.sub(r'\s*[|–—-]\s*USCCB.*$', '', day_heading(page), flags=re.I).strip()
 
 
 # ---------------------------------------------------------------- expectations
@@ -646,7 +670,7 @@ def validate_page(page: Page, final_url: str, target: dt.date, exp: Expectation,
         elif d != target:
             bad.append(f'page_date_conflict:{source}={d.isoformat()}')
 
-    head = page.h1 or page.title
+    head = day_heading(page)
     m = re.match(r'^(?:the\s+)?(' + '|'.join(_WEEKDAYS) + r')\b', head.strip().lower())
     if m and m.group(1) != _WEEKDAYS[target.weekday()]:
         bad.append(f'weekday_name_mismatch:{m.group(1)}')

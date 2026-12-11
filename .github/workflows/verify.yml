@@ -32,6 +32,10 @@ jobs:
         run: python3 -m unittest discover -s tests -p 'test_readings_import_report.py'
       - name: Protected import publishing regression tests
         run: python3 -m unittest discover -s tests -p 'test_publish_daily_import.py'
+      - name: Dated USCCB page parser regression tests
+        run: python3 -m unittest discover -s tests -p 'test_usccb_dated_page.py'
+      - name: Verified dated-page schedule regression tests
+        run: python3 -m unittest discover -s tests -p 'test_dated_page_schedule.py'
       - name: Melkite importer regression tests
         run: |
           python3 -m pip install python-docx

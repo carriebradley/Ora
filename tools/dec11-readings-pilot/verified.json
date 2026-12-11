@@ -1,1 +1,44 @@
-{"2026-12-11":{"first":"Isaiah 48:17-19","gospel":"Matthew 11:16-19","source":"https://bible.usccb.org/bible/readings/121126.cfm"}}
+{
+  "2026-12-11": {
+    "first": "Isaiah 48:17-19",
+    "gospel": "Matthew 11:16-19",
+    "source": "https://bible.usccb.org/bible/readings/121126.cfm"
+  },
+  "2026-12-13": {
+    "first": "Isaiah 61:1-2a, 10-11",
+    "psalm": "Luke 1:46-48, 49-50, 53-54",
+    "second": "1 Thessalonians 5:16-24",
+    "gospel": "John 1:6-8, 19-28",
+    "source": "https://bible.usccb.org/bible/readings/121326.cfm"
+  },
+  "2026-12-14": {
+    "first": "Numbers 24:2-7, 15-17a",
+    "psalm": "Psalm 25:4-5ab, 6 and 7bc, 8-9",
+    "gospel": "Matthew 21:23-27",
+    "source": "https://bible.usccb.org/bible/readings/121426.cfm"
+  },
+  "2026-12-15": {
+    "first": "Zephaniah 3:1-2, 9-13",
+    "psalm": "Psalm 34:2-3, 6-7, 17-18, 19 and 23",
+    "gospel": "Matthew 21:28-32",
+    "source": "https://bible.usccb.org/bible/readings/121526.cfm"
+  },
+  "2026-12-16": {
+    "first": "Isaiah 45:6c-8, 18, 21c-25",
+    "psalm": "Psalm 85:9ab, 10, 11-12, 13-14",
+    "gospel": "Luke 7:18b-23",
+    "source": "https://bible.usccb.org/bible/readings/121626.cfm"
+  },
+  "2026-12-18": {
+    "first": "Jeremiah 23:5-8",
+    "psalm": "Psalm 72:1-2, 12-13, 18-19",
+    "gospel": "Matthew 1:18-25",
+    "source": "https://bible.usccb.org/bible/readings/121826.cfm"
+  },
+  "2026-12-17": {
+    "first": "Genesis 49:2, 8-10",
+    "psalm": "Psalm 72:1-2, 3-4ab, 7-8, 17",
+    "gospel": "Matthew 1:1-17",
+    "source": "https://bible.usccb.org/bible/readings/121726.cfm"
+  }
+}
