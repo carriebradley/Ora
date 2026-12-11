@@ -1317,13 +1317,14 @@
     const melkiteCommemoration = rite === 'byz' && S.byzChurch === 'melkite' && rk === 'Diocesan calendar' && title !== 'Weekday' && !feast;
     // Prefer the fasting badge to the generic feast badge for Roman Ash Wednesday.
     const ashWednesday = rite === 'roman' && title === 'Ash Wednesday' && !!fast;
+    const adventWeekday = rite === 'roman' && rk === 'Weekday' && r.season === 'Advent';
     const badge = ashWednesday ? 'Fast Day' : holySpirit ? 'Holy Spirit' : martyr ? 'Martyr' : roseSunday ? (/Gaudete/i.test(title) ? 'Gaudete' : /Laetare/i.test(title) ? 'Laetare' : 'Sunday') :
       feast ? rankLabel : melkiteCommemoration ? 'Commemoration' : kind === 'fast' ? (/strict/i.test(fast) ? 'Strict Fast' : 'Fast Day') :
       sunday ? 'Sunday' : martin ? "St. Martin's Lent" : rk === 'Sunday' ? 'Sunday' :
       minor ? (/Octave/.test(rk) ? 'Octave' : /lessons/.test(rk) ? 'Feast' : 'Memorial') :
       easter ? 'Easter Season' : paschal ? 'Paschal Season' :
       kind === 'season' ? 'Fasting Season' :
-      rk === 'Sunday' ? 'Sunday' : rite === 'byz' ? 'Weekday' : 'Ordinary Day';
+      adventWeekday ? 'Advent weekday' : rk === 'Sunday' ? 'Sunday' : rite === 'byz' ? 'Weekday' : 'Ordinary Day';
     const name = alsoFeast && !FEASTRANK.test(rk) ? alsoFeast.title : (feast || minor ? r.title : '');
     const observance = r.historicalObservance;
     const historical = rite === 'sarum' && observance && observance.name === "St. Martin's Lent";
@@ -3766,7 +3767,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v645';
+  const APP_BUILD = 'ora-v646';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
