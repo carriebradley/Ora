@@ -955,3 +955,43 @@ for(const [day,lectionary,refs] of january2027Sundays){
   assert.match(rendered,/12345/);
  });
 }
+
+test('Offline Mass citations agree with every verified dated-page row from December 13 onward',async()=>{
+ // The Readings import publishes only these verified rows; Mass must show the same service offline.
+ const rows=JSON.parse(fs.readFileSync(path.join(__dirname,'..','tools','dec11-readings-pilot','verified.json'),'utf8'));
+ const dash=s=>String(s).replace(/[‐-―−]/g,'-');
+ const dates=Object.keys(rows).filter(date=>date>='2026-12-13').sort();
+ assert.ok(dates.includes('2027-01-10'),'coverage runs through the Baptism of the Lord');
+ for(const date of dates){
+  const r=await exercise(null,{date,reject:true});
+  assert.equal(r.requests,0,date+' has offline citations');
+  const html=dash(render(r.reading,date,false));
+  for(const key of ['first','psalm','second','gospel'])
+   if(rows[date][key])assert.ok(html.includes(dash(rows[date][key])),`${date} ${key} ${rows[date][key]}`);
+ }
+});
+
+test('Christmas-season fallbacks keep printed options and the Baptism Gospel from Mark 1:7',async()=>{
+ const baptism=render((await exercise(null,{date:'2027-01-10',reject:true})).reading,'2027-01-10',false);
+ for(const ref of ['Isaiah 42:1-4, 6-7 or Isaiah 55:1-11','Acts 10:34-38 or 1 John 5:1-9','Mark 1:7-11','U.S. Lectionary 21'])
+  assert.ok(baptism.includes(ref),ref);
+ assert.doesNotMatch(baptism,/Mark 1:9-11/);
+ const family=render((await exercise(null,{date:'2026-12-27',reject:true})).reading,'2026-12-27',false);
+ assert.ok(family.includes('Sirach 3:2-6, 12-14 or Genesis 15:1-6; 21:1-3'));
+ assert.ok(family.includes('Luke 2:22-40 or Luke 2:22, 39-40'));
+});
+
+test('the Christmas-season citations yield to a complete dated download',async()=>{
+ for(const date of ['2026-12-26','2026-12-27','2027-01-01','2027-01-10']){
+  const rows=JSON.parse(fs.readFileSync(path.join(__dirname,'..','tools','dec11-readings-pilot','verified.json'),'utf8'));
+  const row=rows[date];
+  const sections=[['Reading 1',row.first],['Responsorial Psalm',row.psalm],
+    ...(row.second?[['Reading 2',row.second]]:[]),['Alleluia',''],['Gospel',row.gospel]]
+    .map(([label,cite])=>({label,cite,text:'Synthetic '+label}));
+  const full={link:row.source,sections};
+  const r=await exercise(null,{date,feed:{[date]:full},reject:true});
+  assert.equal(r.requests,0,date);
+  assert.equal(r.reading.full,full,date);
+  assert.match(render(r.reading,date,false),/Synthetic Gospel/);
+ }
+});
