@@ -2807,7 +2807,9 @@
     // the apparent date mismatch without adding another calendar card.
     const holySaturday=plan.kind==='holy-saturday';
     const triduumTitle=({'holy-thursday':'Holy Thursday','good-friday':'Good Friday','holy-saturday':'Holy Saturday'})[plan.kind];
-    const vespersContext=/-(?:i|ii)$/.test(plan.kind)
+    const vespersContext=plan.kind==='christmas-octave'
+      ? 'Night Prayer · Christmas octave (Sunday form)'
+      : /-(?:i|ii)$/.test(plan.kind)
       ? 'Night Prayer after '+(plan.kind.endsWith('-i')?'First':'Second')+' Vespers · '+esc(plan.observance)
       : '';
     const psalms=chosen.refs.map((ref,index)=>{
@@ -3818,7 +3820,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v650';
+  const APP_BUILD = 'ora-v651';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

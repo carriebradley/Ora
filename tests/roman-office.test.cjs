@@ -240,3 +240,33 @@ test('Triduum Evening Prayer explains when the evening liturgy replaces it',()=>
   for(const offset of [-4,-1,0])assert.equal(R.eveningPrayerRubric(LitCal,LitCal.add(easter,offset)),'');
  }
 });
+
+test('Christmas octave weekdays use Sunday II Night Prayer without changing feast-night forms',()=>{
+ const RT=require('../roman-office-texts.js');
+ const cases=[
+  ['2026-12-23','weekday',3],
+  ['2026-12-24','solemnity-i',6],
+  ['2026-12-25','solemnity-ii',0],
+  ['2026-12-26','sunday-i',6],
+  ['2026-12-27','sunday-ii',0],
+  ['2026-12-28','christmas-octave',0],
+  ['2026-12-29','christmas-octave',0],
+  ['2026-12-30','christmas-octave',0],
+  ['2026-12-31','solemnity-i',6],
+  ['2027-01-01','solemnity-ii',0],
+  ['2027-01-04','weekday',1],
+  ['2027-12-27','christmas-octave',0]
+ ];
+ const us={epiphany:'sunday',ascension:'sunday',corpus:'sunday'};
+ for(const [iso,kind,index] of cases){
+  const plan=Hours.romanNightPlan(LitCal,new Date(iso+'T00:00:00Z'),us);
+  assert.equal(plan.kind,kind,iso);
+  assert.equal(plan.index,index,iso);
+  if(kind==='christmas-octave'){
+   const selected=RT.night(plan),sunday=RT.record('ord-sun-np2-w1-w3');
+   assert.deepEqual(selected.psalmodyRefs,['Psalm 91'],iso);
+   assert.equal(selected.collect,sunday.collect,iso);
+   assert.equal(selected.responsory,sunday.responsory,iso);
+  }
+ }
+});

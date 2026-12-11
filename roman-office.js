@@ -60,8 +60,13 @@
       return {index:0,sunday:false,kind:triduum,observance:day.title,easter:false,octave:false,alleluia:false,reference};
     const solemnity=day.rank==='Solemnity';
     const sunday=context.d.getUTCDay()===0;
-    const index=solemnity||sunday?(context.first?6:0):date.getUTCDay();
-    return {index,sunday,kind:solemnity?(context.first?'solemnity-i':'solemnity-ii'):sunday?(context.first?'sunday-i':'sunday-ii'):'weekday',observance:day.title,
+    // The Christmas octave uses either Sunday Night Prayer form. Choose II on
+    // octave weekdays, as in Divine Office's Christmas-octave Night Prayer.
+    // Actual First/Second Vespers for Sundays and solemnities still take priority.
+    const month=date.getUTCMonth(),dayOfMonth=date.getUTCDate();
+    const christmasOctave=month===11&&dayOfMonth>=25||month===0&&dayOfMonth===1;
+    const index=solemnity||sunday?(context.first?6:0):christmasOctave?0:date.getUTCDay();
+    return {index,sunday,kind:solemnity?(context.first?'solemnity-i':'solemnity-ii'):sunday?(context.first?'sunday-i':'sunday-ii'):christmasOctave?'christmas-octave':'weekday',observance:day.title,
       easter:day.season==='Easter Time',octave:days(date,L.westernEaster(date.getUTCFullYear()))>=0&&days(date,L.westernEaster(date.getUTCFullYear()))<=7,
       alleluia:!['Lent','Holy Week','Paschal Triduum'].includes(day.season),reference};
   }
