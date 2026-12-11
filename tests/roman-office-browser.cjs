@@ -158,6 +158,15 @@ module.exports=async function(page,base,artifacts){
     assert.doesNotMatch(text,/Scriptural refrain:|Intercessions \(devotional\)/);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   }
+  for(const iso of ['2026-12-28','2026-12-29','2026-12-30']){
+    await page.goto(`${base}index.html?tab=pray&rite=roman&date=${iso}&kind=night`);
+    assert.equal(await page.locator('#dp').inputValue(),iso);
+    const office=page.locator('#st0');
+    assert.match(await office.innerText(),/Night Prayer · Christmas octave/);
+    assert.deepEqual(await office.locator('div.sec > b').filter({hasText:/^Psalm /}).allTextContents(),['Psalm 91 · Douay–Rheims']);
+    assert.match(await office.innerText(),/Short reading · Revelation 22:4–5/i);
+    assert.match(await office.innerText(),/Into your hands, Lord/i);
+  }
   await page.goto(`${base}index.html?tab=pray&rite=roman&date=2026-11-19&kind=night`);
   assert.match(await page.locator('#st0').innerText(),/send peaceful sleep/);
   assert.match(await page.locator('#st0').innerText(),/restful night and a peaceful death/);
