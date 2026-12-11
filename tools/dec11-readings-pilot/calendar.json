@@ -103,5 +103,15 @@
     "title": "Saints Basil the Great and Gregory Nazianzen",
     "rank": "Memorial",
     "season": "Christmas Time"
+  },
+  "2026-12-24": {
+    "title": "Thursday of the Fourth Week of Advent",
+    "rank": "Weekday",
+    "season": "Advent"
+  },
+  "2026-12-25": {
+    "title": "The Nativity of the Lord (Christmas)",
+    "rank": "Solemnity",
+    "season": "Christmas Time"
   }
 }

@@ -165,9 +165,75 @@ class LateAdventRecoveryTests(unittest.TestCase):
                 self.assertFalse(rejected.accepted)
                 self.assertEqual(rejected.archive, saved)
 
-    def test_christmas_eve_and_day_remain_outside_default_recovery(self):
-        for iso in ('2026-12-24', '2026-12-25'):
-            self.assertNotIn(iso, PRODUCTION_VERIFIED)
+
+class ChristmasDefaultRecoveryTests(unittest.TestCase):
+    def setUp(self):
+        self.iso = '2026-12-25'
+        self.url = 'https://bible.usccb.org/bible/readings/122526-Day.cfm'
+        self.now = '2026-12-25T01:00:00+00:00'  # Christmas Eve, 8 p.m. Boston
+        fixtures = os.path.join(ROOT, 'tests', 'fixtures', 'usccb-dated-page')
+        with open(os.path.join(fixtures, '122526-Day-citations.html'), encoding='utf-8') as f:
+            self.page = f.read()
+        self.archive = {self.iso: {'sections': [], 'audio': '2439185304', 'audio_suffix': 'day'}}
+        self.verified = {self.iso: PRODUCTION_VERIFIED[self.iso]}
+
+    def run_day(self, page=None, archive=None, verified=None):
+        return plan(self.now, arch=self.archive if archive is None else archive,
+                    fetch=Fetcher({self.url: self.page if page is None else page}),
+                    verified=self.verified if verified is None else verified)
+
+    def test_day_recovery_uses_the_named_page_and_keeps_the_day_recording(self):
+        report, fetch = self.run_day()
+        self.assertEqual(report['changed'], [self.iso], report['dates'])
+        self.assertEqual(fetch.urls, [self.url])
+        record = report['candidate'][self.iso]
+        self.assertEqual((record['audio'], record['audio_suffix']), ('2439185304', 'day'))
+        self.assertEqual([s['cite'] for s in record['sections']],
+                         ['Isaiah 52:7-10', 'Psalm 98:1, 2-3, 3-4, 5-6.', 'Hebrews 1:1-6', '', 'John 1:1-18'])
+        self.assertNotIn('[Gospel 2 text]', record['sections'][-1]['text'])
+        # A valid Day RSS record may use the bare Christmas link. Keep it without fetching the hub.
+        record['link'] = self.url.replace('-Day', '')
+        again, fetch = self.run_day(archive={self.iso: record})
+        self.assertEqual((again['changed'], fetch.urls), ([], []))
+
+    def test_christmas_eve_recovers_only_the_bare_dated_morning_page(self):
+        iso = '2026-12-24'
+        url = 'https://bible.usccb.org/bible/readings/122426.cfm'
+        parts = [('Reading 1', '2 Samuel 7:1-5, 8b-12, 14a, 16'), ('Responsorial Psalm', 'Psalm 89:2-3, 4-5, 27 and 29'),
+                 ('Alleluia', ''), ('Gospel', 'Luke 1:67-79')]
+        body = ''.join(f'<h3 class="name">{label}</h3><p class="address">{cite}</p>'
+                       '<p>Synthetic passage text.</p>' for label, cite in parts)
+        page = (f'<link rel="canonical" href="{url}"><time datetime="{iso}"></time>'
+                '<h2>Thursday of the Fourth Week of Advent Mass in the Morning</h2>'
+                f'<div class="wr-block b-verse">{body}</div>')
+        initial = {iso: {'sections': [], 'audio': '2439184818'}}
+        verified = {iso: PRODUCTION_VERIFIED[iso]}
+        report, fetch = plan('2026-12-24T01:00:00+00:00', arch=initial,
+                             fetch=Fetcher({url: page}), verified=verified)
+        self.assertEqual(report['changed'], [iso], report['dates'])
+        self.assertEqual(fetch.urls, [url])
+        self.assertEqual(report['candidate'][iso]['audio'], '2439184818')
+        self.assertEqual([(s['label'], s['cite']) for s in report['candidate'][iso]['sections']], parts)
+        self.assertEqual(initial[iso]['sections'], [])
+
+    def test_wrong_form_pin_or_hub_rejected(self):
+        for key, value in [('mass_form', 'night'), ('source', self.url.replace('-Day', '')),
+                           ('gospel', 'Luke 2:1-14')]:
+            with self.subTest(key=key):
+                verified = {self.iso: {**self.verified[self.iso], key: value}}
+                report, fetch = self.run_day(verified=verified)
+                self.assertEqual((report['changed'], fetch.urls), ([], []))
+        wrong = self.page.replace('Mass during the Day', 'Mass during the Night')
+        report, fetch = self.run_day(page=wrong)
+        self.assertEqual((report['changed'], fetch.urls), ([], [self.url]))
+        shortened = self.page.replace('John 1:1-18', 'John 1:1-5, 9-14')
+        report, fetch = self.run_day(page=shortened)
+        self.assertEqual((report['changed'], fetch.urls), ([], [self.url]))
+        self.assertTrue(any('christmas_day_default_gospel_missing' in r for r in report['dates'][-1]['reasons']))
+        night = {self.iso: {**self.archive[self.iso], 'audio': '2439185385', 'audio_suffix': 'night'}}
+        report, fetch = self.run_day(archive=night)
+        self.assertEqual((report['changed'], fetch.urls), ([], []))
+        self.assertEqual(report['candidate'], night)
 
 
 class VerifiedRolloutLimitTests(unittest.TestCase):
@@ -312,8 +378,9 @@ class ChristmasOctaveCoverageTests(unittest.TestCase):
                             f'12{day}26-citations.html').read_text(encoding='utf-8')
                 original = {**prior, iso: {'link': url, 'sections': [], 'audio': '12345'}}
                 yesterday = (dt.date(2026, 12, day) - dt.timedelta(days=1)).isoformat()
+                octave = {k: v for k, v in PRODUCTION_VERIFIED.items() if '2026-12-26' <= k <= '2026-12-28'}
                 rep, fetch = plan(f'{yesterday}T23:00:00+00:00', arch=original,
-                                  fetch=Fetcher({url: page}), verified=PRODUCTION_VERIFIED)
+                                  fetch=Fetcher({url: page}), verified=octave)
                 self.assertEqual(rep['changed'], [iso], rep['dates'])
                 self.assertEqual(fetch.urls, [url])
                 record = rep['candidate'][iso]
