@@ -13,7 +13,7 @@ usage: make_citation_only_fixture.py SAVED.html SOURCE_URL FETCHED_DATE > fixtur
 import re
 import sys
 
-KEEP_EXACT = {'r.', 'or'}
+KEEP_EXACT = {'r.', 'or', 'or:'}   # 2027-01-10 prints 'OR:'
 
 
 def readings_region(html):
@@ -49,13 +49,13 @@ def blank_passages(region):
             out.append(tok)
             continue
         if in_name:
-            if text.lower() == 'or':
+            if text.lower().rstrip(':') == 'or':
                 option += 1
             else:
                 label, option = text, 1
             out.append(tok)
         elif in_addr or in_a or text.lower() in KEEP_EXACT or re.fullmatch(r'R\. \([^)]*\)', text):
-            if not (in_addr or in_a) and text.lower() == 'or':
+            if not (in_addr or in_a) and text.lower().rstrip(':') == 'or':
                 option += 1
             out.append(tok)
         else:
