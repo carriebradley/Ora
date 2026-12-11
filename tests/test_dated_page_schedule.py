@@ -447,6 +447,52 @@ class ChristmasOctaveCoverageTests(unittest.TestCase):
                 prior = {iso: record}
 
 
+
+class JanuaryCoverageTests(unittest.TestCase):
+    def test_verified_epiphany_through_baptism_recover_only_the_dated_default(self):
+        from html import escape
+        sources = (
+            ('Isaiah 60:1-6', 'Psalm 72:1-2, 7-8, 10-11, 12-13.', 'Ephesians 3:2-3a, 5-6', 'Matthew 2:2', 'Matthew 2:1-12'),
+            ('1 John 3:22–4:6', 'Psalm 2:7bc-8, 10-12a', '', 'See Matthew 4:23', 'Matthew 4:12-17, 23-25'),
+            ('1 John 4:7-10', 'Psalm 72:1-2, 3-4, 7-8', '', 'Luke 4:18', 'Mark 6:34-44'),
+            ('1 John 4:11-18', 'Psalm 72:1-2, 10, 12-13', '', '1 Timothy 3:16', 'Mark 6:45-52'),
+            ('1 John 4:19–5:4', 'Psalm 72:1-2, 14 and 15bc, 17', '', 'Luke 4:18', 'Luke 4:14-22'),
+            ('1 John 5:5-13', 'Psalm 147:12-13, 14-15, 19-20', '', 'See Matthew 4:23', 'Luke 5:12-16'),
+            ('1 John 5:14-21', 'Psalm 149:1-2, 3-4, 5-6a and 9b', '', 'Matthew 4:16', 'John 3:22-30'),
+            ('Isaiah 42:1-4, 6-7', 'Psalm 29:1-2, 3-4, 3, 9-10', 'Acts 10:34-38', 'See Mark 9:7', 'Mark 1:7-11'),
+        )
+        for day, (first, psalm, second, verse, gospel) in enumerate(sources, 3):
+            with self.subTest(day=day):
+                iso = f'2027-01-{day:02}'
+                url = f'https://bible.usccb.org/bible/readings/01{day:02}27.cfm'
+                row = PRODUCTION_VERIFIED[iso]
+                self.assertEqual(row['source'], url)
+                self.assertTrue(U.cite_matches(psalm, row['psalm']))
+                parts = [('Reading I', first), ('Responsorial Psalm', psalm)]
+                if second:
+                    parts.append(('Reading II', second))
+                parts.extend([('Alleluia', verse), ('Gospel', gospel)])
+                if day == 10:
+                    fixture = os.path.join(ROOT, 'tests', 'fixtures', 'usccb-dated-page', '011027-citations.html')
+                    with open(fixture, encoding='utf-8') as f:
+                        page = f.read()
+                else:
+                    body = ''.join(f'<h3 class="name">{label}</h3><p class="address">{escape(cite)}</p>'
+                                   f'<p>Synthetic passage number {n}.</p>'
+                                   for n, (label, cite) in enumerate(parts, 1))
+                    page = (f'<link rel="canonical" href="{url}"><time datetime="{iso}"></time>'
+                            f'<div class="wr-block b-verse">{body}</div>')
+                feed = {iso: {'link': url, 'sections': [], 'audio': '12345'}}
+                report, fetch = plan(f'2027-01-{day-1:02}T23:00:00+00:00', arch=feed,
+                                     fetch=Fetcher({url: page}), verified={iso: row})
+                self.assertEqual((report['changed'], fetch.urls), ([iso], [url]), report['dates'])
+                record = report['candidate'][iso]
+                self.assertEqual(record['audio'], '12345')
+                self.assertEqual([(s['label'], s['cite']) for s in record['sections']], parts)
+                if day == 10:
+                    self.assertNotIn('[Reading I 2 text]', record['sections'][0]['text'])
+
+
 class ScheduledWriteTests(unittest.TestCase):
     def setUp(self):
         self.root = tempfile.mkdtemp(prefix='ora-dated-')

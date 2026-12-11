@@ -113,5 +113,45 @@
     "title": "The Nativity of the Lord (Christmas)",
     "rank": "Solemnity",
     "season": "Christmas Time"
+  },
+  "2027-01-03": {
+    "title": "The Epiphany of the Lord",
+    "rank": "Solemnity",
+    "season": "Christmas Time"
+  },
+  "2027-01-04": {
+    "title": "Saint Elizabeth Ann Seton",
+    "rank": "Memorial",
+    "season": "Christmas Time"
+  },
+  "2027-01-05": {
+    "title": "Saint John Neumann",
+    "rank": "Memorial",
+    "season": "Christmas Time"
+  },
+  "2027-01-06": {
+    "title": "Wednesday of Christmas Time",
+    "rank": "Weekday",
+    "season": "Christmas Time"
+  },
+  "2027-01-07": {
+    "title": "Thursday of Christmas Time",
+    "rank": "Weekday",
+    "season": "Christmas Time"
+  },
+  "2027-01-08": {
+    "title": "Friday of Christmas Time",
+    "rank": "Weekday",
+    "season": "Christmas Time"
+  },
+  "2027-01-09": {
+    "title": "Saturday of Christmas Time",
+    "rank": "Weekday",
+    "season": "Christmas Time"
+  },
+  "2027-01-10": {
+    "title": "The Baptism of the Lord",
+    "rank": "Feast of the Lord",
+    "season": "Christmas Time"
   }
 }

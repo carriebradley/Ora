@@ -142,5 +142,55 @@
     "gospel": "John 1:1-18 or John 1:1-5, 9-14",
     "source": "https://bible.usccb.org/bible/readings/122526-Day.cfm",
     "mass_form": "day"
+  },
+  "2027-01-03": {
+    "first": "Isaiah 60:1-6",
+    "psalm": "Psalm 72:1-2, 7-8, 10-11, 12-13",
+    "second": "Ephesians 3:2-3a, 5-6",
+    "gospel": "Matthew 2:1-12",
+    "source": "https://bible.usccb.org/bible/readings/010327.cfm"
+  },
+  "2027-01-04": {
+    "first": "1 John 3:22–4:6",
+    "psalm": "Psalm 2:7bc-8, 10-12a",
+    "gospel": "Matthew 4:12-17, 23-25",
+    "source": "https://bible.usccb.org/bible/readings/010427.cfm"
+  },
+  "2027-01-05": {
+    "first": "1 John 4:7-10",
+    "psalm": "Psalm 72:1-2, 3-4, 7-8",
+    "gospel": "Mark 6:34-44",
+    "source": "https://bible.usccb.org/bible/readings/010527.cfm"
+  },
+  "2027-01-06": {
+    "first": "1 John 4:11-18",
+    "psalm": "Psalm 72:1-2, 10, 12-13",
+    "gospel": "Mark 6:45-52",
+    "source": "https://bible.usccb.org/bible/readings/010627.cfm"
+  },
+  "2027-01-07": {
+    "first": "1 John 4:19–5:4",
+    "psalm": "Psalm 72:1-2, 14 and 15bc, 17",
+    "gospel": "Luke 4:14-22",
+    "source": "https://bible.usccb.org/bible/readings/010727.cfm"
+  },
+  "2027-01-08": {
+    "first": "1 John 5:5-13",
+    "psalm": "Psalm 147:12-13, 14-15, 19-20",
+    "gospel": "Luke 5:12-16",
+    "source": "https://bible.usccb.org/bible/readings/010827.cfm"
+  },
+  "2027-01-09": {
+    "first": "1 John 5:14-21",
+    "psalm": "Psalm 149:1-2, 3-4, 5-6a and 9b",
+    "gospel": "John 3:22-30",
+    "source": "https://bible.usccb.org/bible/readings/010927.cfm"
+  },
+  "2027-01-10": {
+    "first": "Isaiah 42:1-4, 6-7",
+    "psalm": "Psalm 29:1-2, 3-4, 3, 9-10",
+    "second": "Acts 10:34-38",
+    "gospel": "Mark 1:7-11",
+    "source": "https://bible.usccb.org/bible/readings/011027.cfm"
   }
 }
