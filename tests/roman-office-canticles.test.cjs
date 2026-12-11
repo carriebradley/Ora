@@ -355,3 +355,15 @@ test('Friday Week II Lauds renders only the appointed Habakkuk clauses offline',
  assert.match(html,/lead me upon my high places/);
  assert.doesNotMatch(html,/data-ref="Habakkuk 3|Thou struckest the head|Death shall go before his face/);
 });
+
+test('Saturday Week II Lauds renders the appointed Song of Moses offline',()=>{
+ const text=R.canticleText('Deuteronomy 32:1-12');
+ assert.equal(text?.ref,'Deuteronomy 32:1–12');
+ assert.equal(text.paragraphs.length,12);
+ assert.match(text.paragraphs[0],/^Hear, O ye heavens/);
+ assert.match(text.paragraphs[11],/there was no strange god with him\.$/);
+ const html=H.modern(L,date('2027-01-09'),'L',us);
+ assert.match(html,/Canticle · Deuteronomy 32:1–12/);
+ assert.match(html,/there was no strange god with him/);
+ assert.doesNotMatch(html,/data-ref="Deuteronomy 32|He set him upon high land/);
+});
