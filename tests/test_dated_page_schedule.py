@@ -17,7 +17,9 @@ import usccb_dated_page as U  # noqa: E402
 with open(os.path.join(ROOT, 'tests', 'fixtures', 'usccb-dated-page', '121126-trimmed.html'), encoding='utf-8') as f:
     DEC11_PAGE = f.read()
 with open(os.path.join(PILOT, 'verified.json'), encoding='utf-8') as f:
-    VERIFIED = json.load(f)
+    PRODUCTION_VERIFIED = json.load(f)
+# Keep the original one-day rollout and unverified-date cases independent of expanded coverage.
+VERIFIED = {k: v for k, v in PRODUCTION_VERIFIED.items() if k != "2026-12-12"}
 CALENDAR = U.calendar_from_json(os.path.join(PILOT, 'calendar.json'))
 DEC11_URL = 'https://bible.usccb.org/bible/readings/121126.cfm'
 
@@ -97,6 +99,26 @@ class MissedRunRecoveryTests(unittest.TestCase):
         self.assertEqual(second['changed'], [])
         self.assertEqual(second['dates'][0]['source'], 'archive')
         self.assertEqual(fetch.urls, [])
+
+
+class GuadalupeRecoveryTests(unittest.TestCase):
+    def test_prepares_guadalupe_from_official_layout_with_default_options_and_audio(self):
+        from pathlib import Path
+
+        slug = '121226'
+        url = PRODUCTION_VERIFIED['2026-12-12']['source']
+        page = (Path(ROOT) / 'tests' / 'fixtures' / 'usccb-dated-page' / f'{slug}-citations.html').read_text(encoding='utf-8')
+        rep, fetch = plan('2026-12-11T20:00:00+00:00',
+                          fetch=Fetcher({DEC11_URL: DEC11_PAGE, url: page}),
+                          verified=PRODUCTION_VERIFIED)
+        self.assertIn('2026-12-12', rep['changed'])
+        record = rep['candidate']['2026-12-12']
+        self.assertEqual(record['audio'], '2439183240')
+        self.assertEqual(record['title'], 'Feast of Our Lady of Guadalupe')
+        self.assertEqual([s['cite'] for s in record['sections']],
+                         ['Zechariah 2:14-17', 'Judith 13:18bcde, 19', '', 'Luke 1:26-38'])
+        self.assertTrue(all(' 2 text' not in s['text'] and 'alternatives' not in s for s in record['sections']))
+        self.assertEqual(fetch.urls, [DEC11_URL, url])
 
 
 class VerifiedRolloutLimitTests(unittest.TestCase):
@@ -272,6 +294,9 @@ class ImporterThenRecoveryTests(unittest.TestCase):
             shutil.copy(os.path.join(ROOT, name), self.root)
         shutil.copytree(PILOT, os.path.join(self.root, 'tools', 'dec11-readings-pilot'),
                         ignore=shutil.ignore_patterns('__pycache__'))
+        with open(os.path.join(self.root, 'tools', 'dec11-readings-pilot', 'verified.json'),
+                  'w', encoding='utf-8') as f:
+            json.dump(VERIFIED, f)
         # Pre-stage all four Dec 11 sections the way recovery stages them, with the original audio.
         staged, _ = plan('2026-12-11T02:00:00+00:00')
         self.staged = staged['candidate']
