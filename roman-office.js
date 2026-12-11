@@ -598,6 +598,23 @@
     },
     // Epiphany I, Baptism I, and Transfiguration II: the six clauses of
     // the biblical hymn, without the verse's prose introduction.
+    // Friday Week II Lauds: https://divineoffice.org/xmas-after-epiphany-fri-mp/
+    // 1899 Douay–Rheims: https://www.drbo.org/chapter/40003.htm
+    // Retain the first sentence of v.13; omit the closing musical direction in v.19.
+    'Habakkuk 3:2-4|Habakkuk 3:13|Habakkuk 3:15-19':{
+      ref:'Habakkuk 3:2–4, 13a, 15–19',translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      paragraphs:[
+        'O Lord, I have heard thy hearing, and was afraid. O Lord, thy work, in the midst of the years bring it to life: In the midst of the years thou shalt make it known: when thou art angry, thou wilt remember mercy.',
+        'God will come from the south, and the holy one from mount Pharan: His glory covered the heavens, and the earth is full of his praise.',
+        'His brightness shall be as the light; horns are in his hands: There is his strength hid:',
+        'Thou wentest forth for the salvation of thy people: for salvation with thy Christ.',
+        'Thou madest a way in the sea for thy horses, in the mud of many waters.',
+        'I have heard and my bowels were troubled: my lips trembled at the voice. Let rottenness enter into my bones, and swarm under me. That I may rest in the day of tribulation: that I may go up to our people that are girded.',
+        'For the fig tree shall not blossom: and there shall be no spring in the vines. The labour of the olive tree shall fail: and the fields shall yield no food: the flock shall be cut off from the fold, and there shall be no herd in the stalls.',
+        'But I will rejoice in the Lord: and I will joy in God my Jesus.',
+        'The Lord God is my strength: and he will make my feet like the feet of harts: and he the conqueror will lead me upon my high places.'
+      ]
+    },
     // Wednesday Week II Lauds: https://divineoffice.org/xmas-after-epiphany-wed-mp/
     // Douay–Rheims renders the full verse range prescribed by the Office.
     // https://www.biblegateway.com/passage/?search=1%20Samuel%202%3A1-10&version=DRA
