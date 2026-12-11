@@ -58,6 +58,7 @@ def wait_for_merge(repo, url, branch, head):
     check_env = {**os.environ, 'GH_TOKEN': check_token}
     deadline = time.monotonic() + WAIT_SECONDS
     green_once = False
+    refused = None
     while time.monotonic() < deadline:
         if pr_state(repo, url, head) == 'MERGED':
             return
@@ -69,22 +70,30 @@ def wait_for_merge(repo, url, branch, head):
             raise ValueError('Import PR checks did not pass: ' + ', '.join(failed))
         green = all(result == 'success' for result in results.values())
         # Give GitHub's queued auto-merge one further poll to land the PR.
-        if green and green_once:
+        if green and green_once and refused is None:
             if pr_state(repo, url, head) == 'MERGED':
                 return
             try:
                 command('gh', 'pr', 'merge', url, '--repo', repo, '--squash',
                         '--match-head-commit', head)
-            except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+            except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+                # Branch protection may refuse this direct merge while GitHub is still
+                # landing the queued auto-merge (run 48641039010 / PR #427 merged three
+                # seconds later). Do not retry or bypass: keep confirming the same
+                # head-pinned PR until the deadline.
+                if pr_state(repo, url, head) == 'MERGED':
+                    return
+                refused = error
+            else:
                 if pr_state(repo, url, head) != 'MERGED':
-                    raise
+                    raise ValueError('Protected merge was not confirmed; inspect the import PR.')
                 return
-            if pr_state(repo, url, head) != 'MERGED':
-                raise ValueError('Protected merge was not confirmed; inspect the import PR.')
-            return
         green_once = green
         time.sleep(min(POLL_SECONDS, max(0, deadline - time.monotonic())))
     if pr_state(repo, url, head) != 'MERGED':
+        if refused is not None:
+            raise ValueError('Direct merge was refused and the queued auto-merge did not land before the '
+                             'deadline; required checks and protection remain in force. Inspect the import PR.')
         raise ValueError('Timed out waiting for the import PR; required checks and protection remain in force.')
 
 
