@@ -182,6 +182,9 @@
       : ['Grant rest to those who are weary.','Bring reconciliation to those who are divided.','Remember the sick, the lonely, and those in danger.','Welcome the faithful departed into your mercy.'];
     return '<div class="sec"><b>Intercessions (devotional)</b>'+groups.map(line=>'<p>'+line+'<br><span class="roman-response">— Lord, hear our prayer.</span></p>').join('')+'</div>';
   }
+  // Late-Advent Tuesdays whose Vespers keep the psalter Revelation 4:11; 5:9, 10, 12 canticle, as
+  // witnessed for that date (liturgies.net advent/december22ep and the Week IV Tuesday Evening Prayer).
+  const VERIFIED_LATE_ADVENT_TUESDAYS=new Set(['2026-12-22']);
   function modern(L, date, which, options) {
     const plan=modernPsalmody(L,date,which,options);
     const {d,first,dow,pw,items}=plan,official=RT.select(L,plan.d,which,options,plan);
@@ -191,7 +194,7 @@
     const verifiedTuesday=which==='V' && !first && dow===2 && items===EP[pw][2]
       && (observance.rank==='Weekday' || observance.title==='Saints Timothy and Titus, Bishops')
       && (['Ordinary Time','Lent','Holy Week','Easter Time'].includes(season)
-        || (season==='Advent' && (d.getUTCMonth()===10 || d.getUTCDate()<17)));
+        || (season==='Advent' && (d.getUTCMonth()===10 || d.getUTCDate()<17 || VERIFIED_LATE_ADVENT_TUESDAYS.has(L.iso(d)))));
     // All Saints II sings the same verified six-stanza Redemption hymn.
     const useRedemptionBundle=verifiedTuesday||(which==='V' && !first && observance.title==='All Saints');
     const seasonal=season==='Advent'?'Adv':season==='Easter Time'?'Pasch':season==='Holy Week'||season==='Paschal Triduum'?'Quad5':season==='Lent'?(d>=L.add(L.westernEaster(d.getUTCFullYear()),-14)?'Quad5':'Quad'):'';
