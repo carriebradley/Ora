@@ -311,3 +311,20 @@ test('Saturday Week I Lauds renders the appointed Exodus hymn offline',()=>{
    assert.doesNotMatch(html,/data-ref="Exodus 15|Then Moses and the children|his chosen captains|Nations rose up/);
  }
 });
+
+test('Thursday Week II Lauds renders the appointed Isaiah 12 canticle offline',()=>{
+ const text=R.canticleText('Isaiah 12:1-6');
+ assert.equal(text?.ref,'Isaiah 12:1b–6');
+ assert.equal(text.paragraphs.length,6);
+ assert.match(text.paragraphs[0],/^I will give thanks to thee, O Lord/);
+ assert.match(text.paragraphs[3],/^And you shall say in that day:/);
+ assert.match(text.paragraphs[5],/the Holy One of Israel\.$/);
+ const html=H.modern(L,date('2027-01-07'),'L',us);
+ assert.match(html,/Canticle · Isaiah 12:1–6/);
+ assert.match(html,/the Holy One of Israel/);
+ assert.doesNotMatch(html,/data-ref="Isaiah 12|And thou shalt say in that day/);
+ // St Agnes uses her festal psalmody, not the Thursday canticle.
+ const agnes=H.modern(L,date('2027-01-21'),'L',us);
+ assert.match(agnes,/Canticle of the Three Young Men/);
+ assert.doesNotMatch(agnes,/Canticle · Isaiah 12/);
+});
