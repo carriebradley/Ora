@@ -124,6 +124,12 @@ class PrintedAlternativesTests(unittest.TestCase):
                    ('Reading 2', 'Colossians 3:12-21', ['Colossians 3:12-17', 'Hebrews 11:8, 11-12, 17-19']),
                    ('Alleluia', 'Colossians 3:15a, 16a', ['Hebrews 1:1-2']),
                    ('Gospel', 'Luke 2:22-40', ['Luke 2:22, 39-40'])],
+        # Printed as a separate paragraph 'OR:' before each alternative citation.
+        '011027': [('Reading I', 'Isaiah 42:1-4, 6-7', ['Isaiah 55:1-11']),
+                   ('Responsorial Psalm', 'Psalm 29:1-2, 3-4, 3, 9-10', ['Isaiah 12:2-3, 4bcd, 5-6']),
+                   ('Reading II', 'Acts 10:34-38', ['1 John 5:1-9']),
+                   ('Alleluia', 'See Mark 9:7', ['Cf. John 1:29']),
+                   ('Gospel', 'Mark 1:7-11', [])],
     }
     CALENDAR = {
         '121226': (dt.date(2026, 12, 12), {'title': 'Our Lady of Guadalupe', 'rank': 'Feast', 'season': 'Advent'}),
@@ -131,6 +137,8 @@ class PrintedAlternativesTests(unittest.TestCase):
                                            'season': 'Advent'}),
         '122726': (dt.date(2026, 12, 27), {'title': 'The Holy Family of Jesus, Mary and Joseph', 'rank': 'Feast',
                                            'season': 'Christmas'}),
+        '011027': (dt.date(2027, 1, 10), {'title': 'The Baptism of the Lord', 'rank': 'Feast of the Lord',
+                                          'season': 'Christmas Time'}),
     }
 
     def test_first_printed_option_is_the_default_and_alternatives_stay_with_their_section(self):
@@ -162,6 +170,26 @@ class PrintedAlternativesTests(unittest.TestCase):
                 bad, sections = U.validate_page(U.parse_page(citation_fixture(slug)), url, date, exp, {})
                 self.assertEqual(bad, [])
                 self.assertEqual(len(sections), len(self.EXPECTED[slug]))
+
+    def test_dec28_alleluia_heading_with_stray_see_is_the_acclamation(self):
+        # The live heading is 'Alleluia See' with an empty citation link (fetched 2026-12-11).
+        date = dt.date(2026, 12, 28)
+        cal = {'title': 'Holy Innocents, Martyrs', 'rank': 'Feast', 'season': 'Christmas Time'}
+        page = U.parse_page(citation_fixture('122826'))
+        self.assertEqual([s['label'] for s in page.sections], ['Reading 1', 'Responsorial Psalm', 'Alleluia', 'Gospel'])
+        url = 'https://bible.usccb.org/bible/readings/122826.cfm'
+        bad, sections = U.validate_page(page, url, date, U.expectation_for(date, cal), {})
+        self.assertEqual(bad, [])
+        self.assertEqual(sections[-1]['cite'], 'Matthew 2:13-18')
+
+    def test_or_colon_marker_is_an_alternative_not_passage_text(self):
+        for marker in ('OR:', 'Or:', 'or'):
+            html = (f'<h4>Reading I <a>Isaiah 42:1-4, 6-7</a></h4><p>Default passage text here.</p>'
+                    f'<p>{marker}</p><p><a>Isaiah 55:1-11</a></p><p>Alternative passage text here.</p>'
+                    '<p>Lectionary for Mass</p>')
+            (s,) = U.parse_page(html).sections
+            self.assertEqual(s['text'], 'Default passage text here.', marker)
+            self.assertEqual([a['cite'] for a in s['alternatives']], ['Isaiah 55:1-11'], marker)
 
     def test_lone_or_without_a_citation_stays_in_the_passage(self):
         html = ('<h4>Gospel <a>Luke 1:1-4</a></h4><p>Shall I go<br>or<br>stay here today?</p>'

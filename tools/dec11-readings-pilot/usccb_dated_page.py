@@ -120,8 +120,16 @@ _LABELS = [
 ]
 
 
+def is_or_marker(text: str) -> bool:
+    """'Or', 'OR' and 'OR:' (2027-01-10 prints 'OR:') introduce the next printed option."""
+    return ' '.join((text or '').replace('\xa0', ' ').split()).lower().rstrip(':').strip() == 'or'
+
+
 def classify_label(label: str) -> Optional[str]:
     l = ' '.join((label or '').lower().replace('\xa0', ' ').split())
+    # 2026-12-28 prints the heading 'Alleluia See' with an empty citation link: the 'See' belongs to
+    # the (missing) citation, not to the section name.
+    l = re.sub(r'^alleluia\s+(see|cf\.?)$', 'alleluia', l)
     for role, rx in _LABELS:
         if rx.match(l):
             return role
@@ -207,10 +215,12 @@ class _PageParser(HTMLParser):
         if not c or not (c['label'] or c['cite']):
             return
         label = ' '.join(''.join(c['label']).split())
+        if not self._cite(c['cite']) and re.fullmatch(r'Alleluia\s+(See|Cf\.?)', label, flags=re.I):
+            label = 'Alleluia'   # 2026-12-28: empty citation link
         alternatives = [{'cite': self._cite(a['cite']), 'text': self._text(a['body'])} for a in c['alts']]
         own = {'cite': self._cite(c['cite']), 'text': self._text(c['body'])}
         prev = self.p.sections[-1] if self.p.sections else None
-        if label.lower() == 'or' and prev is not None and prev['group'] == c['group']:
+        if is_or_marker(label) and prev is not None and prev['group'] == c['group']:
             # A separate "Or" block (e.g. 2026-12-21) is the preceding section's next printed option.
             prev['alternatives'] += [own, *alternatives]
             return
@@ -353,7 +363,7 @@ class _PageParser(HTMLParser):
             elif self.in_alt_cite:
                 c['dest']['cite'].append(data)
             else:
-                if data.strip().lower() == 'or':
+                if is_or_marker(data):
                     # Kept as text unless the next thing is a citation link (see handle_starttag).
                     c['pending_or'] = (c['dest']['body'], len(c['dest']['body']))
                 elif data.strip():
