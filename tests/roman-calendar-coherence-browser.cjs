@@ -3,6 +3,21 @@ const assert=require('node:assert/strict');
 const boundaries=[
   [
     {
+      date:'2026-12-26', title:'Saint Stephen, First Martyr', rank:'Feast', todayBadge:'Martyr', season:'Christmas Time',
+      gospel:'Matthew 10:17-22', eveningReading:'2 Corinthians 8:9',
+      eveningHeading:'Holy Family · Evening Prayer I', eveningPsalms:['Psalm 113','Psalm 147'],
+      night:'Night Prayer after First Vespers · The Holy Family of Jesus, Mary and Joseph'
+    },
+    {
+      date:'2026-12-27', title:'The Holy Family of Jesus, Mary and Joseph',
+      rank:'Feast of the Lord', todayBadge:'Feast', season:'Christmas Time',
+      gospel:'Luke 2:22-40', eveningReading:'Philippians 2:6-7',
+      eveningHeading:'Holy Family · Evening Prayer II', eveningPsalms:['Psalm 122','Psalm 127'],
+      night:'Night Prayer after Second Vespers · The Holy Family of Jesus, Mary and Joseph'
+    }
+  ],
+  [
+    {
       date:'2027-01-10', title:'The Baptism of the Lord', rank:'Feast of the Lord', todayBadge:'Feast', season:'Christmas Time',
       gospel:'Mark 1:7-11', eveningReading:'Acts 10:37-38',
       night:'Night Prayer after Second Vespers · The Baptism of the Lord'
@@ -101,11 +116,25 @@ module.exports=async function(browser,base){
         await openHour('evening');
         const evening=await page.locator('#st0').evaluate(el=>({
           heading:el.querySelector('.roman-office-heading')?.textContent||'',
+          text:el.textContent,
           reading:Array.from(el.querySelectorAll('.sec > b'),b=>b.textContent)
             .find(label=>label.startsWith('Short reading · '))
         }));
         assert.equal(await selectedDate(),date);
-        assert.equal(evening.heading.startsWith('Evening Prayer I · '),Boolean(firstVespers),date);
+        if(expected.eveningHeading){
+          assert.equal(evening.heading,expected.eveningHeading,date);
+          for(const psalm of expected.eveningPsalms)assert.ok(evening.text.includes(psalm),date+' '+psalm);
+          await openTab('today');
+          assert.equal(await selectedDate(),date);
+          assert.equal(await roman.locator('.gd').textContent(),title,date);
+          await openTab('more');
+          if(!(await liturgy.evaluate(el=>el.open)))await liturgy.locator(':scope > summary').click();
+          assert.equal(await mass.locator('.simple-liturgy-title').textContent(),title,date);
+          assert.equal(await selectedDate(),date);
+          await openTab('pray');
+        }else{
+          assert.equal(evening.heading.startsWith('Evening Prayer I · '),Boolean(firstVespers),date);
+        }
         assert.equal(evening.reading,'Short reading · '+eveningReading,date);
 
         await openHour('night');

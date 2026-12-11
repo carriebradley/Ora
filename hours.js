@@ -200,7 +200,12 @@
     const seasonal=season==='Advent'?'Adv':season==='Easter Time'?'Pasch':season==='Holy Week'||season==='Paschal Triduum'?'Quad5':season==='Lent'?(d>=L.add(L.westernEaster(d.getUTCFullYear()),-14)?'Quad5':'Quad'):'';
     const hymn = (seasonal && H.seas[seasonal][which]) || D.hymn, coll = tmp.O || sun.O || '';
     const name = which === 'L' ? 'Morning Prayer (Lauds)' : 'Evening Prayer (Vespers)';
-    let h = `<p class="roman-office-heading muted" style="font-size:.82rem">${first ? 'Evening Prayer I · ' : ''}${name} · Psalter Week ${['', 'I', 'II', 'III', 'IV'][pw]}</p>`;
+    // Use the office's effective date, not the date still selected in Today or Mass.
+    const holyFamilyVespers = which === 'V' && observance.title === 'The Holy Family of Jesus, Mary and Joseph';
+    const heading = holyFamilyVespers
+      ? `Holy Family · Evening Prayer ${first ? 'I' : 'II'}`
+      : `${first ? 'Evening Prayer I · ' : ''}${name} · Psalter Week ${['', 'I', 'II', 'III', 'IV'][pw]}`;
+    let h = `<p class="roman-office-heading muted" style="font-size:.82rem">${heading}</p>`;
     const properReading=RO.properReading(L,d,which,options,first) || SR.records[official?.readingRef];
     const missing = [
       [official?.antiphons?.length === items.length, 'Psalm and canticle antiphons'],

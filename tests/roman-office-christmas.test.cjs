@@ -78,3 +78,11 @@ test('verified Vespers short readings use complete bundled public-domain passage
  assert.equal(R.properReading(L,date('2026-12-25'),'L',us),null);
  assert.match(H.modern(L,date('2026-11-15'),'V',us),/Short reading · 2 Corinthians 1:3-4/);
 });
+
+test('Holy Family’s heading distinguishes Evening Prayer I and II without labeling daytime prayer',()=>{
+ const saturday=date('2026-12-26'),sunday=date('2026-12-27');
+ assert.match(H.modern(L,saturday,'V',us),/Holy Family · Evening Prayer I<\/p>/);
+ assert.match(H.modern(L,sunday,'V',us),/Holy Family · Evening Prayer II<\/p>/);
+ assert.doesNotMatch(H.modern(L,saturday,'L',us),/Holy Family · Evening Prayer/);
+ assert.doesNotMatch(H.modern(L,sunday,'L',us),/Holy Family · Evening Prayer/);
+});
