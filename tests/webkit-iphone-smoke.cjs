@@ -681,8 +681,10 @@ function pdf(){
    await page.getByRole('button',{name:'Next day'}).click();
    assert.equal(await page.locator('#dp').inputValue(),'2027-01-16');
    assert.equal(await isaiah.count(),0);
-   const exodus=page.locator('#st0 .psalm').filter({has:page.getByText('Canticle · Exodus 15',{exact:true})});
-   assert.equal(await exodus.locator('[data-ref="Exodus 15:1-4|Exodus 15:8-13|Exodus 15:17-18"][data-tr="dra"]').count(),1);
+   const exodus=page.locator('#st0 .psalm').filter({has:page.getByText('Canticle · Exodus 15:1–4a, 8–13, 17–18',{exact:true})});
+   await exodus.getByText('The Lord shall reign for ever and ever.',{exact:true}).waitFor();
+   assert.equal(await exodus.locator(':scope > p').count(),12);
+   assert.equal(await exodus.locator('[data-ref]').count(),0);
    assert.deepEqual(isaiahRequests,[],'Lauds does not request Isaiah 45 from the Scripture service');
    console.log('January 15 Roman Lauds renders the complete Isaiah 45 canticle from the cached shell without fetching it');
    for(const [date,citation,count,last] of [
