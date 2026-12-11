@@ -77,5 +77,24 @@
     "psalm": "Psalm 25:4-5ab, 8-9, 10 and 14",
     "gospel": "Luke 1:57-66",
     "source": "https://bible.usccb.org/bible/readings/122326.cfm"
+  },
+  "2026-12-26": {
+    "first": "Acts 6:8-10; 7:54-59",
+    "psalm": "Psalm 31:3cd-4, 6 and 8ab, 16bc and 17",
+    "gospel": "Matthew 10:17-22",
+    "source": "https://bible.usccb.org/bible/readings/122626.cfm"
+  },
+  "2026-12-27": {
+    "first": "Sirach 3:2-6, 12-14",
+    "psalm": "Psalm 128:1-2, 3, 4-5",
+    "second": "Colossians 3:12-21",
+    "gospel": "Luke 2:22-40",
+    "source": "https://bible.usccb.org/bible/readings/122726.cfm"
+  },
+  "2026-12-28": {
+    "first": "1 John 1:5—2:2",
+    "psalm": "Psalm 124:2-3, 4-5, 7cd-8",
+    "gospel": "Matthew 2:13-18",
+    "source": "https://bible.usccb.org/bible/readings/122826.cfm"
   }
 }
