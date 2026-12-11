@@ -78,5 +78,30 @@
     "title": "Holy Innocents, Martyrs",
     "rank": "Feast",
     "season": "Christmas Time"
+  },
+  "2026-12-29": {
+    "title": "Tuesday within the Octave of Christmas",
+    "rank": "Weekday",
+    "season": "Christmas Time"
+  },
+  "2026-12-30": {
+    "title": "Wednesday within the Octave of Christmas",
+    "rank": "Weekday",
+    "season": "Christmas Time"
+  },
+  "2026-12-31": {
+    "title": "Thursday within the Octave of Christmas",
+    "rank": "Weekday",
+    "season": "Christmas Time"
+  },
+  "2027-01-01": {
+    "title": "Mary, the Holy Mother of God",
+    "rank": "Solemnity",
+    "season": "Christmas Time"
+  },
+  "2027-01-02": {
+    "title": "Saints Basil the Great and Gregory Nazianzen",
+    "rank": "Memorial",
+    "season": "Christmas Time"
   }
 }

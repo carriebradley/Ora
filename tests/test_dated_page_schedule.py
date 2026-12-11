@@ -326,6 +326,60 @@ class ChristmasOctaveCoverageTests(unittest.TestCase):
                     self.assertEqual(record['sections'][-2]['label'], 'Alleluia')
 
 
+    def test_late_octave_and_new_year_use_the_dated_default_before_midnight(self):
+        from html import escape
+        # The expected citations are independently checked against the English USCCB pages.
+        # Passage bodies are synthetic. Jan 2's published memorial link is a separate set.
+        cases = (
+            ('2026-12-29', '1 John 2:3-11', 'Psalm 96:1-2a, 2b-3, 5b-6', '', 'Luke 2:32', 'Luke 2:22-35'),
+            ('2026-12-30', '1 John 2:12-17', 'Psalm 96:7-8a, 8b-9, 10', '', '', 'Luke 2:36-40'),
+            ('2026-12-31', '1 John 2:18-21', 'Psalm 96:1-2, 11-12, 13', '', 'John 1:14a, 12a', 'John 1:1-18'),
+            ('2027-01-01', 'Numbers 6:22-27', 'Psalm 67:2-3, 5, 6, 8', 'Galatians 4:4-7', 'Hebrews 1:1-2', 'Luke 2:16-21'),
+            ('2027-01-02', '1 John 2:22-28', 'Psalm 98:1, 2-3ab, 3cd-4', '', 'Hebrews 1:1-2', 'John 1:19-28'),
+        )
+        prior = {}
+        for iso, first, psalm, second, verse, gospel in cases:
+            with self.subTest(date=iso):
+                target = dt.date.fromisoformat(iso)
+                slug = target.strftime('%m%d%y')
+                url = f'https://bible.usccb.org/bible/readings/{slug}.cfm'
+                self.assertEqual(PRODUCTION_VERIFIED[iso]['source'], url)
+                parts = [('Reading I' if iso in ('2026-12-31', '2027-01-01') else 'Reading 1', first),
+                         ('Responsorial Psalm', psalm)]
+                if second:
+                    parts.append(('Reading II', second))
+                parts.extend([('Alleluia', verse), ('Gospel', gospel)])
+                body = ''.join(f'<h3 class="name">{label}</h3><p class="address">{escape(cite)}</p>'
+                               f'<p>Synthetic passage number {n}.</p>'
+                               for n, (label, cite) in enumerate(parts, 1))
+                memorial = ('<div class="wr-block b-note"><a href="/saints">Readings for the Memorial of '
+                            'Saints Basil the Great and Gregory Nazianzen</a></div>') if iso == '2027-01-02' else ''
+                page = (f'<link rel="canonical" href="{url}"><time datetime="{iso}"></time>'
+                        f'{memorial}<div class="wr-block b-lectionary">'
+                        f'<h2>{escape(CALENDAR(target)["title"])}</h2></div>'
+                        f'<div class="wr-block b-verse">{body}</div>')
+                previous = (target - dt.timedelta(days=1)).isoformat()
+                original = {**prior, iso: {'link': url, 'sections': [], 'audio': '12345'}}
+                sources = {url: page}
+                if iso == '2026-12-29':
+                    # Populate Dec 28 as well if the prior day is still audio-only;
+                    # that uses its own official date and must not change the Dec 29 selection.
+                    previous_url = PRODUCTION_VERIFIED[previous]['source']
+                    fixtures = os.path.join(ROOT, 'tests', 'fixtures', 'usccb-dated-page')
+                    with open(os.path.join(fixtures, '122826-citations.html'), encoding='utf-8') as f:
+                        sources[previous_url] = f.read()
+                rep, fetch = plan(f'{previous}T23:00:00+00:00', arch=original,
+                                  fetch=Fetcher(sources), verified=PRODUCTION_VERIFIED)
+                expected_dates = [previous, iso] if len(sources) == 2 else [iso]
+                self.assertEqual(rep['changed'], expected_dates, rep['dates'])
+                self.assertEqual(set(fetch.urls), set(sources))
+                record = rep['candidate'][iso]
+                self.assertEqual(record['audio'], '12345')
+                self.assertEqual([(s['label'], s['cite']) for s in record['sections']], parts)
+                self.assertNotIn('Gregory Nazianzen', record['sections'][-1]['text'])
+                prior = {iso: record}
+
+
 class ScheduledWriteTests(unittest.TestCase):
     def setUp(self):
         self.root = tempfile.mkdtemp(prefix='ora-dated-')
