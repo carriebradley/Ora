@@ -596,6 +596,18 @@
         'The Lamb that was slain is worthy to receive power, and divinity, and wisdom, and strength, and honour, and glory, and benediction.'
       ]
     },
+    // Epiphany I, Baptism I, and Transfiguration II: the six clauses of
+    // the biblical hymn, without the verse's prose introduction.
+    // Text: https://www.drbo.org/chapter/61003.htm (1 Timothy 3:16).
+    '1 Timothy 3:16':{
+      officeRef:'See 1 Timothy 3:16',ref:'1 Timothy 3:16',
+      translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      paragraphs:[
+        'Was manifested in the flesh, was justified in the spirit.',
+        'Appeared unto angels, hath been preached unto the Gentiles.',
+        'Is believed in the world, is taken up in glory.'
+      ]
+    },
     'Revelation 15:3-4':{
       ref:'Revelation 15:3b–4',translation:'Douay-Rheims',rights:'public-domain',
       // The Office heading includes verse 3; its canticle starts after the narration.

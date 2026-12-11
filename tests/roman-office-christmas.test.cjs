@@ -102,3 +102,17 @@ test('the late Christmas octave renders the appointed evening reading, including
   }
  }
 });
+
+test('Epiphany and Baptism first Vespers have the appointed Timothy canticle without a network placeholder',()=>{
+ for(const [iso,options] of [
+  ['2027-01-02',us],['2027-01-05',{...us,epiphany:'jan6'}],
+  ['2027-01-09',us],['2027-08-06',us]
+ ]){
+  const html=H.modern(L,date(iso),'V',options);
+  assert.match(html,/Canticle · See 1 Timothy 3:16/,iso);
+  assert.doesNotMatch(html,/data-ref="1 Timothy 3:16"/,iso);
+  assert.match(html,/Was manifested in the flesh, was justified in the spirit\./,iso);
+  assert.match(html,/Is believed in the world, is taken up in glory\./,iso);
+  assert.doesNotMatch(html,/And evidently great is the mystery of godliness/,iso);
+ }
+});
