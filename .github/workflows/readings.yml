@@ -7,10 +7,12 @@ on:
     - cron: '0,17,37 0 * * *'
       timezone: 'America/New_York'
     - cron: '23 * * * *'
-  # Exercise a changed import workflow once on deployment, independently of cron.
+  # Exercise import or verified-coverage changes once on deployment, independently of cron.
   push:
     branches: [main]
-    paths: ['.github/workflows/readings.yml']
+    paths:
+      - '.github/workflows/readings.yml'
+      - 'tools/dec11-readings-pilot/verified.json'
   workflow_dispatch:
 permissions: { contents: read, actions: read }
 concurrency:

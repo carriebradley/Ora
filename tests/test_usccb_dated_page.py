@@ -73,5 +73,93 @@ class DatedPageReadingBoundaryTests(unittest.TestCase):
         self.assertEqual(sections[0]['text'], 'First line.\nSecond line.\n\nFinal line.')
 
 
+
+def citation_fixture(slug):
+    with open(os.path.join(ROOT, 'tests', 'fixtures', 'usccb-dated-page', f'{slug}-citations.html'),
+              encoding='utf-8') as f:
+        return f.read()
+
+
+def tags(text):
+    """Citation-only fixtures replace passage text with [<section> <printed option> text]."""
+    import re
+    return sorted(set(re.findall(r'\[([A-Za-z0-9 ]+ \d) text\]', text)))
+
+
+class PrintedAlternativesTests(unittest.TestCase):
+    """Live markup, fetched 2026-12-11, with passage text removed (see make_citation_only_fixture.py)."""
+
+    EXPECTED = {
+        '121226': [('Reading 1', 'Zechariah 2:14-17', ['Revelation 11:19a; 12:1-6a, 10ab']),
+                   ('Responsorial Psalm', 'Judith 13:18bcde, 19', []),
+                   ('Alleluia', '', []),
+                   ('Gospel', 'Luke 1:26-38', ['Luke 1:39-47'])],
+        '122126': [('Reading 1', 'Song of Songs 2:8-14', ['Zephaniah 3:14-18a']),
+                   ('Responsorial Psalm', 'Psalm 33:2-3, 11-12, 20-21', []),
+                   ('Alleluia', '', []),
+                   ('Gospel', 'Luke 1:39-45', [])],
+        '122726': [('Reading 1', 'Sirach 3:2-6, 12-14', ['Genesis 15:1-6; 21:1-3']),
+                   ('Responsorial Psalm', 'Psalm 128:1-2, 3, 4-5.', ['Psalm 105:1-2, 3-4, 5-6, 8-9']),
+                   ('Reading 2', 'Colossians 3:12-21', ['Colossians 3:12-17', 'Hebrews 11:8, 11-12, 17-19']),
+                   ('Alleluia', 'Colossians 3:15a, 16a', ['Hebrews 1:1-2']),
+                   ('Gospel', 'Luke 2:22-40', ['Luke 2:22, 39-40'])],
+    }
+    CALENDAR = {
+        '121226': (dt.date(2026, 12, 12), {'title': 'Our Lady of Guadalupe', 'rank': 'Feast', 'season': 'Advent'}),
+        '122126': (dt.date(2026, 12, 21), {'title': 'Monday of the 4th Week of Advent', 'rank': 'Weekday',
+                                           'season': 'Advent'}),
+        '122726': (dt.date(2026, 12, 27), {'title': 'The Holy Family of Jesus, Mary and Joseph', 'rank': 'Feast',
+                                           'season': 'Christmas'}),
+    }
+
+    def test_first_printed_option_is_the_default_and_alternatives_stay_with_their_section(self):
+        for slug, expected in self.EXPECTED.items():
+            with self.subTest(slug=slug):
+                sections = U.parse_page(citation_fixture(slug)).sections
+                self.assertEqual([(s['label'], s['cite'], [a['cite'] for a in s['alternatives']])
+                                  for s in sections], expected)
+                for s in sections:
+                    self.assertEqual(tags(s['text']), [f"{s['label']} 1"], f"{s['label']} default mixes options")
+                    self.assertNotIn('or', [l.strip().lower() for l in s['text'].splitlines()])
+                    for n, alt in enumerate(s['alternatives'], 2):
+                        self.assertEqual(tags(alt['text']), [f"{s['label']} {n}"], f"{s['label']} option {n}")
+
+    def test_dec21_separate_or_block_and_memorial_link_are_not_mixed_in(self):
+        html = citation_fixture('122126')
+        self.assertIn('Optional Memorial of Saint Peter Canisius', html)     # the page links it separately
+        for s in U.parse_page(html).sections:
+            self.assertNotEqual(s['label'].lower(), 'or')
+            for part in [s['text'], *(a['text'] for a in s['alternatives'])]:
+                self.assertNotIn('Canisius', part)
+                self.assertNotIn('Readings for the', part)
+
+    def test_pages_with_alternatives_pass_structural_validation(self):
+        for slug, (date, cal) in self.CALENDAR.items():
+            with self.subTest(slug=slug):
+                exp = U.expectation_for(date, cal)
+                url = f'https://bible.usccb.org/bible/readings/{slug}.cfm'
+                bad, sections = U.validate_page(U.parse_page(citation_fixture(slug)), url, date, exp, {})
+                self.assertEqual(bad, [])
+                self.assertEqual(len(sections), len(self.EXPECTED[slug]))
+
+    def test_lone_or_without_a_citation_stays_in_the_passage(self):
+        html = ('<h4>Gospel <a>Luke 1:1-4</a></h4><p>Shall I go<br>or<br>stay here today?</p>'
+                '<p>Lectionary for Mass</p>')
+        (s,) = U.parse_page(html).sections
+        self.assertEqual(s['text'], 'Shall I go\nor\nstay here today?')
+        self.assertEqual(s['alternatives'], [])
+
+    def test_or_block_with_no_preceding_section_is_rejected(self):
+        html = ('<div class="b-verse"><h3 class="name">Or</h3><p class="address"><a>Luke 1:1-4</a></p>'
+                '<p>Some passage text here.</p></div>')
+        (s,) = U.parse_page(html).sections
+        self.assertIn("unknown_label:'Or'", U.check_sections([s], U._plain('d', 't', (U.GOS,))))
+
+    def test_alternative_without_text_is_rejected(self):
+        html = ('<h4>Gospel <a>Luke 2:22-40</a></h4><p>Default passage text, long enough.</p>'
+                '<p><strong>Or</strong> <a>Luke 2:22, 39-40</a></p><p>Lectionary for Mass</p>')
+        sections = U.parse_page(html).sections
+        self.assertIn('malformed_alternative:gospel', U.check_sections(sections, U._plain('d', 't', (U.GOS,))))
+
 if __name__ == '__main__':
     unittest.main()

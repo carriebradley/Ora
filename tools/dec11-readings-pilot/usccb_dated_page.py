@@ -160,7 +160,7 @@ class Page:
     og_url: str = ''
     date_evidence: list = field(default_factory=list)   # [(source, date)]
     groups: list = field(default_factory=list)          # [{'heading','words'}]
-    sections: list = field(default_factory=list)        # [{'label','cite','text','group'}]
+    sections: list = field(default_factory=list)        # [{'label','cite','text','alternatives','group'}]
 
 
 class _PageParser(HTMLParser):
@@ -181,21 +181,39 @@ class _PageParser(HTMLParser):
         self.addr_tag, self.addr_depth = None, 0
         self.cap_tag, self.cap_depth, self.cap_buf = None, 0, []
         self.verse_tag, self.verse_depth = None, 0   # the dated page's reading container (div.b-verse)
+        self.in_alt_cite = False
         self.group = -1
 
     # -- helpers
+    @staticmethod
+    def _text(parts):
+        text = ''.join(parts).replace('\xa0', ' ')
+        lines = [re.sub(r'[ \t]+', ' ', l).strip() for l in text.split('\n')]
+        return re.sub(r'\n{3,}', '\n\n', '\n'.join(lines)).strip()
+
+    @staticmethod
+    def _cite(parts):
+        return ' '.join(''.join(parts).replace('\xa0', ' ').split())
+
+    def _new_section(self):
+        c = {'label': [], 'cite': [], 'body': [], 'alts': [], 'pending_or': None, 'group': self.group}
+        c['dest'] = c                       # where passage text goes: the default option or an alternative
+        return c
+
     def _flush(self):
         c = self.cur
         self.cur = None
         if not c or not (c['label'] or c['cite']):
             return
-        text = ''.join(c['body']).replace('\xa0', ' ')
-        lines = [re.sub(r'[ \t]+', ' ', l).strip() for l in text.split('\n')]
-        text = re.sub(r'\n{3,}', '\n\n', '\n'.join(lines)).strip()
-        self.p.sections.append({
-            'label': ' '.join(''.join(c['label']).split()),
-            'cite': ' '.join(''.join(c['cite']).replace('\xa0', ' ').split()),
-            'text': text, 'group': c['group']})
+        label = ' '.join(''.join(c['label']).split())
+        alternatives = [{'cite': self._cite(a['cite']), 'text': self._text(a['body'])} for a in c['alts']]
+        own = {'cite': self._cite(c['cite']), 'text': self._text(c['body'])}
+        prev = self.p.sections[-1] if self.p.sections else None
+        if label.lower() == 'or' and prev is not None and prev['group'] == c['group']:
+            # A separate "Or" block (e.g. 2026-12-21) is the preceding section's next printed option.
+            prev['alternatives'] += [own, *alternatives]
+            return
+        self.p.sections.append({'label': label, **own, 'alternatives': alternatives, 'group': c['group']})
 
     def _evidence(self, source, text):
         for m in _DATE_TEXT.finditer(text or ''):
@@ -246,16 +264,25 @@ class _PageParser(HTMLParser):
             self.in_h1 = True
         elif tag == 'h4' or (tag in ('h3', 'h5') and 'name' in classes):
             self._flush()
-            self.cur = {'label': [], 'cite': [], 'body': [], 'group': self.group}
+            self.cur = self._new_section()
             self.mode, self.label_tag = 'label', tag
         elif tag in ('h2', 'h3'):
             self._flush(); self.mode, self.heading_tag, self.heading_buf = 'heading', tag, []
         elif tag == 'a' and self.mode == 'label':
             self.in_a = True
+        elif tag == 'a' and self.mode == 'body' and self.cur and self.cur['pending_or'] is not None:
+            # "or" followed by a citation link: the next printed option of this same section.
+            parts, index = self.cur['pending_or']
+            del parts[index]                # the marker is not passage text
+            self.cur['pending_or'] = None
+            alt = {'cite': [], 'body': []}
+            self.cur['alts'].append(alt)
+            self.cur['dest'] = alt
+            self.in_alt_cite = True
         elif self.mode == 'body' and self.addr_tag is None and 'address' in classes and self.cur and not ''.join(self.cur['cite']).strip():
             self.addr_tag, self.addr_depth = tag, 1
         elif tag == 'br' and self.mode == 'body':
-            self.cur['body'].append('\n')
+            self.cur['dest']['body'].append('\n')
         if self.cap_tag is None and any(re.search(r'(^|[-_])date($|[-_])', c.lower()) for c in classes):
             self.cap_tag, self.cap_depth, self.cap_buf = tag, 1, []
 
@@ -280,9 +307,9 @@ class _PageParser(HTMLParser):
                 self.group = len(self.p.groups) - 1
             self.mode = None
         if tag == 'a':
-            self.in_a = False
+            self.in_a = self.in_alt_cite = False
         elif tag == 'p' and self.mode == 'body':
-            self.cur['body'].append('\n\n')
+            self.cur['dest']['body'].append('\n\n')
         if self.addr_tag == tag:
             self.addr_depth -= 1
             if self.addr_depth <= 0:
@@ -319,7 +346,18 @@ class _PageParser(HTMLParser):
         elif self.mode == 'heading':
             self.heading_buf.append(data)
         elif self.mode == 'body' and self.cur is not None:
-            (self.cur['cite'] if self.addr_tag else self.cur['body']).append(data)
+            c = self.cur
+            if self.addr_tag:
+                c['cite'].append(data)
+            elif self.in_alt_cite:
+                c['dest']['cite'].append(data)
+            else:
+                if data.strip().lower() == 'or':
+                    # Kept as text unless the next thing is a citation link (see handle_starttag).
+                    c['pending_or'] = (c['dest']['body'], len(c['dest']['body']))
+                elif data.strip():
+                    c['pending_or'] = None
+                c['dest']['body'].append(data)
 
     def close(self):
         super().close()
@@ -592,6 +630,9 @@ def check_sections(sections, spec: FormSpec, known: Optional[dict] = None) -> li
             bad.append(f'empty_or_short_text:{r}')
         elif len(t) < PLACEHOLDER_MAX_CHARS and _PLACEHOLDER.search(t):
             bad.append(f'placeholder_text:{r}')
+        for alt in s.get('alternatives') or []:
+            if not (alt.get('cite') or '').strip() or len(re.sub(r'\s+', '', alt.get('text') or '')) < MIN_TEXT_CHARS:
+                bad.append(f'malformed_alternative:{r}')
     pin_bad = [r for r, c in spec.pins.items() if r in seen and not cite_matches(seen[r].get('cite', ''), c)]
     bad += [f"pin_mismatch:{r}:{seen[r].get('cite', '')!r}" for r in pin_bad]
     # Name a WRONG service: Reading 1 AND Gospel both match another pinned set.
