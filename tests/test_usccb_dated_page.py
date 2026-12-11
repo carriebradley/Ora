@@ -3,6 +3,8 @@ import json
 import os
 import sys
 import unittest
+from unittest.mock import patch
+from urllib.error import HTTPError
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'dec11-readings-pilot'))
@@ -19,6 +21,25 @@ NAVIGATION = ('Readings for the', 'Saint Damasus', 'LISTEN PODCAST', 'En Españo
 def fixture():
     with open(FIXTURE, encoding='utf-8') as f:
         return f.read()
+
+
+class DatedPageFetchDiagnosticsTests(unittest.TestCase):
+    def test_http_failure_reports_only_status_and_known_request_url(self):
+        archive = {DEC11.isoformat(): {'audio': '12345', 'sections': []}}
+        for status in (403, 404, 429, 503):
+            with self.subTest(status=status):
+                error = HTTPError(
+                    DEC11_URL + '?untrusted-query=secret', status, 'untrusted-error-message',
+                    {'Authorization': 'not-for-logs'}, None)
+                with patch('urllib.request.urlopen', side_effect=error) as request:
+                    result = U.prepare_date(DEC11, archive, {}, U.live_fetch, lambda _: DEC11_CAL)
+                request.assert_called_once()
+                self.assertFalse(result.accepted)
+                self.assertEqual(result.archive, archive)
+                self.assertIn(f'fetch_failed:{DEC11_URL}:HTTPError:{status}', result.reasons)
+                serialized = json.dumps(result.to_dict())
+                for private in ('untrusted-query', 'untrusted-error-message', 'not-for-logs'):
+                    self.assertNotIn(private, serialized)
 
 
 class DatedPageReadingBoundaryTests(unittest.TestCase):

@@ -38,6 +38,7 @@ import sys
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from typing import Callable, Optional
+from urllib.error import HTTPError
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
@@ -839,6 +840,10 @@ def prepare_date(target: dt.date, archive: dict, rss_records: dict, fetch: Calla
         res.tried.append(url)
         try:
             got = fetch(url)
+        except HTTPError as e:
+            # Use only the known requested URL and status, never remote error text or headers.
+            res.reasons.append(f'fetch_failed:{url}:HTTPError:{e.code}')
+            continue
         except Exception as e:  # network errors are data, not crashes
             res.reasons.append(f'fetch_failed:{url}:{type(e).__name__}')
             continue
