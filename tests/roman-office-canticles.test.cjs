@@ -71,7 +71,6 @@ test('Friday Week I Roman Lauds renders all of the appointed Isaiah canticle fro
  assert.equal(lines.at(-1),'In the Lord shall all the seed of Israel be justified and praised.');
  assert.doesNotMatch(html,/data-ref="Isaiah 45:/);
  const saturday=H.modern(L,date('2027-01-16'),'L',us);
- assert.match(saturday,/data-ref="Exodus 15:1-4\|Exodus 15:8-13\|Exodus 15:17-18" data-tr="dra"/);
  assert.doesNotMatch(saturday,/Canticle · Isaiah 45/);
 });
 test('Revelation 11–12 canticle ends at the appointed clause instead of continuing into the woe',()=>{
@@ -293,4 +292,22 @@ test('Late Advent Week III–IV Lauds canticles render offline with the Office b
  const vespers=H.modern(L,date('2026-12-22'),'V',us);
  assert.match(vespers,/Canticle · Revelation 4:11; 5:9–10, 12/);
  assert.doesNotMatch(vespers,/data-ref="Revelation 4/);
+});
+
+test('Saturday Week I Lauds renders the appointed Exodus hymn offline',()=>{
+ const key='Exodus 15:1-4|Exodus 15:8-13|Exodus 15:17-18';
+ const text=R.canticleText(key);
+ assert.equal(text?.ref,'Exodus 15:1b–4a, 8–13, 17–18');
+ assert.equal(text.paragraphs.length,12);
+ assert.match(text.paragraphs[0],/^Let us sing to the Lord/);
+ assert.equal(text.paragraphs[3],"Pharao's chariots and his army he hath cast into the sea.");
+ assert.match(text.paragraphs[4],/^And with the blast/);
+ assert.match(text.paragraphs[10],/^Thou shalt bring them in/);
+ assert.equal(text.paragraphs[11],'The Lord shall reign for ever and ever.');
+ for(const iso of ['2027-01-02','2027-01-16']){
+   const html=H.modern(L,date(iso),'L',us);
+   assert.match(html,/Canticle · Exodus 15:1–4a, 8–13, 17–18/);
+   assert.match(html,/The Lord shall reign for ever and ever/);
+   assert.doesNotMatch(html,/data-ref="Exodus 15|Then Moses and the children|his chosen captains|Nations rose up/);
+ }
 });

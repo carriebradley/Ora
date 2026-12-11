@@ -598,6 +598,27 @@
     },
     // Epiphany I, Baptism I, and Transfiguration II: the six clauses of
     // the biblical hymn, without the verse's prose introduction.
+    // Saturday Week I Lauds: https://divineoffice.org/xmas-before-epiphany-w01-sat-mp/
+    // 1899 Douay–Rheims: Exodus 15, omitting the narrative introduction and the latter clause of v.4.
+    // https://www.biblegateway.com/passage/?search=Exodus+15%3A1-19&version=DRA
+    'Exodus 15:1-4|Exodus 15:8-13|Exodus 15:17-18':{
+      officeRef:'Exodus 15:1–4a, 8–13, 17–18',ref:'Exodus 15:1b–4a, 8–13, 17–18',
+      translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      paragraphs:[
+        'Let us sing to the Lord: for he is gloriously magnified, the horse and the rider he hath thrown into the sea.',
+        'The Lord is my strength and my praise, and he is become salvation to me: he is my God and I will glorify him: the God of my father, and I will exalt him.',
+        'The Lord is as a man of war, Almighty is his name.',
+        "Pharao's chariots and his army he hath cast into the sea.",
+        'And with the blast of thy anger the waters were gathered together: the flowing water stood, the depth were gathered together in the midst of the sea.',
+        'The enemy said: I will pursue and overtake, I will divide the spoils, my soul shall have its fill: I will draw my sword, my hand shall slay them.',
+        'Thy wind blew and the sea covered them: they sunk as lead in the mighty waters.',
+        'Who is like to thee, among the strong, O Lord? who is like to thee, glorious in holiness, terrible and praiseworthy, doing wonders?',
+        'Thou stretchedst forth thy hand, and the earth swallowed them.',
+        'In thy mercy thou hast been a leader to the people which thou hast redeemed: and in thy strength thou hast carried them to thy holy habitation.',
+        'Thou shalt bring them in, and plant them in the mountain of thy inheritance, in thy most firm habitation which thou hast made, O Lord; thy sanctuary, O Lord, which thy hands have established.',
+        'The Lord shall reign for ever and ever.'
+      ]
+    },
     // Text: https://www.drbo.org/chapter/61003.htm (1 Timothy 3:16).
     '1 Timothy 3:16':{
       officeRef:'See 1 Timothy 3:16',ref:'1 Timothy 3:16',
