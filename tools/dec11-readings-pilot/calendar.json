@@ -38,5 +38,30 @@
     "title": "Our Lady of Guadalupe",
     "rank": "Feast",
     "season": "Advent"
+  },
+  "2026-12-19": {
+    "title": "Saturday, December 19 — weekday of Advent",
+    "rank": "Weekday",
+    "season": "Advent"
+  },
+  "2026-12-20": {
+    "title": "4th Sunday of Advent",
+    "rank": "Sunday",
+    "season": "Advent"
+  },
+  "2026-12-21": {
+    "title": "Monday, December 21 — weekday of Advent",
+    "rank": "Weekday",
+    "season": "Advent"
+  },
+  "2026-12-22": {
+    "title": "Tuesday, December 22 — weekday of Advent",
+    "rank": "Weekday",
+    "season": "Advent"
+  },
+  "2026-12-23": {
+    "title": "Wednesday, December 23 — weekday of Advent",
+    "rank": "Weekday",
+    "season": "Advent"
   }
 }

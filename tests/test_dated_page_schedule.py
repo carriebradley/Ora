@@ -121,6 +121,55 @@ class GuadalupeRecoveryTests(unittest.TestCase):
         self.assertEqual(fetch.urls, [DEC11_URL, url])
 
 
+class LateAdventRecoveryTests(unittest.TestCase):
+    # Printed default citations from the five English USCCB dated pages.
+    CASES = {
+        '2026-12-19': ('Judges 13:2-7, 24-25a', 'Psalm 71:3-4a, 5-6ab, 16-17', None, '', 'Luke 1:5-25'),
+        '2026-12-20': ('2 Samuel 7:1-5, 8b-12, 14a, 16', 'Psalm 89:2-3, 4-5, 27, 29',
+                       'Romans 16:25-27', 'Luke 1:38', 'Luke 1:26-38'),
+        '2026-12-21': ('Song of Songs 2:8-14', 'Psalm 33:2-3, 11-12, 20-21', None, '', 'Luke 1:39-45'),
+        '2026-12-22': ('1 Samuel 1:24-28', '1 Samuel 2:1, 4-5, 6-7, 8abcd', None, '', 'Luke 1:46-56'),
+        '2026-12-23': ('Malachi 3:1-4, 23-24', 'Psalm 25:4-5ab, 8-9, 10 and 14', None, '', 'Luke 1:57-66'),
+    }
+
+    def test_five_new_dates_recover_only_correct_default_with_audio_kept(self):
+        from pathlib import Path
+
+        for iso, citations in self.CASES.items():
+            with self.subTest(iso=iso):
+                day = dt.date.fromisoformat(iso)
+                url = U.page_url(day)
+                saved = {iso: {'audio': '1234567', 'sections': []}}
+                expected = [cite for cite in citations if cite is not None]
+                if iso == '2026-12-21':
+                    # Real page structure without passage text; this day prints a separate Or block.
+                    page = (Path(ROOT) / 'tests' / 'fixtures' / 'usccb-dated-page' /
+                            '122126-citations.html').read_text(encoding='utf-8')
+                else:
+                    labels = ('Reading 1', 'Responsorial Psalm', 'Reading 2', 'Alleluia', 'Gospel')
+                    parts = ''.join(
+                        f'<h4>{label} <a>{cite}</a></h4><p>Synthetic {label} passage text.</p>'
+                        for label, cite in zip(labels, citations) if cite is not None
+                    )
+                    page = f'<link rel="canonical" href="{url}"><time datetime="{iso}"></time>{parts}'
+                result = U.prepare_date(day, saved, {}, Fetcher({url: page}), CALENDAR,
+                                        verified=PRODUCTION_VERIFIED, require_verified=True)
+                self.assertTrue(result.accepted, result.to_dict())
+                self.assertEqual(result.source, 'dated-page')
+                self.assertEqual([s['cite'] for s in result.record['sections']], expected)
+                self.assertEqual(result.record['audio'], '1234567')
+                self.assertEqual(saved[iso]['sections'], [])
+                wrong = page.replace(citations[-1], 'Matthew 1:1-17')
+                rejected = U.prepare_date(day, saved, {}, Fetcher({url: wrong}), CALENDAR,
+                                          verified=PRODUCTION_VERIFIED, require_verified=True)
+                self.assertFalse(rejected.accepted)
+                self.assertEqual(rejected.archive, saved)
+
+    def test_christmas_eve_and_day_remain_outside_default_recovery(self):
+        for iso in ('2026-12-24', '2026-12-25'):
+            self.assertNotIn(iso, PRODUCTION_VERIFIED)
+
+
 class VerifiedRolloutLimitTests(unittest.TestCase):
     def test_unverified_date_is_never_fetched(self):
         rep, fetch = plan('2026-12-11T20:00:00+00:00', verified={})
