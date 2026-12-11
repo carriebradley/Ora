@@ -110,16 +110,60 @@ class ProtectedMergeWaitTests(unittest.TestCase):
 
     def test_reports_merge_race_only_after_confirming_the_expected_head_merged(self):
         err = subprocess.CalledProcessError(1, ['gh', 'pr', 'merge'])
-        for state in ('MERGED', 'OPEN'):
-            with self.subTest(final_state=state), \
-                    patch.object(publisher, 'pr_state', side_effect=['OPEN'] * 3 + [state]), \
-                    patch.object(publisher, 'check_result', return_value='success'), \
-                    patch.object(publisher, 'command', side_effect=err):
-                if state == 'MERGED':
-                    self.wait()
-                else:
-                    with self.assertRaises(subprocess.CalledProcessError):
-                        self.wait()
+        with patch.object(publisher, 'pr_state', side_effect=['OPEN'] * 3 + ['MERGED']), \
+                patch.object(publisher, 'check_result', return_value='success'), \
+                patch.object(publisher, 'command', side_effect=err):
+            self.wait()
+
+    def clocked(self):
+        """A fake monotonic clock that only moves when the publisher sleeps."""
+        now = [0.0]
+        return (patch.object(publisher.time, 'monotonic', side_effect=lambda: now[0]),
+                patch.object(publisher.time, 'sleep', side_effect=lambda s: now.__setitem__(0, now[0] + s)))
+
+    def test_queued_auto_merge_landing_after_refused_direct_merge_is_success(self):
+        # Run 48641039010 / PR #427: both checks green, the direct merge is refused by the base
+        # branch policy at 20:35:29, and GitHub's queued auto-merge lands the PR at 20:35:32.
+        refused = subprocess.CalledProcessError(1, ['gh', 'pr', 'merge'], 'the base branch policy prohibits the merge')
+        states = ['OPEN', 'OPEN', 'OPEN', 'OPEN', 'MERGED']
+        monotonic, sleep = self.clocked()
+        with monotonic, sleep, patch.dict(os.environ, {'ORA_CHECKS_TOKEN': 'checks-read-only'}), \
+                patch.object(publisher, 'pr_state', side_effect=states) as state, \
+                patch.object(publisher, 'check_result', return_value='success'), \
+                patch.object(publisher, 'command', side_effect=refused) as cmd:
+            publisher.wait_for_merge(self.repo, self.url, self.branch, self.head)
+        cmd.assert_called_once_with('gh', 'pr', 'merge', self.url, '--repo', self.repo,
+                                    '--squash', '--match-head-commit', self.head)
+        self.assertEqual(state.call_count, len(states))
+        for c in state.call_args_list:
+            self.assertEqual(c.args, (self.repo, self.url, self.head))      # still head-pinned
+
+    def test_refused_direct_merge_without_landing_still_fails_at_deadline(self):
+        refused = subprocess.CalledProcessError(1, ['gh', 'pr', 'merge'])
+        monotonic, sleep = self.clocked()
+        with monotonic, sleep, patch.dict(os.environ, {'ORA_CHECKS_TOKEN': 'checks-read-only'}), \
+                patch.object(publisher, 'pr_state', return_value='OPEN'), \
+                patch.object(publisher, 'check_result', return_value='success'), \
+                patch.object(publisher, 'command', side_effect=refused) as cmd, \
+                self.assertRaisesRegex(ValueError, 'Direct merge was refused'):
+            publisher.wait_for_merge(self.repo, self.url, self.branch, self.head)
+        cmd.assert_called_once()                    # never retried, never --admin, never closed
+
+    def test_check_failing_after_refused_direct_merge_still_fails(self):
+        refused = subprocess.CalledProcessError(1, ['gh', 'pr', 'merge'])
+        monotonic, sleep = self.clocked()
+        with monotonic, sleep, patch.dict(os.environ, {'ORA_CHECKS_TOKEN': 'checks-read-only'}), \
+                patch.object(publisher, 'pr_state', return_value='OPEN'), \
+                patch.object(publisher, 'check_result', side_effect=['success'] * 4 + ['success', 'failure']), \
+                patch.object(publisher, 'command', side_effect=refused), \
+                self.assertRaisesRegex(ValueError, 'checks did not pass: verify-webkit.yml'):
+            publisher.wait_for_merge(self.repo, self.url, self.branch, self.head)
+
+    def test_publisher_never_closes_or_admin_merges(self):
+        with open(publisher.__file__, encoding='utf-8') as f:
+            source = f.read()
+        self.assertNotIn("'close'", source)
+        self.assertNotIn('--admin', source)
 
     def test_ignores_other_sha_branch_event_and_workflow_and_uses_latest_run(self):
         wf = 'verify.yml'
