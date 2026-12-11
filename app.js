@@ -696,6 +696,57 @@
       acclamation: 'O Emmanuel', gospel: 'Luke 1:39-45',
       sourceNote: 'Monday of the Fourth Week of Advent · U.S. Lectionary 197.'
     }),
+    // Dated USCCB pages 122626.cfm through 010227.cfm and 011027.cfm, checked December 11, 2026.
+    // Options are listed in printed order; acclamations without a printed citation use their incipit.
+    '2026-12-26': Object.freeze({
+      first: 'Acts 6:8-10; 7:54-59', psalm: 'Psalm 31:3cd-4, 6 and 8ab, 16bc and 17',
+      acclamation: 'Psalm 118:26a, 27a', gospel: 'Matthew 10:17-22',
+      sourceNote: 'Feast of Saint Stephen, First Martyr · U.S. Lectionary 696.'
+    }),
+    '2026-12-27': Object.freeze({
+      first: 'Sirach 3:2-6, 12-14 or Genesis 15:1-6; 21:1-3',
+      psalm: 'Psalm 128:1-2, 3, 4-5 or Psalm 105:1-2, 3-4, 5-6, 8-9',
+      second: 'Colossians 3:12-21 or Colossians 3:12-17 or Hebrews 11:8, 11-12, 17-19',
+      acclamation: 'Colossians 3:15a, 16a or Hebrews 1:1-2', gospel: 'Luke 2:22-40 or Luke 2:22, 39-40',
+      sourceNote: 'The Holy Family of Jesus, Mary and Joseph · U.S. Lectionary 17.'
+    }),
+    '2026-12-28': Object.freeze({
+      first: '1 John 1:5—2:2', psalm: 'Psalm 124:2-3, 4-5, 7cd-8',
+      acclamation: 'We praise you, O God', gospel: 'Matthew 2:13-18',
+      sourceNote: 'Feast of the Holy Innocents, Martyrs · U.S. Lectionary 698.'
+    }),
+    '2026-12-29': Object.freeze({
+      first: '1 John 2:3-11', psalm: 'Psalm 96:1-2a, 2b-3, 5b-6',
+      acclamation: 'Luke 2:32', gospel: 'Luke 2:22-35',
+      sourceNote: 'Fifth Day in the Octave of Christmas · U.S. Lectionary 202.'
+    }),
+    '2026-12-30': Object.freeze({
+      first: '1 John 2:12-17', psalm: 'Psalm 96:7-8a, 8b-9, 10',
+      acclamation: 'A holy day has dawned upon us', gospel: 'Luke 2:36-40',
+      sourceNote: 'Sixth Day in the Octave of Christmas · U.S. Lectionary 203.'
+    }),
+    '2026-12-31': Object.freeze({
+      first: '1 John 2:18-21', psalm: 'Psalm 96:1-2, 11-12, 13',
+      acclamation: 'John 1:14a, 12a', gospel: 'John 1:1-18',
+      sourceNote: 'Seventh Day in the Octave of Christmas · U.S. Lectionary 204.'
+    }),
+    '2027-01-01': Object.freeze({
+      first: 'Numbers 6:22-27', psalm: 'Psalm 67:2-3, 5, 6, 8', second: 'Galatians 4:4-7',
+      acclamation: 'Hebrews 1:1-2', gospel: 'Luke 2:16-21',
+      sourceNote: 'Solemnity of Mary, the Holy Mother of God · U.S. Lectionary 18.'
+    }),
+    '2027-01-02': Object.freeze({
+      first: '1 John 2:22-28', psalm: 'Psalm 98:1, 2-3ab, 3cd-4',
+      acclamation: 'Hebrews 1:1-2', gospel: 'John 1:19-28',
+      sourceNote: 'Memorial of Saints Basil the Great and Gregory Nazianzen · U.S. Lectionary 205.'
+    }),
+    '2027-01-10': Object.freeze({
+      first: 'Isaiah 42:1-4, 6-7 or Isaiah 55:1-11',
+      psalm: 'Psalm 29:1-2, 3-4, 3, 9-10 or Isaiah 12:2-3, 4bcd, 5-6',
+      second: 'Acts 10:34-38 or 1 John 5:1-9', acclamation: 'See Mark 9:7 or Cf. John 1:29',
+      gospel: 'Mark 1:7-11',
+      sourceNote: 'The Baptism of the Lord · U.S. Lectionary 21.'
+    }),
     // U.S. Lectionary 593: https://bible.usccb.org/bible/readings/070327.cfm
     '2027-07-03': Object.freeze({
       first: 'Ephesians 2:19-22', psalm: 'Psalm 117:1bc, 2',
@@ -3767,7 +3818,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v647';
+  const APP_BUILD = 'ora-v648';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
