@@ -340,3 +340,18 @@ test('Wednesday Week II Lauds includes the ten verses of the Song of Hannah offl
  assert.match(html,/exalt the horn of his Christ/);
  assert.doesNotMatch(html,/data-ref="1 Samuel 2/);
 });
+
+test('Friday Week II Lauds renders only the appointed Habakkuk clauses offline',()=>{
+ const refs='Habakkuk 3:2-4|Habakkuk 3:13|Habakkuk 3:15-19';
+ const text=R.canticleText(refs);
+ assert.equal(text?.ref,'Habakkuk 3:2–4, 13a, 15–19');
+ assert.equal(text.paragraphs.length,9);
+ assert.match(text.paragraphs[0],/^O Lord, I have heard thy hearing/);
+ assert.equal(text.paragraphs[3],'Thou wentest forth for the salvation of thy people: for salvation with thy Christ.');
+ assert.match(text.paragraphs[4],/^Thou madest a way in the sea/);
+ assert.match(text.paragraphs[8],/lead me upon my high places\.$/);
+ const html=H.modern(L,date('2027-01-08'),'L',us);
+ assert.match(html,/Canticle · Habakkuk 3:2–4, 13a, 15–19/);
+ assert.match(html,/lead me upon my high places/);
+ assert.doesNotMatch(html,/data-ref="Habakkuk 3|Thou struckest the head|Death shall go before his face/);
+});

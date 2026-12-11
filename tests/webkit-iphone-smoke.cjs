@@ -695,7 +695,8 @@ function pdf(){
     ['2026-12-23','Isaiah 61:10–62:5',7,/thy God shall rejoice over thee\.$/],
     ['2026-12-24','Isaiah 66:10–14a',5,/your bones shall flourish like an herb\.$/],
     ['2027-01-06','1 Samuel 2:1–10',10,/exalt the horn of his Christ\.$/],
-    ['2027-01-07','Isaiah 12:1–6',6,/the Holy One of Israel\.$/]
+    ['2027-01-07','Isaiah 12:1–6',6,/the Holy One of Israel\.$/],
+    ['2027-01-08','Habakkuk 3:2–4, 13a, 15–19',9,/lead me upon my high places\.$/]
    ]){
     const response=await page.goto(`${base}index.html?tab=pray&rite=roman&date=${date}&kind=morning`);
     assert.equal(response?.status(),200,`${date} Lauds opens offline`);
