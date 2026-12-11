@@ -1,11 +1,12 @@
 name: update-readings
 on:
   # Start at Boston midnight, with staggered retries if GitHub delays a run
-  # or the daily readings are not in the feed yet. Keep the daytime UTC runs.
+  # or the daily readings are not in the feed yet. A separate UTC schedule
+  # also gives the import an hourly chance before and after midnight.
   schedule:
     - cron: '0,17,37 0 * * *'
       timezone: 'America/New_York'
-    - cron: '5 10,14,18,22 * * *'
+    - cron: '23 * * * *'
   workflow_dispatch:
 permissions: { contents: read, actions: read }
 concurrency:
