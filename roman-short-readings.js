@@ -809,15 +809,16 @@
       "referenceAdjusted": false
     },
     "Ephesians 2:3b-5": {
-      "ref": "Ephesians 2:3-5",
+      "ref": "Ephesians 2:3b-5",
       "officeRef": "Ephesians 2:3b-5",
-      "text": "In which also we all conversed in time past, in the desires of our flesh, fulfilling the will of the flesh and of our thoughts, and were by nature children of wrath, even as the rest: But God, (who is rich in mercy,) for his exceeding charity wherewith he loved us, Even when we were dead in sins, hath quickened us together in Christ, (by whose grace you are saved,)",
+      "text": "We were by nature children of wrath, even as the rest: But God, (who is rich in mercy,) for his exceeding charity wherewith he loved us, Even when we were dead in sins, hath quickened us together in Christ, (by whose grace you are saved,)",
       "source": [
         "https://www.drbo.org/chapter/56002.htm"
       ],
       "translation": "Douay-Rheims-Challoner",
       "rights": "public-domain",
-      "wholeVerses": true,
+      "wholeVerses": false,
+      "boundedOfficeExcerpt": true,
       "referenceAdjusted": false
     },
     "Hebrews 1:1-2": {

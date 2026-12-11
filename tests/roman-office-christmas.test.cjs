@@ -86,3 +86,19 @@ test('Holy Family’s heading distinguishes Evening Prayer I and II without labe
  assert.doesNotMatch(H.modern(L,saturday,'L',us),/Holy Family · Evening Prayer/);
  assert.doesNotMatch(H.modern(L,sunday,'L',us),/Holy Family · Evening Prayer/);
 });
+
+test('the late Christmas octave renders the appointed evening reading, including the Holy Innocents half verse',()=>{
+ for(const [iso,ref] of [
+  ['2026-12-28','Ephesians 2:3b-5'],
+  ['2026-12-29','1 John 1:1-3'],
+  ['2026-12-30','2 Peter 1:3-4']
+ ]) {
+  const html=H.modern(L,date(iso),'V',us);
+  assert.ok(html.includes('Short reading · '+ref+'</b>'),iso);
+  if(iso==='2026-12-28'){
+   assert.match(html,/<div>We were by nature children of wrath, even as the rest:/);
+   assert.doesNotMatch(html,/fulfilling the will of the flesh/);
+   assert.match(html,/appointed excerpt/);
+  }
+ }
+});
