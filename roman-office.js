@@ -598,6 +598,24 @@
     },
     // Epiphany I, Baptism I, and Transfiguration II: the six clauses of
     // the biblical hymn, without the verse's prose introduction.
+    // Wednesday Week II Lauds: https://divineoffice.org/xmas-after-epiphany-wed-mp/
+    // Douay–Rheims renders the full verse range prescribed by the Office.
+    // https://www.biblegateway.com/passage/?search=1%20Samuel%202%3A1-10&version=DRA
+    '1 Samuel 2:1-10':{
+      ref:'1 Samuel 2:1–10',translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      paragraphs:[
+        'My heart hath rejoiced in the Lord, and my horn is exalted in my God: my mouth is enlarged over my enemies: because I have joyed in thy salvation.',
+        'There is none holy as the Lord is: for there is no other beside thee, and there is none strong like our God.',
+        'Do not multiply to speak lofty things, boasting: let old matters depart from your mouth: for the Lord is a God of all knowledge, and to him are thoughts prepared.',
+        'The bow of the mighty is overcome, and the weak are girt with strength.',
+        'They that were full before have hired out themselves for bread: and the hungry are filled, so that the barren hath borne many: and she that had many children is weakened.',
+        'The Lord killeth and maketh alive, he bringeth down to hell and bringeth back again.',
+        'The Lord maketh poor and maketh rich, he humbleth and he exalteth.',
+        "He raiseth up the needy from the dust, and lifteth up the poor from the dunghill: that he may sit with princes, and hold the throne of glory. For the poles of the earth are the Lord's, and upon them he hath set the world.",
+        'He will keep the feet of his saints, and the wicked shall be silent in darkness, because no man shall prevail by his own strength.',
+        'The adversaries of the Lord shall fear him: and upon them shall he thunder in the heavens. The Lord shall judge the ends of the earth, and he shall give empire to his king, and shall exalt the horn of his Christ.'
+      ]
+    },
     // Thursday Week II Lauds: https://divineoffice.org/xmas-after-epiphany-thu-mp/
     // The Office omits the introductory words of v.1 but retains the opening of v.4.
     // 1899 Douay–Rheims: https://www.biblegateway.com/passage/?search=Isaiah+12&version=DRA

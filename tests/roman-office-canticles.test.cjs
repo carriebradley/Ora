@@ -328,3 +328,15 @@ test('Thursday Week II Lauds renders the appointed Isaiah 12 canticle offline',(
  assert.match(agnes,/Canticle of the Three Young Men/);
  assert.doesNotMatch(agnes,/Canticle · Isaiah 12/);
 });
+
+test('Wednesday Week II Lauds includes the ten verses of the Song of Hannah offline',()=>{
+ const text=R.canticleText('1 Samuel 2:1-10');
+ assert.equal(text?.ref,'1 Samuel 2:1–10');
+ assert.equal(text.paragraphs.length,10);
+ assert.match(text.paragraphs[0],/^My heart hath rejoiced in the Lord/);
+ assert.match(text.paragraphs[9],/exalt the horn of his Christ\.$/);
+ const html=H.modern(L,date('2027-01-06'),'L',us);
+ assert.match(html,/Canticle · 1 Samuel 2:1–10/);
+ assert.match(html,/exalt the horn of his Christ/);
+ assert.doesNotMatch(html,/data-ref="1 Samuel 2/);
+});
