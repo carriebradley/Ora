@@ -3,5 +3,35 @@
     "title": "Friday of the 2nd Week of Advent",
     "rank": "Weekday",
     "season": "Advent"
+  },
+  "2026-12-13": {
+    "title": "Gaudete Sunday — Third Sunday of Advent",
+    "rank": "Sunday",
+    "season": "Advent"
+  },
+  "2026-12-14": {
+    "title": "Saint John of the Cross, Priest and Doctor",
+    "rank": "Memorial",
+    "season": "Advent"
+  },
+  "2026-12-15": {
+    "title": "Tuesday of the 3rd Week of Advent",
+    "rank": "Weekday",
+    "season": "Advent"
+  },
+  "2026-12-16": {
+    "title": "Wednesday of the 3rd Week of Advent",
+    "rank": "Weekday",
+    "season": "Advent"
+  },
+  "2026-12-18": {
+    "title": "Friday, December 18 — weekday of Advent",
+    "rank": "Weekday",
+    "season": "Advent"
+  },
+  "2026-12-17": {
+    "title": "Thursday, December 17 — weekday of Advent",
+    "rank": "Weekday",
+    "season": "Advent"
   }
 }

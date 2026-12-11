@@ -345,6 +345,55 @@ def preserve_matching_reading_text(previous, incoming):
             new['text'] = old['text']
 
 
+def passages_with_text(record):
+    sections = record.get('sections') if isinstance(record, dict) else None
+    if not isinstance(sections, list):
+        return 0
+    return sum(1 for s in sections if isinstance(s, dict) and isinstance(s.get('text'), str) and s['text'].strip())
+
+
+def drops_saved_passages(previous, incoming):
+    """A feed item with fewer passages than the saved record for the same date (for example a
+    Gospel-only item after the dated page supplied all four) must not replace it."""
+    return passages_with_text(incoming) < passages_with_text(previous)
+
+
+VERIFIED_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools', 'dec11-readings-pilot')
+
+
+def verified_replacement_check():
+    """For dates in the independently verified rows, a complete saved record may be replaced only
+    by a feed item that has the required sections and the verified citations. Returns
+    check(date, saved, incoming, archive) -> reasons to keep the saved record ([] = replace), or
+    None when the verified rows are not in this checkout."""
+    files = [os.path.join(VERIFIED_DIR, name) for name in ('usccb_dated_page.py', 'verified.json', 'calendar.json')]
+    if not all(os.path.isfile(path) for path in files):
+        return None
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('ora_verified_pages', files[0])
+    pages = importlib.util.module_from_spec(spec)
+    no_pyc, sys.dont_write_bytecode = sys.dont_write_bytecode, True
+    try:
+        sys.modules[spec.name] = pages
+        spec.loader.exec_module(pages)
+    finally:
+        sys.dont_write_bytecode = no_pyc
+    with open(files[1], encoding='utf-8') as f:
+        verified = json.load(f)
+    with open(files[2], encoding='utf-8') as f:
+        calendar = json.load(f)
+
+    def check(iso, saved, incoming, archive):
+        if not isinstance(verified.get(iso), dict):
+            return []                                   # unverified dates: unchanged behaviour
+        day = datetime.date.fromisoformat(iso)
+        expected = pages.expectation_for(day, calendar.get(iso), verified, require_verified=True)
+        if not expected.supported or pages.validate_record(saved, day, expected, archive):
+            return []                                   # nothing complete and verified to protect
+        return pages.validate_record(incoming, day, expected, archive)
+    return check
+
+
 def main():
     a = sys.argv[1:]
     out_path = a[a.index('--out') + 1] if '--out' in a else 'readings.json'
@@ -369,6 +418,23 @@ def main():
     if os.path.exists(out_path):
         with open(out_path, encoding='utf-8') as archive:
             old = json.load(archive)
+    kept = sorted(k for k, v in new.items() if drops_saved_passages(old.get(k), v))
+    for k in kept:
+        print(f'::warning::{k}: the feed item has {passages_with_text(new[k])} passages with text; '
+              f'keeping the saved record with {passages_with_text(old[k])}.')
+        del new[k]
+    try:
+        verified_check = verified_replacement_check()
+    except (OSError, ValueError, ImportError, SyntaxError) as error:
+        print(f'::warning::Verified readings rows unavailable ({error}); verified dates are not checked.')
+        verified_check = None
+    if verified_check:
+        for k in sorted(new):
+            reasons = verified_check(k, old.get(k), new[k], old)
+            if reasons:
+                print(f'::warning::{k}: the feed item does not match the verified readings '
+                      f'({", ".join(reasons)}); keeping the saved record.')
+                del new[k]
     for k, v in new.items():
         preserve_matching_reading_text(old.get(k), v)
         if old.get(k, {}).get('audio') and not v.get('audio'):

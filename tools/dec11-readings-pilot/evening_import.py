@@ -17,8 +17,16 @@ Modes (default is report-only):
             tools/publish_daily_import.py, unchanged. That path refuses while an older import PR is open;
             this script never closes, edits or merges around it.
 
-This draft is not wired to any workflow or schedule. Exit 0 = ready, 1 = not ready / not submitted,
-2 = refused.
+Scheduled mode (--scheduled --write), run by update-readings after fetch_readings.py:
+  * targets Boston TODAY first, then tomorrow, so a run after a missed midnight/morning run still
+    repairs today instead of moving on to tomorrow;
+  * publishes from the dated page ONLY for a date with a complete row in --verified whose verified
+    form is the day's default form (no memorial option, no alternative Mass form, no row = no fetch);
+  * writes readings.json atomically and changes nothing but those dates; staging and the protected
+    PR stay with the workflow's ordinary save step. Exit 0 = done (including "nothing to do"),
+    2 = refused (nothing written).
+
+Exit 0 = ready, 1 = not ready / not submitted, 2 = refused.
 """
 from __future__ import annotations
 
@@ -98,6 +106,102 @@ def plan(now: dt.datetime, archive: dict, rss_records: dict, fetch: Callable, ca
     out.update(changed=candidate[iso] != archive.get(iso), candidate=candidate,
                audio_kept=[k for k in U.AUDIO_KEYS if k in old])
     return out
+
+
+def boston_today_and_tomorrow(now: dt.datetime) -> list:
+    """Boston today, then tomorrow. A late run must still repair today before looking ahead."""
+    if now.tzinfo is None or now.utcoffset() is None:
+        raise ValueError('now must be timezone-aware')
+    today = now.astimezone(U.EASTERN).date()
+    return [today, today + dt.timedelta(days=1)]
+
+
+def verified_default_form(row) -> Optional[str]:
+    """None when the row allows dated-page publishing; otherwise the reason it does not.
+    Only the day's default form can be verified for automatic publishing."""
+    if not isinstance(row, dict):
+        return 'date_not_independently_verified'
+    form = row.get('form', 'default')
+    if form != 'default':
+        return f'form_not_verified_for_publishing:{form}'
+    if not all(isinstance(row.get(k), str) and row[k].strip() for k in ('first', 'gospel', 'source')):
+        return 'verified_row_incomplete'
+    return None
+
+
+def plan_scheduled(now: dt.datetime, archive: dict, fetch: Callable, calendar: Callable, verified: dict) -> dict:
+    """Decide Boston today and tomorrow. Pure: returns the candidate archive, never mutates input.
+    RSS is not consulted here: fetch_readings.py has already merged it. For a verified date, a record
+    that passes the verified checks is accepted as 'archive' and left alone (no fetch); an incomplete
+    or failing one (for example Gospel-only RSS) is replaced by the verified page, keeping its audio.
+    Unverified dates are never considered."""
+    candidate = copy.deepcopy(archive)
+    dates = []
+    for target in boston_today_and_tomorrow(now):
+        iso = target.isoformat()
+        entry = {'date': iso, 'source': 'none', 'changed': False, 'reasons': [], 'fetched': []}
+        dates.append(entry)
+        refusal = verified_default_form(verified.get(iso))
+        if refusal:
+            entry['reasons'].append(f'dated_page:{refusal}')
+            continue
+        res = U.prepare_date(target, candidate, {}, fetch, calendar, verified=verified, require_verified=True)
+        entry.update(source=res.source if res.accepted else 'none', form=res.expected_form,
+                     reasons=list(res.reasons), fetched=list(res.tried))
+        if not res.accepted:
+            continue
+        if res.source == 'dated-page':
+            # prepare_date reaches the page only when the saved record failed the verified checks.
+            old = candidate.get(iso) if isinstance(candidate.get(iso), dict) else {}
+            lost = [k for k in U.AUDIO_KEYS if k in old and res.record.get(k) != old[k]]
+            if lost:
+                raise Refused(f'{iso}: dated page would change existing audio ({", ".join(lost)}); refusing')
+            candidate[iso] = copy.deepcopy(res.record)
+            entry.update(changed=candidate[iso] != archive.get(iso), sections=len(res.record['sections']),
+                         audio_kept=[k for k in U.AUDIO_KEYS if k in old])
+    targets = {d['date'] for d in dates}
+    if set(candidate) - targets != set(archive) - targets or \
+            any(candidate[k] != archive[k] for k in archive if k not in targets):
+        raise Refused('candidate would change a date outside Boston today and tomorrow; refusing')
+    return {'dates': dates, 'changed': [d['date'] for d in dates if d['changed']], 'candidate': candidate}
+
+
+def run_scheduled(now: dt.datetime, ora_root: str, fetch: Callable, calendar: Callable, verified: dict, *,
+                  write: bool = False) -> dict:
+    ora_root = os.path.realpath(ora_root)
+    path = os.path.join(ora_root, ARCHIVE)
+    mode = os.environ.get('ORA_READINGS_PUBLICATION_MODE', 'full').strip().lower()
+    if mode != 'full':
+        raise Refused(f'publication mode {mode!r}: dated-page text is published only in full mode')
+    before = _sha(path)
+    with open(path, encoding='utf-8') as f:
+        archive = json.load(f)
+    rep = plan_scheduled(now, archive, fetch, calendar, verified)
+    candidate = rep.pop('candidate')
+    rep['action'] = 'report'
+    if rep['changed'] and write:
+        if _sha(path) != before:
+            raise Refused(f'{ARCHIVE} changed while the dated-page import was running')
+        importer = load_ora_module(ora_root, 'fetch_readings.py', 'ora_fetch_readings_scheduled')
+        importer.write_archive(path, candidate)
+        with open(path, encoding='utf-8') as f:
+            if json.load(f) != candidate:
+                raise Refused(f'{ARCHIVE} does not hold the prepared candidate after writing')
+        rep['action'] = 'written'
+    return rep
+
+
+def scheduled_summary(rep: dict) -> str:
+    lines = []
+    for d in rep['dates']:
+        if d['changed']:
+            lines.append(f"{d['date']}  filled from the dated page  sections={d['sections']}  "
+                         f"audio kept: {', '.join(d['audio_kept']) or 'none on file'}")
+        elif d['source'] in ('archive', 'rss'):
+            lines.append(f"{d['date']}  already complete; unchanged")
+        else:
+            lines.append(f"{d['date']}  unchanged  because: {d['reasons'][-1] if d['reasons'] else 'unknown'}")
+    return '\n'.join(lines + [f"action={rep['action']}"])
 
 
 def _git(ora_root, *args) -> subprocess.CompletedProcess:
@@ -214,9 +318,12 @@ def main(argv=None) -> int:
     ap.add_argument('--page'); ap.add_argument('--url')
     ap.add_argument('--live', action='store_true', help='fetch the dated page (untested live fetcher)')
     ap.add_argument('--now')
+    ap.add_argument('--scheduled', action='store_true',
+                    help='Boston today and tomorrow, verified default forms only (update-readings)')
     g = ap.add_mutually_exclusive_group()
     g.add_argument('--apply', action='store_true')
     g.add_argument('--submit', action='store_true')
+    g.add_argument('--write', action='store_true', help='with --scheduled: write readings.json, no git staging')
     ap.add_argument('--json', action='store_true')
     a = ap.parse_args(argv)
     try:
@@ -226,8 +333,14 @@ def main(argv=None) -> int:
         with open(a.verified, encoding='utf-8') as f:
             verified = json.load(f)
         importer = load_ora_module(a.ora_root, 'fetch_readings.py', 'ora_fetch_readings_evening')
+        if a.scheduled and (a.apply or a.submit):
+            raise Refused('--scheduled writes with --write; staging and the PR belong to the workflow save step')
+        if a.write and not a.scheduled:
+            raise Refused('--write is only for --scheduled')
         rss = {}
-        if a.rss_live:
+        if a.scheduled:
+            pass        # fetch_readings.py has already merged the feed into readings.json
+        elif a.rss_live:
             req = urllib.request.Request(importer.FEED, headers={'User-Agent': 'ora-personal-prayer-app/1.0 (personal use)'})
             try:
                 with urllib.request.urlopen(req, timeout=30) as r:
@@ -248,6 +361,14 @@ def main(argv=None) -> int:
             fetch = U.live_fetch
         else:
             fetch = lambda url: (_ for _ in ()).throw(RuntimeError('no network: pass --page FILE or --live'))
+        if a.scheduled:
+            rep = run_scheduled(now, a.ora_root, fetch, U.calendar_from_json(a.calendar), verified, write=a.write)
+            print(json.dumps(rep, indent=1) if a.json else scheduled_summary(rep))
+            for d in rep['dates']:
+                if not verified_default_form(verified.get(d['date'])) and d['source'] == 'none':
+                    print(f"::warning::{d['date']} is verified for dated-page publishing but was not filled: "
+                          f"{d['reasons'][-1] if d['reasons'] else 'unknown'}")
+            return 0
         rep = run(now, a.ora_root, rss, fetch, U.calendar_from_json(a.calendar), verified, apply=a.apply, submit=a.submit)
     except Refused as e:
         print(f'REFUSED  {e}', file=sys.stderr)

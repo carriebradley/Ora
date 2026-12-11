@@ -1,0 +1,400 @@
+import copy
+import datetime as dt
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PILOT = os.path.join(ROOT, 'tools', 'dec11-readings-pilot')
+sys.path.insert(0, PILOT)
+import evening_import as E  # noqa: E402
+import usccb_dated_page as U  # noqa: E402
+
+with open(os.path.join(ROOT, 'tests', 'fixtures', 'usccb-dated-page', '121126-trimmed.html'), encoding='utf-8') as f:
+    DEC11_PAGE = f.read()
+with open(os.path.join(PILOT, 'verified.json'), encoding='utf-8') as f:
+    VERIFIED = json.load(f)
+CALENDAR = U.calendar_from_json(os.path.join(PILOT, 'calendar.json'))
+DEC11_URL = 'https://bible.usccb.org/bible/readings/121126.cfm'
+
+
+def utc(text):
+    return dt.datetime.fromisoformat(text)
+
+
+def archive():
+    """The archive shape main held on 2026-12-11: today and tomorrow are audio-only previews."""
+    return {
+        '_copyright': 'notice',
+        '_justice': {'items': [1]},
+        '2026-12-10': {'audio': '2439183021', 'link': 'https://bible.usccb.org/bible/readings/121026.cfm',
+                       'title': 'Thursday', 'sections': [
+                           {'label': 'Reading 1', 'cite': 'Isaiah 41:13-20', 'text': 'Synthetic first reading.'},
+                           {'label': 'Gospel', 'cite': 'Matthew 11:11-15', 'text': 'Synthetic gospel text.'}]},
+        '2026-12-11': {'audio': '2439183165', 'link': DEC11_URL, 'sections': []},
+        '2026-12-12': {'audio': '2439183240', 'link': 'https://bible.usccb.org/bible/readings/121226.cfm',
+                       'sections': []},
+    }
+
+
+class Fetcher:
+    def __init__(self, pages=None):
+        self.pages = pages if pages is not None else {DEC11_URL: DEC11_PAGE}
+        self.urls = []
+
+    def __call__(self, url):
+        self.urls.append(url)
+        if url not in self.pages:
+            raise AssertionError(f'unexpected fetch {url}')
+        return U.Fetched(url, 200, self.pages[url])
+
+
+def plan(now, arch=None, fetch=None, verified=VERIFIED, calendar=CALENDAR):
+    fetch = fetch or Fetcher()
+    return E.plan_scheduled(utc(now), arch if arch is not None else archive(), fetch, calendar, verified), fetch
+
+
+class MissedRunRecoveryTests(unittest.TestCase):
+    def test_afternoon_run_after_missed_morning_recovers_today(self):
+        # 15:00 Boston on 2026-12-11; every midnight and morning run was missed.
+        rep, fetch = plan('2026-12-11T20:00:00+00:00')
+        self.assertEqual([d['date'] for d in rep['dates']], ['2026-12-11', '2026-12-12'])
+        self.assertEqual(rep['changed'], ['2026-12-11'])
+        rec = rep['candidate']['2026-12-11']
+        self.assertEqual([s['cite'] for s in rec['sections']],
+                         ['Isaiah 48:17-19', 'Psalm 1:1-2, 3, 4 and 6', '', 'Matthew 11:16-19'])
+        self.assertEqual(rec['sections'][-1]['text'].splitlines()[-1], 'Synthetic final line.')
+        self.assertEqual(rec['audio'], '2439183165')
+        self.assertEqual(rec['title'], 'Friday of the Second Week of Advent')
+        self.assertEqual(fetch.urls, [DEC11_URL])          # tomorrow (unverified) is never fetched
+
+    def test_tomorrow_only_planner_would_have_skipped_today(self):
+        # The pilot's evening planner looks only at tomorrow; at the same moment it never sees Dec 11.
+        with patch.object(E.U, 'prepare_date', wraps=U.prepare_date) as prep:
+            E.plan(utc('2026-12-11T20:00:00+00:00'), archive(), {}, Fetcher({}), CALENDAR, VERIFIED)
+        self.assertEqual(prep.call_args.args[0], dt.date(2026, 12, 12))
+
+    def test_targets_follow_boston_midnight_not_utc(self):
+        cases = {'2026-12-11T04:30:00+00:00': ['2026-12-10', '2026-12-11'],   # 23:30 Dec 10 Boston
+                 '2026-12-11T05:05:00+00:00': ['2026-12-11', '2026-12-12'],   # 00:05 Dec 11 Boston
+                 '2026-12-12T04:59:00+00:00': ['2026-12-11', '2026-12-12']}   # 23:59 Dec 11 Boston
+        for now, dates in cases.items():
+            with self.subTest(now=now):
+                self.assertEqual([d.isoformat() for d in E.boston_today_and_tomorrow(utc(now))], dates)
+
+    def test_evening_before_prepares_tomorrow_and_leaves_today(self):
+        rep, fetch = plan('2026-12-11T02:00:00+00:00')         # 21:00 Dec 10 Boston
+        self.assertEqual(rep['changed'], ['2026-12-11'])
+        self.assertEqual(rep['candidate']['2026-12-10'], archive()['2026-12-10'])
+
+    def test_rerun_after_recovery_is_a_no_op_without_fetching(self):
+        first, _ = plan('2026-12-11T20:00:00+00:00')
+        second, fetch = plan('2026-12-11T22:00:00+00:00', arch=first['candidate'], fetch=Fetcher({}))
+        self.assertEqual(second['changed'], [])
+        self.assertEqual(second['dates'][0]['source'], 'archive')
+        self.assertEqual(fetch.urls, [])
+
+
+class VerifiedRolloutLimitTests(unittest.TestCase):
+    def test_unverified_date_is_never_fetched(self):
+        rep, fetch = plan('2026-12-11T20:00:00+00:00', verified={})
+        self.assertEqual(rep['changed'], [])
+        self.assertEqual(fetch.urls, [])
+        self.assertTrue(all(d['reasons'] == ['dated_page:date_not_independently_verified'] for d in rep['dates']))
+
+    def test_only_the_verified_default_form_is_published(self):
+        for form in ('memorial', 'vigil', 'night', 'alternative'):
+            with self.subTest(form=form):
+                verified = {'2026-12-11': {**VERIFIED['2026-12-11'], 'form': form}}
+                rep, fetch = plan('2026-12-11T20:00:00+00:00', verified=verified)
+                self.assertEqual(rep['changed'], [])
+                self.assertEqual(fetch.urls, [])
+                self.assertIn(f'dated_page:form_not_verified_for_publishing:{form}', rep['dates'][0]['reasons'])
+
+    def test_incomplete_verified_row_or_missing_calendar_is_refused(self):
+        bare = {'2026-12-11': {'first': 'Isaiah 48:17-19', 'gospel': 'Matthew 11:16-19'}}   # no source
+        rep, fetch = plan('2026-12-11T20:00:00+00:00', verified=bare)
+        self.assertEqual((rep['changed'], fetch.urls), ([], []))
+        rep, fetch = plan('2026-12-11T20:00:00+00:00', calendar=lambda d: None)
+        self.assertEqual(rep['changed'], [])
+        self.assertIn('unsupported:no_calendar_entry', rep['dates'][0]['reasons'])
+
+    def test_page_that_contradicts_the_verified_pins_is_refused(self):
+        wrong = {'2026-12-11': {**VERIFIED['2026-12-11'], 'gospel': 'Luke 1:39-47'}}
+        rep, _ = plan('2026-12-11T20:00:00+00:00', verified=wrong)
+        self.assertEqual(rep['changed'], [])
+        self.assertTrue(any('pin_mismatch:gospel' in r for r in rep['dates'][0]['reasons']))
+
+    def test_incomplete_text_on_a_verified_date_is_replaced_by_the_verified_page(self):
+        arch = archive()
+        arch['2026-12-11']['sections'] = [{'label': 'Gospel', 'cite': 'Matthew 11:16-19', 'text': 'Feed text only.'}]
+        rep, fetch = plan('2026-12-11T20:00:00+00:00', arch=arch)
+        self.assertEqual(rep['changed'], ['2026-12-11'])
+        self.assertEqual(fetch.urls, [DEC11_URL])
+        self.assertEqual(len(rep['candidate']['2026-12-11']['sections']), 4)
+        self.assertEqual(rep['candidate']['2026-12-11']['audio'], '2439183165')
+
+    def test_complete_valid_record_is_kept_even_when_the_page_differs(self):
+        arch = archive()
+        arch['2026-12-11']['sections'] = [
+            {'label': 'Reading 1', 'cite': 'Isaiah 48:17-19', 'text': 'Saved first reading text.'},
+            {'label': 'Responsorial Psalm', 'cite': 'Psalm 1:1-2, 3, 4 and 6', 'text': 'Saved psalm text.'},
+            {'label': 'Alleluia', 'cite': '', 'text': 'R. Alleluia. Saved acclamation verse.'},
+            {'label': 'Gospel', 'cite': 'Matthew 11:16-19', 'text': 'Saved Gospel text.'}]
+        rep, fetch = plan('2026-12-11T20:00:00+00:00', arch=arch, fetch=Fetcher({}))
+        self.assertEqual((rep['changed'], fetch.urls, rep['dates'][0]['source']), ([], [], 'archive'))
+        self.assertEqual(rep['candidate']['2026-12-11'], arch['2026-12-11'])
+
+    def test_incomplete_text_on_an_unverified_date_is_left_alone(self):
+        arch = archive()
+        arch['2026-12-12']['sections'] = [{'label': 'Gospel', 'cite': 'Luke 1:26-38', 'text': 'Feed text only.'}]
+        rep, fetch = plan('2026-12-11T20:00:00+00:00', arch=arch)
+        self.assertEqual(rep['candidate']['2026-12-12'], arch['2026-12-12'])
+        self.assertNotIn('https://bible.usccb.org/bible/readings/121226.cfm', fetch.urls)
+        self.assertIn('dated_page:date_not_independently_verified', rep['dates'][1]['reasons'])
+
+    def test_nothing_outside_today_and_tomorrow_changes(self):
+        rep, _ = plan('2026-12-11T20:00:00+00:00')
+        before = archive()
+        for k in before:
+            if k != '2026-12-11':
+                self.assertEqual(rep['candidate'][k], before[k], k)
+
+
+class DecemberCoverageTests(unittest.TestCase):
+    def test_verified_december_pages_fill_tomorrow_without_rss(self):
+        # Synthetic passage bodies; the citations and section counts were read
+        # from the official dated pages, not derived from the pinned rows.
+        cases = {
+            13: ('Isaiah 61:1-2a, 10-11', 'Luke 1:46-48, 49-50, 53-54',
+                 '1 Thessalonians 5:16-24', 'Isaiah 61:1 (cited in Luke 4:18)', 'John 1:6-8, 19-28'),
+            14: ('Numbers 24:2-7, 15-17a', 'Psalm 25:4-5ab, 6 and 7bc, 8-9',
+                 '', 'Psalm 85:8', 'Matthew 21:23-27'),
+            15: ('Zephaniah 3:1-2, 9-13', 'Psalm 34:2-3, 6-7, 17-18, 19 and 23',
+                 '', '', 'Matthew 21:28-32'),
+            16: ('Isaiah 45:6c-8, 18, 21c-25', 'Psalm 85:9ab, 10, 11-12, 13-14',
+                 '', 'See Isaiah 40:9-10', 'Luke 7:18b-23'),
+            17: ('Genesis 49:2, 8-10', 'Psalm 72:1-2, 3-4ab, 7-8, 17',
+                 '', '', 'Matthew 1:1-17'),
+            18: ('Jeremiah 23:5-8', 'Psalm 72:1-2, 12-13, 18-19',
+                 '', '', 'Matthew 1:18-25'),
+        }
+        import html
+        for day, (first, psalm, second, verse, gospel) in cases.items():
+            with self.subTest(day=day):
+                iso = f'2026-12-{day}'
+                url = f'https://bible.usccb.org/bible/readings/12{day}26.cfm'
+                self.assertEqual(VERIFIED[iso]['source'], url)
+                parts = [('Reading I' if day == 15 else 'Reading 1', first), ('Responsorial Psalm', psalm)]
+                if second:
+                    parts.append(('Reading 2', second))
+                parts.extend([('Alleluia', verse), ('Gospel', gospel)])
+                body = ''.join(f'<h3 class="name">{label}</h3><p class="address">{html.escape(cite)}</p>'
+                               f'<p>Synthetic passage number {n}.</p>'
+                               for n, (label, cite) in enumerate(parts, 1))
+                outside = ('<div class="wr-block b-note"><a href="/memorial">Readings for the Optional '
+                           'Memorial of Saint John of the Cross</a></div>') if day == 14 else ''
+                page = (f'<link rel="canonical" href="{url}"><time datetime="{iso}"></time>'
+                        f'<div class="wr-block b-lectionary"><h2>Advent readings test</h2></div>'
+                        f'<div class="wr-block b-verse">{body}</div>{outside}')
+                now = f'2026-12-{day-1:02}T23:00:00+00:00'
+                initial = {iso: {'link': url, 'sections': [], 'audio': '12345', 'audio_suffix': 'test'}}
+                report, _ = plan(now, arch=initial, fetch=Fetcher({url: page}))
+                self.assertEqual(report['changed'], [iso], report['dates'])
+                record = report['candidate'][iso]
+                self.assertEqual([(x['label'], x['cite']) for x in record['sections']], parts)
+                self.assertEqual((record['audio'], record['audio_suffix']), ('12345', 'test'))
+                self.assertNotIn('Memorial', record['sections'][-1]['text'])
+
+
+class ScheduledWriteTests(unittest.TestCase):
+    def setUp(self):
+        self.root = tempfile.mkdtemp(prefix='ora-dated-')
+        shutil.copy(os.path.join(ROOT, 'fetch_readings.py'), self.root)
+        self.path = os.path.join(self.root, 'readings.json')
+        with open(self.path, 'w', encoding='utf-8') as f:
+            json.dump(archive(), f)
+
+    def tearDown(self):
+        shutil.rmtree(self.root)
+
+    def read(self):
+        with open(self.path, encoding='utf-8') as f:
+            return json.load(f)
+
+    def test_write_fills_only_today(self):
+        with patch.dict(os.environ, {'ORA_READINGS_PUBLICATION_MODE': 'full'}):
+            rep = E.run_scheduled(utc('2026-12-11T20:00:00+00:00'), self.root, Fetcher(), CALENDAR, VERIFIED, write=True)
+        self.assertEqual(rep['action'], 'written')
+        after, before = self.read(), archive()
+        self.assertEqual(sorted(k for k in after if after[k] != before.get(k)), ['2026-12-11'])
+
+    def test_report_only_by_default_and_references_mode_refused(self):
+        with patch.dict(os.environ, {'ORA_READINGS_PUBLICATION_MODE': 'full'}):
+            rep = E.run_scheduled(utc('2026-12-11T20:00:00+00:00'), self.root, Fetcher(), CALENDAR, VERIFIED)
+        self.assertEqual((rep['action'], self.read()), ('report', archive()))
+        with patch.dict(os.environ, {'ORA_READINGS_PUBLICATION_MODE': 'references-only'}), \
+                self.assertRaisesRegex(E.Refused, 'full mode'):
+            E.run_scheduled(utc('2026-12-11T20:00:00+00:00'), self.root, Fetcher(), CALENDAR, VERIFIED, write=True)
+        self.assertEqual(self.read(), archive())
+
+    def test_cli_rejects_mixing_scheduled_with_git_staging(self):
+        args = ['--ora-root', self.root, '--verified', os.path.join(PILOT, 'verified.json'), '--scheduled']
+        self.assertEqual(E.main(args + ['--submit']), 2)
+        self.assertEqual(E.main(['--ora-root', self.root, '--verified', os.path.join(PILOT, 'verified.json'),
+                                 '--write']), 2)
+        self.assertEqual(self.read(), archive())
+
+
+
+def rss_xml(sections, link=DEC11_URL, title='Friday of the Second Week of Advent'):
+    """A synthetic USCCB feed with one item, in the feed's own description markup."""
+    from xml.sax.saxutils import escape
+    body = ''.join(f'<h4>{label} <a href="https://bible.usccb.org/bible/x">{cite}</a></h4><p>{text}</p>'
+                   for label, cite, text in sections)
+    return ('<?xml version="1.0"?><rss version="2.0"><channel><title>Daily Readings</title>'
+            '<copyright>Synthetic fixture</copyright>'
+            f'<item><title>{escape(title)}</title><link>{link}</link>'
+            f'<description>{escape(body)}</description></item></channel></rss>')
+
+
+class ImporterThenRecoveryTests(unittest.TestCase):
+    """End to end: the real RSS importer (fetch_readings.py) runs first, then scheduled recovery,
+    exactly as the update-readings job does."""
+
+    def setUp(self):
+        self.root = tempfile.mkdtemp(prefix='ora-e2e-')
+        for name in ('fetch_readings.py', 'publication_readings.py'):
+            shutil.copy(os.path.join(ROOT, name), self.root)
+        shutil.copytree(PILOT, os.path.join(self.root, 'tools', 'dec11-readings-pilot'),
+                        ignore=shutil.ignore_patterns('__pycache__'))
+        # Pre-stage all four Dec 11 sections the way recovery stages them, with the original audio.
+        staged, _ = plan('2026-12-11T02:00:00+00:00')
+        self.staged = staged['candidate']
+        self.dec11 = copy.deepcopy(self.staged['2026-12-11'])
+        self.assertEqual(len(self.dec11['sections']), 4)
+        self.assertEqual(self.dec11['audio'], '2439183165')
+        self.path = os.path.join(self.root, 'readings.json')
+        with open(self.path, 'w', encoding='utf-8') as f:
+            json.dump(self.staged, f)
+
+    def tearDown(self):
+        shutil.rmtree(self.root)
+
+    def import_rss(self, xml):
+        import subprocess
+        feed = os.path.join(self.root, 'feed.xml')
+        with open(feed, 'w', encoding='utf-8') as f:
+            f.write(xml)
+        env = {**os.environ, 'ORA_READINGS_PUBLICATION_MODE': 'full'}
+        env.pop('GITHUB_OUTPUT', None)
+        done = subprocess.run([sys.executable, '-B', 'fetch_readings.py', '--file', feed, '--out', 'readings.json',
+                               '--no-audio', '--no-justice'], cwd=self.root, env=env, capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return done.stdout
+
+    def recover(self):
+        with patch.dict(os.environ, {'ORA_READINGS_PUBLICATION_MODE': 'full'}):
+            return E.run_scheduled(utc('2026-12-11T20:00:00+00:00'), self.root, Fetcher(), CALENDAR, VERIFIED,
+                                   write=True)
+
+    def read(self):
+        with open(self.path, encoding='utf-8') as f:
+            return json.load(f)
+
+    def test_gospel_only_rss_item_cannot_erase_staged_sections(self):
+        out = self.import_rss(rss_xml([('Gospel', 'Matthew 11:16-19', 'Synthetic Gospel-only feed text.')]))
+        self.recover()
+        final = self.read()['2026-12-11']
+        self.assertEqual([s['label'] for s in final['sections']],
+                         ['Reading 1', 'Responsorial Psalm', 'Alleluia', 'Gospel'])
+        self.assertEqual(final['sections'], self.dec11['sections'])
+        self.assertEqual(final['audio'], '2439183165')
+        self.assertEqual(final, self.dec11)
+        self.assertIn('2026-12-11', out)                                  # the importer says why it kept it
+
+    def test_complete_correctly_dated_rss_still_updates_the_record(self):
+        sections = [('Reading I', 'Isaiah 48:17-19', 'Synthetic corrected first reading.'),
+                    ('Responsorial Psalm', 'Psalm 1:1-2, 3, 4 and 6', 'Synthetic corrected psalm text.'),
+                    ('Alleluia', '', 'R. Alleluia. Synthetic corrected acclamation verse.'),
+                    ('Gospel', 'Matthew 11:16-19', 'Synthetic corrected Gospel text.')]
+        self.import_rss(rss_xml(sections))
+        rep = self.recover()
+        final = self.read()['2026-12-11']
+        self.assertEqual([(s['label'], s['cite'], s['text']) for s in final['sections']], sections)
+        self.assertEqual(final['link'], DEC11_URL)
+        self.assertEqual(final['audio'], '2439183165')
+        self.assertEqual(rep['dates'][0]['source'], 'archive')            # recovery accepts it, fetches nothing
+        self.assertEqual(rep['changed'], [])
+
+    def assert_saved_record_kept(self, sections, reason):
+        out = self.import_rss(rss_xml(sections))
+        self.recover()
+        final = self.read()['2026-12-11']
+        self.assertEqual(final['sections'], self.dec11['sections'])
+        self.assertEqual(final['audio'], '2439183165')
+        self.assertEqual(final, self.dec11)
+        self.assertIn(reason, out)
+
+    def test_four_sections_with_a_duplicate_gospel_instead_of_the_psalm_are_refused(self):
+        self.assert_saved_record_kept([
+            ('Reading I', 'Isaiah 48:17-19', 'Synthetic first reading.'),
+            ('Gospel', 'Matthew 11:16-19', 'Synthetic Gospel text in the psalm slot.'),
+            ('Alleluia', '', 'R. Alleluia. Synthetic acclamation verse text.'),
+            ('Gospel', 'Matthew 11:16-19', 'Synthetic Gospel text.')], 'duplicate_section:gospel')
+
+    def test_four_sections_with_a_wrong_gospel_are_refused(self):
+        self.assert_saved_record_kept([
+            ('Reading I', 'Isaiah 48:17-19', 'Synthetic first reading.'),
+            ('Responsorial Psalm', 'Psalm 1:1-2, 3, 4 and 6', 'Synthetic psalm text.'),
+            ('Alleluia', '', 'R. Alleluia. Synthetic acclamation verse text.'),
+            ('Gospel', 'Luke 1:39-47', 'Synthetic wrong Gospel text.')], 'pin_mismatch:gospel')
+
+    def test_unverified_dates_keep_the_ordinary_feed_behaviour(self):
+        dec12 = 'https://bible.usccb.org/bible/readings/121226.cfm'
+        archive = self.read()
+        archive['2026-12-12'] = {'audio': '2439183240', 'link': dec12, 'sections': [
+            {'label': l, 'cite': c, 'text': 'Saved synthetic text.'}
+            for l, c in (('Reading 1', 'Zechariah 2:14-17'), ('Responsorial Psalm', 'Judith 13:18bcde, 19'),
+                         ('Alleluia', ''), ('Gospel', 'Luke 1:26-38'))]}
+        with open(self.path, 'w', encoding='utf-8') as f:
+            json.dump(archive, f)
+        incoming = [('Reading I', 'Zechariah 2:14-17', 'Feed text.'), ('Responsorial Psalm', 'Judith 13', 'Feed text.'),
+                    ('Alleluia', '', 'R. Alleluia. Feed acclamation verse.'), ('Gospel', 'Luke 1:39-47', 'Feed text.')]
+        self.import_rss(rss_xml(incoming, link=dec12, title='Our Lady of Guadalupe'))
+        final = self.read()['2026-12-12']
+        self.assertEqual([(s['label'], s['cite'], s['text']) for s in final['sections']], incoming)
+        self.assertEqual(final['audio'], '2439183240')
+
+    def test_audio_only_then_gospel_only_rss_is_recovered_from_the_verified_page(self):
+        archive = self.read()
+        archive['2026-12-11'] = {'audio': '2439183165', 'link': DEC11_URL, 'sections': []}
+        with open(self.path, 'w', encoding='utf-8') as f:
+            json.dump(archive, f)
+        self.import_rss(rss_xml([('Gospel', 'Matthew 11:16-19', 'Synthetic Gospel-only feed text.')]))
+        after_import = self.read()['2026-12-11']
+        self.assertEqual([s['label'] for s in after_import['sections']], ['Gospel'])   # the incomplete result
+        rep = self.recover()
+        final = self.read()['2026-12-11']
+        self.assertEqual(rep['changed'], ['2026-12-11'])
+        self.assertEqual([(s['label'], s['cite']) for s in final['sections']], [
+            ('Reading 1', 'Isaiah 48:17-19'), ('Responsorial Psalm', 'Psalm 1:1-2, 3, 4 and 6'),
+            ('Alleluia', ''), ('Gospel', 'Matthew 11:16-19')])
+        self.assertEqual(final['sections'], self.dec11['sections'])          # the verified page's own text
+        self.assertEqual(final['sections'][-1]['text'].splitlines()[-1], 'Synthetic final line.')
+        self.assertEqual(final['audio'], '2439183165')
+        others = lambda a: {k: v for k, v in a.items() if not k.startswith('_') and k != '2026-12-11'}
+        self.assertEqual(others(self.read()), others(archive))                  # no other date changed
+
+    def test_wrongly_dated_rss_item_does_not_touch_dec11(self):
+        self.import_rss(rss_xml([('Gospel', 'Matthew 11:16-19', 'Synthetic text.')],
+                                link='https://bible.usccb.org/bible/readings/121026.cfm'))
+        self.recover()
+        self.assertEqual(self.read()['2026-12-11'], self.dec11)
+
+if __name__ == '__main__':
+    unittest.main()
