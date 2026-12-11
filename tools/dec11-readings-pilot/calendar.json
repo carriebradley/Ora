@@ -63,5 +63,20 @@
     "title": "Wednesday, December 23 — weekday of Advent",
     "rank": "Weekday",
     "season": "Advent"
+  },
+  "2026-12-26": {
+    "title": "Saint Stephen, First Martyr",
+    "rank": "Feast",
+    "season": "Christmas Time"
+  },
+  "2026-12-27": {
+    "title": "The Holy Family of Jesus, Mary and Joseph",
+    "rank": "Feast of the Lord",
+    "season": "Christmas Time"
+  },
+  "2026-12-28": {
+    "title": "Holy Innocents, Martyrs",
+    "rank": "Feast",
+    "season": "Christmas Time"
   }
 }

@@ -282,6 +282,50 @@ class DecemberCoverageTests(unittest.TestCase):
                 self.assertNotIn('Memorial', record['sections'][-1]['text'])
 
 
+class ChristmasOctaveCoverageTests(unittest.TestCase):
+    def test_verified_octave_defaults_fill_text_and_preserve_audio(self):
+        from pathlib import Path
+        cases = (
+            (26, ['Acts 6:8-10; 7:54-59', 'Psalm 31:3cd-4, 6 and 8ab, 16bc and 17',
+                  'Psalm 118:26a, 27a', 'Matthew 10:17-22']),
+            (27, ['Sirach 3:2-6, 12-14', 'Psalm 128:1-2, 3, 4-5.', 'Colossians 3:12-21',
+                  'Colossians 3:15a, 16a', 'Luke 2:22-40']),
+            (28, ['1 John 1:5—2:2', 'Psalm 124:2-3, 4-5, 7cd-8', '', 'Matthew 2:13-18']),
+        )
+        prior = {}
+        for day, cites in cases:
+            with self.subTest(day=day):
+                iso = f'2026-12-{day}'
+                url = f'https://bible.usccb.org/bible/readings/12{day}26.cfm'
+                self.assertEqual(PRODUCTION_VERIFIED[iso]['source'], url)
+                if day == 26:
+                    labels = ['Reading 1', 'Responsorial Psalm', 'Alleluia', 'Gospel']
+                    body = ''.join(f'<h3 class="name">{label}</h3><p class="address">{cite}</p>'
+                                   f'<p>Synthetic passage number {n}.</p>'
+                                   for n, (label, cite) in enumerate(zip(labels, cites), 1))
+                    page = (f'<link rel="canonical" href="{url}"><time datetime="{iso}"></time>'
+                            '<div class="wr-block b-lectionary"><h2>Feast of Saint Stephen, First Martyr</h2></div>'
+                            f'<div class="wr-block b-verse">{body}</div>')
+                else:
+                    # Real layout and citations, with synthetic passage bodies.
+                    page = (Path(ROOT) / 'tests' / 'fixtures' / 'usccb-dated-page' /
+                            f'12{day}26-citations.html').read_text(encoding='utf-8')
+                original = {**prior, iso: {'link': url, 'sections': [], 'audio': '12345'}}
+                yesterday = (dt.date(2026, 12, day) - dt.timedelta(days=1)).isoformat()
+                rep, fetch = plan(f'{yesterday}T23:00:00+00:00', arch=original,
+                                  fetch=Fetcher({url: page}), verified=PRODUCTION_VERIFIED)
+                self.assertEqual(rep['changed'], [iso], rep['dates'])
+                self.assertEqual(fetch.urls, [url])
+                record = rep['candidate'][iso]
+                prior = {iso: record}
+                self.assertEqual(record['audio'], '12345')
+                self.assertEqual([section['cite'] for section in record['sections']], cites)
+                if day == 27:
+                    self.assertNotIn('[Gospel 2 text]', record['sections'][-1]['text'])
+                if day == 28:
+                    self.assertEqual(record['sections'][-2]['label'], 'Alleluia')
+
+
 class ScheduledWriteTests(unittest.TestCase):
     def setUp(self):
         self.root = tempfile.mkdtemp(prefix='ora-dated-')
