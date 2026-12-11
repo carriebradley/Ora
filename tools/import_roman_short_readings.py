@@ -73,7 +73,7 @@ def build(raw,chapters):
                 if lo>hi:raise ValueError('Invalid verse range')
                 for v in range(lo,hi+1):take(c,v)
             chapter=last_ch
-    # Two verified Week I Monday Office readings start at half-verses.
+    # These verified Office readings begin within a verse.
     # Check the exact public-domain chapter prefix before clipping; if
     # the underlying chapter changes, do not silently misquote the Office.
     text=' '.join(selected)
@@ -83,7 +83,11 @@ def build(raw,chapters):
             'If '),
         'Colossians 1:9b-11':(
             'Therefore we also, from the day that we heard it, cease not to pray for you, and to beg that ',
-            'That ')
+            'That '),
+        # Holy Innocents Vespers (Divine Office: /1228-ep2/).
+        'Ephesians 2:3b-5':(
+            'In which also we all conversed in time past, in the desires of our flesh, fulfilling the will of the flesh and of our thoughts, and were ',
+            'We were ')
     }
     bounded=raw in excerpt_starts
     if bounded:
