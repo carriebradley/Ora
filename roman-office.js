@@ -463,6 +463,67 @@
         "You shall see and your heart shall rejoice, and your bones shall flourish like an herb."
       ]
     },
+    // Psalter Week III–IV Lauds canticles (e.g. December 19 and 21–23, 2026), from the pinned USFX.
+    // Isaias 42:10 and 42:14 follow the corrected wording in Project Gutenberg's Douay–Rheims
+    // Challoner transcription: https://www.gutenberg.org/ebooks/8327 (Lord; I have kept silence).
+    'Wisdom 9:1-6|Wisdom 9:9-11':{
+      ref:'Wisdom 9:1–6, 9–11',translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      // The Office omits vv. 7–8 (Solomon's kingship and the temple).
+      paragraphs:[
+        "God of my fathers, and Lord of mercy, who hast made all things with thy word,",
+        "And by thy wisdom hast appointed man, that he should have dominion over the creature that was made by thee,",
+        "That he should order the world according to equity and justice, and execute justice with an upright heart:",
+        "Give me wisdom, that sitteth by thy throne, and cast me not off from among thy children:",
+        "For I am thy servant, and the son of thy handmaid, a weak man, and of short time, and falling short of the understanding of judgment and laws.",
+        "For if one be perfect among the children of men, yet if thy wisdom be not with him, he shall be nothing regarded.",
+        "And thy wisdom with thee, which knoweth thy works, which then also was present when thou madest the world, and knew what was agreeable to thy eyes, and what was right in thy commandments.",
+        "Send her out of thy holy heaven, and from the throne of thy majesty, that she may be with me, and may labour with me, that I may know what is acceptable with thee:",
+        "For she knoweth and understandeth all things, and shall lead me soberly in my works, and shall preserve me by her power."
+      ]
+    },
+    'Isaiah 42:10-16':{
+      officeRef:'Isaiah 42:10–16',ref:'Isaiah 42:10–16b',
+      translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      // The Office text stops after the crooked ways are made straight, before 16c.
+      paragraphs:[
+        "Sing ye to the Lord a new song, his praise is from the ends of the earth: you that go down to the sea, and all that are therein: ye islands, and ye inhabitants of them.",
+        "Let the desert and the cities thereof be exalted: Cedar shall dwell in houses: ye inhabitants of Petra, give praise, they shall cry from the top of the mountains.",
+        "They shall give glory to the Lord, and shall declare his praise in the islands.",
+        "The Lord shall go forth as a mighty man, as a man of war shall he stir up zeal: he shall shout and cry: he shall prevail against his enemies.",
+        "I have always held my peace, I have kept silence, I have been patient, I will speak now as a woman in labour: I will destroy, and swallow up at once.",
+        "I will lay waste the mountains and hills, and will make all their grass to wither: and I will turn rivers into islands, and will dry up the standing pools.",
+        "And I will lead the blind into the way which they know not: and in the paths which they were ignorant of I will make them walk: I will make darkness light before them, and crooked things straight."
+      ]
+    },
+    'Daniel 3:26-27|Daniel 3:29|Daniel 3:34-41':{
+      ref:'Daniel 3:26–27, 29, 34–41',translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      // Vulgate numbering inside Daniel 3 matches the Office; v. 28 and vv. 30–33 are omitted.
+      paragraphs:[
+        "Blessed art thou, O Lord, the God of our fathers, and thy name is worthy of praise, and glorious for ever:",
+        "For thou art just in all that thou hast done to us, and all thy works are true, and thy ways right, and all thy judgments true.",
+        "For we have sinned, and committed iniquity, departing from thee: and we have trespassed in all things:",
+        "Deliver us not up for ever, we beseech thee, for thy name’s sake, and abolish not thy covenant.",
+        "And take not away thy mercy from us for the sake of Abraham thy beloved, and Isaac thy servant, and Israel thy holy one:",
+        "To whom thou hast spoken, promising that thou wouldst multiply their seed as the stars of heaven, and as the sand that is on the sea shore.",
+        "For we, O Lord, are diminished more than any nation, and are brought low in all the earth this day for our sins.",
+        "Neither is there at this time prince, or leader, or prophet, or holocaust, or sacrifice, or oblation, or incense, or place of firstfruits before thee,",
+        "That we may find thy mercy: nevertheless in a contrite heart and humble spirit let us be accepted.",
+        "As in holocausts of rams, and bullocks, and as in thousands of fat lambs: so let our sacrifice be made in thy sight this day, that it may please thee: for there is no confusion to them that trust in thee.",
+        "And now we follow thee with all our heart, and we fear thee, and seek thy face."
+      ]
+    },
+    'Isaiah 61:10-11|Isaiah 62:1-5':{
+      ref:'Isaiah 61:10–62:5',translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      paragraphs:[
+        "I will greatly rejoice in the Lord, and my soul shall be joyful in my God: for he hath clothed me with the garments of salvation: and with the robe of justice he hath covered me, as a bridegroom decked with a crown, and as a bride adorned with her jewels.",
+        "For as the earth bringeth forth her bud, and as the garden causeth her seed to shoot forth: so shall the Lord God make justice to spring forth, and praise before all the nations.",
+        "For Sion’s sake I will not hold my peace, and for the sake of Jerusalem, I will not rest till her just one come forth as brightness, and her saviour be lighted as a lamp.",
+        "And the Gentiles shall see thy just one, and all kings thy glorious one: and thou shalt be called by a new name, which the mouth of the Lord shall name.",
+        "And thou shalt be a crown of glory in the hand of the Lord, and a royal diadem in the hand of thy God.",
+        "Thou shalt no more be called Forsaken: and thy land shall no more be called Desolate: but thou shalt be called My pleasure in her, and thy land inhabited. Because the Lord hath been well pleased with thee: and thy land shall be inhabited.",
+        "For the young man shall dwell with the virgin, and thy children shall dwell in thee. And the bridegroom shall rejoice over the bride, and thy God shall rejoice over thee."
+      ]
+    },
     'Ephesians 1:3-10':{
       ref:'Ephesians 1:3–10',translation:'Douay-Rheims',rights:'public-domain',
       paragraphs:[

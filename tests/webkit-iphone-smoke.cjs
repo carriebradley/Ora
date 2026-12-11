@@ -600,7 +600,7 @@ function pdf(){
      redemptionRequests.push(request.url());
    });
    const redemption=page.locator('#st0 .psalm').filter({has:page.getByText('Canticle · Revelation 4:11; 5:9–10, 12',{exact:true})});
-   for(const date of ['2027-01-12','2027-04-20']){
+   for(const date of ['2026-12-22','2027-01-12','2027-04-20']){
     const response=await page.goto(`${base}index.html?tab=pray&rite=roman&date=${date}&kind=evening`);
     assert.equal(response?.status(),200,`${date} Vespers opens from the cached shell`);
     await redemption.getByText('Douay–Rheims (1899 American Edition)',{exact:true}).waitFor();
@@ -615,9 +615,12 @@ function pdf(){
    await page.getByRole('button',{name:'Lauds',exact:true}).click();
    assert.equal(await page.locator('#dp').inputValue(),'2027-04-20');
    assert.equal(await redemption.count(),0);
-   assert.equal(await page.locator('#st0 [data-ref="Daniel 3:26-27|Daniel 3:29|Daniel 3:34-41"][data-tr="dra"]').count(),1);
+   const azariah=page.locator('#st0 .psalm').filter({has:page.getByText('Canticle · Daniel 3:26–27, 29, 34–41',{exact:true})});
+   await azariah.getByText('Douay–Rheims (1899 American Edition)',{exact:true}).waitFor();
+   assert.equal(await azariah.locator(':scope > p').count(),11);
+   assert.equal(await azariah.locator('[data-ref]').count(),0);
    assert.deepEqual(redemptionRequests,[],'Vespers does not request Revelation 4–5 from the Scripture service');
-   console.log('January 12 and April 20 Tuesday Vespers render the complete Redemption hymn from the cached shell without fetching it');
+   console.log('December 22, January 12, and April 20 Tuesday Vespers render the complete Redemption hymn from the cached shell without fetching it');
    const jeremiahRequests=[];
    page.on('request',request=>{
     const url=new URL(request.url());
@@ -684,6 +687,10 @@ function pdf(){
    console.log('January 15 Roman Lauds renders the complete Isaiah 45 canticle from the cached shell without fetching it');
    for(const [date,citation,count,last] of [
     ['2026-12-17','Isaiah 40:10–17',8,/nothing, and vanity\.$/],
+    ['2026-12-19','Wisdom 9:1–6, 9–11',9,/preserve me by her power\.$/],
+    ['2026-12-21','Isaiah 42:10–16',7,/and crooked things straight\.$/],
+    ['2026-12-22','Daniel 3:26–27, 29, 34–41',11,/and seek thy face\.$/],
+    ['2026-12-23','Isaiah 61:10–62:5',7,/thy God shall rejoice over thee\.$/],
     ['2026-12-24','Isaiah 66:10–14a',5,/your bones shall flourish like an herb\.$/]
    ]){
     const response=await page.goto(`${base}index.html?tab=pray&rite=roman&date=${date}&kind=morning`);

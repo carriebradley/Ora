@@ -267,3 +267,30 @@ test('All Saints II uses the same bundled Redemption hymn as verified Tuesday Ve
   assert.ok(html.includes('data-ref="'+redemptionRef+'"'),iso);
  }
 });
+
+test('Late Advent Week III–IV Lauds canticles render offline with the Office boundaries',()=>{
+ const cases=[
+  ['2026-12-19',3,'Wisdom 9','Wisdom 9:1-6|Wisdom 9:9-11','Wisdom 9:1–6, 9–11',9,/^God of my fathers, and Lord of mercy/,/preserve me by her power\.$/,/build a temple|king of thy people/],
+  ['2026-12-21',4,'Isaiah 42','Isaiah 42:10-16','Isaiah 42:10–16',7,/^Sing ye to the Lord a new song/,/and crooked things straight\.$/,/have not forsaken them|Lora|I have I kept/],
+  ['2026-12-22',4,'Daniel 3','Daniel 3:26-27|Daniel 3:29|Daniel 3:34-41','Daniel 3:26–27, 29, 34–41',11,/^Blessed art thou, O Lord, the God of our fathers/,/and seek thy face\.$/,/executed true judgments|hearkened to thy commandments|cannot open our mouths/],
+  ['2026-12-23',4,'Isaiah 61','Isaiah 61:10-11|Isaiah 62:1-5','Isaiah 61:10–62:5',7,/^I will greatly rejoice in the Lord/,/thy God shall rejoice over thee\.$/,/Upon thy wa[il]ls/]
+ ];
+ for(const [iso,pw,label,ref,heading,count,first,last,absent] of cases){
+  const text=R.canticleText(ref);
+  assert.equal(text.translation,'Douay-Rheims',iso);assert.equal(text.edition,'1899 American Edition',iso);
+  assert.equal(text.rights,'public-domain',iso);assert.equal(text.paragraphs.length,count,iso);
+  assert.match(text.paragraphs[0],first,iso);assert.match(text.paragraphs.at(-1),last,iso);
+  assert.doesNotMatch(text.paragraphs.join(' '),absent,iso);
+  const plan=H.modernPsalmody(L,date(iso),'L',us);
+  assert.equal(plan.pw,pw,iso);assert.equal(plan.items[1],`b:Canticle · ${label}|${ref}`,iso);
+  const html=H.modern(L,date(iso),'L',us);
+  assert.match(html,new RegExp('Canticle · '+heading.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')),iso);
+  assert.match(html,/Douay–Rheims \(1899 American Edition\)/,iso);
+  assert.doesNotMatch(html,/data-ref="(?:Wisdom 9|Isaiah 42|Daniel 3|Isaiah 61)/,iso);
+ }
+ assert.equal(R.canticleText('Isaiah 42:10-16').ref,'Isaiah 42:10–16b');
+ // Tuesday Vespers on December 22 keeps the already bundled Redemption hymn.
+ const vespers=H.modern(L,date('2026-12-22'),'V',us);
+ assert.match(vespers,/Canticle · Revelation 4:11; 5:9–10, 12/);
+ assert.doesNotMatch(vespers,/data-ref="Revelation 4/);
+});
