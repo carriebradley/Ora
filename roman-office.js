@@ -598,6 +598,26 @@
     },
     // Epiphany I, Baptism I, and Transfiguration II: the six clauses of
     // the biblical hymn, without the verse's prose introduction.
+    // Monday Week II Lauds: https://divineoffice.org/xmas-after-epiphany-mon-mp/
+    // Douay numbering differs here: https://drbo.org/chapter/26036.htm
+    // Keep the appointed clauses of vv.2 and 13, omitting the intervening expansions.
+    'Sirach 36:1-5|Sirach 36:10-13':{
+      officeRef:'Sirach 36:1–5, 10–13',ref:'Sirach 36:1–7, 13–16',
+      translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      paragraphs:[
+        'Have mercy upon us, O God of all, and behold us, and shew us the light of thy mercies:',
+        'And send thy fear upon the nations, that have not sought after thee.',
+        'Lift up thy hand over the strange nations, that they may see thy power.',
+        'For as thou hast been sanctified in us in their sight, so thou shalt be magnified among them in our presence,',
+        'That they may know thee, as we also have known thee, that there is no God beside thee, O Lord.',
+        'Renew thy signs, and work new miracles.',
+        'Glorify thy hand, and thy right arm.',
+        'Gather together all the tribes of Jacob: and thou shalt inherit them as from the beginning.',
+        'Have mercy on thy people, upon whom thy name is invoked: and upon Israel, whom thou hast raised up to be thy firstborn.',
+        'Have mercy on Jerusalem, the city which thou hast sanctified, the city of thy rest.',
+        'Fill Sion with thy unspeakable words, and thy people with thy glory.'
+      ]
+    },
     // Saturday Week II Lauds: https://divineoffice.org/xmas-after-epiphany-sat-mp/
     // 1899 Douay–Rheims, full verse range: https://www.drbo.org/chapter/05032.htm
     'Deuteronomy 32:1-12':{
