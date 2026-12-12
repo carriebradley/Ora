@@ -35,10 +35,12 @@ import datetime as dt
 import json
 import re
 import sys
+import time
 from dataclasses import dataclass, field
+from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
 from typing import Callable, Optional
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
@@ -924,14 +926,50 @@ def calendar_from_json(path: str) -> Callable[[dt.date], Optional[dict]]:
     return lambda d: data.get(d.isoformat())
 
 
-def live_fetch(url: str) -> Fetched:  # pragma: no cover - never run in tests
+def retry_delay(header: str, default: float) -> float:
+    if not header:
+        return default
+    if header.isascii() and header.isdecimal():
+        # More than two digits already exceeds our in-run budget (unless padded).
+        digits = header.lstrip('0') or '0'
+        return float(digits) if len(digits) <= 2 else float('inf')
+    try:
+        retry_at = parsedate_to_datetime(header)
+        if retry_at.tzinfo is None:
+            return default
+        return max(0.0, (retry_at - dt.datetime.now(dt.timezone.utc)).total_seconds())
+    except (TypeError, ValueError, OverflowError):
+        return default
+
+
+def live_fetch(url: str) -> Fetched:
     import urllib.request
     u = urlparse(url)
     if u.scheme != 'https' or u.hostname != HOST:
         raise ValueError('refusing non-USCCB URL')
     req = urllib.request.Request(url, headers={'User-Agent': 'ora-dated-page-prototype/0'})
-    with urllib.request.urlopen(req, timeout=20) as r:
-        return Fetched(r.geturl(), r.status, r.read(2_000_000).decode('utf-8', 'replace'))
+    backoff = (3, 10)
+    for attempt in range(len(backoff) + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                return Fetched(r.geturl(), r.status, r.read(2_000_000).decode('utf-8', 'replace'))
+        except HTTPError as e:
+            if e.code not in (429, 500, 502, 503, 504) or attempt == len(backoff):
+                raise
+            delay = retry_delay(e.headers.get('Retry-After', '') if e.headers else '', backoff[attempt])
+            if delay > 30:
+                # Do not retry sooner than the source asked. Defer to the next run.
+                raise
+            e.close()
+            print(f'::warning::USCCB dated-page HTTP {e.code}; retry {attempt + 1}/2 in {delay:.0f}s.')
+        except (URLError, TimeoutError, ConnectionError) as e:
+            if attempt == len(backoff) or (isinstance(e, URLError) and not
+                                          isinstance(e.reason, (TimeoutError, ConnectionError))):
+                raise
+            delay = backoff[attempt]
+            print(f'::warning::Temporary USCCB connection failure; retry {attempt + 1}/2 in {delay}s.')
+        time.sleep(delay)
+    raise AssertionError('retry loop exhausted without a result')
 
 
 def main(argv=None) -> int:

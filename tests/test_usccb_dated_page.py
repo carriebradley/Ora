@@ -3,8 +3,8 @@ import json
 import os
 import sys
 import unittest
-from unittest.mock import patch
-from urllib.error import HTTPError
+from unittest.mock import MagicMock, call, patch
+from urllib.error import HTTPError, URLError
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'dec11-readings-pilot'))
@@ -31,15 +31,41 @@ class DatedPageFetchDiagnosticsTests(unittest.TestCase):
                 error = HTTPError(
                     DEC11_URL + '?untrusted-query=secret', status, 'untrusted-error-message',
                     {'Authorization': 'not-for-logs'}, None)
-                with patch('urllib.request.urlopen', side_effect=error) as request:
+                with (patch('urllib.request.urlopen', side_effect=error) as request,
+                      patch.object(U.time, 'sleep') as sleep):
                     result = U.prepare_date(DEC11, archive, {}, U.live_fetch, lambda _: DEC11_CAL)
-                request.assert_called_once()
+                expected_attempts = 1 if status in (403, 404) else 3
+                self.assertEqual(request.call_count, expected_attempts)
+                self.assertEqual(sleep.call_args_list, [] if expected_attempts == 1 else [call(3), call(10)])
                 self.assertFalse(result.accepted)
                 self.assertEqual(result.archive, archive)
                 self.assertIn(f'fetch_failed:{DEC11_URL}:HTTPError:{status}', result.reasons)
                 serialized = json.dumps(result.to_dict())
                 for private in ('untrusted-query', 'untrusted-error-message', 'not-for-logs'):
                     self.assertNotIn(private, serialized)
+
+    def test_retry_recovers_from_timeout_and_retry_after(self):
+        throttled = HTTPError(DEC11_URL, 429, 'Too Many Requests', {'Retry-After': '8'}, None)
+        response = MagicMock()
+        response.__enter__.return_value = response
+        response.geturl.return_value = DEC11_URL
+        response.status = 200
+        response.read.return_value = fixture().encode('utf-8')
+        with (patch('urllib.request.urlopen', side_effect=[URLError(TimeoutError()), throttled, response]) as request,
+              patch.object(U.time, 'sleep') as sleep):
+            result = U.prepare_date(DEC11, {}, {}, U.live_fetch, lambda _: DEC11_CAL)
+        self.assertTrue(result.accepted, result.reasons)
+        self.assertEqual(request.call_count, 3)
+        self.assertEqual(sleep.call_args_list, [call(3), call(8)])
+
+    def test_long_retry_after_is_deferred_without_early_request(self):
+        throttled = HTTPError(DEC11_URL, 429, 'Too Many Requests', {'Retry-After': '120'}, None)
+        with (patch('urllib.request.urlopen', side_effect=throttled) as request,
+              patch.object(U.time, 'sleep') as sleep):
+            result = U.prepare_date(DEC11, {}, {}, U.live_fetch, lambda _: DEC11_CAL)
+        self.assertFalse(result.accepted)
+        request.assert_called_once()
+        sleep.assert_not_called()
 
 
 class DatedPageReadingBoundaryTests(unittest.TestCase):
