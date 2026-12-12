@@ -706,6 +706,25 @@ class FirstOrdinaryWeekRecoveryTests(unittest.TestCase):
         self.assertFalse(result.accepted, result.to_dict())
         self.assertEqual(saved[iso]['sections'], [])
 
+    def test_january_12_uses_verified_page_and_leaves_january_11_untouched(self):
+        iso = '2027-01-12'
+        url = U.page_url(dt.date.fromisoformat(iso))
+        fixture = os.path.join(ROOT, 'tests', 'fixtures', 'usccb-dated-page',
+                               '011227-citations.html')
+        with open(fixture, encoding='utf-8') as source:
+            page = source.read()
+        saved = {iso: {'audio': '1234567', 'sections': []},
+                 '2027-01-11': {'audio': '7654321', 'sections': []}}
+        report, fetch = plan('2027-01-12T00:00:00+00:00', arch=saved,
+                             fetch=Fetcher({url: page}), verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'], [iso], report['dates'])
+        self.assertEqual(report['candidate']['2027-01-11'], saved['2027-01-11'])
+        self.assertEqual(report['candidate'][iso]['audio'], '1234567')
+        self.assertEqual([s['cite'] for s in report['candidate'][iso]['sections']],
+                         ['Hebrews 2:5-12', 'Psalm 8:2ab and 5, 6-7, 8-9',
+                          '1 Thessalonians 2:13', 'Mark 1:21-28'])
+        self.assertIn(url, fetch.urls)
+
 
 if __name__ == '__main__':
     unittest.main()
