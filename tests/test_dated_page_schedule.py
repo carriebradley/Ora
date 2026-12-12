@@ -860,6 +860,26 @@ class FirstOrdinaryWeekRecoveryTests(unittest.TestCase):
         self.assertEqual([s['cite'] for s in report['candidate'][iso]['sections']],
                          ['Hebrews 6:10-20', 'Psalm 111:1-2, 4-5, 9, 10c',
                           'Ephesians 1:17-18', 'Mark 2:23-28'])
+        self.assertEqual(fetch.urls, [url, U.page_url(dt.date(2027, 1, 20))])
+
+
+    def test_january_20_uses_verified_page_and_keeps_january_19(self):
+        iso = '2027-01-20'
+        url = U.page_url(dt.date.fromisoformat(iso))
+        fixture = os.path.join(ROOT, 'tests', 'fixtures', 'usccb-dated-page',
+                               '012027-citations.html')
+        with open(fixture, encoding='utf-8') as source:
+            page = source.read()
+        saved = {iso: {'audio': '1234567', 'sections': []},
+                 '2027-01-19': {'audio': '7654321', 'sections': []}}
+        report, fetch = plan('2027-01-20T17:00:00+00:00', arch=saved,
+                             fetch=Fetcher({url: page}), verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'], [iso], report['dates'])
+        self.assertEqual(report['candidate']['2027-01-19'], saved['2027-01-19'])
+        self.assertEqual(report['candidate'][iso]['audio'], '1234567')
+        self.assertEqual([s['cite'] for s in report['candidate'][iso]['sections']],
+                         ['Hebrews 7:1-3, 15-17', 'Psalm 110:1, 2, 3, 4',
+                          'See Matthew 4:23', 'Mark 3:1-6'])
         self.assertEqual(fetch.urls, [url])
 
 if __name__ == '__main__':
