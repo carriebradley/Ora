@@ -371,6 +371,12 @@ def main(argv=None) -> int:
                 if not verified_default_form(verified.get(d['date'])) and d['source'] == 'none':
                     print(f"::warning::{d['date']} is verified for dated-page publishing but was not filled: "
                           f"{d['reasons'][-1] if d['reasons'] else 'unknown'}")
+            output = os.environ.get('GITHUB_OUTPUT')
+            if a.write and output:
+                failures = [d['date'] for d in rep['dates'] if d['source'] == 'none'
+                            and any(r.startswith(('fetch_failed:', 'http_status_')) for r in d['reasons'])]
+                with open(output, 'a', encoding='utf-8') as fh:
+                    fh.write(f"fetch_failed_dates={','.join(failures)}\n")
             return 0
         rep = run(now, a.ora_root, rss, fetch, U.calendar_from_json(a.calendar), verified, apply=a.apply, submit=a.submit)
     except Refused as e:

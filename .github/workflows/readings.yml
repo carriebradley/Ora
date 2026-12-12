@@ -97,6 +97,7 @@ jobs:
           MASS: ${{ steps.mass.outcome }}
           READINGS_FEED: ${{ steps.mass.outputs.readings_feed }}
           DATED: ${{ steps.dated.outcome }}
+          DATED_FETCH_FAILED_DATES: ${{ steps.dated.outputs.fetch_failed_dates }}
           OFFICE: ${{ steps.office.outcome }}
           ANGELUS: ${{ steps.angelus.outcome }}
           SAVE: ${{ steps.save.outcome }}
