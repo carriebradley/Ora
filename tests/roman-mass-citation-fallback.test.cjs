@@ -17,7 +17,8 @@ const citationValidator=new Function(source.slice(start,source.indexOf('  functi
  '\nreturn hasReadingCitations;')();
 const htmlFactory=new Function('st','esc','displayTitle','speakBtn','fathersBlock','readingsSpeech','hasReadingCitations','S',
  audioHelpers+source.slice(htmlStart,htmlEnd)+'\nreturn romanReadingsHTML;');
-const iso='2027-01-20';
+// A future date deliberately outside the bundled coverage exercises the provider.
+const iso='2030-02-12';
 const jan12='2027-01-12';
 const verifiedIso='2027-01-11';
 
@@ -71,7 +72,7 @@ test('invalid or missing third-party Mass citations never produce an empty truth
   assert.equal(requests,1);
   const html=render(reading);
   assert.match(html,/Readings aren.t available offline or for this date yet/);
-  assert.match(html,/https:\/\/bible.usccb.org\/bible\/readings\/012027.cfm/);
+  assert.match(html,/https:\/\/bible.usccb.org\/bible\/readings\/021230.cfm/);
  }
 });
 
@@ -281,7 +282,7 @@ test('invalid preloaded citation object renders a meaningful unavailable notice'
 
 test('official daily Mass recording remains above the reading text with or without an imported ID',()=>{
  const full={title:'Daily Mass',sections:[{label:'Reading 1',cite:'Hebrews 1:1-6',text:'Test-only placeholder'}]};
- const audioLink='href="https://bible.usccb.org/podcasts/audio/daily-mass-reading-podcast-january-20-2027"';
+ const audioLink='href="https://bible.usccb.org/podcasts/audio/daily-mass-reading-podcast-february-12-2030"';
  for(const audio of [undefined,'2418304374']){
   const html=render({full:{...full,audio}});
   assert.ok(html.includes(audioLink));
@@ -1011,4 +1012,15 @@ test('January 19 shows its four verified citations without fetching the provider
   assert.ok(html.includes(reference),reference);
  }
  assert.match(html,/readings\/011927\.cfm/);
+});
+
+test('January 20 shows its four verified citations without fetching the provider', async()=>{
+ const date='2027-01-20';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const reference of ['Hebrews 7:1-3, 15-17','Psalm 110:1, 2, 3, 4','See Matthew 4:23','Mark 3:1-6']){
+  assert.ok(html.includes(reference),reference);
+ }
+ assert.match(html,/readings\/012027\.cfm/);
 });
