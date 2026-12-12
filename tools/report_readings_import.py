@@ -11,7 +11,9 @@ from zoneinfo import ZoneInfo
 
 VALIDATOR = import_module((__package__ + '.' if __package__ else '') + 'dec11-readings-pilot.usccb_dated_page')
 CALENDAR = Path(__file__).resolve().parent / 'dec11-readings-pilot' / 'calendar.json'
+VERIFIED = CALENDAR.with_name('verified.json')
 INCOMPLETE_TEXT = 'Incomplete text'
+APPOINTMENT_MISMATCH = 'Text does not match the appointed readings'
 
 STEPS = (
     ('Mass readings and podcasts', 'MASS'),
@@ -21,7 +23,7 @@ STEPS = (
 )
 
 
-def available_content(record, date, missing, appointment=None):
+def available_content(record, date, missing, appointment=None, verified=None):
     if not isinstance(record, dict):
         return missing, missing
     sections = record.get('sections')
@@ -35,12 +37,17 @@ def available_content(record, date, missing, appointment=None):
 
     readings = missing
     if any(populated(part, 'text') for part in parts + alternatives):
-        expectation = VALIDATOR.expectation_for(date, appointment if isinstance(appointment, dict) else None)
+        expectation = VALIDATOR.expectation_for(
+            date, appointment if isinstance(appointment, dict) else None, verified)
         readings = 'Text present (completeness unverified)'
         if expectation.supported:
             try:
-                issues = VALIDATOR.check_sections(sections, expectation.forms[expectation.default])
-                readings = INCOMPLETE_TEXT if issues else 'Text available'
+                issues = VALIDATOR.check_sections(sections, expectation.forms[expectation.default],
+                                                  expectation.known)
+                if any(issue.startswith(('pin_mismatch:', 'wrong_day:', 'wrong_service:')) for issue in issues):
+                    readings = APPOINTMENT_MISMATCH
+                else:
+                    readings = INCOMPLETE_TEXT if issues else 'Text available'
             except (AttributeError, TypeError):
                 readings = INCOMPLETE_TEXT  # a stored field has an invalid type
     elif any(populated(part, 'cite') for part in parts + alternatives):
@@ -108,13 +115,25 @@ def main(today=None):
         calendar = {}
     if not isinstance(calendar, dict):
         calendar = {}
+    try:
+        verified = json.loads(VERIFIED.read_text(encoding='utf-8'))
+        if not isinstance(verified, dict):
+            raise ValueError('Verified appointments must be a JSON object')
+    except (OSError, ValueError):
+        verified = {}
+        failed = True
+        lines += ['', '**Could not load the verified reading appointments.** The archive has not been checked against them.', '']
+
     lines += ['| Eastern date | Readings | Podcast ID |', '| --- | --- | --- |']
     for offset in range(3):
         date = today + datetime.timedelta(days=offset)
         missing = 'Pending' if offset else 'Missing'
         iso = date.isoformat()
-        readings, podcast = available_content(data.get(iso), date, missing, calendar.get(iso))
+        readings, podcast = available_content(data.get(iso), date, missing, calendar.get(iso), verified)
         lines.append(f'| {date} | {readings} | {podcast} |')
+        if readings == APPOINTMENT_MISMATCH:
+            print(f'::error::{iso} has text that does not match the appointed Mass readings.')
+            failed = True
         if offset == 0 and missing in (readings, podcast):
             print('::warning::Today is missing Mass readings or the podcast ID. The next import will retry.')
         if offset == 0 and readings == INCOMPLETE_TEXT:
