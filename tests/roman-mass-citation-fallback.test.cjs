@@ -966,8 +966,14 @@ test('Offline Mass citations agree with every verified dated-page row from Decem
   const r=await exercise(null,{date,reject:true});
   assert.equal(r.requests,0,date+' has offline citations');
   const html=dash(render(r.reading,date,false));
-  for(const key of ['first','psalm','second','gospel'])
-   if(rows[date][key])assert.ok(html.includes(dash(rows[date][key])),`${date} ${key} ${rows[date][key]}`);
+  for(const key of ['first','psalm','second','gospel']){
+   const ref=rows[date][key];
+   if(!ref)continue;
+   // The printed psalm can join the same verses with “and” instead of commas.
+   // Keep the exact verse numbers, suffixes and ranges in the comparison.
+   const normalize=key==='psalm'?s=>s.replace(/(\d[abcde]*)\s+and\s+(?=\d)/g,'$1, '):s=>s;
+   assert.ok(normalize(html).includes(normalize(dash(ref))),`${date} ${key} ${ref}`);
+  }
  }
 });
 
