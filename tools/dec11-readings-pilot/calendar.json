@@ -183,5 +183,10 @@
     "title": "Second Sunday in Ordinary Time",
     "rank": "Sunday",
     "season": "Ordinary Time"
+  },
+  "2027-01-18": {
+    "title": "Monday of the 2nd Week in Ordinary Time",
+    "rank": "Weekday",
+    "season": "Ordinary Time"
   }
 }

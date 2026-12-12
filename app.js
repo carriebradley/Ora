@@ -802,6 +802,14 @@
       gospel: 'Mark 2:13-17',
       sourceNote: 'U.S. Lectionary 310 · verified references only; the approved reading text is on the USCCB site.'
     }),
+    // https://bible.usccb.org/bible/readings/011827.cfm
+    '2027-01-18': Object.freeze({
+      first: 'Hebrews 5:1-10',
+      psalm: 'Psalm 110:1, 2, 3, 4',
+      acclamation: 'Hebrews 4:12',
+      gospel: 'Mark 2:18-22',
+      sourceNote: 'U.S. Lectionary 311 · verified references only; the approved reading text is on the USCCB site.'
+    }),
     // USCCB 2027 calendar, printed p. 15, and U.S. Lectionary no. 305.
     '2027-01-11': Object.freeze({
       first: 'Hebrews 1:1-6',
@@ -3821,7 +3829,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v660';
+  const APP_BUILD = 'ora-v661';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
