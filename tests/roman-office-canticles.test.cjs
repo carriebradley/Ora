@@ -226,7 +226,7 @@ test('the Redemption hymn preserves the six stanzas and the sung Revelation 5 bo
 
 test('the verified Tuesday Vespers slots render the Redemption hymn without a fallback',()=>{
  const cases=[
-  ['2027-01-12',1],['2027-01-19',2],['2027-01-26',3],['2027-05-25',4],
+  ['2027-01-05',2],['2027-01-12',1],['2027-01-19',2],['2027-01-26',3],['2027-05-25',4],
   ['2027-02-16',1],['2027-03-23',2],
   ['2027-04-06',2],['2027-04-13',3],['2027-04-20',4],['2027-04-27',1],['2027-05-04',2],['2027-05-11',3],
   ['2026-12-01',1],['2026-12-15',3]
@@ -248,7 +248,7 @@ test('proper and unverified Evening Prayer selections retain their existing cant
   assert.ok(html.includes(`Canticle · ${label}`),iso);
   assert.doesNotMatch(html,/Canticle · Revelation 4:11/,iso);
  }
- for(const iso of ['2027-01-05','2027-06-03','2027-12-21']){
+ for(const iso of ['2027-06-03','2027-12-21']){
   const html=H.modern(L,date(iso),'V',us);
   assert.ok(html.includes(`data-ref="${redemptionRef}" data-tr="dra"`),iso);
  }
@@ -381,4 +381,12 @@ test('Monday Week II Lauds maps the appointed Sirach canticle to the Douay numbe
  assert.match(html,/Canticle · Sirach 36:1–5, 10–13/);
  assert.match(html,/Elizabeth Ann Seton/);
  assert.doesNotMatch(html,/data-ref="Sirach 36|Crush the head of the princes|Raise up indignation/);
+});
+
+test('Saint John Neumann keeps his memorial and the verified Tuesday Vespers hymn',()=>{
+ const d=date('2027-01-05');
+ const html=H.modern(L,d,'V',us);
+ assert.match(html,/Saint John Neumann/);
+ assert.match(html,/The Lamb that was slain is worthy/);
+ assert.ok(!html.includes(`data-ref="${redemptionRef}"`));
 });
