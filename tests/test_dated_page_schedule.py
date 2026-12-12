@@ -763,6 +763,25 @@ class FirstOrdinaryWeekRecoveryTests(unittest.TestCase):
                           'Matthew 4:23', 'Mark 1:40-45'])
         self.assertIn(url, fetch.urls)
 
+    def test_january_15_uses_verified_page_and_leaves_january_14_untouched(self):
+        iso = '2027-01-15'
+        url = U.page_url(dt.date.fromisoformat(iso))
+        fixture = os.path.join(ROOT, 'tests', 'fixtures', 'usccb-dated-page',
+                               '011527-citations.html')
+        with open(fixture, encoding='utf-8') as source:
+            page = source.read()
+        saved = {iso: {'audio': '1234567', 'sections': []},
+                 '2027-01-14': {'audio': '7654321', 'sections': []}}
+        report, fetch = plan('2027-01-15T00:00:00+00:00', arch=saved,
+                             fetch=Fetcher({url: page}), verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'], [iso], report['dates'])
+        self.assertEqual(report['candidate']['2027-01-14'], saved['2027-01-14'])
+        self.assertEqual(report['candidate'][iso]['audio'], '1234567')
+        self.assertEqual([s['cite'] for s in report['candidate'][iso]['sections']],
+                         ['Hebrews 4:1-5, 11', 'Psalm 78:3 & 4bc, 6c-7, 8',
+                          'Luke 7:16', 'Mark 2:1-12'])
+        self.assertIn(url, fetch.urls)
+
 
 if __name__ == '__main__':
     unittest.main()
