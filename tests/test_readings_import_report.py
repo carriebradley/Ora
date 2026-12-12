@@ -49,16 +49,19 @@ class ReadingsReportTests(unittest.TestCase):
         self.assertIn('::error::', log)
 
     def test_weekday_and_sunday_with_alternatives_and_uncited_acclamation(self):
-        first = {'label': 'Reading I', 'cite': 'Isaiah 1:1', 'text': 'Synthetic first passage.',
+        first = {'label': 'Reading I', 'cite': 'Isaiah 48:17-19', 'text': 'Synthetic first passage.',
                  'alternatives': [{'cite': 'Isaiah 1:2', 'text': 'Synthetic alternate passage.'}]}
         psalm = {'label': 'Responsorial Psalm', 'cite': 'Psalm 5:1', 'text': 'Synthetic psalm passage.'}
-        second = {'label': 'Reading II', 'cite': 'Romans 1:1', 'text': 'Synthetic second passage.'}
+        second = {'label': 'Reading II', 'cite': '1 Thessalonians 5:16-24', 'text': 'Synthetic second passage.'}
         verse = {'label': 'Alleluia', 'cite': '', 'text': 'R. Alleluia. An uncited test verse. R. Alleluia.'}
-        gospel = {'label': 'Gospel', 'cite': 'John 1:1', 'text': 'Synthetic Gospel passage.'}
+        gospel = {'label': 'Gospel', 'cite': 'Matthew 11:16-19', 'text': 'Synthetic Gospel passage.'}
+        sunday_first = {**first, 'cite': 'Isaiah 61:1-2a, 10-11'}
+        sunday_psalm = {**psalm, 'cite': 'Luke 1:46-48, 49-50, 53-54'}
+        sunday_gospel = {**gospel, 'cite': 'John 1:6-8, 19-28'}
         cases = [
             (datetime.date(2026, 12, 11), [first, psalm, verse, gospel], 'Text available'),
-            (datetime.date(2026, 12, 13), [first, psalm, second, verse, gospel], 'Text available'),
-            (datetime.date(2026, 12, 13), [first, psalm, verse, gospel], 'Incomplete text'),
+            (datetime.date(2026, 12, 13), [sunday_first, sunday_psalm, second, verse, sunday_gospel], 'Text available'),
+            (datetime.date(2026, 12, 13), [sunday_first, sunday_psalm, verse, sunday_gospel], 'Incomplete text'),
             (datetime.date(2026, 12, 11), [first, psalm, {**verse, 'text': 'R. Alleluia.'}, gospel],
              'Incomplete text'),
         ]
@@ -69,6 +72,26 @@ class ReadingsReportTests(unittest.TestCase):
                 self.assertEqual(status, 0)
                 self.assertIn(f'| {date} | {expected} | Available |', summary)
 
+    def test_complete_wrong_citations_cannot_report_text_available(self):
+        citations = [('Reading I', 'Isaiah 61:1-2a, 10-11'),
+                     ('Responsorial Psalm', 'Luke 1:46-48, 49-50, 53-54'),
+                     ('Reading II', '1 Thessalonians 5:16-24'),
+                     ('Alleluia', 'Isaiah 61:1'),
+                     ('Gospel', 'Matthew 11:16-19')]
+        sections = [{'label': label, 'cite': cite, 'text': 'Synthetic passage for this section.'}
+                    for label, cite in citations]
+        status, log, summary = self.run_report(sections, DATED='success')
+        self.assertEqual(status, 1)
+        self.assertIn('| 2026-12-13 | Text does not match the appointed readings | Available |', summary)
+        self.assertIn('::error::2026-12-13 has text that does not match', log)
+        self.assertNotIn('Text available', summary)
+
+    def test_missing_verified_appointments_cannot_report_success(self):
+        with patch.object(report, 'VERIFIED', Path('/nonexistent-ora-verified.json')):
+            status, _, summary = self.run_report([])
+        self.assertEqual(status, 1)
+        self.assertIn('Could not load the verified reading appointments', summary)
+
     def test_christmas_requires_daytime_recording(self):
         date = datetime.date(2026, 12, 25)
         self.assertEqual(report.available_content({'audio': '123'}, date, 'Missing')[1], 'Missing')
@@ -77,8 +100,8 @@ class ReadingsReportTests(unittest.TestCase):
 
     def test_partial_today_warns_without_failing_successful_import(self):
         status, log, summary = self.run_report([
-            {'label': 'Reading', 'cite': 'Isaiah 1:1', 'text': 'Synthetic first passage.'},
-            {'label': 'Gospel', 'cite': 'John 1'},
+            {'label': 'Reading', 'cite': 'Isaiah 61:1-2a, 10-11', 'text': 'Synthetic first passage.'},
+            {'label': 'Gospel', 'cite': 'John 1:6-8, 19-28'},
         ])
         self.assertEqual(status, 0)
         self.assertIn('Incomplete text', summary)
