@@ -681,5 +681,31 @@ class ImporterThenRecoveryTests(unittest.TestCase):
         self.recover()
         self.assertEqual(self.read()['2026-12-11'], self.dec11)
 
+class FirstOrdinaryWeekRecoveryTests(unittest.TestCase):
+    def test_january_11_recovers_its_own_default_and_keeps_audio(self):
+        from pathlib import Path
+
+        iso = '2027-01-11'
+        day = dt.date.fromisoformat(iso)
+        url = U.page_url(day)
+        page = (Path(ROOT) / 'tests' / 'fixtures' / 'usccb-dated-page' /
+                '011127-citations.html').read_text(encoding='utf-8')
+        saved = {iso: {'audio': '1234567', 'sections': []},
+                 '2027-01-10': {'audio': '7654321', 'sections': []}}
+        report, fetch = plan('2027-01-11T00:00:00+00:00', arch=saved,
+                             fetch=Fetcher({url: page}), verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'], [iso], report['dates'])
+        self.assertEqual(report['candidate']['2027-01-10'], saved['2027-01-10'])
+        self.assertEqual(report['candidate'][iso]['audio'], '1234567')
+        self.assertEqual([section['cite'] for section in report['candidate'][iso]['sections']],
+                         ['Hebrews 1:1-6', 'Psalm 97:1 and 2b, 6 and 7c, 9', 'Mark 1:15', 'Mark 1:14-20'])
+        self.assertIn(url, fetch.urls)
+        wrong = page.replace('Mark 1:14-20', 'Mark 1:21-28')
+        result = U.prepare_date(day, saved, {}, Fetcher({url: wrong}), CALENDAR,
+                                verified=PRODUCTION_VERIFIED, require_verified=True)
+        self.assertFalse(result.accepted, result.to_dict())
+        self.assertEqual(saved[iso]['sections'], [])
+
+
 if __name__ == '__main__':
     unittest.main()
