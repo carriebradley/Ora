@@ -600,7 +600,7 @@ function pdf(){
      redemptionRequests.push(request.url());
    });
    const redemption=page.locator('#st0 .psalm').filter({has:page.getByText('Canticle · Revelation 4:11; 5:9–10, 12',{exact:true})});
-   for(const date of ['2026-12-22','2027-01-12','2027-04-20']){
+   for(const date of ['2026-12-22','2027-01-05','2027-01-12','2027-04-20']){
     const response=await page.goto(`${base}index.html?tab=pray&rite=roman&date=${date}&kind=evening`);
     assert.equal(response?.status(),200,`${date} Vespers opens from the cached shell`);
     await redemption.getByText('Douay–Rheims (1899 American Edition)',{exact:true}).waitFor();
@@ -620,7 +620,7 @@ function pdf(){
    assert.equal(await azariah.locator(':scope > p').count(),11);
    assert.equal(await azariah.locator('[data-ref]').count(),0);
    assert.deepEqual(redemptionRequests,[],'Vespers does not request Revelation 4–5 from the Scripture service');
-   console.log('December 22, January 12, and April 20 Tuesday Vespers render the complete Redemption hymn from the cached shell without fetching it');
+   console.log('December 22, January 5, January 12, and April 20 Tuesday Vespers render the complete Redemption hymn from the cached shell without fetching it');
    const jeremiahRequests=[];
    page.on('request',request=>{
     const url=new URL(request.url());
