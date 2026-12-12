@@ -822,7 +822,7 @@ class FirstOrdinaryWeekRecoveryTests(unittest.TestCase):
         self.assertEqual(fetch.urls, [url])
 
 
-    def test_january_18_uses_verified_page_and_leaves_keeps_january_17(self):
+    def test_january_18_uses_verified_page_and_keeps_january_17(self):
         iso = '2027-01-18'
         url = U.page_url(dt.date.fromisoformat(iso))
         fixture = os.path.join(ROOT, 'tests', 'fixtures', 'usccb-dated-page',
@@ -839,6 +839,27 @@ class FirstOrdinaryWeekRecoveryTests(unittest.TestCase):
         self.assertEqual([s['cite'] for s in report['candidate'][iso]['sections']],
                          ['Hebrews 5:1-10', 'Psalm 110:1, 2, 3, 4',
                           'Hebrews 4:12', 'Mark 2:18-22'])
+        # The following date is covered, but an unavailable page is not published.
+        self.assertEqual(fetch.urls, [url, U.page_url(dt.date(2027, 1, 19))])
+
+
+    def test_january_19_uses_verified_page_and_keeps_january_18(self):
+        iso = '2027-01-19'
+        url = U.page_url(dt.date.fromisoformat(iso))
+        fixture = os.path.join(ROOT, 'tests', 'fixtures', 'usccb-dated-page',
+                               '011927-citations.html')
+        with open(fixture, encoding='utf-8') as source:
+            page = source.read()
+        saved = {iso: {'audio': '1234567', 'sections': []},
+                 '2027-01-18': {'audio': '7654321', 'sections': []}}
+        report, fetch = plan('2027-01-19T17:00:00+00:00', arch=saved,
+                             fetch=Fetcher({url: page}), verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'], [iso], report['dates'])
+        self.assertEqual(report['candidate']['2027-01-18'], saved['2027-01-18'])
+        self.assertEqual(report['candidate'][iso]['audio'], '1234567')
+        self.assertEqual([s['cite'] for s in report['candidate'][iso]['sections']],
+                         ['Hebrews 6:10-20', 'Psalm 111:1-2, 4-5, 9, 10c',
+                          'Ephesians 1:17-18', 'Mark 2:23-28'])
         self.assertEqual(fetch.urls, [url])
 
 if __name__ == '__main__':
