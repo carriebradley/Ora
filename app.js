@@ -3608,15 +3608,15 @@
   }
 
   /* ---------- events ---------- */
-  function selectDate(iso) {
+  function selectDate(iso, followToday = false) {
     if (iso !== st.date) st.christmasMassForm = 'default';
     st.date = iso;
-    st.followToday = iso === todayISO();
+    st.followToday = followToday;
   }
   function syncCurrentDate() {
     const today = todayISO();
     if (!st.followToday || st.date === today) return false;
-    selectDate(today);
+    selectDate(today, true);
     st.month = null;
     return true;
   }
@@ -3711,7 +3711,7 @@
     switch (a) {
       case 'prev': selectDate(addISO(st.date, -1)); st.month = null; break;
       case 'next': selectDate(addISO(st.date, 1)); st.month = null; break;
-      case 'today': selectDate(todayISO()); st.month = null; break;
+      case 'today': selectDate(todayISO(), true); st.month = null; break;
       case 'datepick': {
         const picker = $('#date-picker');
         if (picker && !picker.open) {
@@ -3775,8 +3775,9 @@
     const field = $('#dp'), date = field.value;
     if (e.submitter?.value === 'apply') {
       if (!date || !field.validity.valid) return;
-      if (date !== st.date) {
-        selectDate(date);
+      const changed = date !== st.date;
+      selectDate(date);
+      if (changed) {
         st.month = null;
         render();
       }
@@ -3820,7 +3821,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v659';
+  const APP_BUILD = 'ora-v660';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
