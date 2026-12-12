@@ -40,6 +40,14 @@ class ReadingsReportTests(unittest.TestCase):
             self.assertIn('| 2026-12-13 | Incomplete text | Available |', summary)
             self.assertIn('Today has incomplete Mass reading text', log)
 
+    def test_dated_http_failure_is_red_even_after_a_successful_save(self):
+        status, log, summary = self.run_report(
+            [], DATED='success', DATED_FETCH_FAILED_DATES='2026-12-13', PUBLICATION='merged')
+        self.assertEqual(status, 1)
+        self.assertIn('dated-page fetch failed:** 2026-12-13', summary)
+        self.assertIn('GitHub Pages deployment is not yet verified', summary)
+        self.assertIn('::error::', log)
+
     def test_weekday_and_sunday_with_alternatives_and_uncited_acclamation(self):
         first = {'label': 'Reading I', 'cite': 'Isaiah 1:1', 'text': 'Synthetic first passage.',
                  'alternatives': [{'cite': 'Isaiah 1:2', 'text': 'Synthetic alternate passage.'}]}

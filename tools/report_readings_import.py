@@ -66,6 +66,13 @@ def main(today=None):
         lines.append(f'| Verified dated-page fill | {dated} |')
         failed |= dated not in ('success', 'skipped')
 
+    denied_or_unavailable = os.environ.get('DATED_FETCH_FAILED_DATES', '')
+    if denied_or_unavailable:
+        failed = True
+        dates = [d for d in denied_or_unavailable.split(',') if re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', d)]
+        lines += ['', '**USCCB dated-page fetch failed:** ' + (', '.join(dates) or 'date unavailable')
+                  + '. This does not mean that USCCB has not posted the text.']
+
     publication = os.environ.get('PUBLICATION')
     saved = os.environ.get('SAVE') == 'success' and publication not in ('queued', 'pending-existing')
     if publication == 'queued' and os.environ.get('SAVE') == 'success':

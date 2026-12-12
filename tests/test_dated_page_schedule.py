@@ -515,6 +515,26 @@ class ScheduledWriteTests(unittest.TestCase):
         after, before = self.read(), archive()
         self.assertEqual(sorted(k for k in after if after[k] != before.get(k)), ['2026-12-11'])
 
+    def test_scheduled_cli_reports_denied_date_without_rolling_back_good_date(self):
+        output = os.path.join(self.root, 'github-output')
+        args = ['--ora-root', self.root, '--verified', os.path.join(PILOT, 'verified.json'),
+                '--calendar', os.path.join(PILOT, 'calendar.json'),
+                '--scheduled', '--write', '--live', '--now', '2026-12-11T20:00:00+00:00']
+
+        def fetch(url):
+            if url == DEC11_URL:
+                return U.Fetched(url, 200, DEC11_PAGE)
+            raise U.HTTPError(url, 403, 'Forbidden', None, None)
+
+        with (patch.dict(os.environ, {'ORA_READINGS_PUBLICATION_MODE': 'full', 'GITHUB_OUTPUT': output}),
+              patch.object(U, 'live_fetch', side_effect=fetch)):
+            self.assertEqual(E.main(args), 0)  # the save step can still use the good date
+        with open(output, encoding='utf-8') as f:
+            self.assertEqual(f.read(), 'fetch_failed_dates=2026-12-12\n')
+        after = self.read()
+        self.assertEqual(len(after['2026-12-11']['sections']), 4)
+        self.assertEqual(after['2026-12-12'], archive()['2026-12-12'])
+
     def test_report_only_by_default_and_references_mode_refused(self):
         with patch.dict(os.environ, {'ORA_READINGS_PUBLICATION_MODE': 'full'}):
             rep = E.run_scheduled(utc('2026-12-11T20:00:00+00:00'), self.root, Fetcher(), CALENDAR, VERIFIED)
