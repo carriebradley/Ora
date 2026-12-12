@@ -1,6 +1,5 @@
 import contextlib
 import datetime
-import importlib.util
 import io
 import json
 import os
@@ -9,29 +8,58 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-spec = importlib.util.spec_from_file_location(
-    'report_readings_import', Path(__file__).resolve().parents[1] / 'tools' / 'report_readings_import.py')
-report = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(report)
+from tools import report_readings_import as report
 
 
 class ReadingsReportTests(unittest.TestCase):
     def setUp(self):
-        self.date = datetime.date(2026, 12, 3)
+        self.date = datetime.date(2026, 12, 13)
 
-    def test_classifies_complete_partial_reference_only_and_empty(self):
-        part = lambda label, text='': {'label': label, 'cite': label, 'text': text}
+    def run_report(self, sections, *, mode='full', **outcomes):
+        archive = {self.date.isoformat(): {'audio': '123', 'sections': sections},
+                   '_publication_mode': mode}
+        with tempfile.TemporaryDirectory() as directory, contextlib.chdir(directory):
+            Path('readings.json').write_text(json.dumps(archive), encoding='utf-8')
+            environment = {key: 'success' for _, key in report.STEPS}
+            environment.update(GITHUB_STEP_SUMMARY='summary.md', READINGS_FEED='available',
+                               PUBLICATION='unchanged')
+            with (patch.dict(os.environ, {**environment, **outcomes}, clear=True),
+                  contextlib.redirect_stdout(io.StringIO()) as output):
+                status = report.main(self.date)
+            return status, output.getvalue(), Path('summary.md').read_text(encoding='utf-8')
+
+    def test_dated_failure_and_gospel_only_sunday(self):
+        status, log, summary = self.run_report([
+            {'label': 'Gospel', 'cite': 'John 1:6-8, 19-28', 'text': 'Synthetic Gospel passage.'},
+        ], DATED='failure')
+        with self.subTest('dated failure'):
+            self.assertEqual(status, 1)
+            self.assertIn('::error::', log)
+            self.assertIn('| Verified dated-page fill | failure |', summary)
+        with self.subTest('incomplete Sunday'):
+            self.assertIn('| 2026-12-13 | Incomplete text | Available |', summary)
+            self.assertIn('Today has incomplete Mass reading text', log)
+
+    def test_weekday_and_sunday_with_alternatives_and_uncited_acclamation(self):
+        first = {'label': 'Reading I', 'cite': 'Isaiah 1:1', 'text': 'Synthetic first passage.',
+                 'alternatives': [{'cite': 'Isaiah 1:2', 'text': 'Synthetic alternate passage.'}]}
+        psalm = {'label': 'Responsorial Psalm', 'cite': 'Psalm 5:1', 'text': 'Synthetic psalm passage.'}
+        second = {'label': 'Reading II', 'cite': 'Romans 1:1', 'text': 'Synthetic second passage.'}
+        verse = {'label': 'Alleluia', 'cite': '', 'text': 'R. Alleluia. An uncited test verse. R. Alleluia.'}
+        gospel = {'label': 'Gospel', 'cite': 'John 1:1', 'text': 'Synthetic Gospel passage.'}
         cases = [
-            ([part('Reading', 'first'), part('Gospel', 'last')], 'Text available'),
-            ([part('Reading', 'first'), part('Gospel')], 'Partial text'),
-            ([part('Reading'), part('Gospel')], 'References only'),
-            ([{}, None], 'Missing'),
+            (datetime.date(2026, 12, 11), [first, psalm, verse, gospel], 'Text available'),
+            (datetime.date(2026, 12, 13), [first, psalm, second, verse, gospel], 'Text available'),
+            (datetime.date(2026, 12, 13), [first, psalm, verse, gospel], 'Incomplete text'),
+            (datetime.date(2026, 12, 11), [first, psalm, {**verse, 'text': 'R. Alleluia.'}, gospel],
+             'Incomplete text'),
         ]
-        for sections, expected in cases:
-            with self.subTest(expected=expected):
-                self.assertEqual(report.available_content(
-                    {'sections': sections, 'audio': '123'}, self.date, 'Missing'),
-                    (expected, 'Available'))
+        for date, sections, expected in cases:
+            self.date = date
+            with self.subTest(date=date, expected=expected):
+                status, _, summary = self.run_report(sections, DATED='success')
+                self.assertEqual(status, 0)
+                self.assertIn(f'| {date} | {expected} | Available |', summary)
 
     def test_christmas_requires_daytime_recording(self):
         date = datetime.date(2026, 12, 25)
@@ -40,66 +68,41 @@ class ReadingsReportTests(unittest.TestCase):
             {'audio': '123', 'audio_suffix': 'day'}, date, 'Missing')[1], 'Available')
 
     def test_partial_today_warns_without_failing_successful_import(self):
-        archive = {'2026-12-03': {'audio': '123', 'sections': [
-            {'label': 'Reading', 'text': 'some text'},
+        status, log, summary = self.run_report([
+            {'label': 'Reading', 'cite': 'Isaiah 1:1', 'text': 'Synthetic first passage.'},
             {'label': 'Gospel', 'cite': 'John 1'},
-        ]}}
-        with tempfile.TemporaryDirectory() as directory:
-            old_cwd = os.getcwd()
-            try:
-                os.chdir(directory)
-                Path('readings.json').write_text(json.dumps(archive), encoding='utf-8')
-                environment = {key: 'success' for _, key in report.STEPS}
-                environment.update(GITHUB_STEP_SUMMARY='summary.md', READINGS_FEED='available')
-                with patch.dict(os.environ, environment), contextlib.redirect_stdout(io.StringIO()) as output:
-                    self.assertEqual(report.main(self.date), 0)
-                summary = Path('summary.md').read_text(encoding='utf-8')
-            finally:
-                os.chdir(old_cwd)
-        self.assertIn('Partial text', summary)
+        ])
+        self.assertEqual(status, 0)
+        self.assertIn('Incomplete text', summary)
         self.assertIn('Pending', summary)
-        self.assertIn('::warning::', output.getvalue())
-        self.assertIn('does not verify completeness or playback', summary)
+        self.assertIn('::warning::Today has incomplete Mass reading text', log)
 
     def test_reference_only_warning_respects_publication_mode(self):
-        record = {'audio': '123', 'sections': [{'label': 'Gospel', 'cite': 'John 1'}]}
+        sections = [{'label': 'Gospel', 'cite': 'John 1'}]
         for mode, expect_warning in [('full', True), ('references-only', False)]:
-            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as directory:
-                old_cwd = os.getcwd()
-                try:
-                    os.chdir(directory)
-                    archive = {self.date.isoformat(): record, '_publication_mode': mode}
-                    Path('readings.json').write_text(json.dumps(archive), encoding='utf-8')
-                    environment = {key: 'success' for _, key in report.STEPS}
-                    environment.update(GITHUB_STEP_SUMMARY='summary.md', READINGS_FEED='available')
-                    with patch.dict(os.environ, environment), contextlib.redirect_stdout(io.StringIO()) as output:
-                        self.assertEqual(report.main(self.date), 0)
-                    self.assertEqual('no passages in the full-text archive' in output.getvalue(), expect_warning)
-                finally:
-                    os.chdir(old_cwd)
+            with self.subTest(mode=mode):
+                status, log, summary = self.run_report(
+                    sections, mode=mode, DATED='success' if expect_warning else 'skipped')
+                self.assertEqual(status, 0)
+                self.assertIn('| 2026-12-13 | References only | Available |', summary)
+                self.assertEqual('no passages in the full-text archive' in log, expect_warning)
+                self.assertIn('The report does not check the live app or podcast playback.', summary)
 
     def test_failed_save_marks_local_availability_as_unpublished(self):
-        archive = {'2026-12-03': {'audio': '123', 'sections': [
-            {'label': 'Reading', 'text': 'fixture text'},
-        ]}}
-        with tempfile.TemporaryDirectory() as directory:
-            old_cwd = os.getcwd()
-            try:
-                os.chdir(directory)
-                Path('readings.json').write_text(json.dumps(archive), encoding='utf-8')
-                environment = {key: 'success' for _, key in report.STEPS}
-                environment.update(SAVE='failure', GITHUB_STEP_SUMMARY='summary.md',
-                                   READINGS_FEED='available')
-                with patch.dict(os.environ, environment), contextlib.redirect_stdout(io.StringIO()) as output:
-                    self.assertEqual(report.main(self.date), 1)
-                summary = Path('summary.md').read_text(encoding='utf-8')
-            finally:
-                os.chdir(old_cwd)
+        self.date = datetime.date(2026, 12, 3)
+        status, log, summary = self.run_report([
+            {'label': 'Reading', 'cite': 'Isaiah 1:1', 'text': 'Synthetic passage.'},
+        ], SAVE='failure')
+        self.assertEqual(status, 1)
         self.assertIn('Publication not confirmed', summary)
         self.assertIn('local working files only', summary)
-        self.assertIn('Text available', summary)
+        self.assertIn('Text present (completeness unverified)', summary)
         self.assertNotIn('Availability describes the saved archive', summary)
-        self.assertIn('::error::', output.getvalue())
+        self.assertIn('::error::', log)
+
+    def test_missing_sections_and_citations_are_missing(self):
+        self.assertEqual(report.available_content(
+            {'sections': [{}, None]}, self.date, 'Missing'), ('Missing', 'Missing'))
 
 
 if __name__ == '__main__':

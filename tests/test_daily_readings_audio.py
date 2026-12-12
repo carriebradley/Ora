@@ -312,7 +312,12 @@ class DailyImportReportTests(unittest.TestCase):
 
     def test_reports_text_references_and_christmas_daytime_podcast(self):
         records = {
-            '2026-12-24': {'sections': [{'text': 'Reading fixture'}], 'audio': '123'},
+            '2026-12-24': {'sections': [
+                {'label': 'Reading I', 'cite': '2 Samuel 7:1-5, 8b-12, 14a, 16', 'text': 'Synthetic first passage.'},
+                {'label': 'Psalm', 'cite': 'Psalm 89:2-3, 4-5, 27 and 29', 'text': 'Synthetic psalm passage.'},
+                {'label': 'Alleluia', 'cite': '', 'text': 'R. Alleluia. An uncited test verse. R. Alleluia.'},
+                {'label': 'Gospel', 'cite': 'Luke 1:67-79', 'text': 'Synthetic Gospel passage.'},
+            ], 'audio': '123'},
             '2026-12-25': {'sections': [{'cite': 'Test 1:1'}], 'audio': '234', 'audio_suffix': 'night'},
         }
         status, log, report = self.report(json.dumps(records))
