@@ -367,3 +367,18 @@ test('Saturday Week II Lauds renders the appointed Song of Moses offline',()=>{
  assert.match(html,/there was no strange god with him/);
  assert.doesNotMatch(html,/data-ref="Deuteronomy 32|He set him upon high land/);
 });
+
+test('Monday Week II Lauds maps the appointed Sirach canticle to the Douay numbering',()=>{
+ const refs='Sirach 36:1-5|Sirach 36:10-13';
+ const text=R.canticleText(refs);
+ assert.equal(text?.officeRef,'Sirach 36:1–5, 10–13');
+ assert.equal(text.ref,'Sirach 36:1–7, 13–16');
+ assert.equal(text.paragraphs.length,11);
+ assert.match(text.paragraphs[0],/^Have mercy upon us, O God of all/);
+ assert.equal(text.paragraphs[7],'Gather together all the tribes of Jacob: and thou shalt inherit them as from the beginning.');
+ assert.match(text.paragraphs[10],/thy people with thy glory\.$/);
+ const html=H.modern(L,date('2027-01-04'),'L',us);
+ assert.match(html,/Canticle · Sirach 36:1–5, 10–13/);
+ assert.match(html,/Elizabeth Ann Seton/);
+ assert.doesNotMatch(html,/data-ref="Sirach 36|Crush the head of the princes|Raise up indignation/);
+});
