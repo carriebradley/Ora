@@ -725,6 +725,25 @@ class FirstOrdinaryWeekRecoveryTests(unittest.TestCase):
                           '1 Thessalonians 2:13', 'Mark 1:21-28'])
         self.assertIn(url, fetch.urls)
 
+    def test_january_13_uses_verified_page_and_leaves_january_12_untouched(self):
+        iso = '2027-01-13'
+        url = U.page_url(dt.date.fromisoformat(iso))
+        fixture = os.path.join(ROOT, 'tests', 'fixtures', 'usccb-dated-page',
+                               '011327-citations.html')
+        with open(fixture, encoding='utf-8') as source:
+            page = source.read()
+        saved = {iso: {'audio': '1234567', 'sections': []},
+                 '2027-01-12': {'audio': '7654321', 'sections': []}}
+        report, fetch = plan('2027-01-13T00:00:00+00:00', arch=saved,
+                             fetch=Fetcher({url: page}), verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'], [iso], report['dates'])
+        self.assertEqual(report['candidate']['2027-01-12'], saved['2027-01-12'])
+        self.assertEqual(report['candidate'][iso]['audio'], '1234567')
+        self.assertEqual([s['cite'] for s in report['candidate'][iso]['sections']],
+                         ['Hebrews 2:14-18', 'Psalm 105:1-2, 3-4, 6-7, 8-9',
+                          'John 10:27', 'Mark 1:29-39'])
+        self.assertIn(url, fetch.urls)
+
     def test_january_14_uses_verified_page_and_leaves_january_13_untouched(self):
         iso = '2027-01-14'
         url = U.page_url(dt.date.fromisoformat(iso))
