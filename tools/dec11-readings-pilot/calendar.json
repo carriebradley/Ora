@@ -178,5 +178,10 @@
     "title": "Friday of the 1st Week in Ordinary Time",
     "rank": "Weekday",
     "season": "Ordinary Time"
+  },
+  "2027-01-17": {
+    "title": "Second Sunday in Ordinary Time",
+    "rank": "Sunday",
+    "season": "Ordinary Time"
   }
 }
