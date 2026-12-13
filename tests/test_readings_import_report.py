@@ -230,5 +230,43 @@ class ReadingsReportTests(unittest.TestCase):
                 self.assertIn(f'| {iso} | {expected_label} |', summary)
 
 
+    def test_merged_readings_wait_briefly_for_pages_and_do_not_mask_stale_text(self):
+        iso = self.date.isoformat()
+        link = 'https://bible.usccb.org/bible/readings/121326.cfm'
+        sections = [
+            {'label': label, 'cite': cite, 'text': text}
+            for label, cite, text in [
+                ('Reading I', 'Isaiah 61:1-2a, 10-11', 'Synthetic first reading.'),
+                ('Responsorial Psalm', 'Luke 1:46-48, 49-50, 53-54', 'Synthetic psalm.'),
+                ('Reading II', '1 Thessalonians 5:16-24', 'Synthetic second reading.'),
+                ('Alleluia', 'Isaiah 61:1', 'Alleluia. A synthetic verse. Alleluia.'),
+                ('Gospel', 'John 1:6-8, 19-28', 'Synthetic Gospel.'),
+            ]
+        ]
+        target = {iso: {'audio': '123', 'link': link, 'sections': sections}}
+        stale = {iso: {'audio': '123', 'link': link, 'sections': []}}
+        for publication, snapshots, expected, delays in [
+            ('merged', [target, stale, stale, stale, target], 0, [10, 20, 25]),
+            ('merged', [target, target], 0, []),
+            ('merged', [target, stale, stale, stale, stale], 1, [10, 20, 25]),
+            ('unchanged', [target, stale], 1, []),
+            ('merged', [target, None], 1, []),
+            ('merged', [stale, stale, target, target], 0, [10]),
+        ]:
+            replies = [(x, 'HTTP 200' if x is not None else 'HTTP 403', 'test time') for x in snapshots]
+            with (self.subTest(publication=publication, expected=expected, pages=snapshots[-1]),
+                  patch('time.sleep') as pause,
+                  patch.object(report, 'archive_snapshot', side_effect=replies) as snapshot):
+                status, log, summary = self.run_report(
+                    sections, link=link, verify_live=True, PUBLICATION=publication, DATED='success')
+                self.assertEqual(status, expected)
+                self.assertEqual([c.args[0] for c in pause.call_args_list], delays)
+                self.assertEqual(snapshot.call_count, len(replies))
+                self.assertEqual('Published and independently verified on live Pages' in summary, expected == 0)
+                if expected:
+                    self.assertIn('Live readings verification did not pass', log)
+                    self.assertNotIn('import or save steps failed', log)
+
+
 if __name__ == '__main__':
     unittest.main()

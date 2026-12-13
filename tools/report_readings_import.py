@@ -5,6 +5,7 @@ from importlib import import_module
 import json
 import os
 import re
+import time
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -62,6 +63,9 @@ def available_content(record, date, missing, appointment=None, verified=None):
 # the working tree, a merge result, or a successful deployment job as proof.
 REPO_ARCHIVE = 'https://raw.githubusercontent.com/carriebradley/Ora/main/readings.json'
 LIVE_ARCHIVE = 'https://carriebradley.github.io/Ora/readings.json'
+REPO_PENDING = 'Repository update pending or candidate superseded'
+PAGES_PENDING = 'Repository updated but deployment pending'
+DEPLOYMENT_RECHECK_DELAYS = (10, 20, 25)
 
 
 def archive_snapshot(url):
@@ -132,9 +136,9 @@ def publication_state(date, candidate, repository, live, calendar, verified, pub
     if issues:
         return 'Text unavailable or invalid; source completeness unverified'
     if fingerprints(local_record)[0] != fingerprints(repo_record)[0]:
-        return 'Repository update pending or candidate superseded'
+        return REPO_PENDING
     if fingerprints(repo_record)[0] != fingerprints(live_record)[0]:
-        return 'Repository updated but deployment pending'
+        return PAGES_PENDING
     try:
         if VALIDATOR.validate_record(live_record, date, expected, live):
             return 'Fetch or publication failed'
@@ -150,9 +154,22 @@ def publication_state(date, candidate, repository, live, calendar, verified, pub
 def live_publication_report(today, candidate, calendar, verified, publication):
     repo, repo_status, repo_time = archive_snapshot(REPO_ARCHIVE)
     live, live_status, live_time = archive_snapshot(LIVE_ARCHIVE)
+    rechecks = 0
+    # The import PR can merge before its Pages build has even started.
+    # Recheck only a complete, newly merged candidate that is not yet visible.
+    if publication == 'merged':
+        for delay in DEPLOYMENT_RECHECK_DELAYS:
+            state = publication_state(today, candidate, repo, live, calendar, verified, publication)
+            if state not in (REPO_PENDING, PAGES_PENDING):
+                break
+            time.sleep(delay)
+            rechecks += 1
+            if state == REPO_PENDING:
+                repo, repo_status, repo_time = archive_snapshot(REPO_ARCHIVE)
+            live, live_status, live_time = archive_snapshot(LIVE_ARCHIVE)
     lines = ['', '## Independent publication verification',
              f'- Repository: {REPO_ARCHIVE} — {repo_status} at {repo_time}',
-             f'- Pages: {LIVE_ARCHIVE} — {live_status} at {live_time}',
+             f'- Pages: {LIVE_ARCHIVE} — {live_status} at {live_time}; post-merge rechecks: {rechecks}',
              '- Fingerprints are SHA-256 of canonical record fields; text and audio are independent.',
              '- This verifies deployed archive bytes and appointments, not source-text identity or audio playback.',
              '', '| Boston date (default Mass) | Text publication state | Live audio | Candidate text / audio | Repository text / audio | Pages text / audio |',
@@ -258,15 +275,17 @@ def main(today=None, *, verify_live=False):
 
     archive_description = 'the saved archive' if saved else 'local working files only (publication not confirmed)'
     lines += ['', f'Availability describes {archive_description}. The report does not check the live app or podcast playback. Future dates may be pending.']
+    unconfirmed = False
     if verify_live and data.get('_publication_mode') != 'references-only':
         evidence, unconfirmed = live_publication_report(today, data, calendar, verified, publication)
         lines.extend(evidence)
-        failed |= unconfirmed
     with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
         summary.write('\n'.join(lines) + '\n')
     if failed:
-        print('::error::One or more import or save steps failed. See the job summary.')
-    return int(failed)
+        print('::error::An import, save or archive validation check failed. See the job summary.')
+    if unconfirmed:
+        print('::error::Live readings verification did not pass. See the publication state in the job summary.')
+    return int(failed or unconfirmed)
 
 
 if __name__ == '__main__':

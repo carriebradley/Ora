@@ -349,7 +349,7 @@ class DailyImportReportTests(unittest.TestCase):
             with self.subTest(archive=archive, outcomes=outcomes):
                 status, log, report = self.report(archive, **outcomes)
                 self.assertEqual(status, 1)
-                self.assertIn('::error::One or more import or save steps failed.', log)
+                self.assertIn('::error::An import, save or archive validation check failed.', log)
                 if outcomes:
                     self.assertIn('| Divine Office audio | failure |', report)
                     self.assertIn('| Save updates | skipped |', report)
