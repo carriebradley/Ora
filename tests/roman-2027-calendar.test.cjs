@@ -66,3 +66,27 @@ test('real calendar imports preserve the Irenaeus title and Saturday precedence'
  assert.ok(get(7,10).also.some(x=>x.title==='Saturday Memorial of the Blessed Virgin Mary'));
  assert.ok(get(11,18).also.some(x=>x.title.includes('Dedication of the Basilicas')));
 });
+
+test('the U.S. January prayer day leaves the weekday and its precedence intact',()=>{
+ const usa={epiphany:'sunday',corpus:'sunday'};
+ const d=L.D(2027,1,22);
+ for(const ascension of ['thursday','sunday']){
+  const {prayerDay,...day}=L.roman(d,{...usa,ascension});
+  assert.equal(prayerDay.name,'Day of Prayer for the Legal Protection of Unborn Children');
+  assert.equal(prayerDay.source,'https://www.usccb.org/january-22');
+  assert.deepEqual(day,L.roman(d,{...usa,epiphany:'jan6',ascension}));
+ }
+ assert.equal(L.roman(d).prayerDay,undefined);
+ assert.equal(L.roman(d,{...usa,corpus:'thursday'}).prayerDay,undefined);
+ assert.equal(L.roman(L.D(2027,1,23),usa).prayerDay,undefined);
+});
+
+test('the U.S. January prayer day moves to Monday without replacing the Sunday',()=>{
+ const usa={epiphany:'sunday',corpus:'sunday'};
+ const sun=L.roman(L.D(2034,1,22),usa);
+ const mon=L.roman(L.D(2034,1,23),usa);
+ assert.equal(sun.rank,'Sunday');
+ assert.equal(sun.prayerDay,undefined);
+ assert.equal(mon.rank,'Weekday');
+ assert.match(mon.prayerDay.name,/^Day of Prayer/);
+});

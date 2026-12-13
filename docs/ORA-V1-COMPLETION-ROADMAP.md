@@ -18,6 +18,8 @@ The Roman, Ukrainian Greek Catholic (Edmonton-first), Melkite Greek Catholic (Ne
 
 ## Current handoff
 
+- Proposed `ora-v667` shows the U.S. Day of Prayer for the Legal Protection of Unborn Children on Roman Today and Calendar for the existing U.S. transfer settings. [GIRM 373](https://www.usccb.org/january-22) moves it to January 23 if January 22 is Sunday. It is displayed alongside the normal day, not as a feast rank or a Mass obligation. Mass readings, Hours and other rites are unchanged. Review base and runtime rollback: `3fa050f0216b21429f4068079246c53c970cd6ea` (`ora-v666`).
+
 - Proposed `ora-v590` makes the existing Invitatory opening verse part of Roman Morning Prayer rather than a separate switch. Evening Prayer, Compline, daily Mass readings and other rites are unchanged. Rollback: `8f657cbda7cb41ad02549c485310bb9c5315d1c3` (`ora-v589`).
 
 - Proposed `ora-v589` limits Roman Pray to Lauds, Vespers and Compline. Old Roman Office of Readings and Daytime Prayer links keep their date and open Lauds. Daily Readings, audio, Mass, private books in More, and the other rites are unchanged. Review base `312b21637475994fc10868dd90ef0e77753a4e4c` (`ora-v588`); verify the deployed rollback at integration.

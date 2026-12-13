@@ -335,6 +335,23 @@
     return { sundayCycle: ['A', 'B', 'C'][X % 3], weekdayCycle: (X + 1) % 2 === 1 ? 'I' : 'II' };
   }
 
+  function isUsRomanCalendar(o) {
+    return o.epiphany === 'sunday' && o.corpus === 'sunday'
+      && ['thursday', 'sunday'].includes(o.ascension);
+  }
+
+  // GIRM 373 (U.S. adaptation). A particular day of prayer and penance,
+  // not a feast rank, obligation to attend Mass, or replacement Office.
+  function usPrayerDay(d, o) {
+    if (!isUsRomanCalendar(o) || d.getUTCMonth() !== 0) return null;
+    const jan22 = D(d.getUTCFullYear(), 1, 22);
+    if (!same(d, dow(jan22) === 0 ? add(jan22, 1) : jan22)) return null;
+    return {
+      name: 'Day of Prayer for the Legal Protection of Unborn Children',
+      source: 'https://www.usccb.org/january-22'
+    };
+  }
+
   function roman(d, o) {
     o = opts(o);
     const y = d.getUTCFullYear();
@@ -361,7 +378,8 @@
     if (dow(d) !== 0 && (w.title === 'Ash Wednesday' || /^Good Friday/.test(w.title))) fast.push('Day of fast and abstinence');
     else if (dow(d) === 5 && t.season === 'Lent' && w.kind !== 'S') fast.push('Friday of Lent — abstinence from meat');
     const c = ofCycles(d);
-    return Object.assign({}, w, { also, fast: fast.join('; '), sundayCycle: c.sundayCycle, weekdayCycle: c.weekdayCycle, date: iso(d) });
+    const prayerDay = usPrayerDay(d, o);
+    return Object.assign({}, w, prayerDay ? { prayerDay } : {}, { also, fast: fast.join('; '), sundayCycle: c.sundayCycle, weekdayCycle: c.weekdayCycle, date: iso(d) });
   }
 
   /* ---------- Roman Rite, Extraordinary Form (1962 Missal; 1960 Code of Rubrics) ---------- */

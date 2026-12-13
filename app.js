@@ -1228,7 +1228,7 @@
     const r = v.roman;
     return `<section class="card"><div class="lab">${calendarSwatch(r,'roman','sw')}<span class="grow">Roman · modern</span>${speakBtn(spokenCard(r))}</div>
       <div class="calendar-western-title">${calendarCommemorationsHTML(r.title)}</div><div class="chips">${romanSeasonBadges(r,v.iso)}${r.fast && !LiturgicalColors.sunday(r) ? chip(r.fast, LiturgicalColors.fastFree(r.fast) ? '' : 'fast') : ''}</div>
-      <p class="muted">Sunday cycle ${r.sundayCycle} · Weekday cycle ${r.weekdayCycle}</p>${fastingIcons(r,'roman')}${alsoHTML(r.also)}</section>`;
+      <p class="muted">Sunday cycle ${r.sundayCycle} · Weekday cycle ${r.weekdayCycle}</p>${r.prayerDay ? `<p class="muted"><a href="${esc(r.prayerDay.source)}" target="_blank" rel="noopener noreferrer">${esc(r.prayerDay.name)}</a> · U.S. day of prayer and penance</p>` : ''}${fastingIcons(r,'roman')}${alsoHTML(r.also)}</section>`;
   }
   function cardByz(v) {
     const r = v.byz;
@@ -1521,7 +1521,8 @@
       const ink = ['w','gold','rose'].includes(observance) ? '#000' : '#fff';
       const colors = `${vestmentLabel(r,vestment)}; daily observance color ${COLOR_NAMES[observance]}; liturgical season ${season.label} (${COLOR_NAMES[season.color]||season.color})`;
       const discipline = LiturgicalColors.discipline(r,k);
-      return `<div class="gl ${x.kind}${S.rite === k ? ' selected' : ''}" style="--today-category:${CALENDAR_CATEGORY_COLORS[season.color]||col(season.color)}" data-category="${esc(season.color)}" data-vestment="${esc(vestment)}" data-observance="${esc(observance)}" data-season="${esc(season.label)}" data-discipline="${esc(discipline?.kind||'')}" role="button" tabindex="0" data-act="rite" data-v="${k}" aria-pressed="${S.rite === k}" aria-label="Use ${n} for prayers and readings. ${esc(colors)}${discipline ? '; '+esc(discipline.label) : ''}"><span class="today-rite">${todaySeasonDot(season)}<span class="gn">${n}</span></span><span class="today-badges"><span class="gb" style="--badge-fill:${badgeFill};background:${badgeFill};color:${ink}">${esc(x.badge)}</span></span>${detail ? `<div class="gd">${detailHTML}</div>` : ''}</div>`;
+      const prayerDay = k === 'roman' ? r.prayerDay : null;
+      return `<div class="gl ${x.kind}${S.rite === k ? ' selected' : ''}" style="--today-category:${CALENDAR_CATEGORY_COLORS[season.color]||col(season.color)}" data-category="${esc(season.color)}" data-vestment="${esc(vestment)}" data-observance="${esc(observance)}" data-season="${esc(season.label)}" data-discipline="${esc(discipline?.kind||'')}" role="button" tabindex="0" data-act="rite" data-v="${k}" aria-pressed="${S.rite === k}" aria-label="Use ${n} for prayers and readings. ${esc(colors)}${discipline ? '; '+esc(discipline.label) : ''}${prayerDay ? '; '+esc(prayerDay.name)+' (U.S.)' : ''}"><span class="today-rite">${todaySeasonDot(season)}<span class="gn">${n}</span></span><span class="today-badges"><span class="gb" style="--badge-fill:${badgeFill};background:${badgeFill};color:${ink}">${esc(x.badge)}</span></span>${detail ? `<div class="gd">${detailHTML}${prayerDay ? `<br><span class="muted">${esc(prayerDay.name)} · U.S.</span>` : ''}</div>` : ''}</div>`;
     }).join('') + '</section>';
   }
 
@@ -3871,7 +3872,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v666';
+  const APP_BUILD = 'ora-v667';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

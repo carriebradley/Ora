@@ -146,6 +146,18 @@ module.exports=async function(browser,base){
         if(expected===pair[0])await page.locator('#hdr [data-act="next"]').click();
       }
     }
+    // A national notice must not replace the temporal celebration or leak to other dates.
+    const prayerDay='Day of Prayer for the Legal Protection of Unborn Children';
+    for(const [date,shown] of [['2027-01-22',true],['2034-01-22',false],['2034-01-23',true]]){
+      await page.goto(base+'index.html?tab=today&rite=roman&date='+date);
+      const roman=page.locator('.glance [data-v="roman"]');
+      assert.equal((await roman.textContent()).includes(prayerDay),shown,date+' Today');
+      assert.equal((await roman.getAttribute('aria-label')).includes(prayerDay),shown,date+' accessible name');
+      await openTab('calendar');
+      const source=page.getByRole('link',{name:prayerDay,exact:true});
+      assert.equal(await source.count(),Number(shown),date+' Calendar');
+      if(shown)assert.equal(await source.getAttribute('href'),'https://www.usccb.org/january-22');
+    }
     assert.deepEqual(errors,[],'no app errors across the Roman calendar boundaries');
     console.log('Roman calendar coherence: Today, Mass, readings, Vespers and Night Prayer passed across all dated boundaries.');
   }finally{
