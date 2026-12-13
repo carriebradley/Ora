@@ -1024,3 +1024,15 @@ test('January 20 shows its four verified citations without fetching the provider
  }
  assert.match(html,/readings\/012027\.cfm/);
 });
+
+test('January 21 stays on its default dated readings without fetching the provider', async()=>{
+ const date='2027-01-21';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const reference of ['Hebrews 7:25—8:6','Psalm 40:7-8a, 8b-9, 10, 17','2 Timothy 1:10','Mark 3:7-12']){
+  assert.ok(html.includes(reference),reference);
+ }
+ assert.match(html,/readings\/012127\.cfm/);
+ assert.doesNotMatch(html,/0121-memorial-agnes/);
+});

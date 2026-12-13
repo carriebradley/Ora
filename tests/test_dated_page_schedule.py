@@ -895,7 +895,29 @@ class FirstOrdinaryWeekRecoveryTests(unittest.TestCase):
         self.assertEqual([s['cite'] for s in report['candidate'][iso]['sections']],
                          ['Hebrews 7:1-3, 15-17', 'Psalm 110:1, 2, 3, 4',
                           'See Matthew 4:23', 'Mark 3:1-6'])
+        self.assertEqual(fetch.urls, [url, U.page_url(dt.date(2027, 1, 21))])
+
+    def test_january_21_uses_default_not_the_linked_saint_agnes_readings(self):
+        iso = '2027-01-21'
+        url = U.page_url(dt.date.fromisoformat(iso))
+        fixture = os.path.join(ROOT, 'tests', 'fixtures', 'usccb-dated-page',
+                               '012127-citations.html')
+        with open(fixture, encoding='utf-8') as source:
+            page = source.read()
+        saved = {iso: {'audio': '1234567', 'sections': []},
+                 '2027-01-20': {'audio': '7654321', 'sections': []}}
+        report, fetch = plan('2027-01-21T17:00:00+00:00', arch=saved,
+                             fetch=Fetcher({url: page}), verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'], [iso], report['dates'])
+        self.assertEqual(report['candidate']['2027-01-20'], saved['2027-01-20'])
+        record = report['candidate'][iso]
+        self.assertEqual(record['audio'], '1234567')
+        self.assertEqual([s['cite'] for s in record['sections']],
+                         ['Hebrews 7:25—8:6', 'Psalm 40:7-8a, 8b-9, 10, 17',
+                          '2 Timothy 1:10', 'Mark 3:7-12'])
+        self.assertNotIn('Saint Agnes', record['sections'][-1]['text'])
         self.assertEqual(fetch.urls, [url])
+
 
 if __name__ == '__main__':
     unittest.main()
