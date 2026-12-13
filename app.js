@@ -826,6 +826,14 @@
       gospel: 'Mark 3:1-6',
       sourceNote: 'U.S. Lectionary 313 · verified references only; the approved reading text is on the USCCB site.'
     }),
+    // https://bible.usccb.org/bible/readings/012127.cfm (default, not linked memorial readings)
+    '2027-01-21': Object.freeze({
+      first: 'Hebrews 7:25—8:6',
+      psalm: 'Psalm 40:7-8a, 8b-9, 10, 17',
+      acclamation: '2 Timothy 1:10',
+      gospel: 'Mark 3:7-12',
+      sourceNote: 'U.S. Lectionary 314 · verified references only; the approved reading text is on the USCCB site.'
+    }),
     // USCCB 2027 calendar, printed p. 15, and U.S. Lectionary no. 305.
     '2027-01-11': Object.freeze({
       first: 'Hebrews 1:1-6',
@@ -3855,7 +3863,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v664';
+  const APP_BUILD = 'ora-v665';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
