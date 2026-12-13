@@ -3513,8 +3513,18 @@
   new MutationObserver(() => { hydrateAsv(); hydrateDo(); document.querySelectorAll('.office-readings-text details.oortx[open]:not([data-requested])').forEach(el => { el.dataset.requested='1'; el.dispatchEvent(new Event('toggle', {bubbles:true})); }); }).observe(document.getElementById('app'), { childList: true, subtree: true });
 
   function renderHeader() {
-    const dateLabel = esc(fmtShort(st.date));
-    $('#hdr').innerHTML = `<button class="ib" data-act="prev" aria-label="Previous day">‹</button><button class="date" data-act="datepick" aria-haspopup="dialog" aria-label="Choose date, ${dateLabel}" style="flex:1;text-align:center"><b>${dateLabel}</b><span class="muted" style="font-size:.74rem">${st.date === todayISO() ? 'Today' : 'Tap to choose date'}</span></button><button class="ib" data-act="next" aria-label="Next day">›</button>`;
+    const header = $('#hdr');
+    let trigger = header.querySelector('[data-act="datepick"]');
+    if (!trigger) {
+      header.innerHTML = `<button class="ib" data-act="prev" aria-label="Previous day">‹</button><button class="date" data-act="datepick" aria-haspopup="dialog" style="flex:1;text-align:center"><b></b><span class="muted" style="font-size:.74rem"></span></button><button class="ib" data-act="next" aria-label="Next day">›</button>`;
+      trigger = header.querySelector('[data-act="datepick"]');
+    }
+    // An asynchronous Today refresh can run between press and release.
+    // Keep the date controls attached so the browser can finish the click.
+    const dateLabel = fmtShort(st.date);
+    trigger.setAttribute('aria-label', `Choose date, ${dateLabel}`);
+    trigger.querySelector('b').textContent = dateLabel;
+    trigger.querySelector('span').textContent = st.date === todayISO() ? 'Today' : 'Tap to choose date';
     const input = $('#dp');
     if (input && !$('#date-picker')?.open) input.value = st.date;
   }
@@ -3845,7 +3855,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v663';
+  const APP_BUILD = 'ora-v664';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
