@@ -58,7 +58,122 @@ def available_content(record, date, missing, appointment=None, verified=None):
     return readings, 'Available' if has_recording else missing
 
 
-def main(today=None):
+# Independently read the public repository and deployed archive. Do not accept
+# the working tree, a merge result, or a successful deployment job as proof.
+REPO_ARCHIVE = 'https://raw.githubusercontent.com/carriebradley/Ora/main/readings.json'
+LIVE_ARCHIVE = 'https://carriebradley.github.io/Ora/readings.json'
+
+
+def archive_snapshot(url):
+    import urllib.request
+    from urllib.error import HTTPError
+    from uuid import uuid4
+    request = urllib.request.Request(
+        url + '?ora-publication-check=' + uuid4().hex,
+        headers={'User-Agent': 'Ora publication verification', 'Cache-Control': 'no-cache',
+                 'Accept': 'application/json'})
+    observed = datetime.datetime.now(ZoneInfo('America/New_York')).isoformat()
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            if response.status != 200:
+                return None, f'HTTP {response.status}', observed
+            raw = response.read(16 * 1024 * 1024 + 1)
+        if len(raw) > 16 * 1024 * 1024:
+            raise ValueError('archive too large')
+        data = json.loads(raw)
+        if not isinstance(data, dict):
+            raise ValueError('archive is not an object')
+        return data, 'HTTP 200', observed
+    except HTTPError as exc:
+        return None, f'HTTP {exc.code}', observed
+    except (OSError, ValueError) as exc:
+        return None, f'Fetch failed ({type(exc).__name__})', observed
+
+
+def fingerprints(record):
+    import hashlib
+    import unicodedata
+
+    def normalize(value):
+        if isinstance(value, str):
+            return unicodedata.normalize('NFC', value.replace('\r\n', '\n').replace('\r', '\n'))
+        if isinstance(value, list):
+            return [normalize(item) for item in value]
+        if isinstance(value, dict):
+            return {key: normalize(item) for key, item in value.items()}
+        return value
+
+    def digest(value):
+        canonical = json.dumps(normalize(value), sort_keys=True, ensure_ascii=False,
+                               separators=(',', ':'))
+        return hashlib.sha256(canonical.encode('utf-8')).hexdigest()
+
+    if not isinstance(record, dict):
+        return None, None
+    return (digest({key: record.get(key) for key in ('title', 'link', 'sections')}),
+            digest({key: record.get(key) for key in ('audio', 'audio_suffix')}))
+
+
+def publication_state(date, candidate, repository, live, calendar, verified, publication):
+    iso = date.isoformat()
+    if repository is None or live is None:
+        return 'Fetch or publication failed'
+    local_record, repo_record, live_record = (archive.get(iso) for archive in (candidate, repository, live))
+    appointment = calendar.get(iso)
+    expected = VALIDATOR.expectation_for(date, appointment, verified, require_verified=True)
+    if not expected.supported:
+        return 'Backup coverage unavailable'
+    if not isinstance(local_record, dict):
+        return 'Text unavailable; source completeness unverified'
+    try:
+        issues = VALIDATOR.validate_record(local_record, date, expected, candidate)
+    except (TypeError, AttributeError, KeyError, ValueError):
+        return 'Fetch or publication failed'
+    if issues:
+        return 'Text unavailable or invalid; source completeness unverified'
+    if fingerprints(local_record)[0] != fingerprints(repo_record)[0]:
+        return 'Repository update pending or candidate superseded'
+    if fingerprints(repo_record)[0] != fingerprints(live_record)[0]:
+        return 'Repository updated but deployment pending'
+    try:
+        if VALIDATOR.validate_record(live_record, date, expected, live):
+            return 'Fetch or publication failed'
+    except (TypeError, AttributeError, KeyError, ValueError):
+        return 'Fetch or publication failed'
+    if publication == 'unchanged':
+        return 'Already live and unchanged'
+    if publication == 'merged':
+        return 'Published and independently verified on live Pages'
+    return 'Live text verified; save outcome unconfirmed'
+
+
+def live_publication_report(today, candidate, calendar, verified, publication):
+    repo, repo_status, repo_time = archive_snapshot(REPO_ARCHIVE)
+    live, live_status, live_time = archive_snapshot(LIVE_ARCHIVE)
+    lines = ['', '## Independent publication verification',
+             f'- Repository: {REPO_ARCHIVE} — {repo_status} at {repo_time}',
+             f'- Pages: {LIVE_ARCHIVE} — {live_status} at {live_time}',
+             '- Fingerprints are SHA-256 of canonical record fields; text and audio are independent.',
+             '- This verifies deployed archive bytes and appointments, not source-text identity or audio playback.',
+             '', '| Boston date (default Mass) | Text publication state | Live audio | Candidate text / audio | Repository text / audio | Pages text / audio |',
+             '| --- | --- | --- | --- | --- | --- |']
+    failed = False
+    for offset in range(2):
+        date = today + datetime.timedelta(days=offset)
+        iso = date.isoformat()
+        state = publication_state(date, candidate, repo, live, calendar, verified, publication)
+        def pair(archive):
+            return ' / '.join(value or '—' for value in fingerprints((archive or {}).get(iso)))
+        live_audio = available_content((live or {}).get(iso), date, 'Pending', calendar.get(iso), verified)[1]
+        lines.append(f'| {iso} | {state} | {live_audio} | {pair(candidate)} | {pair(repo)} | {pair(live)} |')
+        if offset == 0:
+            failed = state not in ('Already live and unchanged',
+                                   'Published and independently verified on live Pages',
+                                   'Live text verified; save outcome unconfirmed')
+    return lines, failed
+
+
+def main(today=None, *, verify_live=False):
     today = today or datetime.datetime.now(ZoneInfo('America/New_York')).date()
     lines = ['## Ora daily import', '', '| Step | Outcome |', '| --- | --- |']
     failed = False
@@ -75,7 +190,7 @@ def main(today=None):
 
     denied_or_unavailable = os.environ.get('DATED_FETCH_FAILED_DATES', '')
     if denied_or_unavailable:
-        failed = True
+        failed |= not verify_live
         dates = [d for d in denied_or_unavailable.split(',') if re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', d)]
         lines += ['', '**USCCB dated-page fetch failed:** ' + (', '.join(dates) or 'date unavailable')
                   + '. This does not mean that USCCB has not posted the text.']
@@ -143,6 +258,10 @@ def main(today=None):
 
     archive_description = 'the saved archive' if saved else 'local working files only (publication not confirmed)'
     lines += ['', f'Availability describes {archive_description}. The report does not check the live app or podcast playback. Future dates may be pending.']
+    if verify_live and data.get('_publication_mode') != 'references-only':
+        evidence, unconfirmed = live_publication_report(today, data, calendar, verified, publication)
+        lines.extend(evidence)
+        failed |= unconfirmed
     with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
         summary.write('\n'.join(lines) + '\n')
     if failed:
@@ -151,4 +270,4 @@ def main(today=None):
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    raise SystemExit(main(verify_live=os.environ.get('GITHUB_ACTIONS') == 'true'))
