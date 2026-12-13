@@ -1065,3 +1065,32 @@ test('January 23 and 24 retain distinct offline readings and default USCCB links
   assert.ok(!html.includes(expectations[other].at(-1)),date+' does not show the neighboring Gospel');
  }
 });
+
+test('January 25 offline keeps both first-readings for the Conversion of Saint Paul', async()=>{
+ const date='2027-01-25';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Acts 22:3-16','Acts 9:1-22','Psalm 117:1bc, 2','John 15:16','Mark 16:15-18']){
+  assert.ok(html.includes(ref),ref);
+ }
+ assert.match(html,/readings\/012527\.cfm/);
+ assert.doesNotMatch(html,/Mark 1:14-20/);
+});
+
+test('recovered first-reading alternative is separate from the default and Gospel', async()=>{
+ const date='2027-01-25';
+ const sections=[
+  {label:'Reading 1',cite:'Acts 22:3-16',text:'Synthetic default text.',alternatives:[{cite:'Acts 9:1-22',text:'Synthetic alternate text.'}]},
+  {label:'Responsorial Psalm',cite:'Psalm 117:1bc, 2',text:'Synthetic Psalm text.'},
+  {label:'Alleluia',cite:'John 15:16',text:'Synthetic acclamation text.'},
+  {label:'Gospel',cite:'Mark 16:15-18',text:'Synthetic Gospel text.'}
+ ];
+ const {reading}=await exercise(null,{date,reject:true,feed:{[date]:{sections,link:'https://bible.usccb.org/bible/readings/012527.cfm'}}});
+ const html=render(reading,date,false);
+ assert.match(html,/Synthetic default text.*<summary>Alternative · Acts 9:1-22<\/summary>.*Synthetic alternate text.*<\/details>.*Mark 16:15-18/s);
+ assert.equal((html.match(/Alternative · Acts 9:1-22/g)||[]).length,1);
+ const refsOnly=render({full:{sections:[{label:'Reading 1',cite:'Acts 22:3-16',alternatives:[{cite:'Acts 9:1-22'}]}]}},date,false);
+ assert.match(refsOnly,/Alternative · Acts 9:1-22/);
+ assert.match(refsOnly,/Read the full readings online/);
+});

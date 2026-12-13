@@ -343,6 +343,10 @@ def preserve_matching_reading_text(previous, incoming):
     for old, new in zip(old_parts, new_parts):
         if old.get('cite') and not new.get('text') and isinstance(old.get('text'), str) and old['text'].strip():
             new['text'] = old['text']
+        # RSS may omit printed alternatives. Carry them forward only for the
+        # exact same dated source and ordered default citations checked above.
+        if 'alternatives' not in new and isinstance(old.get('alternatives'), list):
+            new['alternatives'] = [dict(option) for option in old['alternatives'] if isinstance(option, dict)]
 
 
 def passages_with_text(record):

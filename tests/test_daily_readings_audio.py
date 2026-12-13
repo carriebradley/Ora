@@ -357,5 +357,37 @@ class DailyImportReportTests(unittest.TestCase):
                     self.assertIn('::error::Unable to read the saved readings archive.', log)
 
 
+
+class ReadingAlternativeTests(unittest.TestCase):
+    def test_exact_rss_match_keeps_saved_alternative_without_replacing_default(self):
+        source = 'https://bible.usccb.org/bible/readings/012527.cfm'
+        alt = {'cite': 'Acts 9:1-22', 'text': 'Synthetic alternate passage'}
+        saved = {'link': source, 'sections': [
+            {'label': 'Reading 1', 'cite': 'Acts 22:3-16', 'text': 'Old', 'alternatives': [alt]},
+        ]}
+        incoming = {'link': source, 'sections': [
+            {'label': 'Reading 1', 'cite': 'Acts 22:3-16', 'text': 'New'},
+        ]}
+        preserve_matching_reading_text(saved, incoming)
+        self.assertEqual(incoming['sections'][0]['text'], 'New')
+        self.assertEqual(incoming['sections'][0]['alternatives'], [alt])
+        incoming['sections'][0]['alternatives'][0]['text'] = 'Changed'
+        self.assertEqual(saved['sections'][0]['alternatives'][0], alt)
+        unrelated = {'link': source, 'sections': [
+            {'label': 'Reading 1', 'cite': 'Acts 9:1-22', 'text': 'Different citation'},
+        ]}
+        preserve_matching_reading_text(saved, unrelated)
+        self.assertNotIn('alternatives', unrelated['sections'][0])
+
+    def test_citation_only_keeps_alternate_citation_but_discards_its_text(self):
+        from publication_readings import references_only
+        date = '2027-01-25'
+        section = {'label': 'Reading 1', 'cite': 'Acts 22:3-16', 'text': 'Default text',
+                   'alternatives': [{'cite': 'Acts 9:1-22', 'text': 'Alternate text'}]}
+        result = references_only({date: {'sections': [section]}})
+        self.assertEqual(result[date]['sections'], [
+            {'label': 'Reading 1', 'cite': 'Acts 22:3-16', 'alternatives': [{'cite': 'Acts 9:1-22'}]},
+        ])
+
 if __name__ == '__main__':
     unittest.main()

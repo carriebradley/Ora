@@ -673,8 +673,17 @@ def check_sections(sections, spec: FormSpec, known: Optional[dict] = None) -> li
             bad.append(f'empty_or_short_text:{r}')
         elif len(t) < PLACEHOLDER_MAX_CHARS and _PLACEHOLDER.search(t):
             bad.append(f'placeholder_text:{r}')
-        for alt in s.get('alternatives') or []:
-            if not (alt.get('cite') or '').strip() or len(re.sub(r'\s+', '', alt.get('text') or '')) < MIN_TEXT_CHARS:
+        alternatives = s.get('alternatives', [])
+        if not isinstance(alternatives, list):
+            bad.append(f'malformed_alternative:{r}')
+            continue
+        for alt in alternatives:
+            if not isinstance(alt, dict):
+                bad.append(f'malformed_alternative:{r}')
+                continue
+            ref, body = alt.get('cite'), alt.get('text')
+            if (not isinstance(ref, str) or not ref.strip() or not isinstance(body, str)
+                    or len(re.sub(r'\s+', '', body)) < MIN_TEXT_CHARS):
                 bad.append(f'malformed_alternative:{r}')
     pin_bad = [r for r, c in spec.pins.items() if r in seen and not cite_matches(seen[r].get('cite', ''), c)]
     bad += [f"pin_mismatch:{r}:{seen[r].get('cite', '')!r}" for r in pin_bad]
@@ -904,8 +913,13 @@ def prepare_date(target: dt.date, archive: dict, rss_records: dict, fetch: Calla
             res.reasons += [f'page:{b}' for b in bad]
             continue
         page = parse_page(got.body)
-        incoming = {'title': clean_title(page), 'link': got.url,
-                    'sections': [{k: s[k] for k in ('label', 'cite', 'text')} for s in sections]}
+        published_sections = []
+        for section in sections:
+            entry = {key: section[key] for key in ('label', 'cite', 'text')}
+            if section.get('alternatives'):
+                entry['alternatives'] = copy.deepcopy(section['alternatives'])
+            published_sections.append(entry)
+        incoming = {'title': clean_title(page), 'link': got.url, 'sections': published_sections}
         incoming = preserve_matching_text(existing, incoming)
         return finish('dated-page', merge_record(existing, incoming, rss),
                       'Accepted from the dated USCCB page; audio and prior fields carried over.')
