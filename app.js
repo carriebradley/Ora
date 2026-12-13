@@ -850,6 +850,12 @@
       gospel: 'Mark 3:20-21',
       sourceNote: 'U.S. Lectionary 316 · verified references only; the approved reading text is on the USCCB site.'
     }),
+    // https://bible.usccb.org/bible/readings/012527.cfm (Conversion of Saint Paul).
+    '2027-01-25': Object.freeze({
+      first: 'Acts 22:3-16 or Acts 9:1-22', psalm: 'Psalm 117:1bc, 2',
+      acclamation: 'John 15:16', gospel: 'Mark 16:15-18',
+      sourceNote: 'Conversion of Saint Paul, Apostle · U.S. Lectionary 519.'
+    }),
     // USCCB 2027 calendar, printed p. 15, and U.S. Lectionary no. 305.
     '2027-01-11': Object.freeze({
       first: 'Hebrews 1:1-6',
@@ -1008,7 +1014,12 @@
       const incompleteText = !completeReadingText(r.full);
       for (const s of r.full.sections) {
         const passage = String(s.text || '');
-        h += `<div class="step reading-group" style="margin-top:10px"><div class="reading-heading"><div class="reading-label">${esc(s.label)}</div>${s.cite ? `<div class="reading-reference">${esc(s.cite)}</div>` : ''}</div>${passage ? `<div class="tx">${esc(passage)}</div>` : ''}${simple ? '' : speakBtn(`${s.label}. ${s.cite}.${passage ? ' ' + passage.replace(/\bR\.\s*/g, '') : ''}`)}</div>`;
+        const options = (Array.isArray(s.alternatives) ? s.alternatives : [])
+          .filter(a => typeof a?.cite === 'string' && a.cite.trim()).map(a => {
+            const text = typeof a.text === 'string' ? a.text : '';
+            return `<details class="reading-alternative"><summary>Alternative · ${esc(a.cite)}</summary>${text ? `<div class="tx">${esc(text)}</div>` : ''}${!simple && text ? speakBtn(`Alternative. ${a.cite}. ${text}`) : ''}</details>`;
+          }).join('');
+        h += `<div class="step reading-group" style="margin-top:10px"><div class="reading-heading"><div class="reading-label">${esc(s.label)}</div>${s.cite ? `<div class="reading-reference">${esc(s.cite)}</div>` : ''}</div>${passage ? `<div class="tx">${esc(passage)}</div>` : ''}${simple ? '' : speakBtn(`${s.label}. ${s.cite}.${passage ? ' ' + passage.replace(/\bR\.\s*/g, '') : ''}`)}${options}</div>`;
       }
       if (incompleteText) h += `<p class="muted"><a href="${source.url}" target="_blank" rel="noopener">Read the full readings online</a></p>`;
       if (!simple) h += `<div class="row">${speakBtn(readingsSpeech(r))}</div>`;
@@ -3880,7 +3891,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v668';
+  const APP_BUILD = 'ora-v669';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

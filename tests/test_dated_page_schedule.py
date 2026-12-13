@@ -117,7 +117,9 @@ class GuadalupeRecoveryTests(unittest.TestCase):
         self.assertEqual(record['title'], 'Feast of Our Lady of Guadalupe')
         self.assertEqual([s['cite'] for s in record['sections']],
                          ['Zechariah 2:14-17', 'Judith 13:18bcde, 19', '', 'Luke 1:26-38'])
-        self.assertTrue(all(' 2 text' not in s['text'] and 'alternatives' not in s for s in record['sections']))
+        self.assertTrue(all(' 2 text' not in s['text'] for s in record['sections']))
+        self.assertEqual([s['alternatives'][0]['cite'] for s in (record['sections'][0], record['sections'][-1])],
+                         ['Revelation 11:19a; 12:1-6a, 10ab', 'Luke 1:39-47'])
         self.assertEqual(fetch.urls, [DEC11_URL, url])
 
 
@@ -983,6 +985,24 @@ class FirstOrdinaryWeekRecoveryTests(unittest.TestCase):
         self.assertEqual(rejected['changed'], dates[:1])
         self.assertEqual(rejected['candidate'][dates[1]], saved[dates[1]])
 
+
+
+    def test_conversion_of_saint_paul_retains_alternate_and_audio(self):
+        iso = '2027-01-25'
+        url = U.page_url(dt.date.fromisoformat(iso))
+        fixture = os.path.join(ROOT, 'tests', 'fixtures', 'usccb-dated-page',
+                               '012527-citations.html')
+        with open(fixture, encoding='utf-8') as source:
+            page = source.read()
+        saved = {iso: {'audio': '1234567', 'sections': []}}
+        report, _ = plan('2027-01-25T17:00:00+00:00', arch=saved,
+                         fetch=Fetcher({url: page}), verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'], [iso], report['dates'])
+        record = report['candidate'][iso]
+        self.assertEqual(record['audio'], '1234567')
+        self.assertEqual([s['cite'] for s in record['sections']],
+                         ['Acts 22:3-16', 'Psalm 117:1bc, 2', 'John 15:16', 'Mark 16:15-18'])
+        self.assertEqual(record['sections'][0]['alternatives'][0]['cite'], 'Acts 9:1-22')
 
 if __name__ == '__main__':
     unittest.main()
