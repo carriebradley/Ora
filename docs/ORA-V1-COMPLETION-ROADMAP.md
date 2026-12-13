@@ -169,3 +169,9 @@ Every subsequent work session should report: (1) changes actually committed; (2)
 
 - The December 17 Thursday Lauds appointment is [Isaiah 40:10–17](https://divineoffice.org/1217-adv-w03-thu-mp/). The December 24 Thursday Lauds appointment is [Isaiah 66:10–14a](https://divineoffice.org/1224-adv-w04-thu-mp/), with the same endpoint as [Thursday Week IV](https://divineoffice.org/ord-w04-thu-mp/). These are online U.S. Office witnesses, not a printed First Edition comparison.
 - Ora bundles the public-domain [Douay–Rheims 1899 American Edition](https://github.com/seven1m/open-bibles/blob/3c3298f0e12b14f279c3080851e07745d8403d0a/eng-dra.usfx.xml), not the publishers’ Office translation. Isaiah 66:14a stops after the bones flourish, before the clause about the Lord’s hand. This does not fill the remaining Office of Readings or Daytime Prayer gaps.
+
+### Roman Vespers: the December 19 O Antiphon at First Vespers
+
+- The [dated Evening Prayer I witness](https://dailygospel365.com/liturgy-of-the-hours/2026-12-19/) uses O Radix Jesse at the Magnificat, while keeping the Fourth Sunday of Advent office, including 1 Thessalonians 5:23–24. [John Paul II's December 19 homily](https://www.vatican.va/content/john-paul-ii/pt/homilies/1980/documents/hf_jp-ii_hom_19801219_universitari.html) corroborates the date-specific Latin antiphon.
+- Ora reuses its existing historical English text from [Hayes, 1874, pp. 82–83](https://theanglicanbreviary.wordpress.com/wp-content/uploads/2017/06/breviary_offices_from_lauds_to_compline_first_edition.pdf#page=119), labeled at the Magnificat. Only the translation is shared with Sarum; the Roman date rule is independent. December 20 and 21 retain their own antiphons.
+- The focused regression reproduces the missing O Radix Jesse before the fix and protects the neighboring offices. Rollback baseline: `9d5d031055cdc9ae61846062e75998c946956058` (`ora-v672`). Installed-device offline acceptance is separate.
