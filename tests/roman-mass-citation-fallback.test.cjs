@@ -1036,3 +1036,15 @@ test('January 21 stays on its default dated readings without fetching the provid
  assert.match(html,/readings\/012127\.cfm/);
  assert.doesNotMatch(html,/0121-memorial-agnes/);
 });
+
+test('January 22 stays on its default dated readings without fetching the provider', async()=>{
+ const date='2027-01-22';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const reference of ['Hebrews 8:6-13','Psalm 85:8 and 10, 11-12, 13-14','2 Corinthians 5:19','Mark 3:13-19']){
+  assert.ok(html.includes(reference),reference);
+ }
+ assert.match(html,/readings\/012227\.cfm/);
+ assert.doesNotMatch(html,/0122-memorial-legal-protection/);
+});
