@@ -136,5 +136,49 @@ class ReadingsReportTests(unittest.TestCase):
             {'sections': [{}, None]}, self.date, 'Missing'), ('Missing', 'Missing'))
 
 
+    def test_independent_publication_states(self):
+        date = self.date
+        iso = date.isoformat()
+        record = {'title': 'Third Sunday of Advent', 'link': 'https://bible.usccb.org/bible/readings/121326.cfm',
+                  'audio': '123', 'sections': [
+                      {'label': label, 'cite': cite, 'text': 'Synthetic passage for the ' + label}
+                      for label, cite in [('Reading I', 'Isaiah 61:1-2a, 10-11'),
+                                          ('Responsorial Psalm', 'Luke 1:46-48, 49-50, 53-54'),
+                                          ('Reading II', '1 Thessalonians 5:16-24'),
+                                          ('Alleluia', 'Isaiah 61:1'),
+                                          ('Gospel', 'John 1:6-8, 19-28')]]}
+        # The real validator is tested separately. Isolate its result here so that
+        # publication comparisons have no dependency on synthetic verse formatting.
+        archive = {iso: record}
+        changed = {iso: {**record, 'audio': '999'}}
+        with (patch.object(report.VALIDATOR, 'expectation_for') as expectation,
+              patch.object(report.VALIDATOR, 'validate_record', return_value=[]),
+              patch.object(report, 'available_content', return_value=('Text available', 'Available'))):
+            expectation.return_value.supported = True
+            def state(repository, live, publication='merged'):
+                return report.publication_state(date, archive, repository, live, {}, {}, publication)
+            self.assertEqual(state(archive, archive), 'Published and independently verified on live Pages')
+            self.assertEqual(state(archive, archive, 'unchanged'), 'Already live and unchanged')
+            self.assertEqual(state(archive, changed), 'Repository updated but deployment pending')
+            self.assertEqual(state(changed, archive), 'Repository update pending or candidate superseded')
+            self.assertEqual(state(archive, None), 'Fetch or publication failed')
+            self.assertEqual(state(archive, archive, 'queued'), 'Live content matches; save outcome unconfirmed')
+
+    def test_fingerprints_keep_audio_and_text_independent(self):
+        record = {'audio': '123', 'sections': [{'text': 'First'}]}
+        first = report.fingerprints(record)
+        text_update = report.fingerprints({**record, 'sections': [{'text': 'Second'}]})
+        audio_update = report.fingerprints({**record, 'audio': '456'})
+        self.assertNotEqual(first[0], text_update[0])
+        self.assertEqual(first[1], text_update[1])
+        self.assertEqual(first[0], audio_update[0])
+        self.assertNotEqual(first[1], audio_update[1])
+
+    def test_failed_rss_remains_red(self):
+        status, _, summary = self.run_report([], READINGS_FEED='fallback')
+        self.assertEqual(status, 1)
+        self.assertIn('Used saved readings', summary)
+
+
 if __name__ == '__main__':
     unittest.main()
