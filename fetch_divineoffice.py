@@ -26,7 +26,10 @@ def norm(s):
 def parse(xml_bytes):
     out = {}
     root = ET.fromstring(xml_bytes)
-    for it in root.iter('item'):
+    channel = root.find('channel') if root.tag == 'rss' else None
+    if channel is None:
+        raise ValueError('not an RSS feed with a channel')
+    for it in channel.findall('item'):
         enc = it.find('enclosure')
         if enc is None or not enc.get('url'):
             continue
@@ -44,6 +47,8 @@ def parse(xml_bytes):
         t = re.sub(r'\s*–\s*Divine Office: Liturgy of the Hours\s*$', '', title)
         t = re.sub(r'^[A-Z][a-z]+ \d{1,2}(st|nd|rd|th), \d{4}\s*–\s*', '', t)
         out.setdefault(iso, {})[prayer] = {'u': url, 't': t}
+    if not out:
+        raise ValueError('no usable recordings in RSS feed')
     return out
 
 
@@ -55,7 +60,19 @@ def main():
     else:
         req = urllib.request.Request(FEED, headers={'User-Agent': 'ora-personal-prayer-app/1.0 (personal use)'})
         data = urllib.request.urlopen(req, timeout=60).read()
-    new = parse(data)
+    try:
+        new = parse(data)
+    except ET.ParseError as exc:
+        line, column = exc.position
+        print(f'Divine Office feed rejected: malformed XML at line {line}, column {column}', file=sys.stderr)
+        return 1
+    except ValueError as exc:
+        # Only log our own validation messages, never a feed body or enclosure URL.
+        reason = str(exc)
+        if reason not in {'not an RSS feed with a channel', 'no usable recordings in RSS feed'}:
+            reason = 'invalid episode data'
+        print(f'Divine Office feed rejected: {reason}', file=sys.stderr)
+        return 1
     try:
         old = json.load(open(out))
     except Exception:
@@ -69,4 +86,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())
