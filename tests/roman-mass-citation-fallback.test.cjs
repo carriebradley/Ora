@@ -1094,3 +1094,13 @@ test('recovered first-reading alternative is separate from the default and Gospe
  assert.match(refsOnly,/Alternative · Acts 9:1-22/);
  assert.match(refsOnly,/Read the full readings online/);
 });
+
+test('January 27 offline uses weekday citations rather than the optional memorial', async()=>{
+ const date='2027-01-27';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Hebrews 10:11-18','Psalm 110:1, 2, 3, 4','Mark 4:1-20']) assert.ok(html.includes(ref),ref);
+ assert.match(html,/readings\/012727\.cfm/);
+ assert.doesNotMatch(html,/0127-memorial-angela-merici|Mark 16:15-18/);
+});

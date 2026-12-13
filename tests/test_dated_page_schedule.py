@@ -1004,5 +1004,26 @@ class FirstOrdinaryWeekRecoveryTests(unittest.TestCase):
                          ['Acts 22:3-16', 'Psalm 117:1bc, 2', 'John 15:16', 'Mark 16:15-18'])
         self.assertEqual(record['sections'][0]['alternatives'][0]['cite'], 'Acts 9:1-22')
 
+    def test_january_27_weekday_with_uncited_acclamation(self):
+        iso = '2027-01-27'
+        url = U.page_url(dt.date.fromisoformat(iso))
+        fixture = os.path.join(ROOT, 'tests', 'fixtures', 'usccb-dated-page',
+                               '012727-citations.html')
+        with open(fixture, encoding='utf-8') as source:
+            page = source.read()
+        saved = {iso: {'audio': '1234567', 'sections': []},
+                 '2027-01-28': {'audio': '7654321', 'sections': []}}
+        fetch = Fetcher({url: page})
+        report, _ = plan('2027-01-27T17:00:00+00:00', arch=saved,
+                         fetch=fetch, verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'], [iso], report['dates'])
+        record = report['candidate'][iso]
+        self.assertEqual(record['audio'], '1234567')
+        self.assertEqual([s['cite'] for s in record['sections']],
+                         ['Hebrews 10:11-18', 'Psalm 110:1, 2, 3, 4', '', 'Mark 4:1-20'])
+        self.assertNotIn('Optional Memorial', record['sections'][-1]['text'])
+        self.assertEqual(report['candidate']['2027-01-28'], saved['2027-01-28'])
+
+
 if __name__ == '__main__':
     unittest.main()
