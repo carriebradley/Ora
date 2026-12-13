@@ -153,7 +153,13 @@ class DailyReadingsAudioTests(unittest.TestCase):
     def test_import_reports_a_feed_with_usable_readings(self):
         xml = b'''<rss><channel><item>
           <link>https://bible.usccb.org/bible/readings/010127.cfm</link>
-          <description><![CDATA[<h4>Reading 1 <a>Test 1:1</a></h4><p>Reading fixture.</p>]]></description>
+          <description><![CDATA[
+            <h4>Reading 1 <a>Numbers 6:22-27</a></h4><p>Reading fixture.</p>
+            <h4>Responsorial Psalm <a>Psalm 67:2-3, 5, 6, 8</a></h4><p>Psalm fixture.</p>
+            <h4>Reading 2 <a>Galatians 4:4-7</a></h4><p>Second reading fixture.</p>
+            <h4>Alleluia</h4><p>R. Alleluia. Acclamation fixture.</p>
+            <h4>Gospel <a>Luke 2:16-21</a></h4><p>Gospel fixture.</p>
+          ]]></description>
         </item></channel></rss>'''
         with tempfile.TemporaryDirectory() as directory:
             archive = Path(directory, 'readings.json')
