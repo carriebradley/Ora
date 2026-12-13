@@ -18,6 +18,8 @@ The Roman, Ukrainian Greek Catholic (Edmonton-first), Melkite Greek Catholic (Ne
 
 ## Current handoff
 
+- Proposed `ora-v670` verifies [January 27, Lectionary 319](https://bible.usccb.org/bible/readings/012727.cfm) for default dated-page recovery and offline references. The Alleluia is present but uncited; the linked Saint Angela Merici Mass stays separate. No passage text is bundled. January 28 returned HTTP 403 and stays outside recovery. Review base and rollback: `c8926d7014c9ef14dbde403d882dd1e82e63f1f4` (`ora-v669`).
+
 - Proposed `ora-v669` verifies the default [January 25 Conversion of Saint Paul Mass](https://bible.usccb.org/bible/readings/012527.cfm), Lectionary 519. The first reading has a documented alternate, retained both in recovery and offline references. Audio and RSS priority are unchanged. No passage text is bundled. January 26 is not included because its page returned HTTP 403. Review base and rollback: `21e9d0d09b4adfeff8c8fc6d89a0c0592c53293d` (`ora-v668`).
 
 - The Divine Office recording importer rejects malformed, non-RSS, empty or unusable feeds before touching the saved archive. A usable partial feed still adds its recordings without deleting other Hours for the same day. This is separate from the Mass readings importer; no schedule or app build change. Review base and rollback: `3dfddde34fbbfaa4303a79ddb757913d6910c8cc` (`ora-v668`).

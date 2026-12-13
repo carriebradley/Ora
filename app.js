@@ -856,6 +856,11 @@
       acclamation: 'John 15:16', gospel: 'Mark 16:15-18',
       sourceNote: 'Conversion of Saint Paul, Apostle · U.S. Lectionary 519.'
     }),
+    // https://bible.usccb.org/bible/readings/012727.cfm (weekday, not the linked optional memorial)
+    '2027-01-27': Object.freeze({
+      first: 'Hebrews 10:11-18', psalm: 'Psalm 110:1, 2, 3, 4', gospel: 'Mark 4:1-20',
+      sourceNote: 'U.S. Lectionary 319 · no separate Alleluia citation is printed.'
+    }),
     // USCCB 2027 calendar, printed p. 15, and U.S. Lectionary no. 305.
     '2027-01-11': Object.freeze({
       first: 'Hebrews 1:1-6',
@@ -3891,7 +3896,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v669';
+  const APP_BUILD = 'ora-v670';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
