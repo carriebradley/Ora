@@ -185,11 +185,18 @@
   // Late-Advent Tuesdays whose Vespers keep the psalter Revelation 4:11; 5:9, 10, 12 canticle, as
   // witnessed for that date (liturgies.net advent/december22ep and the Week IV Tuesday Evening Prayer).
   const VERIFIED_LATE_ADVENT_TUESDAYS=new Set(['2026-12-22']);
+  // Hayes, Breviary Offices from Lauds to Compline (1880), p. 119 of the digitized scan.
+  const HISTORICAL_O_RADIX = 'O Root of Jesse, Who standest for an ensign of the people, at Whom kings shall shut their mouths, unto Whom the Gentiles shall pray: Come and deliver us, and tarry not.';
   function modern(L, date, which, options) {
     const plan=modernPsalmody(L,date,which,options);
     const {d,first,dow,pw,items}=plan,official=RT.select(L,plan.d,which,options,plan);
     const wk = week(L, d), tmp = H.temp[`${wk}-${dow}`] || {}, sun = H.temp[`${wk}-0`] || {}, D = H.days[dow][which];
     const observance=L.roman(d,options),season=observance.season;
+    // Only the Magnificat antiphon follows Dec 19 at this handoff; the rest of the office is Advent IV.
+    // https://dailygospel365.com/liturgy-of-the-hours/2026-12-19/ (Evening Prayer I)
+    const useCivilRadix=which==='V' && first && season==='Advent' && pw===4
+      && date.getUTCMonth()===11 && date.getUTCDate()===19 && d.getUTCDate()===20;
+    const gospelAntiphon=useCivilRadix ? HISTORICAL_O_RADIX : official?.gospelAntiphon;
     // Match the verified Tuesday psalter slot, since some propers use the same citation.
     const verifiedTuesday=which==='V' && !first && dow===2 && items===EP[pw][2]
       && (observance.rank==='Weekday' || observance.title==='Saints Timothy and Titus, Bishops')
@@ -215,7 +222,7 @@
       [official?.antiphons?.length === items.length, 'Psalm and canticle antiphons'],
       [properReading, 'Short reading'],
       [official?.responsory, 'Responsory'],
-      [official?.gospelAntiphon, which === 'L' ? 'Benedictus antiphon' : 'Magnificat antiphon'],
+      [gospelAntiphon, which === 'L' ? 'Benedictus antiphon' : 'Magnificat antiphon'],
       [official?.intercessions, 'Intercessions'],
       [official?.collect, 'Concluding prayer']
     ].filter(([present]) => !present).map(([, title]) => title);
@@ -239,8 +246,8 @@
     else if (cap) h += `<div class="sec"><b>Short reading (traditional chapter)</b>${lines(cap)}</div>`;
     if (official?.responsory) h += `<div class="sec"><b>Responsory</b>${RT.vr(official.responsory)}</div>`;
     else if (D.resp) h += `<div class="sec"><b>Short responsory (traditional)</b>${lines(D.resp)}</div>`;
-    const gospelAnt=official?.gospelAntiphon?`<div class="ant"><i>Ant.</i> ${esc(official.gospelAntiphon)}</div>`:'';
-    h += `<div class="sec"><b>${which === 'L' ? 'Benedictus' : 'Magnificat'}</b>${gospelAnt}${RT.html(which==='L'?RT.ordinary.benedictus:RT.ordinary.magnificat)}${RT.html(RT.ordinary.gloria)}${gospelAnt}</div>`;
+    const gospelAnt=gospelAntiphon?`<div class="ant"><i>Ant.</i> ${esc(gospelAntiphon)}</div>`:'';
+    h += `<div class="sec"><b>${which === 'L' ? 'Benedictus' : 'Magnificat'}</b>${useCivilRadix?'<p class="muted roman-reading-credit">Antiphon · historical English</p>':''}${gospelAnt}${RT.html(which==='L'?RT.ordinary.benedictus:RT.ordinary.magnificat)}${RT.html(RT.ordinary.gloria)}${gospelAnt}</div>`;
     h += official?.intercessions?`<div class="sec"><b>Intercessions</b>${RT.html(official.intercessions)}</div>`:devotionalIntercessions(which);
     h += `<div class="sec"><b>Our Father</b>${RT.html(RT.ordinary.ourFather)}</div>`;
     if (official?.collect) h += `<div class="sec"><b>Concluding prayer</b>${RT.html(official.collect)}</div>`;
@@ -456,7 +463,7 @@
       great: {
         16: ['O Sapientia', 'O Wisdom, Which camest forth out of the mouth of the Most High, and reachest from one end to the other, mightily and sweetly ordering all things: Come and teach us the way of prudence.'],
         17: ['O Adonai', 'O Lord and Ruler of the house of Israel, Who appearedst unto Moses in a flame of fire in the bush, and gavest unto him the law in Sinai: Come and redeem us with an outstretched arm.'],
-        18: ['O Radix Jesse', 'O Root of Jesse, Who standest for an ensign of the people, at Whom kings shall shut their mouths, unto Whom the Gentiles shall pray: Come and deliver us, and tarry not.'],
+        18: ['O Radix Jesse', HISTORICAL_O_RADIX],
         19: ['O Clavis David', 'O Key of David, the Sceptre of the house of Israel, Thou that openest, and no man shutteth, and shuttest, and no man openeth: Come, and loose the prisoner from the prison-house, and him that sitteth in darkness from the shadow of death.'],
         20: ['O Oriens', 'O Orient, Brightness of the eternal light, and Sun of righteousness: Come and lighten them that sit in darkness, and in the shadow of death.'],
         21: ['O Rex Gentium', 'O King of the Gentiles, and their desire, the Corner-stone, Who madest both one: Come and save man, whom Thou hast made out of the dust of the earth.'],
