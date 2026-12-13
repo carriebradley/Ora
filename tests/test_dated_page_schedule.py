@@ -916,7 +916,35 @@ class FirstOrdinaryWeekRecoveryTests(unittest.TestCase):
                          ['Hebrews 7:25—8:6', 'Psalm 40:7-8a, 8b-9, 10, 17',
                           '2 Timothy 1:10', 'Mark 3:7-12'])
         self.assertNotIn('Saint Agnes', record['sections'][-1]['text'])
+        self.assertEqual(fetch.urls, [url, U.page_url(dt.date(2027, 1, 22))])
+
+
+    def test_january_22_keeps_the_linked_special_mass_separate(self):
+        iso = '2027-01-22'
+        url = U.page_url(dt.date.fromisoformat(iso))
+        fixture = os.path.join(ROOT, 'tests', 'fixtures', 'usccb-dated-page',
+                               '012227-citations.html')
+        with open(fixture, encoding='utf-8') as source:
+            page = source.read()
+        saved = {iso: {'audio': '1234567', 'sections': []},
+                 '2027-01-21': {'audio': '7654321', 'sections': []}}
+        report, fetch = plan('2027-01-22T17:00:00+00:00', arch=saved,
+                             fetch=Fetcher({url: page}), verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'], [iso], report['dates'])
+        self.assertEqual(report['candidate']['2027-01-21'], saved['2027-01-21'])
+        record = report['candidate'][iso]
+        self.assertEqual(record['audio'], '1234567')
+        self.assertEqual([s['cite'] for s in record['sections']],
+                         ['Hebrews 8:6-13', 'Psalm 85:8 and 10, 11-12, 13-14',
+                          '2 Corinthians 5:19', 'Mark 3:13-19'])
+        self.assertNotIn('Readings for the Day of Prayer', record['sections'][-1]['text'])
         self.assertEqual(fetch.urls, [url])
+        # A wrong set still tagged with the correct dated URL must not publish.
+        wrong = page.replace('Hebrews 8:6-13', 'Isaiah 49:1-6').replace('Mark 3:13-19', 'Luke 1:39-56')
+        rejected, _ = plan('2027-01-22T17:00:00+00:00', arch=saved,
+                           fetch=Fetcher({url: wrong}), verified=PRODUCTION_VERIFIED)
+        self.assertEqual(rejected['changed'], [])
+        self.assertFalse(rejected['candidate'][iso]['sections'])
 
 
 if __name__ == '__main__':
