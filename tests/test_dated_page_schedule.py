@@ -1025,5 +1025,23 @@ class FirstOrdinaryWeekRecoveryTests(unittest.TestCase):
         self.assertEqual(report['candidate']['2027-01-28'], saved['2027-01-28'])
 
 
+    def test_january_memorials_use_dated_readings_and_keep_inline_alternate(self):
+        for iso, citations, alt in [('2027-01-26', ['2 Timothy 1:1-8', 'Psalm 96:1-2a, 2b-3, 7-8a, 10', 'See Matthew 11:25', 'Mark 3:31-35'], 'Titus 1:1-5'), ('2027-01-28', ['Hebrews 10:19-25', 'Psalm 24:1-2, 3-4ab, 5-6', 'Psalm 119:105', 'Mark 4:21-25'], '')]:
+            with self.subTest(iso=iso):
+                url = U.page_url(dt.date.fromisoformat(iso))
+                fixture = os.path.join(ROOT, 'tests', 'fixtures', 'usccb-dated-page',
+                                       '01' + iso[-2:] + '27-citations.html')
+                with open(fixture, encoding='utf-8') as source:
+                    page = source.read()
+                saved = {iso: {'audio': '1234567', 'sections': []}}
+                report, _ = plan(iso + 'T17:00:00+00:00', arch=saved,
+                                 fetch=Fetcher({url: page}), verified=PRODUCTION_VERIFIED)
+                self.assertEqual(report['changed'], [iso], report['dates'])
+                record = report['candidate'][iso]
+                self.assertEqual(record['audio'], '1234567')
+                self.assertEqual([s['cite'] for s in record['sections']], citations)
+                self.assertEqual([x['cite'] for x in record['sections'][0].get('alternatives', [])],
+                                 [alt] if alt else [])
+
 if __name__ == '__main__':
     unittest.main()

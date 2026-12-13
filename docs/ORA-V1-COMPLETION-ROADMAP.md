@@ -18,6 +18,8 @@ The Roman, Ukrainian Greek Catholic (Edmonton-first), Melkite Greek Catholic (Ne
 
 ## Current handoff
 
+- Proposed `ora-v671` verifies [January 26, Lectionary 520/318](https://bible.usccb.org/bible/readings/012627.cfm) and [January 28, Lectionary 320](https://bible.usccb.org/bible/readings/012827.cfm) for default dated-page recovery and offline citations. Keep the inline Titus alternative on January 26; keep both linked memorial sets separate. No passage text or schedule changes. Review base and rollback: `a95ee62b9579fcd84a9ebc3a96bc07ac8208e4ea`.
+
 - Proposed `ora-v670` verifies [January 27, Lectionary 319](https://bible.usccb.org/bible/readings/012727.cfm) for default dated-page recovery and offline references. The Alleluia is present but uncited; the linked Saint Angela Merici Mass stays separate. No passage text is bundled. January 28 returned HTTP 403 and stays outside recovery. Review base and rollback: `c8926d7014c9ef14dbde403d882dd1e82e63f1f4` (`ora-v669`).
 
 - Proposed `ora-v669` verifies the default [January 25 Conversion of Saint Paul Mass](https://bible.usccb.org/bible/readings/012527.cfm), Lectionary 519. The first reading has a documented alternate, retained both in recovery and offline references. Audio and RSS priority are unchanged. No passage text is bundled. January 26 is not included because its page returned HTTP 403. Review base and rollback: `21e9d0d09b4adfeff8c8fc6d89a0c0592c53293d` (`ora-v668`).
