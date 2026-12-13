@@ -18,6 +18,8 @@ The Roman, Ukrainian Greek Catholic (Edmonton-first), Melkite Greek Catholic (Ne
 
 ## Current handoff
 
+- Proposed `ora-v672` bundles Isaiah 2:2–5 for [Monday Week III Roman Lauds](https://divineoffice.org/ord-w03-mon-mp/), including the [December 14 memorial](https://divineoffice.org/1214-mp/). Four whole verses from the existing pinned public-domain Douay–Rheims 1899 American Edition are labeled in-app. The appointed psalmody, Invitatory, and December 21 canticle are unchanged. Review base and rollback: `0f2639159abb4a61fa9cb3c056e605f56c19a193` (`ora-v671`).
+
 - Proposed `ora-v671` verifies [January 26, Lectionary 520/318](https://bible.usccb.org/bible/readings/012627.cfm) and [January 28, Lectionary 320](https://bible.usccb.org/bible/readings/012827.cfm) for default dated-page recovery and offline citations. Keep the inline Titus alternative on January 26; keep both linked memorial sets separate. No passage text or schedule changes. Review base and rollback: `a95ee62b9579fcd84a9ebc3a96bc07ac8208e4ea`.
 
 - Proposed `ora-v670` verifies [January 27, Lectionary 319](https://bible.usccb.org/bible/readings/012727.cfm) for default dated-page recovery and offline references. The Alleluia is present but uncited; the linked Saint Angela Merici Mass stays separate. No passage text is bundled. January 28 returned HTTP 403 and stays outside recovery. Review base and rollback: `c8926d7014c9ef14dbde403d882dd1e82e63f1f4` (`ora-v669`).

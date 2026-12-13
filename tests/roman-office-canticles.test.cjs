@@ -390,3 +390,20 @@ test('Saint John Neumann keeps his memorial and the verified Tuesday Vespers hym
  assert.match(html,/The Lamb that was slain is worthy/);
  assert.ok(!html.includes(`data-ref="${redemptionRef}"`));
 });
+
+test('Week III Monday Lauds includes the four appointed Isaiah 2 verses without a network request',()=>{
+ const iso=date('2026-12-14');
+ const plan=H.modernPsalmody(L,iso,'L',us);
+ assert.equal(plan.pw,3);
+ assert.equal(plan.items[1],'b:Canticle · Isaiah 2|Isaiah 2:2-5');
+ const html=H.modern(L,iso,'L',us);
+ const section=html.match(/Canticle · Isaiah 2:2–5<\/div>(.+?)<div class="muted" style="margin-top:6px">/)?.[1];
+ assert.ok(section,'exact appointed canticle and its body should render');
+ assert.match(section,/Douay–Rheims \(1899 American Edition\)/);
+ assert.equal([...section.matchAll(/<p>[^<]+<\/p>/g)].length,4);
+ assert.match(section,/swords into ploughshares/i);
+ assert.doesNotMatch(html,/data-ref="Isaiah 2:2-5"/);
+ const next=H.modern(L,date('2026-12-21'),'L',us);
+ assert.match(next,/Canticle · Isaiah 42/);
+ assert.doesNotMatch(next,/Canticle · Isaiah 2:2–5/);
+});
