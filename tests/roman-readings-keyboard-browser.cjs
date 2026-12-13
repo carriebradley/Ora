@@ -86,6 +86,23 @@ module.exports=async function checkRomanReadingsKeyboard(browser,base){
   await dialog.waitFor({state:'hidden'});
   await page.waitForFunction(()=>document.activeElement?.matches('[data-act="datepick"]'));
   assert.equal(await page.locator('#dp').inputValue(),next);
+  // A background refresh renders the app while a press on the header is active.
+  // Use the delegated action to trigger the same render without a network race.
+  const bounds=await dateButton.boundingBox();
+  assert.ok(bounds,'date button has clickable bounds');
+  await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
+  await page.mouse.down();
+  await page.evaluate(()=>{
+   const refresh=document.createElement('button');
+   refresh.dataset.act='qnext';
+   document.body.append(refresh);
+   refresh.click();
+   refresh.remove();
+  });
+  await page.mouse.up();
+  assert.equal(await dialog.isVisible(),true,'refresh during a press does not lose the date picker click');
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({state:'hidden'});
   const player=page.getByTitle('USCCB audio of the readings',{exact:true});
   await player.contentFrame().getByRole('button',{name:'Play fixture audio',exact:true}).waitFor();
   const official=page.getByRole('link',{name:'Open official recording',exact:true});
