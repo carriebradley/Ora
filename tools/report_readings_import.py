@@ -131,11 +131,9 @@ def publication_state(date, candidate, repository, live, calendar, verified, pub
         return 'Fetch or publication failed'
     if issues:
         return 'Text unavailable or invalid; source completeness unverified'
-    if available_content(local_record, date, 'Missing', appointment, verified)[1] != 'Available':
-        return 'Audio pending'
-    if fingerprints(local_record) != fingerprints(repo_record):
+    if fingerprints(local_record)[0] != fingerprints(repo_record)[0]:
         return 'Repository update pending or candidate superseded'
-    if fingerprints(repo_record) != fingerprints(live_record):
+    if fingerprints(repo_record)[0] != fingerprints(live_record)[0]:
         return 'Repository updated but deployment pending'
     try:
         if VALIDATOR.validate_record(live_record, date, expected, live):
@@ -146,7 +144,7 @@ def publication_state(date, candidate, repository, live, calendar, verified, pub
         return 'Already live and unchanged'
     if publication == 'merged':
         return 'Published and independently verified on live Pages'
-    return 'Live content matches; save outcome unconfirmed'
+    return 'Live text verified; save outcome unconfirmed'
 
 
 def live_publication_report(today, candidate, calendar, verified, publication):
@@ -157,8 +155,8 @@ def live_publication_report(today, candidate, calendar, verified, publication):
              f'- Pages: {LIVE_ARCHIVE} — {live_status} at {live_time}',
              '- Fingerprints are SHA-256 of canonical record fields; text and audio are independent.',
              '- This verifies deployed archive bytes and appointments, not source-text identity or audio playback.',
-             '', '| Boston date (default Mass) | Publication state | Candidate text / audio | Repository text / audio | Pages text / audio |',
-             '| --- | --- | --- | --- | --- |']
+             '', '| Boston date (default Mass) | Text publication state | Live audio | Candidate text / audio | Repository text / audio | Pages text / audio |',
+             '| --- | --- | --- | --- | --- | --- |']
     failed = False
     for offset in range(2):
         date = today + datetime.timedelta(days=offset)
@@ -166,13 +164,16 @@ def live_publication_report(today, candidate, calendar, verified, publication):
         state = publication_state(date, candidate, repo, live, calendar, verified, publication)
         def pair(archive):
             return ' / '.join(value or '—' for value in fingerprints((archive or {}).get(iso)))
-        lines.append(f'| {iso} | {state} | {pair(candidate)} | {pair(repo)} | {pair(live)} |')
-        failed |= state not in ('Already live and unchanged',
-                                 'Published and independently verified on live Pages')
+        live_audio = available_content((live or {}).get(iso), date, 'Pending', calendar.get(iso), verified)[1]
+        lines.append(f'| {iso} | {state} | {live_audio} | {pair(candidate)} | {pair(repo)} | {pair(live)} |')
+        if offset == 0:
+            failed = state not in ('Already live and unchanged',
+                                   'Published and independently verified on live Pages',
+                                   'Live text verified; save outcome unconfirmed')
     return lines, failed
 
 
-def main(today=None):
+def main(today=None, *, verify_live=False):
     today = today or datetime.datetime.now(ZoneInfo('America/New_York')).date()
     lines = ['## Ora daily import', '', '| Step | Outcome |', '| --- | --- |']
     failed = False
@@ -189,7 +190,7 @@ def main(today=None):
 
     denied_or_unavailable = os.environ.get('DATED_FETCH_FAILED_DATES', '')
     if denied_or_unavailable:
-        failed = True
+        failed |= not verify_live
         dates = [d for d in denied_or_unavailable.split(',') if re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', d)]
         lines += ['', '**USCCB dated-page fetch failed:** ' + (', '.join(dates) or 'date unavailable')
                   + '. This does not mean that USCCB has not posted the text.']
@@ -209,7 +210,6 @@ def main(today=None):
 
     source = os.environ.get('READINGS_FEED')
     if source == 'fallback':
-        failed = True
         print('::warning::The USCCB readings feed was unavailable. Ora checked for podcasts using the saved archive.')
     feed_status = {'available': 'Readings received', 'fallback': 'Used saved readings'}.get(source, 'No result')
     lines += ['', f'**USCCB feed** · {feed_status}', '']
@@ -258,7 +258,7 @@ def main(today=None):
 
     archive_description = 'the saved archive' if saved else 'local working files only (publication not confirmed)'
     lines += ['', f'Availability describes {archive_description}. The report does not check the live app or podcast playback. Future dates may be pending.']
-    if os.environ.get('GITHUB_ACTIONS') == 'true' and data.get('_publication_mode') != 'references-only':
+    if verify_live and data.get('_publication_mode') != 'references-only':
         evidence, unconfirmed = live_publication_report(today, data, calendar, verified, publication)
         lines.extend(evidence)
         failed |= unconfirmed
@@ -270,4 +270,4 @@ def main(today=None):
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    raise SystemExit(main(verify_live=os.environ.get('GITHUB_ACTIONS') == 'true'))

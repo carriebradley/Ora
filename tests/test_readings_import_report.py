@@ -15,8 +15,11 @@ class ReadingsReportTests(unittest.TestCase):
     def setUp(self):
         self.date = datetime.date(2026, 12, 13)
 
-    def run_report(self, sections, *, mode='full', **outcomes):
-        archive = {self.date.isoformat(): {'audio': '123', 'sections': sections},
+    def run_report(self, sections, *, mode='full', verify_live=False, link='', **outcomes):
+        record = {'audio': '123', 'sections': sections}
+        if link:
+            record['link'] = link
+        archive = {self.date.isoformat(): record,
                    '_publication_mode': mode}
         with tempfile.TemporaryDirectory() as directory, contextlib.chdir(directory):
             Path('readings.json').write_text(json.dumps(archive), encoding='utf-8')
@@ -25,7 +28,7 @@ class ReadingsReportTests(unittest.TestCase):
                                PUBLICATION='unchanged')
             with (patch.dict(os.environ, {**environment, **outcomes}, clear=True),
                   contextlib.redirect_stdout(io.StringIO()) as output):
-                status = report.main(self.date)
+                status = report.main(self.date, verify_live=verify_live)
             return status, output.getvalue(), Path('summary.md').read_text(encoding='utf-8')
 
     def test_dated_failure_and_gospel_only_sunday(self):
@@ -150,7 +153,8 @@ class ReadingsReportTests(unittest.TestCase):
         # The real validator is tested separately. Isolate its result here so that
         # publication comparisons have no dependency on synthetic verse formatting.
         archive = {iso: record}
-        changed = {iso: {**record, 'audio': '999'}}
+        audio_changed = {iso: {**record, 'audio': '999'}}
+        changed = {iso: {**record, 'sections': [{**record['sections'][0], 'text': 'Different synthetic text.'}]}}
         with (patch.object(report.VALIDATOR, 'expectation_for') as expectation,
               patch.object(report.VALIDATOR, 'validate_record', return_value=[]),
               patch.object(report, 'available_content', return_value=('Text available', 'Available'))):
@@ -159,10 +163,11 @@ class ReadingsReportTests(unittest.TestCase):
                 return report.publication_state(date, archive, repository, live, {}, {}, publication)
             self.assertEqual(state(archive, archive), 'Published and independently verified on live Pages')
             self.assertEqual(state(archive, archive, 'unchanged'), 'Already live and unchanged')
+            self.assertEqual(state(archive, audio_changed), 'Published and independently verified on live Pages')
             self.assertEqual(state(archive, changed), 'Repository updated but deployment pending')
             self.assertEqual(state(changed, archive), 'Repository update pending or candidate superseded')
             self.assertEqual(state(archive, None), 'Fetch or publication failed')
-            self.assertEqual(state(archive, archive, 'queued'), 'Live content matches; save outcome unconfirmed')
+            self.assertEqual(state(archive, archive, 'queued'), 'Live text verified; save outcome unconfirmed')
 
     def test_fingerprints_keep_audio_and_text_independent(self):
         record = {'audio': '123', 'sections': [{'text': 'First'}]}
@@ -174,10 +179,55 @@ class ReadingsReportTests(unittest.TestCase):
         self.assertEqual(first[0], audio_update[0])
         self.assertNotEqual(first[1], audio_update[1])
 
-    def test_failed_rss_remains_red(self):
-        status, _, summary = self.run_report([], READINGS_FEED='fallback')
+    def test_failed_rss_with_no_verified_live_text_is_red(self):
+        with patch.object(report, 'archive_snapshot', return_value=({}, 'HTTP 200', 'test time')):
+            status, _, summary = self.run_report([], verify_live=True, READINGS_FEED='fallback')
         self.assertEqual(status, 1)
         self.assertIn('Used saved readings', summary)
+
+    def test_todays_live_text_is_not_blocked_by_audio_or_tomorrow(self):
+        date = datetime.date(2026, 12, 13)
+        iso = date.isoformat()
+        section = {'label': 'Gospel', 'cite': 'John 1:6-8, 19-28', 'text': 'Synthetic complete text.'}
+        candidate = {iso: {'audio': '123', 'sections': [section]}}
+        deployed = {iso: {'sections': [section]}}
+        with (patch.object(report.VALIDATOR, 'expectation_for') as expectation,
+              patch.object(report.VALIDATOR, 'validate_record', return_value=[]),
+              patch.object(report, 'archive_snapshot',
+                           side_effect=[(candidate, 'HTTP 200', 'test time'),
+                                        (deployed, 'HTTP 200', 'test time')])):
+            expectation.return_value.supported = True
+            lines, failed = report.live_publication_report(date, candidate, {}, {}, 'unchanged')
+        self.assertFalse(failed)
+        self.assertIn('| 2026-12-13 | Already live and unchanged | Pending |', '\n'.join(lines))
+        self.assertIn('| 2026-12-14 | Text unavailable; source completeness unverified |', '\n'.join(lines))
+
+
+    def test_live_report_distinguishes_backup_failure_from_stale_pages(self):
+        iso = self.date.isoformat()
+        link = 'https://bible.usccb.org/bible/readings/121326.cfm'
+        sections = [
+            {'label': 'Reading I', 'cite': 'Isaiah 61:1-2a, 10-11', 'text': 'Synthetic first reading.'},
+            {'label': 'Responsorial Psalm', 'cite': 'Luke 1:46-48, 49-50, 53-54', 'text': 'Synthetic psalm.'},
+            {'label': 'Reading II', 'cite': '1 Thessalonians 5:16-24', 'text': 'Synthetic second reading.'},
+            {'label': 'Alleluia', 'cite': 'Isaiah 61:1', 'text': 'Alleluia. A synthetic verse. Alleluia.'},
+            {'label': 'Gospel', 'cite': 'John 1:6-8, 19-28', 'text': 'Synthetic Gospel.'},
+        ]
+        repo = {iso: {'audio': '123', 'link': link, 'sections': sections}}
+        for live, expected_status, expected_label in [
+            (repo, 0, 'Already live and unchanged'),
+            ({iso: {'audio': '123', 'link': link, 'sections': []}},
+             1, 'Repository updated but deployment pending'),
+        ]:
+            with self.subTest(expected_label=expected_label), patch.object(
+                    report, 'archive_snapshot',
+                    side_effect=[(repo, 'HTTP 200', 'test time'), (live, 'HTTP 200', 'test time')]):
+                status, _, summary = self.run_report(
+                    sections, verify_live=True, link=link, DATED='success',
+                    DATED_FETCH_FAILED_DATES='2026-12-14')
+                self.assertEqual(status, expected_status)
+                self.assertIn('dated-page fetch failed:** 2026-12-14', summary)
+                self.assertIn(f'| {iso} | {expected_label} |', summary)
 
 
 if __name__ == '__main__':
