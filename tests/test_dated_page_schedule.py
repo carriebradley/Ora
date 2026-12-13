@@ -938,13 +938,50 @@ class FirstOrdinaryWeekRecoveryTests(unittest.TestCase):
                          ['Hebrews 8:6-13', 'Psalm 85:8 and 10, 11-12, 13-14',
                           '2 Corinthians 5:19', 'Mark 3:13-19'])
         self.assertNotIn('Readings for the Day of Prayer', record['sections'][-1]['text'])
-        self.assertEqual(fetch.urls, [url])
+        self.assertEqual(fetch.urls, [url, U.page_url(dt.date(2027, 1, 23))])
         # A wrong set still tagged with the correct dated URL must not publish.
         wrong = page.replace('Hebrews 8:6-13', 'Isaiah 49:1-6').replace('Mark 3:13-19', 'Luke 1:39-56')
         rejected, _ = plan('2027-01-22T17:00:00+00:00', arch=saved,
                            fetch=Fetcher({url: wrong}), verified=PRODUCTION_VERIFIED)
         self.assertEqual(rejected['changed'], [])
         self.assertFalse(rejected['candidate'][iso]['sections'])
+
+
+    def test_january_23_and_24_recover_distinct_dates_and_keep_audio(self):
+        dates = ['2027-01-23', '2027-01-24']
+        urls = [U.page_url(dt.date.fromisoformat(i)) for i in dates]
+        pages = []
+        for iso in dates:
+            fixture = os.path.join(ROOT, 'tests', 'fixtures', 'usccb-dated-page',
+                                   f'01{iso[-2:]}27-citations.html')
+            with open(fixture, encoding='utf-8') as source:
+                pages.append(source.read())
+        saved = {iso: {'audio': str(1234567 + i), 'sections': []}
+                 for i, iso in enumerate(dates)}
+        saved['2027-01-22'] = {'audio': '7654321', 'sections': []}
+        report, fetch = plan('2027-01-23T17:00:00+00:00', arch=saved,
+                             fetch=Fetcher(dict(zip(urls, pages))), verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'], dates, report['dates'])
+        self.assertEqual(fetch.urls, urls)
+        self.assertEqual(report['candidate']['2027-01-22'], saved['2027-01-22'])
+        expected = [
+            ['Hebrews 9:2-3, 11-14', 'Psalm 47:2-3, 6-7, 8-9', 'See Acts 16:14b', 'Mark 3:20-21'],
+            ['Jonah 3:1-5, 10', 'Psalm 25:4-5, 6-7, 8-9', '1 Corinthians 7:29-31',
+             'Mark 1:15', 'Mark 1:14-20'],
+        ]
+        for iso, expected_cites in zip(dates, expected):
+            record = report['candidate'][iso]
+            self.assertEqual(record['audio'], saved[iso]['audio'])
+            self.assertEqual([s['cite'] for s in record['sections']], expected_cites)
+        self.assertNotIn('Optional Memorial', report['candidate'][dates[0]]['sections'][-1]['text'])
+
+        # Even with the correct URL and date, a wrong Sunday Second Reading fails closed.
+        wrong_sunday = pages[1].replace('1 Corinthians 7:29-31', '1 Corinthians 7:32-35')
+        rejected, _ = plan('2027-01-23T17:00:00+00:00', arch=saved,
+                           fetch=Fetcher({urls[0]: pages[0], urls[1]: wrong_sunday}),
+                           verified=PRODUCTION_VERIFIED)
+        self.assertEqual(rejected['changed'], dates[:1])
+        self.assertEqual(rejected['candidate'][dates[1]], saved[dates[1]])
 
 
 if __name__ == '__main__':

@@ -18,6 +18,8 @@ The Roman, Ukrainian Greek Catholic (Edmonton-first), Melkite Greek Catholic (Ne
 
 ## Current handoff
 
+- Proposed `ora-v668` verifies automatic recovery for the default [January 23, Lectionary 316](https://bible.usccb.org/bible/readings/012327.cfm) and [January 24, Lectionary 68](https://bible.usccb.org/bible/readings/012427.cfm) pages. Saturday adds offline citations; Sunday already had them and keeps its separate Second Reading. Linked optional memorials remain separate. No reading text is bundled; normal RSS priority and scheduling stay unchanged. Review base and rollback: `bb2f69ce50e1bff47e9554c3627e1f8051053fd6` (`ora-v667`).
+
 - Proposed `ora-v667` shows the U.S. Day of Prayer for the Legal Protection of Unborn Children on Roman Today and Calendar for the existing U.S. transfer settings. [GIRM 373](https://www.usccb.org/january-22) moves it to January 23 if January 22 is Sunday. It is displayed alongside the normal day, not as a feast rank or a Mass obligation. Mass readings, Hours and other rites are unchanged. Review base and runtime rollback: `3fa050f0216b21429f4068079246c53c970cd6ea` (`ora-v666`).
 
 - Proposed `ora-v590` makes the existing Invitatory opening verse part of Roman Morning Prayer rather than a separate switch. Evening Prayer, Compline, daily Mass readings and other rites are unchanged. Rollback: `8f657cbda7cb41ad02549c485310bb9c5315d1c3` (`ora-v589`).

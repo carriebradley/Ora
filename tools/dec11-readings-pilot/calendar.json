@@ -208,5 +208,15 @@
     "title": "Day of Prayer for the Legal Protection of Unborn Children",
     "rank": "Weekday",
     "season": "Ordinary Time"
+  },
+  "2027-01-23": {
+    "title": "Saturday of the Second Week in Ordinary Time",
+    "rank": "Weekday",
+    "season": "Ordinary Time"
+  },
+  "2027-01-24": {
+    "title": "Third Sunday in Ordinary Time",
+    "rank": "Sunday",
+    "season": "Ordinary Time"
   }
 }
