@@ -1048,3 +1048,20 @@ test('January 22 stays on its default dated readings without fetching the provid
  assert.match(html,/readings\/012227\.cfm/);
  assert.doesNotMatch(html,/0122-memorial-legal-protection/);
 });
+
+test('January 23 and 24 retain distinct offline readings and default USCCB links', async()=>{
+ const expectations={
+  '2027-01-23':['Hebrews 9:2-3, 11-14','Psalm 47:2-3, 6-7, 8-9','See Acts 16:14b','Mark 3:20-21'],
+  '2027-01-24':['Jonah 3:1-5, 10','Psalm 25:4-5, 6-7, 8-9','1 Corinthians 7:29-31','Mark 1:15','Mark 1:14-20']
+ };
+ for(const [date,refs] of Object.entries(expectations)){
+  const {reading,requests}=await exercise(null,{date,reject:true});
+  assert.equal(requests,0);
+  const html=render(reading,date,false);
+  for(const ref of refs)assert.ok(html.includes(ref),ref);
+  assert.ok(html.includes('/readings/01'+date.slice(-2)+'27.cfm'));
+  assert.doesNotMatch(html,/0123-memorial-/);
+  const other=date.endsWith('23')?'2027-01-24':'2027-01-23';
+  assert.ok(!html.includes(expectations[other].at(-1)),date+' does not show the neighboring Gospel');
+ }
+});
