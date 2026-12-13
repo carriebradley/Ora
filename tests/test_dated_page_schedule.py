@@ -680,9 +680,10 @@ class ImporterThenRecoveryTests(unittest.TestCase):
         archive['2026-12-11'] = {'audio': '2439183165', 'link': DEC11_URL, 'sections': []}
         with open(self.path, 'w', encoding='utf-8') as f:
             json.dump(archive, f)
-        self.import_rss(rss_xml([('Gospel', 'Matthew 11:16-19', 'Synthetic Gospel-only feed text.')]))
+        out = self.import_rss(rss_xml([('Gospel', 'Matthew 11:16-19', 'Synthetic Gospel-only feed text.')]))
         after_import = self.read()['2026-12-11']
-        self.assertEqual([s['label'] for s in after_import['sections']], ['Gospel'])   # the incomplete result
+        self.assertEqual(after_import, archive['2026-12-11'])  # still audio-only before recovery
+        self.assertIn('missing_section:reading1', out)
         rep = self.recover()
         final = self.read()['2026-12-11']
         self.assertEqual(rep['changed'], ['2026-12-11'])
@@ -694,6 +695,20 @@ class ImporterThenRecoveryTests(unittest.TestCase):
         self.assertEqual(final['audio'], '2439183165')
         others = lambda a: {k: v for k, v in a.items() if not k.startswith('_') and k != '2026-12-11'}
         self.assertEqual(others(self.read()), others(archive))                  # no other date changed
+
+    def test_complete_verified_rss_fills_an_audio_only_record(self):
+        archive = self.read()
+        archive['2026-12-11'] = {'audio': '2439183165', 'link': DEC11_URL, 'sections': []}
+        with open(self.path, 'w', encoding='utf-8') as f:
+            json.dump(archive, f)
+        sections = [('Reading I', 'Isaiah 48:17-19', 'Synthetic first reading.'),
+                    ('Responsorial Psalm', 'Psalm 1:1-2, 3, 4 and 6', 'Synthetic psalm.'),
+                    ('Alleluia', '', 'R. Alleluia. Synthetic acclamation verse.'),
+                    ('Gospel', 'Matthew 11:16-19', 'Synthetic Gospel.')]
+        self.import_rss(rss_xml(sections))
+        final = self.read()['2026-12-11']
+        self.assertEqual([(s['label'], s['cite'], s['text']) for s in final['sections']], sections)
+        self.assertEqual(final['audio'], '2439183165')
 
     def test_wrongly_dated_rss_item_does_not_touch_dec11(self):
         self.import_rss(rss_xml([('Gospel', 'Matthew 11:16-19', 'Synthetic text.')],

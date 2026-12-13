@@ -361,7 +361,7 @@ def drops_saved_passages(previous, incoming):
 VERIFIED_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools', 'dec11-readings-pilot')
 
 
-def verified_replacement_check():
+def verified_feed_check():
     """For dates in the independently verified rows, a complete saved record may be replaced only
     by a feed item that has the required sections and the verified citations. Returns
     check(date, saved, incoming, archive) -> reasons to keep the saved record ([] = replace), or
@@ -383,13 +383,15 @@ def verified_replacement_check():
     with open(files[2], encoding='utf-8') as f:
         calendar = json.load(f)
 
-    def check(iso, saved, incoming, archive):
+    def check(iso, incoming, archive):
         if not isinstance(verified.get(iso), dict):
             return []                                   # unverified dates: unchanged behaviour
         day = datetime.date.fromisoformat(iso)
         expected = pages.expectation_for(day, calendar.get(iso), verified, require_verified=True)
-        if not expected.supported or pages.validate_record(saved, day, expected, archive):
-            return []                                   # nothing complete and verified to protect
+        if not expected.supported:
+            return []
+        # A first fill needs the same proof as a replacement. If the feed
+        # is incomplete, leave the archive alone for dated-page recovery.
         return pages.validate_record(incoming, day, expected, archive)
     return check
 
@@ -424,13 +426,13 @@ def main():
               f'keeping the saved record with {passages_with_text(old[k])}.')
         del new[k]
     try:
-        verified_check = verified_replacement_check()
+        verified_check = verified_feed_check()
     except (OSError, ValueError, ImportError, SyntaxError) as error:
         print(f'::warning::Verified readings rows unavailable ({error}); verified dates are not checked.')
         verified_check = None
     if verified_check:
         for k in sorted(new):
-            reasons = verified_check(k, old.get(k), new[k], old)
+            reasons = verified_check(k, new[k], old)
             if reasons:
                 print(f'::warning::{k}: the feed item does not match the verified readings '
                       f'({", ".join(reasons)}); keeping the saved record.')
