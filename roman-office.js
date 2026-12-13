@@ -486,6 +486,18 @@
         "For she knoweth and understandeth all things, and shall lead me soberly in my works, and shall preserve me by her power."
       ]
     },
+    // Week III Monday Lauds: https://divineoffice.org/ord-w03-mon-mp/
+    // December 14 memorial witness: https://divineoffice.org/1214-mp/
+    // Four whole verses, Isaiah 2:2–5, from the pinned public-domain USFX above.
+    'Isaiah 2:2-5':{
+      ref:'Isaiah 2:2–5',translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      paragraphs:[
+        "And in the last days the mountain of the house of the Lord shall be prepared on the top of mountains, and it shall be exalted above the hills, and all nations shall flow unto it.",
+        "And many people shall go, and say: Come and let us go up to the mountain of the Lord, and to the house of the God of Jacob, and he will teach us his ways, and we will walk in his paths: for the law shall come forth from Sion, and the word of the Lord from Jerusalem.",
+        "And he shall judge the Gentiles, and rebuke many people: and they shall turn their swords into ploughshares, and their spears into sickles: nation shall not lift up sword against nation, neither shall they be exercised any more to war.",
+        "O house of Jacob, come ye, and let us walk in the light of the Lord."
+      ]
+    },
     'Isaiah 42:10-16':{
       officeRef:'Isaiah 42:10–16',ref:'Isaiah 42:10–16b',
       translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
