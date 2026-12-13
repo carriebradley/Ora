@@ -1104,3 +1104,18 @@ test('January 27 offline uses weekday citations rather than the optional memoria
  assert.match(html,/readings\/012727\.cfm/);
  assert.doesNotMatch(html,/0127-memorial-angela-merici|Mark 16:15-18/);
 });
+
+test('January 26 and 28 show their own default dated references offline',async()=>{
+ const cases=[
+  ['2027-01-26',['2 Timothy 1:1-8','Titus 1:1-5','Psalm 96:1-2a, 2b-3, 7-8a, 10','See Matthew 11:25','Mark 3:31-35']],
+  ['2027-01-28',['Hebrews 10:19-25','Psalm 24:1-2, 3-4ab, 5-6','Psalm 119:105','Mark 4:21-25']]
+ ];
+ for(const [date,refs] of cases){
+  const {reading,requests}=await exercise(null,{date,reject:true});
+  assert.equal(requests,0);
+  const html=render(reading,date,false);
+  for(const ref of refs)assert.ok(html.includes(ref),ref);
+  assert.ok(html.includes('/readings/01'+date.slice(-2)+'27.cfm'));
+  assert.doesNotMatch(html,/012[68]-memorial-|Wisdom 7:7-10/);
+ }
+});
