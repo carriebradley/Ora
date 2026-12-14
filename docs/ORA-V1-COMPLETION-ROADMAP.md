@@ -18,6 +18,8 @@ The Roman, Ukrainian Greek Catholic (Edmonton-first), Melkite Greek Catholic (Ne
 
 ## Current handoff
 
+- Proposed `ora-v675` bundles the [January 30 citations](https://bible.usccb.org/bible/readings/013027.cfm), including the Benedictus (Luke 1) in the responsorial slot. The official dated page was readable in the web view, but the importer environment returned HTTP 403. This is a citation-only fallback; no verified import record, full text, audio, or schedule change. January 31 already has its proper offline references. Rollback baseline: `8c18e463696a7668aa52316a08d6d55f7a67261a`.
+
 - Proposed `ora-v674` adds [January 29, Lectionary 321](https://bible.usccb.org/bible/readings/012927.cfm) to the verified dated-page recovery list and bundles its default citations. The official page passed strict local validation; fixtures contain synthetic bodies only. January 30 and 31 were readable in an indexed web view but returned HTTP 403 to the importer environment, so they were not added to the recovery list. No live import or schedule changes. Rollback baseline: `e28923020c1e106e4a05c359c960b99b7acf0b9c`.
 
 - Proposed `ora-v672` bundles Isaiah 2:2–5 for [Monday Week III Roman Lauds](https://divineoffice.org/ord-w03-mon-mp/), including the [December 14 memorial](https://divineoffice.org/1214-mp/). Four whole verses from the existing pinned public-domain Douay–Rheims 1899 American Edition are labeled in-app. The appointed psalmody, Invitatory, and December 21 canticle are unchanged. Review base and rollback: `0f2639159abb4a61fa9cb3c056e605f56c19a193` (`ora-v671`).
