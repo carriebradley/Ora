@@ -1,10 +1,10 @@
 name: update-readings
 on:
-  # Start at Boston midnight, with staggered retries if GitHub delays a run
+  # Start at 12:10 a.m. Boston time, with staggered retries if GitHub delays a run
   # or the daily readings are not in the feed yet. A separate UTC schedule
   # also gives the import an hourly chance before and after midnight.
   schedule:
-    - cron: '0,17,37 0 * * *'
+    - cron: '10,17,37 0 * * *'
       timezone: 'America/New_York'
     - cron: '23 * * * *'
   # Exercise import or verified-coverage changes once on deployment, independently of cron.
