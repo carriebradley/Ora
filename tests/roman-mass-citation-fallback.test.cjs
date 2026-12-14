@@ -1119,3 +1119,13 @@ test('January 26 and 28 show their own default dated references offline',async()
   assert.doesNotMatch(html,/012[68]-memorial-|Wisdom 7:7-10/);
  }
 });
+
+test('January 29 keeps four source-checked citations offline',async()=>{
+ const date='2027-01-29';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Hebrews 10:32-39', 'Psalm 37:3-4, 5-6, 23-24, 39-40', 'See Matthew 11:25', 'Mark 4:26-34'])assert.ok(html.includes(ref),ref);
+ assert.ok(html.includes('/readings/012927.cfm'));
+ assert.doesNotMatch(html,/Mark 4:21-25|Mark 4:35-41/);
+});
