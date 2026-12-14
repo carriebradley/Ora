@@ -879,6 +879,12 @@
       acclamation: 'See Matthew 11:25', gospel: 'Mark 4:26-34',
       sourceNote: 'U.S. Lectionary 321 · dated readings.'
     }),
+    // https://bible.usccb.org/bible/readings/013027.cfm (the responsorial is the Benedictus).
+    '2027-01-30': Object.freeze({
+      first: 'Hebrews 11:1-2, 8-19', psalm: 'Luke 1:69-70, 71-72, 73-75',
+      acclamation: 'John 3:16', gospel: 'Mark 4:35-41',
+      sourceNote: 'U.S. Lectionary 322 · dated readings.'
+    }),
     // USCCB 2027 calendar, printed p. 15, and U.S. Lectionary no. 305.
     '2027-01-11': Object.freeze({
       first: 'Hebrews 1:1-6',
@@ -3914,7 +3920,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v674';
+  const APP_BUILD = 'ora-v675';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

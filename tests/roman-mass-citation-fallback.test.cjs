@@ -1129,3 +1129,13 @@ test('January 29 keeps four source-checked citations offline',async()=>{
  assert.ok(html.includes('/readings/012927.cfm'));
  assert.doesNotMatch(html,/Mark 4:21-25|Mark 4:35-41/);
 });
+
+test('January 30 keeps the Benedictus in the responsorial slot offline',async()=>{
+ const date='2027-01-30';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Hebrews 11:1-2, 8-19','Luke 1:69-70, 71-72, 73-75','John 3:16','Mark 4:35-41']) assert.ok(html.includes(ref),ref);
+ assert.ok(html.includes('/readings/013027.cfm'));
+ assert.doesNotMatch(html,/Psalm 37|Psalm 95|Mark 4:26-34|Mark 1:21-28/);
+});
