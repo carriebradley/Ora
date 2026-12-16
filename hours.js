@@ -214,8 +214,12 @@
     // Christ the King’s proper Evening Prayer I has the same six stanzas (Vol. IV, p. 566).
     // https://divineoffice.org/ord-w34-sun-ep1/
     const verifiedChristKing=which==='V' && first && official?.id==='ord-w34-sun-ep1';
+    // Holy Cross uses the same six stanzas in the proper Vespers (Vol. IV, p. 1396).
+    // https://divineoffice.org/0914-ep2-cross/?date=20260914
+    const verifiedHolyCross=which==='V' && !first && d.getUTCMonth()===8 && d.getUTCDate()===14
+      && observance.title==='Exaltation of the Holy Cross';
     // All Saints II sings the same verified six-stanza Redemption hymn.
-    const useRedemptionBundle=verifiedTuesday||verifiedNeumann||verifiedSacredHeart||verifiedChristKing
+    const useRedemptionBundle=verifiedTuesday||verifiedNeumann||verifiedSacredHeart||verifiedChristKing||verifiedHolyCross
       ||(which==='V' && !first && observance.title==='All Saints');
     const seasonal=season==='Advent'?'Adv':season==='Easter Time'?'Pasch':season==='Holy Week'||season==='Paschal Triduum'?'Quad5':season==='Lent'?(d>=L.add(L.westernEaster(d.getUTCFullYear()),-14)?'Quad5':'Quad'):'';
     const hymn = (seasonal && H.seas[seasonal][which]) || D.hymn, coll = tmp.O || sun.O || '';
