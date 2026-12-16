@@ -51,7 +51,7 @@ test('Thursday Week I Roman Lauds uses all five appointed Jeremiah verses in the
  assert.match(html,/my people shall be filled with my good things, saith the Lord\.<\/p>/);
  assert.doesNotMatch(html,/data-ref="Jeremias 31:10-14"/);
  const wednesday=H.modern(L,date('2027-01-13'),'L',us);
- assert.match(wednesday,/data-ref="Judith 16:2\|Judith 16:15-19" data-tr="dra"/);
+ assert.match(wednesday,/Canticle · Judith 16:2–3a, 13–15/);
  assert.doesNotMatch(wednesday,/Canticle · Jeremiah 31/);
 });
 test('Friday Week I Roman Lauds renders all of the appointed Isaiah canticle from the bundled Breviary',()=>{
@@ -442,4 +442,20 @@ test('Saturday Week IV Lauds renders all five verses of Ezekiel 36 without a Scr
  assert.match(html,/Douay–Rheims \(1899 American Edition\)/);
  assert.doesNotMatch(html,/data-ref="Ezekiel 36:24-28"/);
  assert.doesNotMatch(H.modern(L,date('2027-02-07'),'L',us),/Canticle · Ezekiel 36/);
+});
+
+test('Wednesday Week I Lauds bundles the two appointed Judith segments in order',()=>{
+ const ref='Judith 16:2|Judith 16:15-19';
+ const day=date('2027-01-13');
+ const plan=H.modernPsalmody(L,day,'L',us);
+ assert.equal(plan.pw,1);
+ assert.ok(plan.items[1].endsWith('|'+ref));
+ const html=H.modern(L,day,'L',us);
+ assert.match(html,/Canticle · Judith 16:2–3a, 13–15/);
+ assert.match(html,/Douay–Rheims \(1899 American Edition\) · Judith 16:2, 15–19/);
+ assert.equal(R.canticleText(ref)?.paragraphs.length,6);
+ assert.match(R.canticleText(ref).paragraphs[1],/^Let us sing a hymn/);
+ assert.match(R.canticleText(ref).paragraphs[4],/the rocks shall melt as wax/);
+ assert.doesNotMatch(html,/data-ref="Judith 16:/);
+ assert.doesNotMatch(H.modern(L,date('2027-01-14'),'L',us),/Canticle · Judith 16/);
 });

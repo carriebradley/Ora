@@ -622,10 +622,13 @@ function pdf(){
    assert.deepEqual(redemptionRequests,[],'Vespers does not request Revelation 4–5 from the Scripture service');
    console.log('December 22, January 5, January 12, and April 20 Tuesday Vespers render the complete Redemption hymn from the cached shell without fetching it');
    const jeremiahRequests=[];
+   const judithRequests=[];
    page.on('request',request=>{
     const url=new URL(request.url());
     if(url.hostname==='bible-api.com' && /^\/(?:Jeremias|Jeremiah) 31:/i.test(decodeURIComponent(url.pathname)))
      jeremiahRequests.push(request.url());
+    if(url.hostname==='bible-api.com' && /^\/Judith 16:/i.test(decodeURIComponent(url.pathname)))
+     judithRequests.push(request.url());
    });
    const jeremiahLaudsResponse=await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-01-14&kind=morning`);
    assert.equal(jeremiahLaudsResponse?.status(),200,'January 14 Lauds opens from the cached shell');
@@ -639,7 +642,15 @@ function pdf(){
    await page.getByRole('button',{name:'Previous day'}).click();
    assert.equal(await page.locator('#dp').inputValue(),'2027-01-13');
    assert.equal(await jeremiahCanticle.count(),0);
-   assert.equal(await page.locator('#st0 [data-ref="Judith 16:2|Judith 16:15-19"]').count(),1);
+   const judith=page.locator('#st0 .psalm').filter({has:page.getByText('Canticle · Judith 16:2–3a, 13–15',{exact:true})});
+   await judith.getByText('Douay–Rheims (1899 American Edition) · Judith 16:2, 15–19',{exact:true}).waitFor();
+   const judithVerses=await judith.locator(':scope > p').allTextContents();
+   assert.equal(judithVerses.length,6);
+   assert.match(judithVerses[0],/^Begin ye to the Lord with timbrels/);
+   assert.match(judithVerses[1],/^Let us sing a hymn/);
+   assert.match(judithVerses.at(-1),/^But they that fear thee/);
+   assert.equal(await judith.locator('[data-ref]').count(),0);
+   assert.deepEqual(judithRequests,[],'Lauds does not request either Judith 16 segment from the Scripture service');
    assert.deepEqual(jeremiahRequests,[],'Lauds does not request Jeremiah 31 from the Scripture service');
    console.log('January 14 Roman Lauds renders all five Jeremiah verses from the cached shell without fetching them');
    const lamentRequests=[];
