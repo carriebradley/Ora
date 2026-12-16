@@ -18,6 +18,8 @@ The Roman, Ukrainian Greek Catholic (Edmonton-first), Melkite Greek Catholic (Ne
 
 ## Current handoff
 
+- Proposed `ora-v677` bundles Ezekiel 36:24–28 for [Saturday Week IV Roman Lauds](https://divineoffice.org/ord-w04-sat-mp/) (U.S. First Edition, Saturday Week IV begins Vol. III p. 1253 / Vol. IV p. 1217). All five appointed verses are available without a Scripture request in the [public-domain Douay–Rheims](https://www.drbo.org/chapter/31036.htm), with source and translation labeled. February 6, 2027 is the Ordinary Time regression; Sunday is unchanged. Review base and rollback: `d67e26c787e89e6d1769786bb98f01e75acca703` (`ora-v676`).
+
 - Proposed `ora-v676` bundles Isaiah 33:13–16 for [Week III Wednesday Roman Lauds](https://divineoffice.org/adv-w03-wed-mp/) (U.S. First Edition, Vol. I p. 979). The four whole verses use the pinned public-domain Douay–Rheims 1899 American Edition, cross-checked against the [numbered chapter](https://drbo.org/chapter/27033.htm). The appointment and other parts of the Hour are unchanged. Review base and rollback: `b89df27aa8ffb621cc8824ea252195ce1ea07446` (`ora-v675`).
 
 - Proposed `ora-v675` bundles the [January 30 citations](https://bible.usccb.org/bible/readings/013027.cfm), including the Benedictus (Luke 1) in the responsorial slot. The official dated page was readable in the web view, but the importer environment returned HTTP 403. This is a citation-only fallback; no verified import record, full text, audio, or schedule change. January 31 already has its proper offline references. Rollback baseline: `8c18e463696a7668aa52316a08d6d55f7a67261a`.
