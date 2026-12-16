@@ -260,7 +260,7 @@ test('All Saints II uses the same bundled Redemption hymn as verified Tuesday Ve
   assert.match(html,/The Lamb that was slain is worthy/);
   assert.ok(!html.includes('data-ref="'+redemptionRef+'"'));
  }
- for(const iso of ['2027-09-14','2027-11-20']){
+ for(const iso of ['2027-09-14','2027-08-10']){
   const html=H.modern(L,new Date(iso+'T00:00:00Z'),'V',us);
   assert.ok(html.includes('data-ref="'+redemptionRef+'"'),iso);
  }
@@ -518,6 +518,20 @@ test('Sacred Heart Evening Prayer I bundles its appointed Redemption canticle',(
  const plan=H.modernPsalmody(L,first,'V',us);
  assert.equal(plan.first,true);
  assert.equal(L.roman(plan.d,us).title,'The Most Sacred Heart of Jesus');
+ const html=H.modern(L,first,'V',us);
+ const stanza=html.match(/Canticle · Revelation 4:11; 5:9–10, 12<\/div>(.+?)<div class="muted" style="margin-top:6px">/)?.[1];
+ assert.ok(stanza,'the canticle includes its bundled citation');
+ assert.equal((stanza.match(/<p>/g)||[]).length,6);
+ assert.match(stanza,/The Lamb that was slain is worthy/);
+ assert.doesNotMatch(html,/data-ref="Revelation 4:11/);
+ assert.doesNotMatch(H.modern(L,second,'V',us),/The Lamb that was slain is worthy/);
+});
+
+test('Christ the King Evening Prayer I bundles its appointed Redemption canticle',()=>{
+ const first=date('2027-11-20'),second=date('2027-11-21');
+ const plan=H.modernPsalmody(L,first,'V',us);
+ assert.equal(plan.first,true);
+ assert.equal(L.roman(plan.d,us).title,'Our Lord Jesus Christ, King of the Universe');
  const html=H.modern(L,first,'V',us);
  const stanza=html.match(/Canticle · Revelation 4:11; 5:9–10, 12<\/div>(.+?)<div class="muted" style="margin-top:6px">/)?.[1];
  assert.ok(stanza,'the canticle includes its bundled citation');
