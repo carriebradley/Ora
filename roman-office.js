@@ -498,6 +498,17 @@
         "O house of Jacob, come ye, and let us walk in the light of the Lord."
       ]
     },
+    // U.S. First Edition, Week III Wednesday Lauds: https://divineoffice.org/adv-w03-wed-mp/ (Vol. I p. 979).
+    // Four complete verses from the pinned 1899 Douay–Rheims USFX; no boundary changes.
+    'Isaiah 33:13-16':{
+      ref:'Isaiah 33:13–16',translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      paragraphs:[
+        "Hear, you that are far off, what I have done, and you that are near know my strength.",
+        "The sinners in Sion are afraid, trembling hath seized upon the hypocrites. Which of you can dwell with devouring fire? which of you shall dwell with everlasting burnings?",
+        "He that walketh in justices, and speaketh truth, that casteth away avarice by oppression, and shaketh his hands from all bribes, that stoppeth his ears lest he hear blood, and shutteth his eyes that he may see no evil.",
+        "He shall dwell on high, the fortifications of rocks shall be his highness: bread is given him, his waters are sure."
+      ]
+    },
     'Isaiah 42:10-16':{
       officeRef:'Isaiah 42:10–16',ref:'Isaiah 42:10–16b',
       translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',

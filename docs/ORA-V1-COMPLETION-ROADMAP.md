@@ -18,6 +18,8 @@ The Roman, Ukrainian Greek Catholic (Edmonton-first), Melkite Greek Catholic (Ne
 
 ## Current handoff
 
+- Proposed `ora-v676` bundles Isaiah 33:13–16 for [Week III Wednesday Roman Lauds](https://divineoffice.org/adv-w03-wed-mp/) (U.S. First Edition, Vol. I p. 979). The four whole verses use the pinned public-domain Douay–Rheims 1899 American Edition, cross-checked against the [numbered chapter](https://drbo.org/chapter/27033.htm). The appointment and other parts of the Hour are unchanged. Review base and rollback: `b89df27aa8ffb621cc8824ea252195ce1ea07446` (`ora-v675`).
+
 - Proposed `ora-v675` bundles the [January 30 citations](https://bible.usccb.org/bible/readings/013027.cfm), including the Benedictus (Luke 1) in the responsorial slot. The official dated page was readable in the web view, but the importer environment returned HTTP 403. This is a citation-only fallback; no verified import record, full text, audio, or schedule change. January 31 already has its proper offline references. Rollback baseline: `8c18e463696a7668aa52316a08d6d55f7a67261a`.
 
 - Proposed `ora-v674` adds [January 29, Lectionary 321](https://bible.usccb.org/bible/readings/012927.cfm) to the verified dated-page recovery list and bundles its default citations. The official page passed strict local validation; fixtures contain synthetic bodies only. January 30 and 31 were readable in an indexed web view but returned HTTP 403 to the importer environment, so they were not added to the recovery list. No live import or schedule changes. Rollback baseline: `e28923020c1e106e4a05c359c960b99b7acf0b9c`.

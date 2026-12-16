@@ -407,3 +407,21 @@ test('Week III Monday Lauds includes the four appointed Isaiah 2 verses without 
  assert.match(next,/Canticle · Isaiah 42/);
  assert.doesNotMatch(next,/Canticle · Isaiah 2:2–5/);
 });
+
+test('Wednesday Week III Lauds renders all four appointed Isaiah 33 verses offline',()=>{
+ const refs='Isaiah 33:13-16';
+ for(const day of ['2026-12-16','2027-01-27']){
+  const iso=date(day),plan=H.modernPsalmody(L,iso,'L',us);
+  assert.equal(plan.pw,3,day);
+  assert.ok(plan.items[1].endsWith('|'+refs),day);
+  const html=H.modern(L,iso,'L',us);
+  const section=html.match(/Canticle · Isaiah 33:13–16<\/div>(.+?)<div class="muted" style="margin-top:6px">/)?.[1];
+  assert.ok(section,day);
+  assert.match(section,/Douay–Rheims \(1899 American Edition\)/);
+  assert.equal([...section.matchAll(/<p>[^<]+<\/p>/g)].length,4);
+  assert.match(section,/Hear, you that are far off/);
+  assert.match(section,/his waters are sure\.<\/p>/);
+  assert.doesNotMatch(html,/data-ref="Isaiah 33:13-16"|His eyes shall see the king in his beauty/);
+ }
+ assert.doesNotMatch(H.modern(L,date('2026-12-17'),'L',us),/Canticle · Isaiah 33/);
+});
