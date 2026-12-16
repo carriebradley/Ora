@@ -208,8 +208,12 @@
     // https://divineoffice.org/0105-ep2/
     const verifiedNeumann=which==='V' && !first && dow===2 && pw===2 && items===EP[2][2]
       && season==='Christmas Time' && observance.title==='Saint John Neumann';
+    // The Sacred Heart's proper Evening Prayer I sings the same six stanzas:
+    // https://divineoffice.org/ord-sacred-heart-ep1/?accessible=true&date=20200618
+    const verifiedSacredHeart=which==='V' && first && official?.id==='ord-sacred-heart-ep1';
     // All Saints II sings the same verified six-stanza Redemption hymn.
-    const useRedemptionBundle=verifiedTuesday||verifiedNeumann||(which==='V' && !first && observance.title==='All Saints');
+    const useRedemptionBundle=verifiedTuesday||verifiedNeumann||verifiedSacredHeart
+      ||(which==='V' && !first && observance.title==='All Saints');
     const seasonal=season==='Advent'?'Adv':season==='Easter Time'?'Pasch':season==='Holy Week'||season==='Paschal Triduum'?'Quad5':season==='Lent'?(d>=L.add(L.westernEaster(d.getUTCFullYear()),-14)?'Quad5':'Quad'):'';
     const hymn = (seasonal && H.seas[seasonal][which]) || D.hymn, coll = tmp.O || sun.O || '';
     const name = which === 'L' ? 'Morning Prayer (Lauds)' : 'Evening Prayer (Vespers)';

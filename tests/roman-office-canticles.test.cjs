@@ -247,7 +247,7 @@ test('proper and unverified Evening Prayer selections retain their existing cant
   assert.ok(html.includes(`Canticle · ${label}`),iso);
   assert.doesNotMatch(html,/Canticle · Revelation 4:11/,iso);
  }
- for(const iso of ['2027-06-03','2027-12-21']){
+ for(const iso of ['2027-06-01','2027-12-21']){
   const html=H.modern(L,date(iso),'V',us);
   assert.ok(html.includes(`data-ref="${redemptionRef}" data-tr="dra"`),iso);
  }
@@ -511,4 +511,18 @@ test('Lenten Sunday Evening Prayer II renders 1 Peter offline without changing n
  for(const iso of ['2027-02-07','2027-02-13']){
   assert.doesNotMatch(H.modern(L,date(iso),'V',us),/Canticle · 1 Peter/);
  }
+});
+
+test('Sacred Heart Evening Prayer I bundles its appointed Redemption canticle',()=>{
+ const first=date('2027-06-03'),second=date('2027-06-04');
+ const plan=H.modernPsalmody(L,first,'V',us);
+ assert.equal(plan.first,true);
+ assert.equal(L.roman(plan.d,us).title,'The Most Sacred Heart of Jesus');
+ const html=H.modern(L,first,'V',us);
+ const stanza=html.match(/Canticle · Revelation 4:11; 5:9–10, 12<\/div>(.+?)<div class="muted" style="margin-top:6px">/)?.[1];
+ assert.ok(stanza,'the canticle includes its bundled citation');
+ assert.equal((stanza.match(/<p>/g)||[]).length,6);
+ assert.match(stanza,/The Lamb that was slain is worthy/);
+ assert.doesNotMatch(html,/data-ref="Revelation 4:11/);
+ assert.doesNotMatch(H.modern(L,second,'V',us),/The Lamb that was slain is worthy/);
 });
