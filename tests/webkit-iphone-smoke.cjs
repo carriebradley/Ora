@@ -653,6 +653,22 @@ function pdf(){
    assert.deepEqual(judithRequests,[],'Lauds does not request either Judith 16 segment from the Scripture service');
    assert.deepEqual(jeremiahRequests,[],'Lauds does not request Jeremiah 31 from the Scripture service');
    console.log('January 14 Roman Lauds renders all five Jeremiah verses from the cached shell without fetching them');
+   const isaiah26Requests=[];
+   page.on('request',request=>{
+    const url=new URL(request.url());
+    if(url.hostname==='bible-api.com' && /^\/Isaiah 26:/i.test(decodeURIComponent(url.pathname)))
+     isaiah26Requests.push(request.url());
+   });
+   const isaiah26Response=await page.goto(`${base}index.html?tab=pray&rite=roman&date=2027-01-26&kind=morning`);
+   assert.equal(isaiah26Response?.status(),200,'January 26 Lauds opens from the cached shell');
+   const isaiah26=page.locator('#st0 .psalm').filter({has:page.getByText('Canticle · Isaiah 26:1–4, 7–9, 12',{exact:true})});
+   await isaiah26.getByText('Douay–Rheims (1899 American Edition) · Isaiah 26:1b–4, 7–9, 12',{exact:true}).waitFor();
+   const isaiah26Verses=await isaiah26.locator(':scope > p').allTextContents();
+   assert.equal(isaiah26Verses.length,8);
+   assert.match(isaiah26Verses[0],/^Sion the city of our strength/);
+   assert.match(isaiah26Verses.at(-1),/^Lord, thou wilt give us peace/);
+   assert.equal(await isaiah26.locator('[data-ref]').count(),0);
+   assert.deepEqual(isaiah26Requests,[],'Lauds does not request Isaiah 26');
    const lamentRequests=[];
    page.on('request',request=>{
     const url=new URL(request.url());

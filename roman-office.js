@@ -498,6 +498,23 @@
         "O house of Jacob, come ye, and let us walk in the light of the Lord."
       ]
     },
+    // U.S. First Edition Tuesday Week III Lauds: https://divineoffice.org/ord-w03-tue-mp/
+    // Pinned 1899 Douay USFX, checked against https://www.drbo.org/chapter/27026.htm.
+    // The sung text starts within v.1, after the narrator's introduction.
+    'Isaiah 26:1-4|Isaiah 26:7-9|Isaiah 26:12':{
+      officeRef:'Isaiah 26:1–4, 7–9, 12',ref:'Isaiah 26:1b–4, 7–9, 12',showTranslationRef:true,
+      translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      paragraphs:[
+        "Sion the city of our strength a saviour, a wall and a bulwark shall be set therein.",
+        "Open ye the gates, and let the just nation, that keepeth the truth, enter in.",
+        "The old error is passed away: thou wilt keep peace: peace, because we have hoped in thee.",
+        "You have hoped in the Lord for evermore, in the Lord God mighty for ever.",
+        "The way of the just is right, the path of the just is right to walk in.",
+        "And in the way of thy judgments, O Lord, we have patiently waited for thee: thy name, and thy remembrance are the desire of the soul.",
+        "My soul hath desired thee in the night: yea, and with my spirit within me in the morning early I will watch to thee. When thou shalt do thy judgments on the earth, the inhabitants of the world shall learn justice.",
+        "Lord, thou wilt give us peace: for thou hast wrought all our works for us."
+      ]
+    },
     // U.S. First Edition, Week III Wednesday Lauds: https://divineoffice.org/adv-w03-wed-mp/ (Vol. I p. 979).
     // Four complete verses from the pinned 1899 Douay–Rheims USFX; no boundary changes.
     'Isaiah 33:13-16':{
