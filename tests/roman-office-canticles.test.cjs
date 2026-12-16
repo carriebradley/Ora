@@ -425,3 +425,21 @@ test('Wednesday Week III Lauds renders all four appointed Isaiah 33 verses offli
  }
  assert.doesNotMatch(H.modern(L,date('2026-12-17'),'L',us),/Canticle · Isaiah 33/);
 });
+
+test('Saturday Week IV Lauds renders all five verses of Ezekiel 36 without a Scripture fetch',()=>{
+ const ref='Ezekiel 36:24-28';
+ const saturday=date('2027-02-06');
+ const plan=H.modernPsalmody(L,saturday,'L',us);
+ assert.equal(plan.pw,4);
+ assert.equal(plan.items[1],`b:Canticle · Ezekiel 36|${ref}`);
+ const text=R.canticleText(ref);
+ assert.equal(text?.ref,'Ezekiel 36:24–28');
+ assert.equal(text.paragraphs.length,5);
+ assert.match(text.paragraphs[0],/^For I will take you from among the Gentiles/);
+ assert.match(text.paragraphs[4],/and I will be your God\.$/);
+ const html=H.modern(L,saturday,'L',us);
+ assert.match(html,/Canticle · Ezekiel 36:24–28/);
+ assert.match(html,/Douay–Rheims \(1899 American Edition\)/);
+ assert.doesNotMatch(html,/data-ref="Ezekiel 36:24-28"/);
+ assert.doesNotMatch(H.modern(L,date('2027-02-07'),'L',us),/Canticle · Ezekiel 36/);
+});

@@ -509,6 +509,19 @@
         "He shall dwell on high, the fortifications of rocks shall be his highness: bread is given him, his waters are sure."
       ]
     },
+    // U.S. First Edition, Saturday Week IV Lauds: https://divineoffice.org/ord-w04-sat-mp/
+    // Five full Douay–Rheims verses: https://www.drbo.org/chapter/31036.htm
+    // Pinned eng-dra.usfx.xml at 3c3298f0e12b14f279c3080851e07745d8403d0a; text matches DRBO.
+    'Ezekiel 36:24-28':{
+      ref:'Ezekiel 36:24–28',translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      paragraphs:[
+        "For I will take you from among the Gentiles, and will gather you together out of all the countries, and will bring you into your own land.",
+        "And I will pour upon you clean water, and you shall be cleansed from all your filthiness, and I will cleanse you from all your idols.",
+        "And I will give you a new heart, and put a new spirit within you: and I will take away the stony heart out of your flesh, and will give you a heart of flesh.",
+        "And I will put my spirit in the midst of you: and I will cause you to walk in my commandments, and to keep my judgments, and do them.",
+        "And you shall dwell in the land which I gave to your fathers, and you shall be my people, and I will be your God."
+      ]
+    },
     'Isaiah 42:10-16':{
       officeRef:'Isaiah 42:10–16',ref:'Isaiah 42:10–16b',
       translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
