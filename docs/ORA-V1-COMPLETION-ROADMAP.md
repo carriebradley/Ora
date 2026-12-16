@@ -18,6 +18,8 @@ The Roman, Ukrainian Greek Catholic (Edmonton-first), Melkite Greek Catholic (Ne
 
 ## Current handoff
 
+- Proposed `ora-v678` bundles the existing Wednesday Week I Lauds Judith canticle. The [U.S. First Edition witness](https://divineoffice.org/ord-w01-wed-mp/?accessible=true&date=20241023) and the [numbered Douay–Rheims text](https://drbo.org/chapter/18016.htm) support the existing mappings: Office Judith 16:2–3a, 13–15; Douay Judith 16:2, 15–19. Both citations remain visible. The only correction to the pinned Douay file is the obvious “rooks” transcription typo (v. 18) checked against the numbered chapter. No selection or source priority changed. Rollback: `ff1659ad209706bea924ef786a8bd0927ae89c38`.
+
 - Proposed `ora-v677` bundles Ezekiel 36:24–28 for [Saturday Week IV Roman Lauds](https://divineoffice.org/ord-w04-sat-mp/) (U.S. First Edition, Saturday Week IV begins Vol. III p. 1253 / Vol. IV p. 1217). All five appointed verses are available without a Scripture request in the [public-domain Douay–Rheims](https://www.drbo.org/chapter/31036.htm), with source and translation labeled. February 6, 2027 is the Ordinary Time regression; Sunday is unchanged. Review base and rollback: `d67e26c787e89e6d1769786bb98f01e75acca703` (`ora-v676`).
 
 - Proposed `ora-v676` bundles Isaiah 33:13–16 for [Week III Wednesday Roman Lauds](https://divineoffice.org/adv-w03-wed-mp/) (U.S. First Edition, Vol. I p. 979). The four whole verses use the pinned public-domain Douay–Rheims 1899 American Edition, cross-checked against the [numbered chapter](https://drbo.org/chapter/27033.htm). The appointment and other parts of the Hour are unchanged. Review base and rollback: `b89df27aa8ffb621cc8824ea252195ce1ea07446` (`ora-v675`).

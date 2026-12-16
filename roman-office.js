@@ -509,6 +509,21 @@
         "He shall dwell on high, the fortifications of rocks shall be his highness: bread is given him, his waters are sure."
       ]
     },
+    // U.S. First Edition Wednesday Week I Lauds: https://divineoffice.org/ord-w01-wed-mp/
+    // Existing Douay bounds, pinned USFX (open-bibles 3c3298f0e12b14f279c3080851e07745d8403d0a).
+    // Correct USFX v.18 "rooks" to "rocks" per https://drbo.org/chapter/18016.htm.
+    'Judith 16:2|Judith 16:15-19':{
+      officeRef:'Judith 16:2–3a, 13–15',ref:'Judith 16:2, 15–19',showTranslationRef:true,
+      translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      paragraphs:[
+        "Begin ye to the Lord with timbrels, sing ye to the Lord with cymbals, tune unto him a new psalm, extol and call upon his name.",
+        "Let us sing a hymn to the Lord, let us sing a new hymn to our God.",
+        "O Adonai, Lord, great art thou, and glorious in thy power, and no one can overcome thee.",
+        "Let all thy creatures serve thee: because thou hast spoken, and they were made: thou didst send forth thy spirit, and they were created, and there is no one that can resist thy voice.",
+        "The mountains shall be moved from the foundations with the waters: the rocks shall melt as wax before thy face.",
+        "But they that fear thee, shall be great with thee in all things."
+      ]
+    },
     // U.S. First Edition, Saturday Week IV Lauds: https://divineoffice.org/ord-w04-sat-mp/
     // Five full Douay–Rheims verses: https://www.drbo.org/chapter/31036.htm
     // Pinned eng-dra.usfx.xml at 3c3298f0e12b14f279c3080851e07745d8403d0a; text matches DRBO.

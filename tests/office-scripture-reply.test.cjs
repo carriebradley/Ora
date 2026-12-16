@@ -51,13 +51,9 @@ test('the Scripture fetcher accepts a complete five-verse Ezekiel reply under th
  assert.equal(a.el.innerHTML.split('<div')[0],html(reply));
 });
 
-test('Wednesday Week I Lauds shows the First Edition citation and fetches the corresponding Douay Judith verses',async()=>{
- const H=require('../hours.js'),L=require('../calendar.js');
- const date=new Date('2027-01-13T00:00:00Z');
- const options={epiphany:'sunday',ascension:'sunday',corpus:'sunday'};
- const lauds=H.modern(L,date,'L',options);
- const ref=lauds.match(/Canticle · Judith 16:2–3a, 13–15 · Douay–Rheims 16:2, 15–19<\/div><div class="asv" data-ref="([^"]+)" data-tr="dra"/)?.[1];
- assert.equal(ref,'Judith 16:2|Judith 16:15-19');
+test('the Scripture fetcher assembles two complete Judith segments in request order',async()=>{
+ // Synthetic caller: Roman Wednesday Week I now ships this canticle without a fetch.
+ const ref='Judith 16:2|Judith 16:15-19';
  const opening=verses('JDT',[16,2,2]), ending=verses('JDT',[16,15,19]);
  const a=office(ref,{'Judith 16:2':[opening],'Judith 16:15-19':[ending]});
  await a.load();
