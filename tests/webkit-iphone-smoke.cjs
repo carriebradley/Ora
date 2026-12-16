@@ -653,6 +653,25 @@ function pdf(){
    assert.deepEqual(judithRequests,[],'Lauds does not request either Judith 16 segment from the Scripture service');
    assert.deepEqual(jeremiahRequests,[],'Lauds does not request Jeremiah 31 from the Scripture service');
    console.log('January 14 Roman Lauds renders all five Jeremiah verses from the cached shell without fetching them');
+   const tobitRequests=[];
+   page.on('request',request=>{
+    const url=new URL(request.url());
+    if(url.hostname==='bible-api.com' && /^\/(?:Tobit|Tobias) 13:/i.test(decodeURIComponent(url.pathname)))
+     tobitRequests.push(request.url());
+   });
+   for (const [iso,officeRef,ref,count] of [
+    ['2027-01-12','Tobit 13:1–8','Tobit 13:1b–8',8],
+    ['2027-02-05','Tobit 13:8–11, 13–15','Tobit 13:8–11, 13–15',7]
+   ]){
+    const response=await page.goto(`${base}index.html?tab=pray&rite=roman&date=${iso}&kind=morning`);
+    assert.equal(response?.status(),200,iso);
+    const tobit=page.locator('#st0 .psalm').filter({has:page.getByText('Canticle · '+officeRef,{exact:true})});
+    await tobit.getByText('D. C. Simpson (1913 historical translation) · '+ref,{exact:true}).waitFor();
+    assert.equal(await tobit.locator(':scope > p').count(),count,iso);
+    assert.equal(await tobit.locator('[data-ref]').count(),0,iso);
+    assert.equal(await page.locator('#st0 .roman-psalmody-credit').textContent(),'Psalms · Douay–Rheims');
+   }
+   assert.deepEqual(tobitRequests,[],'Lauds does not request Tobit from the Scripture service');
    const isaiah26Requests=[];
    page.on('request',request=>{
     const url=new URL(request.url());

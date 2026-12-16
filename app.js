@@ -2938,7 +2938,8 @@
     if (psalmodyHeading) {
       const credit = document.createElement('p');
       credit.className = 'muted roman-reading-credit roman-psalmody-credit';
-      credit.textContent = 'Psalms and biblical canticles · Douay–Rheims';
+      credit.textContent = container.querySelector('.roman-canticle-alternative')
+        ? 'Psalms · Douay–Rheims' : 'Psalms and biblical canticles · Douay–Rheims';
       psalmodyHeading.after(credit);
     }
     for(const paragraph of container.querySelectorAll('p')){
@@ -3920,7 +3921,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v679';
+  const APP_BUILD = 'ora-v680';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

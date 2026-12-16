@@ -161,7 +161,7 @@ test('Revelation 15 keeps the appointed lookup and starts at the sung praise in 
  ]);
 });
 
-test('dated Roman Vespers renders the bundled selections and retains the fallback for other canticles',()=>{
+test('dated Roman Vespers renders the bundled selections',()=>{
  const cases=[
   ['2027-01-13','Colossians 1','Colossians 1:12-20','Giving thanks to God the Father',false],
   ['2027-01-15','Revelation 15','Revelation 15:3-4','Great and wonderful are thy works',false],
@@ -178,7 +178,6 @@ test('dated Roman Vespers renders the bundled selections and retains the fallbac
   assert.ok(html.includes(`Canticle · ${label}</div><p>${opening}`),iso);
   assert.ok(!html.includes(`data-ref="${ref}"`),iso);
  }
- assert.match(H.modern(L,date('2027-01-12'),'L',us),/data-ref="Tobit 13:1-8" data-tr="dra"/);
 });
 
 test('December 17 and 24 Lauds use complete appointed Isaiah selections without a network lookup',()=>{
@@ -475,4 +474,24 @@ test('Tuesday Week III Lauds bundles only the appointed Isaiah 26 stanzas',()=>{
  assert.match(html,/Douay–Rheims \(1899 American Edition\) · Isaiah 26:1b–4, 7–9, 12/);
  assert.doesNotMatch(html,/data-ref="Isaiah 26:/);
  assert.match(H.modern(L,date('2027-01-27'),'L',us),/Canticle · Isaiah 33:13–16/);
+});
+
+
+test('Tobit Morning Prayer uses the two labeled Simpson selections offline',()=>{
+ const one=R.canticleText('Tobit 13:1-8');
+ const two=R.canticleText('Tobit 13:8-11|Tobit 13:13-15');
+ assert.equal(R.canticleText('Tobit 13:1b-8'),one);
+ assert.equal(one.paragraphs.length,8);
+ assert.equal(two.paragraphs.length,7);
+ assert.equal(one.paragraphs.at(-1),two.paragraphs[0]);
+ assert.match(one.paragraphs[0],/^Blessed is God/);
+ assert.match(two.paragraphs.at(-1),/^My soul doth bless the Lord the great King;$/);
+ assert.doesNotMatch(two.paragraphs.join(' '),/Cursed shall|Jerusalem shall be builded again/);
+ for(const [iso,expected] of [['2027-01-12',one],['2027-02-05',two],['2027-02-09',one]]){
+  const html=H.modern(L,date(iso),'L',us);
+  assert.ok(html.includes('Canticle · '+expected.officeRef),iso);
+  assert.ok(html.includes('D. C. Simpson (1913 historical translation) · '+expected.ref),iso);
+  assert.doesNotMatch(html,/data-ref="Tobit 13:/,iso);
+ }
+ assert.doesNotMatch(H.modern(L,date('2027-01-13'),'L',us),/D\. C\. Simpson/);
 });
