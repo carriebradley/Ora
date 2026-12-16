@@ -459,3 +459,20 @@ test('Wednesday Week I Lauds bundles the two appointed Judith segments in order'
  assert.doesNotMatch(html,/data-ref="Judith 16:/);
  assert.doesNotMatch(H.modern(L,date('2027-01-14'),'L',us),/Canticle · Judith 16/);
 });
+
+test('Tuesday Week III Lauds bundles only the appointed Isaiah 26 stanzas',()=>{
+ const day=date('2027-01-26');
+ const key='Isaiah 26:1-4|Isaiah 26:7-9|Isaiah 26:12';
+ assert.equal(H.modernPsalmody(L,day,'L',us).items[1],'b:Canticle · Isaiah 26|'+key);
+ const entry=R.canticleText(key);
+ assert.equal(entry?.paragraphs.length,8);
+ assert.match(entry.paragraphs[0],/^Sion the city of our strength/);
+ assert.match(entry.paragraphs[4],/^The way of the just/);
+ assert.match(entry.paragraphs[7],/^Lord, thou wilt give us peace/);
+ assert.doesNotMatch(entry.paragraphs.join(' '),/In that day shall this canticle|Let us have pity on the wicked/);
+ const html=H.modern(L,day,'L',us);
+ assert.match(html,/Canticle · Isaiah 26:1–4, 7–9, 12/);
+ assert.match(html,/Douay–Rheims \(1899 American Edition\) · Isaiah 26:1b–4, 7–9, 12/);
+ assert.doesNotMatch(html,/data-ref="Isaiah 26:/);
+ assert.match(H.modern(L,date('2027-01-27'),'L',us),/Canticle · Isaiah 33:13–16/);
+});
