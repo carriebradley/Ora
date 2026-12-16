@@ -211,8 +211,11 @@
     // The Sacred Heart's proper Evening Prayer I sings the same six stanzas:
     // https://divineoffice.org/ord-sacred-heart-ep1/?accessible=true&date=20200618
     const verifiedSacredHeart=which==='V' && first && official?.id==='ord-sacred-heart-ep1';
+    // Christ the King’s proper Evening Prayer I has the same six stanzas (Vol. IV, p. 566).
+    // https://divineoffice.org/ord-w34-sun-ep1/
+    const verifiedChristKing=which==='V' && first && official?.id==='ord-w34-sun-ep1';
     // All Saints II sings the same verified six-stanza Redemption hymn.
-    const useRedemptionBundle=verifiedTuesday||verifiedNeumann||verifiedSacredHeart
+    const useRedemptionBundle=verifiedTuesday||verifiedNeumann||verifiedSacredHeart||verifiedChristKing
       ||(which==='V' && !first && observance.title==='All Saints');
     const seasonal=season==='Advent'?'Adv':season==='Easter Time'?'Pasch':season==='Holy Week'||season==='Paschal Triduum'?'Quad5':season==='Lent'?(d>=L.add(L.westernEaster(d.getUTCFullYear()),-14)?'Quad5':'Quad'):'';
     const hymn = (seasonal && H.seas[seasonal][which]) || D.hymn, coll = tmp.O || sun.O || '';
