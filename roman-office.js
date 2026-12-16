@@ -835,6 +835,19 @@
         'Therefore rejoice, O heavens, and you that dwell therein.'
       ]
     },
+    // Lent Sunday Evening Prayer II: https://divineoffice.org/lent-w01-sun-ep2/
+    // 1899 Douay–Rheims USFX SHA-256 b53242245df1cefe7b1d91afadfbce7692157ffc6f531186ee1b65c1ad17718c.
+    // The Office starts at Christ's suffering (v.21b), continues through v.24, and omits v.25.
+    '1 Peter 2:21-24':{
+      officeRef:'1 Peter 2:21–24',ref:'1 Peter 2:21b–24',showTranslationRef:true,
+      translation:'Douay-Rheims',edition:'1899 American Edition',rights:'public-domain',
+      paragraphs:[
+        "Christ also suffered for us, leaving you an example that you should follow his steps.",
+        "Who did no sin, neither was guile found in his mouth.",
+        "Who, when he was reviled, did not revile: when he suffered, he threatened not: but delivered himself to him that judged him unjustly.",
+        "Who his own self bore our sins in his body upon the tree: that we, being dead to sins, should live to justice: by whose stripes you were healed."
+      ]
+    },
     'Revelation 19:1-7':{
       ref:'See Revelation 19:1–7',translation:'Douay-Rheims',rights:'public-domain',
       paragraphs:[

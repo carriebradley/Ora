@@ -495,3 +495,20 @@ test('Tobit Morning Prayer uses the two labeled Simpson selections offline',()=>
  }
  assert.doesNotMatch(H.modern(L,date('2027-01-13'),'L',us),/D\. C\. Simpson/);
 });
+
+test('Lenten Sunday Evening Prayer II renders 1 Peter offline without changing neighboring offices',()=>{
+ const ref='1 Peter 2:21-24';
+ for(const iso of ['2027-02-14','2027-02-21','2027-02-28','2027-03-07','2027-03-14']){
+  const d=date(iso);
+  assert.equal(H.modernPsalmody(L,d,'V',us).items[2],`b:Canticle · 1 Peter 2|${ref}`);
+  const html=H.modern(L,d,'V',us);
+  assert.match(html,/Canticle · 1 Peter 2:21–24/);
+  assert.match(html,/Douay–Rheims \(1899 American Edition\)/);
+  assert.match(html,/Christ also suffered for us, leaving you an example/);
+  assert.match(html,/by whose stripes you were healed\.<\/p>/);
+  assert.doesNotMatch(html,/data-ref="1 Peter 2:21-24"|For unto this are you called|sheep going astray/);
+ }
+ for(const iso of ['2027-02-07','2027-02-13']){
+  assert.doesNotMatch(H.modern(L,date(iso),'V',us),/Canticle · 1 Peter/);
+ }
+});
