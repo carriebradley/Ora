@@ -142,7 +142,9 @@
     const bundled=candidate?.tuesdayPsalter && !useRedemptionBundle?null:candidate;
     const paragraphs=isaiahLauds?psalm('215(15-30)',true)[0].rows.map(row=>row[2]):bundled?.paragraphs;
     const heading=isaiahLauds?'Canticle · Isaiah 45:15–25':bundled?.edition?'Canticle · '+(bundled.officeRef||bundled.ref):label;
-    const credit=isaiahLauds?'<div class="muted roman-reading-credit">Douay–Rheims (Roman Breviary) · Isaiah 45:15–26</div>':bundled?.edition?'<div class="muted roman-reading-credit">Douay–Rheims ('+esc(bundled.edition)+')'+(bundled.showTranslationRef?' · '+esc(bundled.ref):'')+'</div>':'';
+    const nonDouay=!!bundled?.edition && bundled.translation!=='Douay-Rheims';
+    const translation=nonDouay?esc(bundled.translation):'Douay–Rheims';
+    const credit=isaiahLauds?'<div class="muted roman-reading-credit">Douay–Rheims (Roman Breviary) · Isaiah 45:15–26</div>':bundled?.edition?'<div class="muted roman-reading-credit'+(nonDouay?' roman-canticle-alternative':'')+'">'+translation+' ('+esc(bundled.edition)+')'+(bundled.showTranslationRef?' · '+esc(bundled.ref):'')+'</div>':'';
     const body=paragraphs?paragraphs.map(text=>`<p>${esc(text).replace(/\n/g,'<br>')}</p>`).join('')
       : `<div class="asv" data-ref="${esc(refs)}" data-tr="dra"></div>`;
     return `<div class="psalm"><div class="muted" style="font-size:.78rem">${esc(heading)}</div>${credit}${body}<div class="muted" style="margin-top:6px">${esc(RT.ordinary.gloria).replace(/\n/g, '<br>')}</div></div>`;

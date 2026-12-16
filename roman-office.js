@@ -498,6 +498,37 @@
         "O house of Jacob, come ye, and let us walk in the light of the Lord."
       ]
     },
+    // D. C. Simpson, in R. H. Charles, ed., Apocrypha and Pseudepigrapha I (1913), pp. 235–238.
+    // Checked against printed pages at https://commons.wikimedia.org/wiki/File:Apocrypha-and-Pseudepigrapha-Charles-A.pdf
+    // Omit apparatus brackets, retaining Simpson's supplied words. This is not the First Edition wording.
+    // Tuesday skips the narrator; both use v. 8; Friday skips v. 12 and finishes at v. 15.
+    'Tobit 13:1-8':{
+      officeRef:'Tobit 13:1–8',ref:'Tobit 13:1b–8',showTranslationRef:true,
+      translation:'D. C. Simpson',edition:'1913 historical translation',rights:'public-domain',
+      paragraphs:[
+        "Blessed is God that liveth for ever, and his kingdom,",
+        "For he chastiseth, and showeth mercy.\nHe leadeth down to Hades below the earth,\nAnd he bringeth up from the great destruction;\nAnd there is nothing that shall escape his hand.",
+        "Give thanks unto him before the Gentiles, ye children of Israel,\nFor he hath scattered you among them,",
+        "And there he hath shown you his greatness;\nAnd extol ye him before all the living.\nBecause he is our Lord, and he our God, and he our Father,\nYea, he is God to all the ages:",
+        "He will chastise you for your iniquities,\nAnd will show mercy unto you all.",
+        "When ye turn unto him out of all the nations\nWhithersoever ye shall be scattered,\nWith your whole heart and with your whole soul, to do truth before him,\nThen he will turn unto you, and will no longer hide his face from you.\n\nAnd now see what he hath wrought with you,\nAnd give him thanks with your whole mouth,\nAnd bless the Lord of righteousness,\nAnd exalt the everlasting King.\n\nI, in the land of my captivity, give him thanks,\nAnd show his strength and majesty unto nations of sinners.\nTurn, ye sinners, and do righteousness before him.\nWho can tell if he will accept you and have mercy on you?",
+        "I exalt my God, and my soul shall rejoice in the King of heaven;",
+        "Of his greatness let all men tell,\nAnd let them give him thanks in Jerusalem."
+      ]
+    },
+    'Tobit 13:8-11|Tobit 13:13-15':{
+      officeRef:'Tobit 13:8–11, 13–15',ref:'Tobit 13:8–11, 13–15',showTranslationRef:true,
+      translation:'D. C. Simpson',edition:'1913 historical translation',rights:'public-domain',
+      paragraphs:[
+        "Of his greatness let all men tell,\nAnd let them give him thanks in Jerusalem.",
+        "O Jerusalem, thou holy city! he will chastise thee for the works of thy hands,\nAnd will again have mercy on the sons of the righteous.",
+        "Give thanks to the Lord with goodness, and bless the everlasting King,\nThat thy tabernacle may be builded in thee again with joy,\nAnd that he may make glad in thee all that are captives,\nAnd love in thee all that are miserable and all the generations of eternity.",
+        "A bright light shall shine unto all the ends of the earth;\nMany nations shall come from afar,\nAnd the inhabitants of the utmost ends of the earth unto thy holy name;\nWith their gifts also in their hands unto the King of heaven,\nGenerations of generations shall utter rejoicing in thee,\nAnd thy name that is elect unto the generations of eternity.",
+        "Then go and be exceeding glad for the sons of the righteous:\nFor they all shall be gathered together,\nAnd bless the everlasting Lord.",
+        "Blessed shall they be that love thee;\nAnd blessed shall they be\nThat shall rejoice for thy peace:\nAnd blessed shall be all the men\nThat shall sorrow for thee\nFor all thy chastisements:\nBecause they shall rejoice in thee\nAnd shall see all thy joy for ever.",
+        "My soul doth bless the Lord the great King;"
+      ]
+    },
     // U.S. First Edition Tuesday Week III Lauds: https://divineoffice.org/ord-w03-tue-mp/
     // Pinned 1899 Douay USFX, checked against https://www.drbo.org/chapter/27026.htm.
     // The sung text starts within v.1, after the narrator's introduction.
@@ -815,6 +846,6 @@
     }
   };
   for(const text of Object.values(canticles)){Object.freeze(text.paragraphs);Object.freeze(text);}
-  function canticleText(refs){return canticles[refs]||null;}
+  function canticleText(refs){return canticles[refs==='Tobit 13:1b-8'?'Tobit 13:1-8':refs]||null;}
   return {reference,psalterWeek,evening,eveningPrayerRubric,night,properPsalmody,properReading,canticleText};
 });
