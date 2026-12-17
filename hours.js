@@ -222,8 +222,14 @@
     // https://www.liturgies.net/saints/laurence/eveningprayer
     const verifiedLawrence=which==='V' && !first && d.getUTCMonth()===7 && d.getUTCDate()===10
       && observance.title==='Saint Lawrence, Deacon and Martyr';
+    // June 1, 2027: USCCB 2027 calendar, p. 30; GILH 235(a) retains weekday psalmody.
+    // Divine Office 0601-ep2 assigns the weekday psalter, with a proper Magnificat antiphon
+    // (Vol. III, p. 1450); ord-w01-tue-ep supplies the Tuesday hymn (Vol. III, p. 738).
+    const verifiedJustin=which==='V' && !first && L.iso(d)==='2027-06-01'
+      && dow===2 && pw===1 && items===EP[1][2] && season==='Ordinary Time'
+      && official?.id==='0601-ep2' && observance.title==='Saint Justin, Martyr';
     // All Saints II sings the same verified six-stanza Redemption hymn.
-    const useRedemptionBundle=verifiedTuesday||verifiedNeumann||verifiedSacredHeart||verifiedChristKing||verifiedHolyCross||verifiedLawrence
+    const useRedemptionBundle=verifiedTuesday||verifiedNeumann||verifiedSacredHeart||verifiedChristKing||verifiedHolyCross||verifiedLawrence||verifiedJustin
       ||(which==='V' && !first && observance.title==='All Saints');
     const seasonal=season==='Advent'?'Adv':season==='Easter Time'?'Pasch':season==='Holy Week'||season==='Paschal Triduum'?'Quad5':season==='Lent'?(d>=L.add(L.westernEaster(d.getUTCFullYear()),-14)?'Quad5':'Quad'):'';
     const hymn = (seasonal && H.seas[seasonal][which]) || D.hymn, coll = tmp.O || sun.O || '';
