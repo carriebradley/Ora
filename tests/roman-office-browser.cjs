@@ -88,7 +88,7 @@ module.exports=async function(page,base,artifacts){
   await page.locator('#hdr [data-act="next"]').click();
   assert.equal(await page.locator('#dp').inputValue(),'2026-11-29');
   const secondAdvent=await adventHour();
-  assert.match(secondAdvent.heading,/^Evening Prayer \(Vespers\) · Psalter Week I$/);
+  assert.match(secondAdvent.heading,/^Evening Prayer II \(Vespers\) · Psalter Week I$/);
   assert.equal(secondAdvent.reading,'Short reading · Philippians 4:4-7');
   assert.equal(secondAdvent.gospel,'Magnificat');
 
