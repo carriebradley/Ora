@@ -23,3 +23,25 @@ test('ordinary appointed Scripture replaces historical chapters without changing
  assert.match(html,/class="sec"><b>Short reading ·/);assert.doesNotMatch(html,/Short reading \(traditional chapter\)/);
  assert.match(html,/class="sec"><b>Responsory/);assert.match(html,/class="sec"><b>Intercessions/);
 });
+
+test('Sunday First Vespers lines up the Colossians greeting and ending across editions',()=>{
+ const reading=D.records['Colossians 1:2b-6a'];
+ assert.equal(reading.ref,'Colossians 1:3a-6a');
+ assert.equal(reading.boundedOfficeExcerpt,true);
+ assert.equal(reading.wholeVerses,false);
+ assert.equal(reading.referenceAdjusted,true);
+ assert.match(reading.text,/^Grace be to you and peace from God our Father\./);
+ assert.match(reading.text,/even as it doth in you\.$/);
+ assert.doesNotMatch(reading.text,/brethren in Christ Jesus, who are at Colossa|since the day you heard/);
+ L.setData(require('../data.js'));
+ const opts={epiphany:'sunday',ascension:'sunday',corpus:'sunday'};
+ const render=(iso)=>H.modern(L,new Date(iso+'T00:00:00Z'),'V',opts);
+ for(const iso of ['2027-01-16','2027-07-03']){
+  const html=render(iso);
+  assert.match(html,/Evening Prayer I/);
+  assert.match(html,/Short reading · Colossians 1:3a-6a/);
+  assert.match(html,/alternative translation\) · appointed excerpt/);
+  assert.doesNotMatch(html,/since the day you heard/);
+ }
+ assert.doesNotMatch(render('2027-07-04'),/Short reading · Colossians 1:3a-6a/);
+});

@@ -1038,16 +1038,17 @@
       "referenceAdjusted": false
     },
     "Colossians 1:2b-6a": {
-      "ref": "Colossians 1:2-6",
+      "ref": "Colossians 1:3a-6a",
       "officeRef": "Colossians 1:2b-6a",
-      "text": "To the saints and faithful brethren in Christ Jesus, who are at Colossa. Grace be to you and peace from God our Father, and from the Lord Jesus Christ. We give thanks to God, and the Father of our Lord Jesus Christ, praying always for you. Hearing your faith in Christ Jesus, and the love which you have towards all the saints. For the hope that is laid up for you in heaven, which you have heard in the word of the truth of the gospel, Which is come unto you, as also it is in the whole world, and bringeth forth fruit and groweth, even as it doth in you, since the day you heard and knew the grace of God in truth.",
+      "text": "Grace be to you and peace from God our Father. We give thanks to God, and the Father of our Lord Jesus Christ, praying always for you. Hearing your faith in Christ Jesus, and the love which you have towards all the saints. For the hope that is laid up for you in heaven, which you have heard in the word of the truth of the gospel, Which is come unto you, as also it is in the whole world, and bringeth forth fruit and groweth, even as it doth in you.",
       "source": [
         "https://www.drbo.org/chapter/58001.htm"
       ],
       "translation": "Douay-Rheims-Challoner",
       "rights": "public-domain",
-      "wholeVerses": true,
-      "referenceAdjusted": false
+      "wholeVerses": false,
+      "boundedOfficeExcerpt": true,
+      "referenceAdjusted": true
     },
     "Ezekiel 36:25-28": {
       "ref": "Ezekiel 36:25-28",
