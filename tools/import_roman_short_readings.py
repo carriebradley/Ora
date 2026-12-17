@@ -94,15 +94,25 @@ def build(raw,chapters):
         opening,replacement=excerpt_starts[raw]
         if not text.startswith(opening):raise ValueError('Office half-verse boundary changed: '+raw)
         text=replacement+text[len(opening):]
+    if raw=='Colossians 1:2b-6a':
+        # The Office's greeting in NAB 2b starts in Douay 3. Its final
+        # thought stops before the report of when the Colossians heard.
+        opening='To the saints and faithful brethren in Christ Jesus, who are at Colossa. Grace be to you and peace from God our Father, and from the Lord Jesus Christ. '
+        ending=', since the day you heard and knew the grace of God in truth.'
+        if not text.startswith(opening) or not text.endswith(ending):
+            raise ValueError('Office half-verse boundary changed: '+raw)
+        text='Grace be to you and peace from God our Father. '+text[len(opening):-len(ending)]+'.'
+        bounded=True
     display=re.sub(r'(?<=\d)[ab]\b','',ref)
     if bounded:display=raw
+    if raw=='Colossians 1:2b-6a':display='Colossians 1:3a-6a'
     if book=='Micah' and '4a' in raw:display='Micah 5:3-5a'
     if book=='Hosea' and '16:2' in raw:display='Hosea 6:1-3a'
     return {'ref':display,'officeRef':raw,'text':text,'source':sources,
             'translation':'Douay-Rheims-Challoner','rights':'public-domain',
             'wholeVerses':bool(re.search(r'\d[ab]\b',raw)) and book not in ('Micah','Hosea') and not bounded,
             'boundedOfficeExcerpt':bounded,
-            'referenceAdjusted':ref!=re.sub(r'^See\s+','',raw).replace('—','-').replace('–','-')}
+            'referenceAdjusted':raw=='Colossians 1:2b-6a' or ref!=re.sub(r'^See\s+','',raw).replace('—','-').replace('–','-')}
 
 def lxx_judith(capture):
     body=' '.join(re.findall(r'^L\d+: ?(.*)$',capture,re.M))
