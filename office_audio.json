@@ -1018,5 +1018,39 @@
 "u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-ord-sun-np2.w2-w4.mp3?prayer=NightPrayer&date=20261225&episode=202612259",
 "t": "Night Prayer II"
 }
+},
+"2026-12-26": {
+"Invitatory": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-ip-1226.psalm095.mp3?prayer=Invitatory&date=20261226&episode=202612262",
+"t": "Invitatory"
+},
+"OfficeOfReadings": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-1226-or.mp3?prayer=OfficeOfReadings&date=20261226&episode=202612263",
+"t": "Office of Readings – Feast"
+},
+"MorningPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-1226-mp.mp3?prayer=MorningPrayer&date=20261226&episode=202612264",
+"t": "Morning Prayer – Feast"
+},
+"MidmorningPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-1226-dp1.2026.mp3?prayer=MidmorningPrayer&date=20261226&episode=202612265",
+"t": "Midmorning Prayer – Feast"
+},
+"MiddayPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-1226-dp2.2026.mp3?prayer=MiddayPrayer&date=20261226&episode=202612266",
+"t": "Midday Prayer – Feast"
+},
+"MidafternoonPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-1226-dp3.2026.mp3?prayer=MidafternoonPrayer&date=20261226&episode=202612267",
+"t": "Midafternoon Prayer – Feast"
+},
+"EveningPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-holy-family-ep1.mp3?prayer=EveningPrayer&date=20261226&episode=202612268",
+"t": "Evening Prayer I – Feast"
+},
+"NightPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-ord-sun-np1.mp3?prayer=NightPrayer&date=20261226&episode=202612269",
+"t": "Night Prayer I"
+}
 }
 }
