@@ -247,7 +247,7 @@ test('proper and unverified Evening Prayer selections retain their existing cant
   assert.ok(html.includes(`Canticle · ${label}`),iso);
   assert.doesNotMatch(html,/Canticle · Revelation 4:11/,iso);
  }
- for(const iso of ['2027-06-01','2027-12-21']){
+ for(const iso of ['2027-12-21']){
   const html=H.modern(L,date(iso),'V',us);
   assert.ok(html.includes(`data-ref="${redemptionRef}" data-tr="dra"`),iso);
  }
@@ -565,4 +565,22 @@ test('Saint Lawrence Vespers bundles the proper Redemption canticle when the fea
   assert.doesNotMatch(html,/data-ref="Revelation 4:11/);
  }
  assert.doesNotMatch(H.modern(L,date('2027-08-11'),'V',us),/The Lamb that was slain is worthy/);
+});
+
+test('Saint Justin keeps his memorial and Week I Tuesday psalmody offline in 2027',()=>{
+ const d=date('2027-06-01'),plan=H.modernPsalmody(L,d,'V',us);
+ assert.equal(plan.pw,1);
+ assert.equal(plan.dow,2);
+ assert.deepEqual(plan.items,['p19','p20(2-8,14)',`b:Canticle · Revelation 4–5|${redemptionRef}`]);
+ assert.equal(L.roman(plan.d,us).title,'Saint Justin, Martyr');
+ const html=H.modern(L,d,'V',us);
+ const stanza=html.match(/Canticle · Revelation 4:11; 5:9–10, 12<\/div>(.+?)<div class="muted" style="margin-top:6px">/)?.[1];
+ assert.ok(stanza);
+ assert.equal((stanza.match(/<p>/g)||[]).length,6);
+ assert.match(stanza,/The Lamb that was slain is worthy/);
+ assert.doesNotMatch(html,/data-ref="Revelation 4:11/);
+ assert.match(html,/Suddenly my soul caught fire/);
+ const monday=H.modern(L,date('2026-06-01'),'V',us);
+ assert.match(monday,/Canticle · Ephesians 1/);
+ assert.doesNotMatch(monday,/The Lamb that was slain is worthy/);
 });
