@@ -260,10 +260,6 @@ test('All Saints II uses the same bundled Redemption hymn as verified Tuesday Ve
   assert.match(html,/The Lamb that was slain is worthy/);
   assert.ok(!html.includes('data-ref="'+redemptionRef+'"'));
  }
- for(const iso of ['2027-08-10']){
-  const html=H.modern(L,new Date(iso+'T00:00:00Z'),'V',us);
-  assert.ok(html.includes('data-ref="'+redemptionRef+'"'),iso);
- }
 });
 
 test('Late Advent Week III–IV Lauds canticles render offline with the Office boundaries',()=>{
@@ -554,4 +550,19 @@ test('Holy Cross Vespers bundles the proper Redemption canticle when the feast i
   assert.doesNotMatch(html,/data-ref="Revelation 4:11/);
  }
  assert.doesNotMatch(H.modern(L,date('2027-09-15'),'V',us),/The Lamb that was slain is worthy/);
+});
+
+test('Saint Lawrence Vespers bundles the proper Redemption canticle when the feast is observed',()=>{
+ for(const iso of ['2026-08-10','2027-08-10','2028-08-10']){
+  const d=date(iso),plan=H.modernPsalmody(L,d,'V',us);
+  assert.equal(plan.first,false,iso);
+  assert.equal(L.roman(plan.d,us).title,'Saint Lawrence, Deacon and Martyr');
+  const html=H.modern(L,d,'V',us);
+  const stanza=html.match(/Canticle · Revelation 4:11; 5:9–10, 12<\/div>(.+?)<div class="muted" style="margin-top:6px">/)?.[1];
+  assert.ok(stanza,iso);
+  assert.equal((stanza.match(/<p>/g)||[]).length,6);
+  assert.match(stanza,/The Lamb that was slain is worthy/);
+  assert.doesNotMatch(html,/data-ref="Revelation 4:11/);
+ }
+ assert.doesNotMatch(H.modern(L,date('2027-08-11'),'V',us),/The Lamb that was slain is worthy/);
 });

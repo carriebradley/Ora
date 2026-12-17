@@ -218,8 +218,12 @@
     // https://divineoffice.org/0914-ep2-cross/?date=20260914
     const verifiedHolyCross=which==='V' && !first && d.getUTCMonth()===8 && d.getUTCDate()===14
       && observance.title==='Exaltation of the Holy Cross';
+    // Saint Lawrence's proper Vespers has the same six-stanza Redemption hymn.
+    // https://www.liturgies.net/saints/laurence/eveningprayer
+    const verifiedLawrence=which==='V' && !first && d.getUTCMonth()===7 && d.getUTCDate()===10
+      && observance.title==='Saint Lawrence, Deacon and Martyr';
     // All Saints II sings the same verified six-stanza Redemption hymn.
-    const useRedemptionBundle=verifiedTuesday||verifiedNeumann||verifiedSacredHeart||verifiedChristKing||verifiedHolyCross
+    const useRedemptionBundle=verifiedTuesday||verifiedNeumann||verifiedSacredHeart||verifiedChristKing||verifiedHolyCross||verifiedLawrence
       ||(which==='V' && !first && observance.title==='All Saints');
     const seasonal=season==='Advent'?'Adv':season==='Easter Time'?'Pasch':season==='Holy Week'||season==='Paschal Triduum'?'Quad5':season==='Lent'?(d>=L.add(L.westernEaster(d.getUTCFullYear()),-14)?'Quad5':'Quad'):'';
     const hymn = (seasonal && H.seas[seasonal][which]) || D.hymn, coll = tmp.O || sun.O || '';
