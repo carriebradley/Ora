@@ -379,6 +379,27 @@ class ReadingAlternativeTests(unittest.TestCase):
         preserve_matching_reading_text(saved, unrelated)
         self.assertNotIn('alternatives', unrelated['sections'][0])
 
+    def test_citation_dash_and_spacing_keep_alternate_for_same_source_and_role(self):
+        source = 'https://bible.usccb.org/bible/readings/012527.cfm'
+        alt = {'cite': 'Acts 9:1-22', 'text': 'Synthetic alternate'}
+        saved = {'link': source, 'sections': [
+            {'label': 'Reading 1', 'cite': 'Acts 22:3–16', 'text': 'Saved', 'alternatives': [alt]},
+        ]}
+        cases = [
+            (source, 'Reading 1', 'Acts  22:3-16', True),
+            (source, 'Reading 1', 'Acts 22:3—16', True),
+            (source, 'Reading 1', 'Acts 22:3-17', False),
+            (source, 'Gospel', 'Acts 22:3-16', False),
+            (source.replace('0125', '0126'), 'Reading 1', 'Acts 22:3-16', False),
+        ]
+        for link, role, citation, keep in cases:
+            with self.subTest(link=link, role=role, citation=citation):
+                section = {'label': role, 'cite': citation, 'text': 'Incoming'}
+                preserve_matching_reading_text(saved, {'link': link, 'sections': [section]})
+                self.assertEqual(section['text'], 'Incoming')
+                self.assertEqual(section['cite'], citation)
+                self.assertEqual(section.get('alternatives'), [alt] if keep else None)
+
     def test_citation_only_keeps_alternate_citation_but_discards_its_text(self):
         from publication_readings import references_only
         date = '2027-01-25'

@@ -336,9 +336,15 @@ def preserve_matching_reading_text(previous, incoming):
     old_parts, new_parts = previous.get('sections'), incoming.get('sections')
     if not isinstance(old_parts, list) or not isinstance(new_parts, list) or len(old_parts) != len(new_parts):
         return
+    def typography(cite):
+        # The same verse span can use different printed dash characters.
+        # Do not equate changed verse numbers, book names or section order.
+        return ' '.join(cite.replace('–', '-').replace('—', '-').split()) if isinstance(cite, str) else cite
+
     if any(not isinstance(old, dict) or not isinstance(new, dict)
            or old.get('label') != new.get('label')
-           or old.get('cite') != new.get('cite') for old, new in zip(old_parts, new_parts)):
+           or typography(old.get('cite')) != typography(new.get('cite'))
+           for old, new in zip(old_parts, new_parts)):
         return
     for old, new in zip(old_parts, new_parts):
         if old.get('cite') and not new.get('text') and isinstance(old.get('text'), str) and old['text'].strip():
