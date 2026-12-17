@@ -819,7 +819,7 @@ class FirstOrdinaryWeekRecoveryTests(unittest.TestCase):
                           'Luke 7:16', 'Mark 2:1-12'])
         self.assertIn(url, fetch.urls)
 
-    def test_january_17_uses_verified_page_and_leaves_january_16_untouched(self):
+    def test_january_17_recovers_even_if_january_16_is_unavailable(self):
         iso = '2027-01-17'
         url = U.page_url(dt.date.fromisoformat(iso))
         fixture = os.path.join(ROOT, 'tests', 'fixtures', 'usccb-dated-page',
@@ -836,7 +836,7 @@ class FirstOrdinaryWeekRecoveryTests(unittest.TestCase):
         self.assertEqual([s['cite'] for s in report['candidate'][iso]['sections']],
                          ['1 Samuel 3:3b-10, 19', 'Psalm 40:2, 4, 7-8, 8-9, 10',
                           '1 Corinthians 6:13c-15a, 17-20', 'John 1:41, 17b', 'John 1:35-42'])
-        self.assertEqual(fetch.urls, [url])
+        self.assertEqual(fetch.urls, [U.page_url(dt.date(2027, 1, 16)), url])
 
 
     def test_january_18_uses_verified_page_and_keeps_january_17(self):
@@ -1062,6 +1062,36 @@ class FirstOrdinaryWeekRecoveryTests(unittest.TestCase):
                 self.assertEqual([s['cite'] for s in record['sections']], citations)
                 self.assertEqual([x['cite'] for x in record['sections'][0].get('alternatives', [])],
                                  [alt] if alt else [])
+
+
+class JanuaryCoverageBoundaryTests(unittest.TestCase):
+    def test_new_appointments_recover_only_the_verified_date(self):
+        cases = [
+            ('2027-01-16', '310', 'Saturday of the First Week in Ordinary Time',
+             [('Reading 1', 'Hebrews 4:12-16'), ('Responsorial Psalm', 'Psalm 19:8, 9, 10, 15'),
+              ('Alleluia', 'Luke 4:18'), ('Gospel', 'Mark 2:13-17')]),
+        ]
+        for iso, number, name, appointments in cases:
+            with self.subTest(date=iso):
+                url = U.page_url(dt.date.fromisoformat(iso))
+                blocks = ''.join(
+                    f'<header class="content-header"><h3 class="name">{label}</h3>'
+                    f'<p class="address">{cite}</p></header><p>Synthetic section text.</p>'
+                    for label, cite in appointments)
+                page = (f'<html><head><link rel="canonical" href="{url}"></head><body>'
+                        f'<ul class="pager"><li class="current"><time datetime="{iso}">{iso}</time></li></ul>'
+                        f'<div class="b-lectionary"><h2>{name}</h2><p>Lectionary: {number}</p></div>'
+                        f'<div class="b-verse">{blocks}</div></body></html>')
+                neighbor = '2027-01-15'
+                saved = {iso: {'audio': '1234567', 'sections': []},
+                         neighbor: {'audio': '7654321', 'sections': []}}
+                report, fetch = plan(iso + 'T12:00:00-05:00', arch=saved,
+                                     fetch=Fetcher({url: page}), verified=PRODUCTION_VERIFIED)
+                self.assertEqual(report['changed'], [iso], report['dates'])
+                self.assertEqual(report['candidate'][neighbor], saved[neighbor])
+                self.assertEqual(report['candidate'][iso]['audio'], '1234567')
+                self.assertEqual([s['cite'] for s in report['candidate'][iso]['sections']],
+                                 [cite for _, cite in appointments])
 
 if __name__ == '__main__':
     unittest.main()
