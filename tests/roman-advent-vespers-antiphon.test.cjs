@@ -41,3 +41,22 @@ test('Dec 18 First Vespers keeps Advent IV but sings O Adonai at the Magnificat'
  assert.match(magnificat(render('2027-12-19')),/O (?:Flower|Root) of Jesse/);
  assert.doesNotMatch(magnificat(render('2026-12-18')),/historical English/);
 });
+
+test('unbundled late Advent dates keep their weekday Magnificat antiphons without fetching',()=>{
+ const names=['O Wisdom','O Lord and Ruler','O Root of Jesse','O Key of David',
+              'O Orient','O King of the Gentiles','O Emmanuel'];
+ for(const y of [2027,2028]){
+  for(const [i,name] of names.entries()){
+   const iso=y+'-12-'+(17+i);
+   if(iso==='2028-12-23')continue; // unverified First Vespers handoff
+   const result=magnificat(render(iso));
+   assert.equal(result.split(name).length-1,2,iso);
+   assert.match(result,/Antiphon · historical English/,iso);
+  }
+ }
+ assert.doesNotMatch(magnificat(render('2027-12-24')),/Antiphon · historical English/);
+ assert.doesNotMatch(magnificat(render('2028-12-23')),/Antiphon · historical English/);
+ assert.doesNotMatch(H.modern(L,date('2027-12-21'),'L',opt),/O Orient/);
+ assert.match(magnificat(render('2026-12-21')),/O Radiant Dawn/);
+ assert.doesNotMatch(magnificat(render('2026-12-21')),/Antiphon · historical English/);
+});
