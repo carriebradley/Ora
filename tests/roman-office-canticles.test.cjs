@@ -228,7 +228,7 @@ test('the verified Tuesday Vespers slots render the Redemption hymn without a fa
   ['2027-01-05',2],['2027-01-12',1],['2027-01-19',2],['2027-01-26',3],['2027-05-25',4],
   ['2027-02-16',1],['2027-03-23',2],
   ['2027-04-06',2],['2027-04-13',3],['2027-04-20',4],['2027-04-27',1],['2027-05-04',2],['2027-05-11',3],
-  ['2026-12-01',1],['2026-12-15',3]
+  ['2026-12-01',1],['2026-12-15',3],['2026-12-22',4],['2027-12-21',4]
  ];
  for(const [iso,week] of cases){
   const plan=H.modernPsalmody(L,date(iso),'V',us);
@@ -247,7 +247,7 @@ test('proper and unverified Evening Prayer selections retain their existing cant
   assert.ok(html.includes(`Canticle · ${label}`),iso);
   assert.doesNotMatch(html,/Canticle · Revelation 4:11/,iso);
  }
- for(const iso of ['2027-12-21']){
+ for(const iso of ['2028-12-19']){
   const html=H.modern(L,date(iso),'V',us);
   assert.ok(html.includes(`data-ref="${redemptionRef}" data-tr="dra"`),iso);
  }
