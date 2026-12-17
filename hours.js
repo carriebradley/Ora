@@ -191,19 +191,25 @@
   // Hayes, Breviary Offices from Lauds to Compline (1874), pp. 82–83 (scan pp. 119–120).
   const HISTORICAL_O_ADONAI = 'O Lord and Ruler of the house of Israel, Who appearedst unto Moses in a flame of fire in the bush, and gavest unto him the law in Sinai: Come and redeem us with an outstretched arm.';
   const HISTORICAL_O_RADIX = 'O Root of Jesse, Who standest for an ensign of the people, at Whom kings shall shut their mouths, unto Whom the Gentiles shall pray: Come and deliver us, and tarry not.';
+  const HISTORICAL_O_SAPIENTIA = 'O Wisdom, Which camest forth out of the mouth of the Most High, and reachest from one end to the other, mightily and sweetly ordering all things: Come and teach us the way of prudence.';
+  const HISTORICAL_O_CLAVIS = 'O Key of David, the Sceptre of the house of Israel, Thou that openest, and no man shutteth, and shuttest, and no man openeth: Come, and loose the prisoner from the prison-house, and him that sitteth in darkness from the shadow of death.';
+  const HISTORICAL_O_ORIENS = 'O Orient, Brightness of the eternal light, and Sun of righteousness: Come and lighten them that sit in darkness, and in the shadow of death.';
+  const HISTORICAL_O_REX = 'O King of the Gentiles, and their desire, the Corner-stone, Who madest both one: Come and save man, whom Thou hast made out of the dust of the earth.';
+  const HISTORICAL_O_EMMANUEL = 'O Emmanuel, our King and Lawgiver, the Desire of all nations, and their Saviour: Come and save us, O Lord our God.';
+  // Roman dates (the Traditional section uses its own calendar).
+  const ROMAN_HISTORICAL_O = Object.freeze({17:HISTORICAL_O_SAPIENTIA, 18:HISTORICAL_O_ADONAI, 19:HISTORICAL_O_RADIX, 20:HISTORICAL_O_CLAVIS, 21:HISTORICAL_O_ORIENS, 22:HISTORICAL_O_REX, 23:HISTORICAL_O_EMMANUEL});
   function modern(L, date, which, options) {
     const plan=modernPsalmody(L,date,which,options);
     const {d,first,dow,pw,items}=plan,official=RT.select(L,plan.d,which,options,plan);
     const wk = week(L, d), tmp = H.temp[`${wk}-${dow}`] || {}, sun = H.temp[`${wk}-0`] || {}, D = H.days[dow][which];
     const observance=L.roman(d,options),season=observance.season;
-    // Keep Advent IV First Vespers, but retain the civil-date Magnificat antiphon
-    // for the two verified handoffs (Portsmouth Ordo 2022; Divine Office Dec 19, 2026).
-    // On Sunday Dec 19, fill only a missing antiphon with the same historical rendering.
+    // Keep the verified Advent IV First Vespers handoffs. In other Vespers
+    // the O Antiphons follow Dec 17–23 (USCCB); only fill a missing proper.
     const civilDay=date.getUTCDate();
-    const adventFourVespers=which==='V' && season==='Advent' && pw===4 && date.getUTCMonth()===11;
-    const historicalO=adventFourVespers && (first && d.getUTCDate()===civilDay+1
-      ? ({18:HISTORICAL_O_ADONAI,19:HISTORICAL_O_RADIX})[civilDay]
-      : !first && dow===0 && civilDay===19 && !official?.gospelAntiphon && HISTORICAL_O_RADIX);
+    const lateAdventVespers=which==='V' && season==='Advent' && date.getUTCMonth()===11;
+    const historicalO=lateAdventVespers && (first
+      ? pw===4 && d.getUTCDate()===civilDay+1 && (civilDay===18 || civilDay===19) && ROMAN_HISTORICAL_O[civilDay]
+      : !official?.gospelAntiphon && ROMAN_HISTORICAL_O[civilDay]);
     const gospelAntiphon=historicalO || official?.gospelAntiphon;
     // Match the verified Tuesday psalter slot, since some propers use the same citation.
     const verifiedTuesday=which==='V' && !first && dow===2 && items===EP[pw][2]
@@ -490,13 +496,13 @@
         6: ['The Lord shall come with great power: and all flesh shall see Him, and He shall save us.', 'Consider how great this Man is: Who entereth in to save His people.', 'Thy Angel shall come again, O Lord: and shall teach us Thy ways.', 'The word of the Lord shall be looked for as rain: and our God shall come down upon us as the dew.', 'Prepare to meet thy God, O Israel: for He cometh.']
       },
       great: {
-        16: ['O Sapientia', 'O Wisdom, Which camest forth out of the mouth of the Most High, and reachest from one end to the other, mightily and sweetly ordering all things: Come and teach us the way of prudence.'],
+        16: ['O Sapientia', HISTORICAL_O_SAPIENTIA],
         17: ['O Adonai', HISTORICAL_O_ADONAI],
         18: ['O Radix Jesse', HISTORICAL_O_RADIX],
-        19: ['O Clavis David', 'O Key of David, the Sceptre of the house of Israel, Thou that openest, and no man shutteth, and shuttest, and no man openeth: Come, and loose the prisoner from the prison-house, and him that sitteth in darkness from the shadow of death.'],
-        20: ['O Oriens', 'O Orient, Brightness of the eternal light, and Sun of righteousness: Come and lighten them that sit in darkness, and in the shadow of death.'],
-        21: ['O Rex Gentium', 'O King of the Gentiles, and their desire, the Corner-stone, Who madest both one: Come and save man, whom Thou hast made out of the dust of the earth.'],
-        22: ['O Emmanuel', 'O Emmanuel, our King and Lawgiver, the Desire of all nations, and their Saviour: Come and save us, O Lord our God.'],
+        19: ['O Clavis David', HISTORICAL_O_CLAVIS],
+        20: ['O Oriens', HISTORICAL_O_ORIENS],
+        21: ['O Rex Gentium', HISTORICAL_O_REX],
+        22: ['O Emmanuel', HISTORICAL_O_EMMANUEL],
         23: ['O Virgo virginum', 'O Virgin of virgins, how shall this be? For neither before thee was any like thee, nor shall there be after: Daughters of Jerusalem, why marvel ye at me? The thing which ye behold is a divine mystery.']
       }
     };
