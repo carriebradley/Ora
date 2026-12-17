@@ -584,3 +584,18 @@ test('Saint Justin keeps his memorial and Week I Tuesday psalmody offline in 202
  assert.match(monday,/Canticle · Ephesians 1/);
  assert.doesNotMatch(monday,/The Lamb that was slain is worthy/);
 });
+
+test('Saint John of the Cross keeps the Week III Tuesday Redemption hymn offline in 2027',()=>{
+ const d=date('2027-12-14'), plan=H.modernPsalmody(L,d,'V',us),html=H.modern(L,d,'V',us);
+ assert.equal(plan.first,false);
+ assert.equal(plan.pw,3);
+ assert.equal(L.roman(plan.d,us).title,'Saint John of the Cross, Priest and Doctor');
+ assert.deepEqual(plan.items.slice(0,2),['p124','p130']);
+ const hymn=html.match(/Canticle · Revelation 4:11; 5:9–10, 12<\/div>(.+?)<div class="muted" style="margin-top:6px">/)?.[1];
+ assert.equal((hymn?.match(/<p>/g)||[]).length,6);
+ assert.doesNotMatch(html,/data-ref="Revelation 4:11/);
+ assert.match(html,/O blessed doctor, Saint John/);
+ const monday=H.modern(L,date('2026-12-14'),'V',us);
+ assert.match(monday,/Canticle · Ephesians 1/);
+ assert.doesNotMatch(monday,/The Lamb that was slain is worthy/);
+});

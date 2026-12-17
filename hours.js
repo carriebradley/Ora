@@ -240,8 +240,15 @@
     const verifiedJustin=which==='V' && !first && L.iso(d)==='2027-06-01'
       && dow===2 && pw===1 && items===EP[1][2] && season==='Ordinary Time'
       && official?.id==='0601-ep2' && observance.title==='Saint Justin, Martyr';
+    // December 14, 2027 retains the Tuesday Week III psalter for the memorial.
+    // https://divineoffice.org/1214-ep2/ identifies the weekday psalter; its Monday
+    // ribbon is for that recording. https://divineoffice.org/adv-w03-tue-ep/
+    // witnesses the matching six-stanza Redemption hymn for the actual slot.
+    const verifiedJohnOfTheCross=which==='V' && !first && L.iso(d)==='2027-12-14'
+      && dow===2 && pw===3 && items===EP[3][2] && season==='Advent'
+      && official?.id==='1214-ep2' && observance.title==='Saint John of the Cross, Priest and Doctor';
     // All Saints II sings the same verified six-stanza Redemption hymn.
-    const useRedemptionBundle=verifiedTuesday||verifiedNeumann||verifiedSacredHeart||verifiedChristKing||verifiedHolyCross||verifiedLawrence||verifiedJustin
+    const useRedemptionBundle=verifiedTuesday||verifiedNeumann||verifiedSacredHeart||verifiedChristKing||verifiedHolyCross||verifiedLawrence||verifiedJustin||verifiedJohnOfTheCross
       ||(which==='V' && !first && observance.title==='All Saints');
     const seasonal=season==='Advent'?'Adv':season==='Easter Time'?'Pasch':season==='Holy Week'||season==='Paschal Triduum'?'Quad5':season==='Lent'?(d>=L.add(L.westernEaster(d.getUTCFullYear()),-14)?'Quad5':'Quad'):'';
     const hymn = (seasonal && H.seas[seasonal][which]) || D.hymn, coll = tmp.O || sun.O || '';
