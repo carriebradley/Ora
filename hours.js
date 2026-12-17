@@ -188,17 +188,22 @@
   // witnessed for that date (liturgies.net advent/december22ep and the Week IV Tuesday Evening Prayer).
   const VERIFIED_LATE_ADVENT_TUESDAYS=new Set(['2026-12-22']);
   // Hayes, Breviary Offices from Lauds to Compline (1874), pp. 82–83 (scan pp. 119–120).
+  const HISTORICAL_O_ADONAI = 'O Lord and Ruler of the house of Israel, Who appearedst unto Moses in a flame of fire in the bush, and gavest unto him the law in Sinai: Come and redeem us with an outstretched arm.';
   const HISTORICAL_O_RADIX = 'O Root of Jesse, Who standest for an ensign of the people, at Whom kings shall shut their mouths, unto Whom the Gentiles shall pray: Come and deliver us, and tarry not.';
   function modern(L, date, which, options) {
     const plan=modernPsalmody(L,date,which,options);
     const {d,first,dow,pw,items}=plan,official=RT.select(L,plan.d,which,options,plan);
     const wk = week(L, d), tmp = H.temp[`${wk}-${dow}`] || {}, sun = H.temp[`${wk}-0`] || {}, D = H.days[dow][which];
     const observance=L.roman(d,options),season=observance.season;
-    // Only the Magnificat antiphon follows Dec 19 at this handoff; the rest of the office is Advent IV.
-    // https://dailygospel365.com/liturgy-of-the-hours/2026-12-19/ (Evening Prayer I)
-    const useCivilRadix=which==='V' && first && season==='Advent' && pw===4
-      && date.getUTCMonth()===11 && date.getUTCDate()===19 && d.getUTCDate()===20;
-    const gospelAntiphon=useCivilRadix ? HISTORICAL_O_RADIX : official?.gospelAntiphon;
+    // Keep Advent IV First Vespers, but retain the civil-date Magnificat antiphon
+    // for the two verified handoffs (Portsmouth Ordo 2022; Divine Office Dec 19, 2026).
+    // On Sunday Dec 19, fill only a missing antiphon with the same historical rendering.
+    const civilDay=date.getUTCDate();
+    const adventFourVespers=which==='V' && season==='Advent' && pw===4 && date.getUTCMonth()===11;
+    const historicalO=adventFourVespers && (first && d.getUTCDate()===civilDay+1
+      ? ({18:HISTORICAL_O_ADONAI,19:HISTORICAL_O_RADIX})[civilDay]
+      : !first && dow===0 && civilDay===19 && !official?.gospelAntiphon && HISTORICAL_O_RADIX);
+    const gospelAntiphon=historicalO || official?.gospelAntiphon;
     // Match the verified Tuesday psalter slot, since some propers use the same citation.
     const verifiedTuesday=which==='V' && !first && dow===2 && items===EP[pw][2]
       && (observance.rank==='Weekday' || observance.title==='Saints Timothy and Titus, Bishops')
@@ -270,7 +275,7 @@
     if (official?.responsory) h += `<div class="sec"><b>Responsory</b>${RT.vr(official.responsory)}</div>`;
     else if (D.resp) h += `<div class="sec"><b>Short responsory (traditional)</b>${lines(D.resp)}</div>`;
     const gospelAnt=gospelAntiphon?`<div class="ant"><i>Ant.</i> ${esc(gospelAntiphon)}</div>`:'';
-    h += `<div class="sec"><b>${which === 'L' ? 'Benedictus' : 'Magnificat'}</b>${useCivilRadix?'<p class="muted roman-reading-credit">Antiphon · historical English</p>':''}${gospelAnt}${RT.html(which==='L'?RT.ordinary.benedictus:RT.ordinary.magnificat)}${RT.html(RT.ordinary.gloria)}${gospelAnt}</div>`;
+    h += `<div class="sec"><b>${which === 'L' ? 'Benedictus' : 'Magnificat'}</b>${historicalO?'<p class="muted roman-reading-credit">Antiphon · historical English</p>':''}${gospelAnt}${RT.html(which==='L'?RT.ordinary.benedictus:RT.ordinary.magnificat)}${RT.html(RT.ordinary.gloria)}${gospelAnt}</div>`;
     h += official?.intercessions?`<div class="sec"><b>Intercessions</b>${RT.html(official.intercessions)}</div>`:devotionalIntercessions(which);
     h += `<div class="sec"><b>Our Father</b>${RT.html(RT.ordinary.ourFather)}</div>`;
     if (official?.collect) h += `<div class="sec"><b>Concluding prayer</b>${RT.html(official.collect)}</div>`;
@@ -485,7 +490,7 @@
       },
       great: {
         16: ['O Sapientia', 'O Wisdom, Which camest forth out of the mouth of the Most High, and reachest from one end to the other, mightily and sweetly ordering all things: Come and teach us the way of prudence.'],
-        17: ['O Adonai', 'O Lord and Ruler of the house of Israel, Who appearedst unto Moses in a flame of fire in the bush, and gavest unto him the law in Sinai: Come and redeem us with an outstretched arm.'],
+        17: ['O Adonai', HISTORICAL_O_ADONAI],
         18: ['O Radix Jesse', HISTORICAL_O_RADIX],
         19: ['O Clavis David', 'O Key of David, the Sceptre of the house of Israel, Thou that openest, and no man shutteth, and shuttest, and no man openeth: Come, and loose the prisoner from the prison-house, and him that sitteth in darkness from the shadow of death.'],
         20: ['O Oriens', 'O Orient, Brightness of the eternal light, and Sun of righteousness: Come and lighten them that sit in darkness, and in the shadow of death.'],
