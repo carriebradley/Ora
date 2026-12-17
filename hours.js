@@ -186,7 +186,8 @@
   }
   // Late-Advent Tuesdays whose Vespers keep the psalter Revelation 4:11; 5:9, 10, 12 canticle, as
   // witnessed for that date (liturgies.net advent/december22ep and the Week IV Tuesday Evening Prayer).
-  const VERIFIED_LATE_ADVENT_TUESDAYS=new Set(['2026-12-22']);
+  // Dec 21 proper and Week IV Tuesday psalter: First Edition Vol. I, pp. 358, 1098.
+  const VERIFIED_LATE_ADVENT_TUESDAYS=new Set(['2026-12-22','2027-12-21']);
   // Hayes, Breviary Offices from Lauds to Compline (1874), pp. 82–83 (scan pp. 119–120).
   const HISTORICAL_O_ADONAI = 'O Lord and Ruler of the house of Israel, Who appearedst unto Moses in a flame of fire in the bush, and gavest unto him the law in Sinai: Come and redeem us with an outstretched arm.';
   const HISTORICAL_O_RADIX = 'O Root of Jesse, Who standest for an ensign of the people, at Whom kings shall shut their mouths, unto Whom the Gentiles shall pray: Come and deliver us, and tarry not.';
