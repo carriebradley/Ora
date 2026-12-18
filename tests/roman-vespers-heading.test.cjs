@@ -13,3 +13,12 @@ test('Sunday’s Vespers heading names Evening Prayer II, without relabeling nei
   assert.equal(heading('2026-12-27'),'Holy Family · Evening Prayer II');
   assert.match(heading('2027-03-26'),/^Evening Prayer \(Vespers\)/);
 });
+test('Mary, Mother of God names both evening forms even when January 1 is a weekday',()=>{
+  assert.match(heading('2026-12-31'),/^Evening Prayer I ·/);
+  assert.match(heading('2027-01-01'),/^Evening Prayer II \(Vespers\)/);
+  assert.match(heading('2027-01-01','L'),/^Morning Prayer \(Lauds\)/);
+  assert.match(heading('2027-01-02'),/^Evening Prayer I ·/);
+  assert.match(heading('2027-01-03'),/^Evening Prayer II \(Vespers\)/);
+  assert.match(heading('2026-12-30'),/^Evening Prayer \(Vespers\)/);
+  assert.match(heading('2026-12-25'),/^Evening Prayer \(Vespers\)/);
+});
