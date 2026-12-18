@@ -252,8 +252,11 @@
       ||(which==='V' && !first && observance.title==='All Saints');
     const seasonal=season==='Advent'?'Adv':season==='Easter Time'?'Pasch':season==='Holy Week'||season==='Paschal Triduum'?'Quad5':season==='Lent'?(d>=L.add(L.westernEaster(d.getUTCFullYear()),-14)?'Quad5':'Quad'):'';
     const hymn = (seasonal && H.seas[seasonal][which]) || D.hymn, coll = tmp.O || sun.O || '';
+    // Jan. 1 has two distinct evening forms even when it is a weekday.
+    const maryMotherOfGodII = which === 'V' && !first && d.getUTCMonth() === 0
+      && d.getUTCDate() === 1 && observance.title === 'Mary, the Holy Mother of God';
     const name = which === 'L' ? 'Morning Prayer (Lauds)'
-      : !first && dow === 0 ? 'Evening Prayer II (Vespers)' : 'Evening Prayer (Vespers)';
+      : !first && (dow === 0 || maryMotherOfGodII) ? 'Evening Prayer II (Vespers)' : 'Evening Prayer (Vespers)';
     // Use the office's effective date, not the date still selected in Today or Mass.
     const holyFamilyVespers = which === 'V' && observance.title === 'The Holy Family of Jesus, Mary and Joseph';
     const heading = holyFamilyVespers
