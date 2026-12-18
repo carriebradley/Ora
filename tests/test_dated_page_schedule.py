@@ -1093,5 +1093,45 @@ class JanuaryCoverageBoundaryTests(unittest.TestCase):
                 self.assertEqual([s['cite'] for s in report['candidate'][iso]['sections']],
                                  [cite for _, cite in appointments])
 
+    def test_last_january_weekend_fills_two_distinct_records(self):
+        cases = {
+            '2027-01-30': ('Saturday of the Third Week in Ordinary Time', '322', [
+                ('Reading I', 'Hebrews 11:1-2, 8-19'),
+                ('Responsorial Psalm', 'Luke 1:69-70, 71-72, 73-75'),
+                ('Alleluia', 'John 3:16'), ('Gospel', 'Mark 4:35-41')]),
+            '2027-01-31': ('Fourth Sunday in Ordinary Time', '71', [
+                ('Reading 1', 'Deuteronomy 18:15-20'),
+                ('Responsorial Psalm', 'Psalm 95:1-2, 6-7, 7-9'),
+                ('Reading 2', '1 Corinthians 7:32-35'),
+                ('Alleluia', 'Matthew 4:16'), ('Gospel', 'Mark 1:21-28')]),
+        }
+        pages, saved = {}, {}
+        for i, (iso, (title, number, appointments)) in enumerate(cases.items()):
+            url = U.page_url(dt.date.fromisoformat(iso))
+            blocks = ''.join(
+                f'<header class="content-header"><h3 class="name">{label}</h3>'
+                f'<p class="address">{cite}</p></header><p>Synthetic {iso} passage.</p>'
+                for label, cite in appointments)
+            pages[url] = (f'<html><head><link rel="canonical" href="{url}"></head><body>'
+                          f'<time datetime="{iso}">{iso}</time>'
+                          f'<div class="b-lectionary"><h2>{title}</h2><p>Lectionary: {number}</p></div>'
+                          f'<div class="b-verse">{blocks}</div></body></html>')
+            saved[iso] = {'audio': str(99001+i), 'sections': []}
+        neighbor = '2027-01-29'
+        saved[neighbor] = {'audio': '99000', 'sections': []}
+        now = '2027-01-30T12:00:00-05:00'
+        report, fetch = plan(now, arch=saved, fetch=Fetcher(pages), verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'], list(cases), report['dates'])
+        candidate = report['candidate']
+        self.assertEqual(candidate[neighbor], saved[neighbor])
+        for iso, (_, _, appointments) in cases.items():
+            self.assertEqual(candidate[iso]['audio'], saved[iso]['audio'])
+            self.assertEqual([s['cite'] for s in candidate[iso]['sections']],
+                             [cite for _, cite in appointments])
+        repeat, fetch = plan(now, arch=candidate, fetch=Fetcher({}), verified=PRODUCTION_VERIFIED)
+        self.assertEqual(repeat['candidate'], candidate)
+        self.assertEqual(repeat['changed'], [])
+        self.assertEqual(fetch.urls, [])
+
 if __name__ == '__main__':
     unittest.main()
