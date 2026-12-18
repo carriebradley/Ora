@@ -18,6 +18,8 @@ The Roman, Ukrainian Greek Catholic (Edmonton-first), Melkite Greek Catholic (Ne
 
 ## Current handoff
 
+- Proposed `ora-v693` prevents a delayed earlier readings response from replacing the service worker’s newer successful cache write. Browser regression covers both a late partial response and a later request that fails before an earlier complete response arrives. This does not change the readings schedule, source selection or editorial correction rules. Review base and rollback: `6884159d9a12fe3cb9de27e79e04d717030335b1`.
+
 - Proposed `ora-v690` fills missing Roman Magnificat O Antiphons for December 17–23 using Ora's already-bundled historical English, visibly labeled. The [USCCB's dated list](https://www.usccb.org/prayers/o-antiphons-advent) establishes the Roman sequence. In 2027 the fix fills December 17 and 20–23, including O Oriens after the newly bundled December 21 canticle. Existing proper wording keeps priority. The two previously verified First Vespers handoffs, other First Vespers, Lauds, Mass, and Traditional date selections are unchanged. Rollback: `0718e862ce05613b099e8408165dbe502017f8f6`.
 
 - Proposed `ora-v689` uses the already-labeled offline Redemption hymn for Tuesday, December 21, 2027. First Edition Volume I pp. 358 and 1098 were reported from the [scan](https://archive.org/details/liturgyofhoursac00cath); the [full Advent Week IV Tuesday transcription](https://www.liturgies.net/Liturgies/Catholic/loh/advent/psalms/week4tuesdayep.htm) corroborates Revelation 4:11; 5:9, 10, 12 and omits the narrative introductions at 5:9 and 5:12. No new wording, no change to the December 21 proper or its Magnificat antiphon, and no blanket late-Advent allowance.
