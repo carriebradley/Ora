@@ -248,5 +248,15 @@
     "title": "Saturday of the First Week in Ordinary Time",
     "rank": "Weekday",
     "season": "Ordinary Time"
+  },
+  "2027-01-30": {
+    "title": "Saturday of the Third Week in Ordinary Time",
+    "rank": "Weekday",
+    "season": "Ordinary Time"
+  },
+  "2027-01-31": {
+    "title": "Fourth Sunday in Ordinary Time",
+    "rank": "Sunday",
+    "season": "Ordinary Time"
   }
 }
