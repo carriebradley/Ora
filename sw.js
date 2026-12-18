@@ -1,7 +1,24 @@
-const V = 'ora-v692', DATA = 'ora-data-v1';
+const V = 'ora-v693', DATA = 'ora-data-v1';
 const FILES = ['./', 'index.html', 'app.js', 'liturgy-schedule.js', 'epub-reader.js', 'roman-missal.js', 'roman-office-book.js', 'liturgical-format.js', 'liturgy-reader.js', 'liturgy-document.js', 'liturgy-reader-ui.js', 'source-reader.js', 'vendor/pdfjs/pdf.mjs', 'vendor/pdfjs/pdf.worker.mjs', 'edmonton-2026.js', 'edmonton.js', 'calendar.js', 'melkite.js', 'melkite-2026.js', 'sarummass.js', 'sarum.js', 'data.js', 'content.js', 'edmonton-matins-texts.js', 'byzantine-office.js', 'sacred-art.js', 'liturgical-colors.js', 'byzlect.js', 'justice.js', 'justice-readings.js', 'felire.js', 'roman-office-texts-data.js', 'roman-office-texts.js', 'roman-office.js', 'roman-short-readings.js', 'hours.js', 'ukrainian-propers.json', 'melkite-propers-2026.json', 'manifest.webmanifest', 'icon.svg', 'icon-180.png'];
 const JSON_FILES = new Set(['readings.json', 'fathers.json', 'matins.json', 'office_audio.json', 'angelus.json', 'ukrainian-propers.json', 'melkite-propers-2026.json']);
 const VERSIONED_JSON = new Set(['ukrainian-propers.json', 'melkite-propers-2026.json']);
+
+// A slow response that was requested earlier must not roll back the
+// readings saved by a later successful request from another open tab.
+let readingsRequest = 0, lastSavedReadingsRequest = 0;
+let readingsCacheWrites = Promise.resolve();
+function saveReadingsResponse(cache, request, response, sequence) {
+  const saved = readingsCacheWrites.then(async () => {
+    if (sequence < lastSavedReadingsRequest) return await cache.match(request) || response;
+    try {
+      await cache.put(request, response.clone());
+      lastSavedReadingsRequest = sequence;
+    } catch (_) { /* storage full: keep serving online */ }
+    return response;
+  });
+  readingsCacheWrites = saved.catch(() => {});
+  return saved;
+}
 
 // Read-only build handshake: a background-activated worker can already
 // control an old open page before the user presses "Update now".
@@ -68,6 +85,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (JSON_FILES.has(file)) {
+    const readingsSequence = file === 'readings.json' ? ++readingsRequest : null;
     e.respondWith((async () => {
       // Bundled reading and hymn libraries belong to this shell version, so
       // older persistent downloads cannot hide the current offline bundle.
@@ -91,6 +109,7 @@ self.addEventListener('fetch', e => {
                Array.isArray(parsed[day]?.sections) && parsed[day].sections.length > 0))) {
           throw new Error('Readings update contains no dated reading sections');
         }
+        if (readingsSequence !== null) return await saveReadingsResponse(data, e.request, response, readingsSequence);
         try { await data.put(e.request, response.clone()); } catch (_) { /* storage full: keep serving online */ }
         return response;
       } catch (_) {
