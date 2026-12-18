@@ -388,6 +388,10 @@ class ReadingAlternativeTests(unittest.TestCase):
         cases = [
             (source, 'Reading 1', 'Acts  22:3-16', True),
             (source, 'Reading 1', 'Acts 22:3—16', True),
+            (source, 'Reading I', 'Acts 22:3–16', True),
+            (source, 'First Reading', 'Acts 22:3-16', True),
+            (source, 'Reading II', 'Acts 22:3–16', False),
+            (source, 'Reading I (Vigil)', 'Acts 22:3–16', False),
             (source, 'Reading 1', 'Acts 22:3-17', False),
             (source, 'Gospel', 'Acts 22:3-16', False),
             (source.replace('0125', '0126'), 'Reading 1', 'Acts 22:3-16', False),

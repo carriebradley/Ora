@@ -341,8 +341,21 @@ def preserve_matching_reading_text(previous, incoming):
         # Do not equate changed verse numbers, book names or section order.
         return ' '.join(cite.replace('–', '-').replace('—', '-').split()) if isinstance(cite, str) else cite
 
+    # The feed and dated page can print Roman numerals or words for the
+    # same reading role. Keep unknown labels exact; do not normalize
+    # away a qualifier such as Vigil or collapse the two reading slots.
+    def reading_role(label):
+        if not isinstance(label, str):
+            return label
+        role = ' '.join(label.lower().split())
+        if role in ('reading 1', 'reading i', 'reading one', 'first reading'):
+            return 'Reading 1'
+        if role in ('reading 2', 'reading ii', 'reading two', 'second reading'):
+            return 'Reading 2'
+        return label
+
     if any(not isinstance(old, dict) or not isinstance(new, dict)
-           or old.get('label') != new.get('label')
+           or reading_role(old.get('label')) != reading_role(new.get('label'))
            or typography(old.get('cite')) != typography(new.get('cite'))
            for old, new in zip(old_parts, new_parts)):
         return
