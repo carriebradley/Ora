@@ -68,3 +68,15 @@ test('Baptism of the Lord Morning Prayer ends at the acceptable year',()=>{
  assert.match(reading,/To proclaim the acceptable year of the Lord\./);
  assert.doesNotMatch(reading,/day of vengeance|comfort all that mourn/);
 });
+
+test('Saint Stephen Morning Prayer uses the appointed Acts clauses, not the whole verses',()=>{
+ L.setData(require('../data.js'));
+ const r=D.records['Acts 6:2b-5a'];
+ assert.equal(r.wholeVerses,false);
+ assert.equal(r.boundedOfficeExcerpt,true);
+ const html=H.modern(L,new Date('2026-12-26T00:00:00Z'),'L',{epiphany:'sunday',ascension:'sunday',corpus:'sunday'});
+ const reading=html.split('Short reading · ')[1]?.split('</div>')[0]||'';
+ assert.match(reading,/Acts 6:2b-5a<\/b><div>It is not reason/);
+ assert.match(reading,/And the saying was liked by all the multitude\.$/);
+ assert.doesNotMatch(reading,/calling together|they chose Stephen/);
+});

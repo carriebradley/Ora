@@ -101,6 +101,16 @@ def build(raw,chapters):
         opening,replacement=excerpt_starts[raw]
         if not text.startswith(opening):raise ValueError('Office half-verse boundary changed: '+raw)
         text=replacement+text[len(opening):]
+    if raw=='Acts 6:2b-5a':
+        # St Stephen Lauds starts with the speech and ends before the list.
+        opening='Then the twelve calling together the multitude of the disciples, said: '
+        boundary='And the saying was liked by all the multitude.'
+        following=' And they chose Stephen,'
+        end=text.find(boundary+following)
+        if not text.startswith(opening+'It is not reason') or end<0:
+            raise ValueError('Stephen Lauds boundary changed')
+        text=text[len(opening):end+len(boundary)]
+        bounded=True
     if raw=='Isaiah 61:1-2a':
         # Baptism of the Lord Lauds ends at the acceptable year of the Lord.
         ending=', and the day of vengeance of our God: to comfort all that mourn:'
