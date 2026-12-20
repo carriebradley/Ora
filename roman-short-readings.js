@@ -749,16 +749,17 @@
       "referenceAdjusted": false
     },
     "Acts 6:2b-5a": {
-      "ref": "Acts 6:2-5",
-      "officeRef": "Acts 6:2b-5a",
-      "text": "Then the twelve calling together the multitude of the disciples, said: It is not reason that we should leave the word of God, and serve tables. Wherefore, brethren, look ye out among you seven men of good reputation, full of the Holy Ghost and wisdom, whom we may appoint over this business. But we will give ourselves continually to prayer, and to the ministry of the word. And the saying was liked by all the multitude. And they chose Stephen, a man full of faith, and of the Holy Ghost, and Philip, and Prochorus, and Nicanor, and Timon, and Parmenas, and Nicolas, a proselyte of Antioch.",
-      "source": [
-        "https://www.drbo.org/chapter/51006.htm"
-      ],
-      "translation": "Douay-Rheims-Challoner",
-      "rights": "public-domain",
-      "wholeVerses": true,
-      "referenceAdjusted": false
+        "ref": "Acts 6:2b-5a",
+        "officeRef": "Acts 6:2b-5a",
+        "text": "It is not reason that we should leave the word of God, and serve tables. Wherefore, brethren, look ye out among you seven men of good reputation, full of the Holy Ghost and wisdom, whom we may appoint over this business. But we will give ourselves continually to prayer, and to the ministry of the word. And the saying was liked by all the multitude.",
+        "source": [
+          "https://www.drbo.org/chapter/51006.htm"
+        ],
+        "translation": "Douay-Rheims-Challoner",
+        "rights": "public-domain",
+        "wholeVerses": false,
+        "boundedOfficeExcerpt": true,
+        "referenceAdjusted": false
     },
     "2 Corinthians 8:9": {
       "ref": "2 Corinthians 8:9",
