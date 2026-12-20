@@ -94,7 +94,7 @@ def archive_snapshot(url):
         return None, f'Fetch failed ({type(exc).__name__})', observed
 
 
-def fingerprints(record):
+def fingerprints(record, *, passages_only=False):
     import hashlib
     import unicodedata
 
@@ -114,11 +114,12 @@ def fingerprints(record):
 
     if not isinstance(record, dict):
         return None, None
-    return (digest({key: record.get(key) for key in ('title', 'link', 'sections')}),
+    text_fields = ('sections',) if passages_only else ('title', 'link', 'sections')
+    return (digest({key: record.get(key) for key in text_fields}),
             digest({key: record.get(key) for key in ('audio', 'audio_suffix')}))
 
 
-def publication_state(date, candidate, repository, live, calendar, verified, publication):
+def publication_state(date, candidate, repository, live, calendar, verified, publication, *, baseline=None):
     iso = date.isoformat()
     if repository is None or live is None:
         return 'Fetch or publication failed'
@@ -147,11 +148,17 @@ def publication_state(date, candidate, repository, live, calendar, verified, pub
     if publication == 'unchanged':
         return 'Already live and unchanged'
     if publication == 'merged':
+        if baseline is None:
+            return 'Live text verified; change not attributed'
+        baseline_text = fingerprints(baseline.get(iso), passages_only=True)[0]
+        live_text = fingerprints(live_record, passages_only=True)[0]
+        if baseline_text == live_text:
+            return 'Already live and unchanged'
         return 'Published and independently verified on live Pages'
     return 'Live text verified; save outcome unconfirmed'
 
 
-def live_publication_report(today, candidate, calendar, verified, publication):
+def live_publication_report(today, candidate, calendar, verified, publication, *, baseline=None):
     repo, repo_status, repo_time = archive_snapshot(REPO_ARCHIVE)
     live, live_status, live_time = archive_snapshot(LIVE_ARCHIVE)
     rechecks = 0
@@ -159,7 +166,7 @@ def live_publication_report(today, candidate, calendar, verified, publication):
     # Recheck only a complete, newly merged candidate that is not yet visible.
     if publication == 'merged':
         for delay in DEPLOYMENT_RECHECK_DELAYS:
-            state = publication_state(today, candidate, repo, live, calendar, verified, publication)
+            state = publication_state(today, candidate, repo, live, calendar, verified, publication, baseline=baseline)
             if state not in (REPO_PENDING, PAGES_PENDING):
                 break
             time.sleep(delay)
@@ -178,7 +185,7 @@ def live_publication_report(today, candidate, calendar, verified, publication):
     for offset in range(2):
         date = today + datetime.timedelta(days=offset)
         iso = date.isoformat()
-        state = publication_state(date, candidate, repo, live, calendar, verified, publication)
+        state = publication_state(date, candidate, repo, live, calendar, verified, publication, baseline=baseline)
         def pair(archive):
             return ' / '.join(value or '—' for value in fingerprints((archive or {}).get(iso)))
         live_audio = available_content((live or {}).get(iso), date, 'Pending', calendar.get(iso), verified)[1]
@@ -186,8 +193,21 @@ def live_publication_report(today, candidate, calendar, verified, publication):
         if offset == 0:
             failed = state not in ('Already live and unchanged',
                                    'Published and independently verified on live Pages',
-                                   'Live text verified; save outcome unconfirmed')
+                                   'Live text verified; save outcome unconfirmed',
+                                   'Live text verified; change not attributed')
     return lines, failed
+
+
+def import_baseline():
+    path = os.environ.get('ORA_READINGS_BASELINE')
+    if path:
+        try:
+            data = json.loads(Path(path).read_text(encoding='utf-8'))
+            if isinstance(data, dict):
+                return data
+        except (OSError, ValueError):
+            pass
+    return None
 
 
 def main(today=None, *, verify_live=False):
@@ -277,7 +297,8 @@ def main(today=None, *, verify_live=False):
     lines += ['', f'Availability describes {archive_description}. The report does not check the live app or podcast playback. Future dates may be pending.']
     unconfirmed = False
     if verify_live and data.get('_publication_mode') != 'references-only':
-        evidence, unconfirmed = live_publication_report(today, data, calendar, verified, publication)
+        evidence, unconfirmed = live_publication_report(
+            today, data, calendar, verified, publication, baseline=import_baseline())
         lines.extend(evidence)
     with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
         summary.write('\n'.join(lines) + '\n')
