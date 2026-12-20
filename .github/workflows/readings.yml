@@ -32,6 +32,12 @@ jobs:
         with:
           ref: main
           persist-credentials: false
+      - name: Capture pre-import readings for publication attribution
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          cp readings.json "$RUNNER_TEMP/ora-readings-baseline.tmp"
+          mv "$RUNNER_TEMP/ora-readings-baseline.tmp" "$RUNNER_TEMP/ora-readings-baseline.json"
       - name: Import Mass readings and podcasts
         id: mass
         run: python3 fetch_readings.py
@@ -103,4 +109,5 @@ jobs:
           SAVE: ${{ steps.save.outcome }}
           PUBLICATION: ${{ steps.save.outputs.publication }}
           IMPORT_PR: ${{ steps.save.outputs.pull_request }}
+          ORA_READINGS_BASELINE: ${{ runner.temp }}/ora-readings-baseline.json
         run: python3 tools/report_readings_import.py

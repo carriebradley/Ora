@@ -159,15 +159,34 @@ class ReadingsReportTests(unittest.TestCase):
               patch.object(report.VALIDATOR, 'validate_record', return_value=[]),
               patch.object(report, 'available_content', return_value=('Text available', 'Available'))):
             expectation.return_value.supported = True
-            def state(repository, live, publication='merged'):
-                return report.publication_state(date, archive, repository, live, {}, {}, publication)
-            self.assertEqual(state(archive, archive), 'Published and independently verified on live Pages')
+            def state(repository, live, publication='merged', baseline=None):
+                return report.publication_state(
+                    date, archive, repository, live, {}, {}, publication, baseline=baseline)
+            self.assertEqual(state(archive, archive), 'Live text verified; change not attributed')
+            self.assertEqual(state(archive, archive, baseline={}), 'Published and independently verified on live Pages')
+            self.assertEqual(state(archive, archive, baseline=archive), 'Already live and unchanged')
+            self.assertEqual(state(archive, archive, baseline=changed), 'Published and independently verified on live Pages')
             self.assertEqual(state(archive, archive, 'unchanged'), 'Already live and unchanged')
-            self.assertEqual(state(archive, audio_changed), 'Published and independently verified on live Pages')
+            self.assertEqual(state(archive, audio_changed, baseline=audio_changed), 'Already live and unchanged')
+            self.assertEqual(state(archive, archive, baseline={**archive, '2026-12-14': {}}),
+                             'Already live and unchanged')
+            self.assertEqual(state(archive, archive, baseline={iso: {**record, 'title': 'Earlier label'}}),
+                             'Already live and unchanged')
             self.assertEqual(state(archive, changed), 'Repository updated but deployment pending')
             self.assertEqual(state(changed, archive), 'Repository update pending or candidate superseded')
             self.assertEqual(state(archive, None), 'Fetch or publication failed')
             self.assertEqual(state(archive, archive, 'queued'), 'Live text verified; save outcome unconfirmed')
+
+    def test_import_baseline_distinguishes_missing_from_known_empty(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'baseline.json'
+            with patch.dict(os.environ, {'ORA_READINGS_BASELINE': str(path)}):
+                self.assertIsNone(report.import_baseline())
+                for invalid in ('{', '[]'):
+                    path.write_text(invalid, encoding='utf-8')
+                    self.assertIsNone(report.import_baseline())
+                path.write_text('{}', encoding='utf-8')
+                self.assertEqual(report.import_baseline(), {})
 
     def test_fingerprints_keep_audio_and_text_independent(self):
         record = {'audio': '123', 'sections': [{'text': 'First'}]}
@@ -256,6 +275,7 @@ class ReadingsReportTests(unittest.TestCase):
             replies = [(x, 'HTTP 200' if x is not None else 'HTTP 403', 'test time') for x in snapshots]
             with (self.subTest(publication=publication, expected=expected, pages=snapshots[-1]),
                   patch('time.sleep') as pause,
+                  patch.object(report, 'import_baseline', return_value=stale),
                   patch.object(report, 'archive_snapshot', side_effect=replies) as snapshot):
                 status, log, summary = self.run_report(
                     sections, link=link, verify_live=True, PUBLICATION=publication, DATED='success')
