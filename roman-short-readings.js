@@ -1015,15 +1015,16 @@
       "referenceAdjusted": false
     },
     "Isaiah 61:1-2a": {
-      "ref": "Isaiah 61:1-2",
+      "ref": "Isaiah 61:1-2a",
       "officeRef": "Isaiah 61:1-2a",
-      "text": "The spirit of the Lord is upon me, because the Lord hath anointed me: he hath sent me to preach to the meek, to heal the contrite of heart, and to preach a release to the captives, and deliverance to them that are shut up. To proclaim the acceptable year of the Lord, and the day of vengeance of our God: to comfort all that mourn:",
+      "text": "The spirit of the Lord is upon me, because the Lord hath anointed me: he hath sent me to preach to the meek, to heal the contrite of heart, and to preach a release to the captives, and deliverance to them that are shut up. To proclaim the acceptable year of the Lord.",
       "source": [
         "https://www.drbo.org/chapter/27061.htm"
       ],
       "translation": "Douay-Rheims-Challoner",
       "rights": "public-domain",
-      "wholeVerses": true,
+      "wholeVerses": false,
+      "boundedOfficeExcerpt": true,
       "referenceAdjusted": false
     },
     "2 Peter 1:10-11": {

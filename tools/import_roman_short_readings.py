@@ -101,6 +101,12 @@ def build(raw,chapters):
         opening,replacement=excerpt_starts[raw]
         if not text.startswith(opening):raise ValueError('Office half-verse boundary changed: '+raw)
         text=replacement+text[len(opening):]
+    if raw=='Isaiah 61:1-2a':
+        # Baptism of the Lord Lauds ends at the acceptable year of the Lord.
+        ending=', and the day of vengeance of our God: to comfort all that mourn:'
+        if not text.endswith(ending):raise ValueError('Isaiah 61 boundary changed')
+        text=text[:-len(ending)]+'.'
+        bounded=True
     if raw=='Colossians 1:2b-6a':
         # The Office's greeting in NAB 2b starts in Douay 3. Its final
         # thought stops before the report of when the Colossians heard.

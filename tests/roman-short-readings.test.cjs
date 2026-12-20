@@ -56,3 +56,15 @@ test('January 1 Morning Prayer shows only the appointed Micah excerpt',()=>{
  assert.match(reading,/name of the Lord his God\. And this man shall be our peace\./);
  assert.doesNotMatch(reading,/magnified even to the ends/);
 });
+
+test('Baptism of the Lord Morning Prayer ends at the acceptable year',()=>{
+ L.setData(require('../data.js'));
+ const r=D.records['Isaiah 61:1-2a'];
+ assert.equal(r.wholeVerses,false);
+ assert.equal(r.boundedOfficeExcerpt,true);
+ const html=H.modern(L,new Date('2027-01-10T00:00:00Z'),'L',{epiphany:'sunday',ascension:'sunday',corpus:'sunday'});
+ const reading=html.split('Short reading · ')[1]?.split('</div>')[0]||'';
+ assert.match(reading,/Isaiah 61:1-2a/);
+ assert.match(reading,/To proclaim the acceptable year of the Lord\./);
+ assert.doesNotMatch(reading,/day of vengeance|comfort all that mourn/);
+});
