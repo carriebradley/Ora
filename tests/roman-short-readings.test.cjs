@@ -13,7 +13,9 @@ test('appointed short readings have clean public-domain verse text and provenanc
 test('different biblical numbering is aligned at passage boundaries',()=>{
  const hosea=D.records['Hosea 5:15b-16:2'];assert.equal(hosea.ref,'Hosea 6:1-3a');
  assert.match(hosea.text,/third day/);assert.match(hosea.text,/live in his sight\.$/);assert.doesNotMatch(hosea.text,/We shall know/);
- const micah=D.records['Micah 5:2, 3, 4a'];assert.equal(micah.ref,'Micah 5:3-5a');assert.match(micah.text,/And this man shall be our peace\.$/);
+ const micah=D.records['Micah 5:2, 3, 4a'];assert.equal(micah.ref,'Micah 5:3, 4a, 5a');assert.equal(micah.boundedOfficeExcerpt,true);
+ assert.match(micah.text,/name of the Lord his God\. And this man shall be our peace\.$/);
+ assert.doesNotMatch(micah.text,/magnified even to the ends|they shall be converted/);
  assert.equal(D.records['Malachi 3:23-24'].ref,'Malachi 4:5-6');
  assert.equal(D.records['Zechariah 2:14-17'].ref,'Zechariah 2:10-13');
  assert.equal(D.records['Tobit 4:15a. 16a. 18a. 19'].ref,'Tobit 4:16,17,19,20');
@@ -44,4 +46,13 @@ test('Sunday First Vespers lines up the Colossians greeting and ending across ed
   assert.doesNotMatch(html,/since the day you heard/);
  }
  assert.doesNotMatch(render('2027-07-04'),/Short reading · Colossians 1:3a-6a/);
+});
+
+test('January 1 Morning Prayer shows only the appointed Micah excerpt',()=>{
+ L.setData(require('../data.js'));
+ const html=H.modern(L,new Date('2027-01-01T00:00:00Z'),'L',{epiphany:'sunday',ascension:'sunday',corpus:'sunday'});
+ const reading=html.split('Short reading · ')[1]?.split('</div>')[0]||'';
+ assert.match(reading,/Micah 5:3, 4a, 5a/);
+ assert.match(reading,/name of the Lord his God\. And this man shall be our peace\./);
+ assert.doesNotMatch(reading,/magnified even to the ends/);
 });

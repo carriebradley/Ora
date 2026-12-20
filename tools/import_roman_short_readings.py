@@ -36,7 +36,7 @@ def normalize(raw):
     if value.startswith('Tobit 4:'):value='Tobit 4:16,17,19,20'
     if value.startswith('Zechariah 2:14-17'):value='Zechariah 2:10-13'
     if value.startswith('Malachi 3:23-24'):value='Malachi 4:5-6'
-    # NAB Micah 5:2–4a = Vulgate 5:3–5a; preserve the final peace clause.
+    # The Vulgate mapping spans 5:3–5; take only the appointed clauses below.
     if value.startswith('Micah 5:2, 3, 4a'):value='Micah 5:3-5a'
     return value
 
@@ -49,7 +49,14 @@ def build(raw,chapters):
         code=f'{CODES[book]:02}{c:03}';entry=chapters.get(code)
         if not entry or v not in entry['verses']:raise ValueError(f'Missing verse {book} {c}:{v}')
         text=entry['verses'][v]
-        if book=='Micah' and c==5 and v==5 and '4a' in raw:
+        if raw=='Micah 5:2, 3, 4a' and c==5 and v==4:
+            # Mary, Mother of God Lauds: the Latin office takes Micah 5:2–3a, 4a.
+            # The four-volume English witness (/0101-mp/) likewise jumps from
+            # the name of the Lord to peace, omitting the rest of Douay v. 4.
+            boundary=': and they shall be converted, for now shall he be magnified even to the ends of the earth.'
+            if not text.endswith(boundary):raise ValueError('Micah verse 4 boundary changed')
+            text=text[:-len(boundary)]+'.'
+        if raw=='Micah 5:2, 3, 4a' and c==5 and v==5:
             prefix='And this man shall be our peace'
             if not text.startswith(prefix):raise ValueError('Micah boundary changed')
             text=prefix+'.'
@@ -106,7 +113,7 @@ def build(raw,chapters):
     display=re.sub(r'(?<=\d)[ab]\b','',ref)
     if bounded:display=raw
     if raw=='Colossians 1:2b-6a':display='Colossians 1:3a-6a'
-    if book=='Micah' and '4a' in raw:display='Micah 5:3-5a'
+    if raw=='Micah 5:2, 3, 4a':display='Micah 5:3, 4a, 5a'; bounded=True
     if book=='Hosea' and '16:2' in raw:display='Hosea 6:1-3a'
     return {'ref':display,'officeRef':raw,'text':text,'source':sources,
             'translation':'Douay-Rheims-Challoner','rights':'public-domain',

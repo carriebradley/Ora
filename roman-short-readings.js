@@ -870,15 +870,16 @@
       "referenceAdjusted": false
     },
     "Micah 5:2, 3, 4a": {
-      "ref": "Micah 5:3-5a",
+      "ref": "Micah 5:3, 4a, 5a",
       "officeRef": "Micah 5:2, 3, 4a",
-      "text": "Therefore will he give them up even till the time wherein she that travaileth shall bring forth: and the remnant of his brethren shall be converted to the children of Israel. And he shall stand, and feed in the strength of the Lord, in the height of the name of the Lord his God: and they shall be converted, for now shall he be magnified even to the ends of the earth. And this man shall be our peace.",
+      "text": "Therefore will he give them up even till the time wherein she that travaileth shall bring forth: and the remnant of his brethren shall be converted to the children of Israel. And he shall stand, and feed in the strength of the Lord, in the height of the name of the Lord his God. And this man shall be our peace.",
       "source": [
         "https://www.drbo.org/chapter/38005.htm"
       ],
       "translation": "Douay-Rheims-Challoner",
       "rights": "public-domain",
       "wholeVerses": false,
+      "boundedOfficeExcerpt": true,
       "referenceAdjusted": true
     },
     "2 Timothy 1:9-10": {
