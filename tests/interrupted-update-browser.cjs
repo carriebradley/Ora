@@ -113,6 +113,26 @@ module.exports=async function(browser){
   await context.setOffline(true);
   await reopen();assertOneBuild('old','failed update offline');
   await assertBook('saved private book during failed update');
+  // Keep the worker and saved data intact; simulate only the missing index.
+  assert.equal(await page.evaluate(async version=>
+   (await caches.open(version)).delete('index.html'),oldBuild),true,'removed only installed index');
+  await reopen();assertOneBuild('old','backup entry while offline');
+  await context.setOffline(false);
+  await reopen();assertOneBuild('old','backup entry with newer incomplete build');
+  assert.equal(await page.evaluate(async version=>
+   (await caches.open(version)).delete('./'),oldBuild),true,'removed backup index too');
+  await context.setOffline(true);
+  const brokenLaunch=async label=>{
+   const response=await page.goto(url,{waitUntil:'domcontentloaded'});
+   assert.equal(response.status(),503,label);
+   await page.getByRole('heading',{name:'Ora could not open'}).waitFor();
+   await page.getByRole('link',{name:'Try again'}).waitFor();
+   assert.match(await page.locator('body').innerText(),/don't need to delete the app/,label);
+   assert.equal(await page.evaluate(workerIs,oldBuild),true,label+' retains old worker');
+  };
+  await brokenLaunch('unknown online version while offline');
+  await context.setOffline(false);
+  await brokenLaunch('known different online version with incomplete update');
   const oldController=await page.evaluateHandle(()=>navigator.serviceWorker.controller);
   failing=null;
   recovering=true;
@@ -149,7 +169,7 @@ module.exports=async function(browser){
   await assertBook('private book still at section 2 after update');
   const names=await page.evaluate(()=>caches.keys());
   assert.ok(names.includes(build)&&!names.includes(oldBuild),'obsolete shell was retired');
-  console.log('Interrupted update: single-build online/offline shell and private EPUB bookmark retained.');
+  console.log('Missing index: offline and interrupted-update backup worked; no copies showed a retry page; complete update preserved the EPUB and bookmark.');
  }finally{
   try{await context?.close();}
   finally{await new Promise(resolve=>server.close(resolve));}

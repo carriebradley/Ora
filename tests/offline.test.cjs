@@ -47,6 +47,7 @@ test('First installation caches the retained Hours, not the retired Roman Office
   const w = worker(); await w.lifecycle('install'); await w.lifecycle('activate');
   const version = fs.readFileSync(require.resolve('../sw.js'),'utf8').match(/const V = '(ora-v\d+)'/)[1];
   const cache = await w.caches.open(version);
+  assert.equal(await (await cache.match('./')).text(),await (await cache.match('index.html')).text());
   assert.ok(await cache.match('hours.js'));
   assert.ok(await cache.match('roman-office.js'));
   assert.equal(await cache.match('oor.js'), undefined);

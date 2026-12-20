@@ -1,5 +1,5 @@
-const V = 'ora-v697', DATA = 'ora-data-v1';
-const FILES = ['./', 'index.html', 'app.js', 'liturgy-schedule.js', 'epub-reader.js', 'roman-missal.js', 'roman-office-book.js', 'liturgical-format.js', 'liturgy-reader.js', 'liturgy-document.js', 'liturgy-reader-ui.js', 'source-reader.js', 'vendor/pdfjs/pdf.mjs', 'vendor/pdfjs/pdf.worker.mjs', 'edmonton-2026.js', 'edmonton.js', 'calendar.js', 'melkite.js', 'melkite-2026.js', 'sarummass.js', 'sarum.js', 'data.js', 'content.js', 'edmonton-matins-texts.js', 'byzantine-office.js', 'sacred-art.js', 'liturgical-colors.js', 'byzlect.js', 'justice.js', 'justice-readings.js', 'felire.js', 'roman-office-texts-data.js', 'roman-office-texts.js', 'roman-office.js', 'roman-short-readings.js', 'hours.js', 'ukrainian-propers.json', 'melkite-propers-2026.json', 'manifest.webmanifest', 'icon.svg', 'icon-180.png'];
+const V = 'ora-v698', DATA = 'ora-data-v1';
+const FILES = ['index.html', 'app.js', 'liturgy-schedule.js', 'epub-reader.js', 'roman-missal.js', 'roman-office-book.js', 'liturgical-format.js', 'liturgy-reader.js', 'liturgy-document.js', 'liturgy-reader-ui.js', 'source-reader.js', 'vendor/pdfjs/pdf.mjs', 'vendor/pdfjs/pdf.worker.mjs', 'edmonton-2026.js', 'edmonton.js', 'calendar.js', 'melkite.js', 'melkite-2026.js', 'sarummass.js', 'sarum.js', 'data.js', 'content.js', 'edmonton-matins-texts.js', 'byzantine-office.js', 'sacred-art.js', 'liturgical-colors.js', 'byzlect.js', 'justice.js', 'justice-readings.js', 'felire.js', 'roman-office-texts-data.js', 'roman-office-texts.js', 'roman-office.js', 'roman-short-readings.js', 'hours.js', 'ukrainian-propers.json', 'melkite-propers-2026.json', 'manifest.webmanifest', 'icon.svg', 'icon-180.png'];
 const JSON_FILES = new Set(['readings.json', 'fathers.json', 'matins.json', 'office_audio.json', 'angelus.json', 'ukrainian-propers.json', 'melkite-propers-2026.json']);
 const VERSIONED_JSON = new Set(['ukrainian-propers.json', 'melkite-propers-2026.json']);
 
@@ -28,7 +28,16 @@ self.addEventListener('message', event => {
 });
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(file => new Request(file, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    const shell = await caches.open(V);
+    await shell.addAll(FILES.map(file => new Request(file, { cache: 'reload' })));
+    // Keep two keys for the very same startup page, never a second fetch
+    // that could return HTML from another deployment.
+    const entry = await shell.match('index.html');
+    if (!entry) throw new Error('Missing Ora startup page during installation');
+    await shell.put('./', entry);
+    await self.skipWaiting();
+  })());
 });
 // The installed worker must not serve files from a different published build
 // when an update is interrupted. A missing or invalid version response is
@@ -70,6 +79,13 @@ self.addEventListener('activate', e => {
     await self.clients.claim();
   })());
 });
+
+const startupUnavailable = () => new Response(`<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ora could not open</title><main><h1>Ora could not open</h1>
+<p>The saved startup page is unavailable. Connect to the internet, then try again.</p>
+<p>You don't need to delete the app or clear its data.</p><p><a href="">Try again</a></p></main></html>`,
+  { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
 
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
@@ -124,14 +140,13 @@ self.addEventListener('fetch', e => {
       // A newer/unknown published version must not mix its HTML with scripts
       // installed by this worker, even while the next install is failing.
       const published = await checkPublishedBuild();
-      const installed = await shell.match('index.html');
-      if (published !== V) return installed ||
-        new Response('Installed page unavailable.', { status: 503 });
+      const installed = await shell.match('index.html') || await shell.match('./');
+      if (published !== V) return installed || startupUnavailable();
       try {
         const fresh = await fetch(e.request, { cache: 'no-store' });
         if (fresh.ok) return fresh;
       } catch (_) { /* offline: use installed shell */ }
-      return installed || new Response('Ora is unavailable offline.', { status: 503 });
+      return installed || startupUnavailable();
     }
     // The installed shell is a coherent set. When the next version has
     // arrived (or a version probe fails), do not overwrite this set.

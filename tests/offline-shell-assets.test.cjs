@@ -31,7 +31,7 @@ function attr(tag,name){
 test('every pre-cached offline shell asset exists and has a unique in-scope path',()=>{
   assert.ok(assets.length>=30,'Unexpectedly small PWA shell');
   assert.equal(precached.size,assets.length,'Duplicate service worker cache path');
-  assert.ok(precached.has('./'),'Offline document-root navigation should be cached');
+  assert.ok(!precached.has('./'),'Document root is copied from the installed index, not fetched separately');
   assert.ok(precached.has('index.html'),'Offline deep-link fallback should be cached');
   for(const file of assets){
     if(file==='./')continue;
