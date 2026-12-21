@@ -36,9 +36,10 @@
     "vespers": "https://divineoffice.org/ord-w01-mon-ep/",
     "readings": "https://divineoffice.org/ord-w01-mon-or/",
     "night": "https://divineoffice.org/ord-mon-np-w1-w3/",
-    "gilh": "https://divineoffice.org/general-instructions/"
+    "gilh": "https://divineoffice.org/general-instructions/",
+    "massOfficial": "https://bible.usccb.org/bible/readings/011127.cfm"
   },
-  "disclaimer": "Reference appointments and publisher witnesses are not Ora-rendered parity or reproduction permission. All Ora components remain unverified until compared.",
+  "disclaimer": "All 27 component rows have bounded Ora appointment or rendering comparisons. None has been certified word-for-word against the approved U.S. printed editions; source references, permitted options and publication rights must still be audited independently.",
   "sections": [
     {
       "id": "calendar.day",
@@ -71,52 +72,52 @@
       "office": "mass",
       "element": "First Reading",
       "expected": "Hebrews 1:1-6",
-      "sourceUrl": "https://www.usccb.org/resources/2027cal.pdf",
+      "sourceUrl": "https://bible.usccb.org/bible/readings/011127.cfm",
       "oraModule": "app.js (readings.json)",
-      "sourceStatus": "official-calendar",
+      "sourceStatus": "official-dated-lectionary",
       "oraCompared": true,
       "textCompared": false,
       "comparison": "match-source-selection",
-      "note": "U.S. Lectionary 305 appointment checked against 2027 USCCB calendar and weekday Lectionary index. Ora v451 displays this exact reference in an offline-safe citation-only fallback when full readings are not bundled; complete USCCB feed records take priority. Node and browser tests cover output and precedence. Approved printed wording, local feast variants and Mass proper choices are not verified."
+      "note": "U.S. Lectionary 305 appointment checked against 2027 USCCB calendar and weekday Lectionary index. Ora v451 displays this exact reference in an offline-safe citation-only fallback when full readings are not bundled; complete USCCB feed records take priority. Node and browser tests cover output and precedence. Approved printed wording, local feast variants and Mass proper choices are not verified. Source provenance updated December 7, 2026: the official USCCB January 11, 2027 dated Lectionary 305 page independently confirms this citation; this does not certify Ora's full protected wording or redistribution rights."
     },
     {
       "id": "mass.psalm",
       "office": "mass",
       "element": "Responsorial Psalm",
       "expected": "Psalm 97:1,2b,6,7c,9",
-      "sourceUrl": "https://www.catholic-resources.org/Lectionary/2002USL-Weekdays-OT-I.htm",
+      "sourceUrl": "https://bible.usccb.org/bible/readings/011127.cfm",
       "oraModule": "app.js (readings.json)",
-      "sourceStatus": "lectionary-index",
+      "sourceStatus": "official-dated-lectionary",
       "oraCompared": true,
       "textCompared": false,
       "comparison": "match-source-selection",
-      "note": "U.S. Lectionary 305 appointment checked against 2027 USCCB calendar and weekday Lectionary index. Ora v451 displays this exact reference in an offline-safe citation-only fallback when full readings are not bundled; complete USCCB feed records take priority. Node and browser tests cover output and precedence. Approved printed wording, local feast variants and Mass proper choices are not verified."
+      "note": "U.S. Lectionary 305 appointment checked against 2027 USCCB calendar and weekday Lectionary index. Ora v451 displays this exact reference in an offline-safe citation-only fallback when full readings are not bundled; complete USCCB feed records take priority. Node and browser tests cover output and precedence. Approved printed wording, local feast variants and Mass proper choices are not verified. Source provenance updated December 7, 2026: the official USCCB January 11, 2027 dated Lectionary 305 page independently confirms this citation; this does not certify Ora's full protected wording or redistribution rights."
     },
     {
       "id": "mass.acclamation",
       "office": "mass",
       "element": "Gospel acclamation",
       "expected": "Mark 1:15",
-      "sourceUrl": "https://www.catholic-resources.org/Lectionary/2002USL-Weekdays-OT-I.htm",
+      "sourceUrl": "https://bible.usccb.org/bible/readings/011127.cfm",
       "oraModule": "app.js (readings.json)",
-      "sourceStatus": "lectionary-index",
+      "sourceStatus": "official-dated-lectionary",
       "oraCompared": true,
       "textCompared": false,
       "comparison": "match-source-selection",
-      "note": "U.S. Lectionary 305 appointment checked against 2027 USCCB calendar and weekday Lectionary index. Ora v451 displays this exact reference in an offline-safe citation-only fallback when full readings are not bundled; complete USCCB feed records take priority. Node and browser tests cover output and precedence. Approved printed wording, local feast variants and Mass proper choices are not verified."
+      "note": "U.S. Lectionary 305 appointment checked against 2027 USCCB calendar and weekday Lectionary index. Ora v451 displays this exact reference in an offline-safe citation-only fallback when full readings are not bundled; complete USCCB feed records take priority. Node and browser tests cover output and precedence. Approved printed wording, local feast variants and Mass proper choices are not verified. Source provenance updated December 7, 2026: the official USCCB January 11, 2027 dated Lectionary 305 page independently confirms this citation; this does not certify Ora's full protected wording or redistribution rights."
     },
     {
       "id": "mass.gospel",
       "office": "mass",
       "element": "Gospel",
       "expected": "Mark 1:14-20",
-      "sourceUrl": "https://www.usccb.org/resources/2027cal.pdf",
+      "sourceUrl": "https://bible.usccb.org/bible/readings/011127.cfm",
       "oraModule": "app.js (readings.json)",
-      "sourceStatus": "official-calendar",
+      "sourceStatus": "official-dated-lectionary",
       "oraCompared": true,
       "textCompared": false,
       "comparison": "match-source-selection",
-      "note": "U.S. Lectionary 305 appointment checked against 2027 USCCB calendar and weekday Lectionary index. Ora v451 displays this exact reference in an offline-safe citation-only fallback when full readings are not bundled; complete USCCB feed records take priority. Node and browser tests cover output and precedence. Approved printed wording, local feast variants and Mass proper choices are not verified."
+      "note": "U.S. Lectionary 305 appointment checked against 2027 USCCB calendar and weekday Lectionary index. Ora v451 displays this exact reference in an offline-safe citation-only fallback when full readings are not bundled; complete USCCB feed records take priority. Node and browser tests cover output and precedence. Approved printed wording, local feast variants and Mass proper choices are not verified. Source provenance updated December 7, 2026: the official USCCB January 11, 2027 dated Lectionary 305 page independently confirms this citation; this does not certify Ora's full protected wording or redistribution rights."
     },
     {
       "id": "mass.propers",

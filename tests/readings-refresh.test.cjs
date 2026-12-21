@@ -152,3 +152,37 @@ test('visible retry and five-minute refresh are installed',()=>{
  assert.match(app,/visibilitychange', \(\) => \{ if \(document.visibilityState === 'visible'\) refreshReadingsFeed\(\); \}/);
  assert.match(app,/setInterval\(refreshReadingsFeed, 5 \* 60 \* 1000\)/);
 });
+
+test('Roman Mass inline readings refresh only on their own date and not in another liturgy',async()=>{
+ const h=await setup({tab:'more',previous:{gospel:'Luke 21:12-19'}});
+ h.document.querySelector=()=>({dataset:{inlineMassReadings:'2026-11-24'}});
+ assert.equal(await h.refresh(),false,'a stale panel must not refresh the selected day');
+ h.document.querySelector=()=>({dataset:{inlineMassReadings:date}});
+ assert.equal(await h.refresh(),true,'the dated Roman Mass panel receives the official text');
+ assert.equal(h.st.readings[date].full,fresh);
+});
+
+
+test('An interrupted or empty feed never puts a cached passage or podcast on a different date',async()=>{
+ const savedDay='2027-01-12', otherDay='2027-01-13';
+ const record={sections:[{label:'Gospel',cite:'Mark 1:21-28',text:'Saved dated fixture'}],audio:'111012'};
+ for(const getJSON of [async()=>{throw new Error('Response body interrupted');},async()=>({})]){
+  const records={[savedDay]:record};
+  const writes=[];
+  const st={date:savedDay,tab:'readings',readRite:'roman',readings:{}};
+  const {initial,loadReadings}=execute(async url=>url==='readings.json'
+   ? {ok:true,json:getJSON} : {ok:false},
+   {get:k=>k==='ora.feed'?records:null,set:(k,value)=>writes.push([k,value])},
+   st,()=>{}, {visibilityState:'visible'},()=>{},'https://example.test');
+  assert.deepEqual(await initial,records);
+  await loadReadings(savedDay);
+  assert.equal(st.readings[savedDay].full,record);
+  st.date=otherDay;
+  await loadReadings(otherDay);
+  assert.equal(st.readings[otherDay].gospel,'Mark 1:29-39');
+  assert.equal(st.readings[otherDay].full,undefined);
+  assert.equal(st.readings[otherDay].audio,undefined);
+  assert.equal(st.readings[savedDay].full.audio,'111012');
+  assert.deepEqual(writes,[]);
+ }
+});

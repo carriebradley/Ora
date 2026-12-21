@@ -41,7 +41,7 @@ test('January 11 Lauds keeps the selected Monday intercessions, Lord’s Prayer 
    ['responsory',selected.responsory],['intercessions',selected.intercessions],
    ['Lord’s Prayer',R.ordinary.ourFather],['collect',selected.collect],
    ['dismissal',R.ordinary.dismissal]
- ])assert.ok(html.includes(R.html(source)),label+' did not render the selected source verbatim');
+ ])assert.ok(html.includes((label==='responsory'?R.vr:R.html)(source)),label+' did not render the selected source verbatim');
  assert.doesNotMatch(html,/Intercessions \(devotional\)|Collect \(traditional\)/);
  const row=require('../docs/roman-liturgical-day-parity-2027-01-11.json').sections.find(x=>x.id==='lauds.intercessions');
  assert.equal(row.comparison,'match-source-selection');
@@ -95,7 +95,7 @@ test('January 11 Vespers keeps Monday Week I intercessions, collect and conclusi
    ['responsory',sel.responsory],['intercessions',sel.intercessions],
    ['Lord’s Prayer',R.ordinary.ourFather],['collect',sel.collect],
    ['dismissal',R.ordinary.dismissal]
- ])assert.ok(html.includes(R.html(value)),name+' did not render the selected Monday record');
+ ])assert.ok(html.includes((name==='responsory'?R.vr:R.html)(value)),name+' did not render the selected Monday record');
  assert.match(sel.intercessions,/Lord, bless your people/);
  assert.ok(sel.intercessions.lastIndexOf('Be compassionate to those who have died')>sel.intercessions.indexOf('Save your people, Lord'),
    'the concluding Vespers intercession must be for the dead (GILH 186)');

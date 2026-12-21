@@ -46,14 +46,15 @@ test('v1 calendar safeguards remain in place for joyful Sundays and conflicting 
 test('v1 release scope explicitly rejects unfinished text corpus and premature approval claims',()=>{
  const roadmap=fs.readFileSync(path.join(root,'docs/ORA-V1-COMPLETION-ROADMAP.md'),'utf8');
  const baseline=fs.readFileSync(path.join(root,'docs/ORA-V1-RELEASE-BASELINE-2026-11-15.md'),'utf8');
- assert.match(roadmap,/Roman-first Catholic spiritual companion/);
- assert.match(roadmap,/superseded as a planning assumption/);
+ assert.match(roadmap,/Roman-first Catholic prayer companion/);
+ assert.match(roadmap,/Roman Office of Readings and Daytime Prayer are removed/);
  const fidelity=fs.readFileSync(path.join(root,'docs/ORA-V1-ROMAN-FIDELITY-GATE.md'),'utf8');
  assert.match(fidelity,/Morning Prayer \(Lauds\)/);
  assert.match(fidelity,/Mass — correct order and actual texts/);
- assert.match(fidelity,/Office of Readings.*Daytime Prayer.*Compline/);
+ assert.match(fidelity,/daily Readings plus Morning Prayer, Evening Prayer and Compline/);
+ assert.match(fidelity,/Roman Daytime Prayer and Office of Readings are removed/);
  assert.match(fidelity,/Other rites remain first-class/);
- assert.match(roadmap,/Mass and the Liturgy of the Hours/);
+ assert.match(roadmap,/daily Readings tab and Roman Mass readings and audio stay/);
  assert.match(fidelity,/Source-backed parity evidence/);
  assert.match(fidelity,/proposed .*acceptance framework|proposed .*acceptance/i);
  assert.match(roadmap,/iPhone\/Safari acceptance testing/);

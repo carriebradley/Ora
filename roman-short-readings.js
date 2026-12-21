@@ -509,15 +509,16 @@
       "referenceAdjusted": false
     },
     "Hebrews 13:7-9a": {
-      "ref": "Hebrews 13:7-9",
+      "ref": "Hebrews 13:7-9a",
       "officeRef": "Hebrews 13:7-9a",
-      "text": "Remember your prelates who have spoken the word of God to you; whose faith follow, considering the end of their conversation, Jesus Christ, yesterday, and today; and the same for ever. Be not led away with various and strange doctrines. For it is best that the heart be established with grace, not with meats; which have not profited those that walk in them.",
+      "text": "Remember your prelates who have spoken the word of God to you; whose faith follow, considering the end of their conversation, Jesus Christ, yesterday, and today; and the same for ever. Be not led away with various and strange doctrines.",
       "source": [
         "https://www.drbo.org/chapter/65013.htm"
       ],
       "translation": "Douay-Rheims-Challoner",
       "rights": "public-domain",
-      "wholeVerses": true,
+      "wholeVerses": false,
+      "boundedOfficeExcerpt": true,
       "referenceAdjusted": false
     },
     "1 Peter 5:1-4": {
@@ -749,16 +750,17 @@
       "referenceAdjusted": false
     },
     "Acts 6:2b-5a": {
-      "ref": "Acts 6:2-5",
-      "officeRef": "Acts 6:2b-5a",
-      "text": "Then the twelve calling together the multitude of the disciples, said: It is not reason that we should leave the word of God, and serve tables. Wherefore, brethren, look ye out among you seven men of good reputation, full of the Holy Ghost and wisdom, whom we may appoint over this business. But we will give ourselves continually to prayer, and to the ministry of the word. And the saying was liked by all the multitude. And they chose Stephen, a man full of faith, and of the Holy Ghost, and Philip, and Prochorus, and Nicanor, and Timon, and Parmenas, and Nicolas, a proselyte of Antioch.",
-      "source": [
-        "https://www.drbo.org/chapter/51006.htm"
-      ],
-      "translation": "Douay-Rheims-Challoner",
-      "rights": "public-domain",
-      "wholeVerses": true,
-      "referenceAdjusted": false
+        "ref": "Acts 6:2b-5a",
+        "officeRef": "Acts 6:2b-5a",
+        "text": "It is not reason that we should leave the word of God, and serve tables. Wherefore, brethren, look ye out among you seven men of good reputation, full of the Holy Ghost and wisdom, whom we may appoint over this business. But we will give ourselves continually to prayer, and to the ministry of the word. And the saying was liked by all the multitude.",
+        "source": [
+          "https://www.drbo.org/chapter/51006.htm"
+        ],
+        "translation": "Douay-Rheims-Challoner",
+        "rights": "public-domain",
+        "wholeVerses": false,
+        "boundedOfficeExcerpt": true,
+        "referenceAdjusted": false
     },
     "2 Corinthians 8:9": {
       "ref": "2 Corinthians 8:9",
@@ -809,15 +811,16 @@
       "referenceAdjusted": false
     },
     "Ephesians 2:3b-5": {
-      "ref": "Ephesians 2:3-5",
+      "ref": "Ephesians 2:3b-5",
       "officeRef": "Ephesians 2:3b-5",
-      "text": "In which also we all conversed in time past, in the desires of our flesh, fulfilling the will of the flesh and of our thoughts, and were by nature children of wrath, even as the rest: But God, (who is rich in mercy,) for his exceeding charity wherewith he loved us, Even when we were dead in sins, hath quickened us together in Christ, (by whose grace you are saved,)",
+      "text": "We were by nature children of wrath, even as the rest: But God, (who is rich in mercy,) for his exceeding charity wherewith he loved us, Even when we were dead in sins, hath quickened us together in Christ, (by whose grace you are saved,)",
       "source": [
         "https://www.drbo.org/chapter/56002.htm"
       ],
       "translation": "Douay-Rheims-Challoner",
       "rights": "public-domain",
-      "wholeVerses": true,
+      "wholeVerses": false,
+      "boundedOfficeExcerpt": true,
       "referenceAdjusted": false
     },
     "Hebrews 1:1-2": {
@@ -869,15 +872,16 @@
       "referenceAdjusted": false
     },
     "Micah 5:2, 3, 4a": {
-      "ref": "Micah 5:3-5a",
+      "ref": "Micah 5:3, 4a, 5a",
       "officeRef": "Micah 5:2, 3, 4a",
-      "text": "Therefore will he give them up even till the time wherein she that travaileth shall bring forth: and the remnant of his brethren shall be converted to the children of Israel. And he shall stand, and feed in the strength of the Lord, in the height of the name of the Lord his God: and they shall be converted, for now shall he be magnified even to the ends of the earth. And this man shall be our peace.",
+      "text": "Therefore will he give them up even till the time wherein she that travaileth shall bring forth: and the remnant of his brethren shall be converted to the children of Israel. And he shall stand, and feed in the strength of the Lord, in the height of the name of the Lord his God. And this man shall be our peace.",
       "source": [
         "https://www.drbo.org/chapter/38005.htm"
       ],
       "translation": "Douay-Rheims-Challoner",
       "rights": "public-domain",
       "wholeVerses": false,
+      "boundedOfficeExcerpt": true,
       "referenceAdjusted": true
     },
     "2 Timothy 1:9-10": {
@@ -1013,15 +1017,16 @@
       "referenceAdjusted": false
     },
     "Isaiah 61:1-2a": {
-      "ref": "Isaiah 61:1-2",
+      "ref": "Isaiah 61:1-2a",
       "officeRef": "Isaiah 61:1-2a",
-      "text": "The spirit of the Lord is upon me, because the Lord hath anointed me: he hath sent me to preach to the meek, to heal the contrite of heart, and to preach a release to the captives, and deliverance to them that are shut up. To proclaim the acceptable year of the Lord, and the day of vengeance of our God: to comfort all that mourn:",
+      "text": "The spirit of the Lord is upon me, because the Lord hath anointed me: he hath sent me to preach to the meek, to heal the contrite of heart, and to preach a release to the captives, and deliverance to them that are shut up. To proclaim the acceptable year of the Lord.",
       "source": [
         "https://www.drbo.org/chapter/27061.htm"
       ],
       "translation": "Douay-Rheims-Challoner",
       "rights": "public-domain",
-      "wholeVerses": true,
+      "wholeVerses": false,
+      "boundedOfficeExcerpt": true,
       "referenceAdjusted": false
     },
     "2 Peter 1:10-11": {
@@ -1037,16 +1042,17 @@
       "referenceAdjusted": false
     },
     "Colossians 1:2b-6a": {
-      "ref": "Colossians 1:2-6",
+      "ref": "Colossians 1:3a-6a",
       "officeRef": "Colossians 1:2b-6a",
-      "text": "To the saints and faithful brethren in Christ Jesus, who are at Colossa. Grace be to you and peace from God our Father, and from the Lord Jesus Christ. We give thanks to God, and the Father of our Lord Jesus Christ, praying always for you. Hearing your faith in Christ Jesus, and the love which you have towards all the saints. For the hope that is laid up for you in heaven, which you have heard in the word of the truth of the gospel, Which is come unto you, as also it is in the whole world, and bringeth forth fruit and groweth, even as it doth in you, since the day you heard and knew the grace of God in truth.",
+      "text": "Grace be to you and peace from God our Father. We give thanks to God, and the Father of our Lord Jesus Christ, praying always for you. Hearing your faith in Christ Jesus, and the love which you have towards all the saints. For the hope that is laid up for you in heaven, which you have heard in the word of the truth of the gospel, Which is come unto you, as also it is in the whole world, and bringeth forth fruit and groweth, even as it doth in you.",
       "source": [
         "https://www.drbo.org/chapter/58001.htm"
       ],
       "translation": "Douay-Rheims-Challoner",
       "rights": "public-domain",
-      "wholeVerses": true,
-      "referenceAdjusted": false
+      "wholeVerses": false,
+      "boundedOfficeExcerpt": true,
+      "referenceAdjusted": true
     },
     "Ezekiel 36:25-28": {
       "ref": "Ezekiel 36:25-28",
@@ -2323,17 +2329,18 @@
       "wholeVerses": false,
       "referenceAdjusted": false
     },
+    // Friday after Epiphany Lauds: the final lines of the office's v. 23 are DRA v. 24.
     "Isaiah 45:22-23": {
-      "ref": "Isaiah 45:22-23",
+      "ref": "Isaiah 45:22-24",
       "officeRef": "Isaiah 45:22-23",
-      "text": "Be converted to me, and you shall be saved, all ye ends of the earth: for I am God, and there is no other. I have sworn by myself, the word of justice shall go out of my mouth, and shall not return:",
+      "text": "Be converted to me, and you shall be saved, all ye ends of the earth: for I am God, and there is no other. I have sworn by myself, the word of justice shall go out of my mouth, and shall not return: For every knee shall be bowed to me, and every tongue shall swear.",
       "source": [
         "https://www.drbo.org/chapter/27045.htm"
       ],
       "translation": "Douay-Rheims-Challoner",
       "rights": "public-domain",
-      "wholeVerses": false,
-      "referenceAdjusted": false
+      "wholeVerses": true,
+      "referenceAdjusted": true
     },
     "Acts 26:16b-18": {
       "ref": "Acts 26:16-18",

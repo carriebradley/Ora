@@ -278,6 +278,17 @@ module.exports=async(page,base)=>{
  assert.equal(await goodFriday.getAttribute('data-season-color'),'v','Good Friday follows the penitential season');
  assert.equal(await page.locator('.gl[data-v="roman"]').getAttribute('data-observance'),'k','Good Friday is black for mourning');
  assert.equal(await page.locator('.gl[data-v="roman"]').getAttribute('data-discipline'),'fast','Fasting guidance is retained separately');
+ await page.goto(`${base}index.html?tab=today&rite=roman&date=2027-02-10`);
+ const ashWednesday=page.locator('.gl[data-v="roman"]');
+ assert.equal(await ashWednesday.locator('.gb').innerText(),'Fast Day','Ash Wednesday has a Fast Day badge, not Feast');
+ assert.match(await ashWednesday.locator('.gd').innerText(),/Ash Wednesday/);
+ assert.equal(await ashWednesday.getAttribute('data-discipline'),'fast');
+ await page.goto(`${base}index.html?tab=calendar&rite=roman&date=2027-02-10`);
+ assert.match(await page.locator('section.card').filter({hasText:'Roman · modern'}).innerText(),/Ash Wednesday[\s\S]*Day of fast and abstinence/);
+ await page.goto(`${base}index.html?tab=today&rite=roman&date=2027-02-11`);
+ const thursday=page.locator('.gl[data-v="roman"]');
+ assert.notEqual(await thursday.locator('.gb').innerText(),'Fast Day','next day does not inherit the badge');
+ assert.notEqual(await thursday.getAttribute('data-discipline'),'fast');
  await page.goto(`${base}index.html?tab=calendar&rite=byz&date=2026-11-11`);
  const byzLayers=await page.locator('.legend button.on').evaluateAll(els=>els.map(el=>el.dataset.v));
  const martyrDot=page.locator('.cell[data-d="2026-11-11"] .dot').nth(byzLayers.indexOf('byz'));

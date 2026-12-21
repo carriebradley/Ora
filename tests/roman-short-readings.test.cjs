@@ -13,7 +13,9 @@ test('appointed short readings have clean public-domain verse text and provenanc
 test('different biblical numbering is aligned at passage boundaries',()=>{
  const hosea=D.records['Hosea 5:15b-16:2'];assert.equal(hosea.ref,'Hosea 6:1-3a');
  assert.match(hosea.text,/third day/);assert.match(hosea.text,/live in his sight\.$/);assert.doesNotMatch(hosea.text,/We shall know/);
- const micah=D.records['Micah 5:2, 3, 4a'];assert.equal(micah.ref,'Micah 5:3-5a');assert.match(micah.text,/And this man shall be our peace\.$/);
+ const micah=D.records['Micah 5:2, 3, 4a'];assert.equal(micah.ref,'Micah 5:3, 4a, 5a');assert.equal(micah.boundedOfficeExcerpt,true);
+ assert.match(micah.text,/name of the Lord his God\. And this man shall be our peace\.$/);
+ assert.doesNotMatch(micah.text,/magnified even to the ends|they shall be converted/);
  assert.equal(D.records['Malachi 3:23-24'].ref,'Malachi 4:5-6');
  assert.equal(D.records['Zechariah 2:14-17'].ref,'Zechariah 2:10-13');
  assert.equal(D.records['Tobit 4:15a. 16a. 18a. 19'].ref,'Tobit 4:16,17,19,20');
@@ -22,4 +24,87 @@ test('ordinary appointed Scripture replaces historical chapters without changing
  const html=H.modern(L,new Date('2027-01-11T00:00:00Z'),'L',{epiphany:'sunday',ascension:'sunday',corpus:'sunday'});
  assert.match(html,/class="sec"><b>Short reading ·/);assert.doesNotMatch(html,/Short reading \(traditional chapter\)/);
  assert.match(html,/class="sec"><b>Responsory/);assert.match(html,/class="sec"><b>Intercessions/);
+});
+
+test('Sunday First Vespers lines up the Colossians greeting and ending across editions',()=>{
+ const reading=D.records['Colossians 1:2b-6a'];
+ assert.equal(reading.ref,'Colossians 1:3a-6a');
+ assert.equal(reading.boundedOfficeExcerpt,true);
+ assert.equal(reading.wholeVerses,false);
+ assert.equal(reading.referenceAdjusted,true);
+ assert.match(reading.text,/^Grace be to you and peace from God our Father\./);
+ assert.match(reading.text,/even as it doth in you\.$/);
+ assert.doesNotMatch(reading.text,/brethren in Christ Jesus, who are at Colossa|since the day you heard/);
+ L.setData(require('../data.js'));
+ const opts={epiphany:'sunday',ascension:'sunday',corpus:'sunday'};
+ const render=(iso)=>H.modern(L,new Date(iso+'T00:00:00Z'),'V',opts);
+ for(const iso of ['2027-01-16','2027-07-03']){
+  const html=render(iso);
+  assert.match(html,/Evening Prayer I/);
+  assert.match(html,/Short reading · Colossians 1:3a-6a/);
+  assert.match(html,/alternative translation\) · appointed excerpt/);
+  assert.doesNotMatch(html,/since the day you heard/);
+ }
+ assert.doesNotMatch(render('2027-07-04'),/Short reading · Colossians 1:3a-6a/);
+});
+
+test('January 1 Morning Prayer shows only the appointed Micah excerpt',()=>{
+ L.setData(require('../data.js'));
+ const html=H.modern(L,new Date('2027-01-01T00:00:00Z'),'L',{epiphany:'sunday',ascension:'sunday',corpus:'sunday'});
+ const reading=html.split('Short reading · ')[1]?.split('</div>')[0]||'';
+ assert.match(reading,/Micah 5:3, 4a, 5a/);
+ assert.match(reading,/name of the Lord his God\. And this man shall be our peace\./);
+ assert.doesNotMatch(reading,/magnified even to the ends/);
+});
+
+test('Baptism of the Lord Morning Prayer ends at the acceptable year',()=>{
+ L.setData(require('../data.js'));
+ const r=D.records['Isaiah 61:1-2a'];
+ assert.equal(r.wholeVerses,false);
+ assert.equal(r.boundedOfficeExcerpt,true);
+ const html=H.modern(L,new Date('2027-01-10T00:00:00Z'),'L',{epiphany:'sunday',ascension:'sunday',corpus:'sunday'});
+ const reading=html.split('Short reading · ')[1]?.split('</div>')[0]||'';
+ assert.match(reading,/Isaiah 61:1-2a/);
+ assert.match(reading,/To proclaim the acceptable year of the Lord\./);
+ assert.doesNotMatch(reading,/day of vengeance|comfort all that mourn/);
+});
+
+test('Saint Stephen Morning Prayer uses the appointed Acts clauses, not the whole verses',()=>{
+ L.setData(require('../data.js'));
+ const r=D.records['Acts 6:2b-5a'];
+ assert.equal(r.wholeVerses,false);
+ assert.equal(r.boundedOfficeExcerpt,true);
+ const html=H.modern(L,new Date('2026-12-26T00:00:00Z'),'L',{epiphany:'sunday',ascension:'sunday',corpus:'sunday'});
+ const reading=html.split('Short reading · ')[1]?.split('</div>')[0]||'';
+ assert.match(reading,/Acts 6:2b-5a<\/b><div>It is not reason/);
+ assert.match(reading,/And the saying was liked by all the multitude\.$/);
+ assert.doesNotMatch(reading,/calling together|they chose Stephen/);
+});
+
+test('Friday Lauds after Epiphany includes the appointed final lines of Isaiah 45',()=>{
+ L.setData(require('../data.js'));
+ const r=D.records['Isaiah 45:22-23'];
+ assert.equal(r.officeRef,'Isaiah 45:22-23');
+ assert.equal(r.ref,'Isaiah 45:22-24');
+ assert.equal(r.referenceAdjusted,true);
+ const html=H.modern(L,new Date('2027-01-08T00:00:00Z'),'L',{epiphany:'sunday',ascension:'sunday',corpus:'sunday'});
+ const reading=html.split('Short reading · ')[1]?.split('</div>')[0]||'';
+ assert.match(reading,/Isaiah 45:22-24<\/b><div>Be converted to me/);
+ assert.match(reading,/For every knee shall be bowed to me, and every tongue shall swear\.$/);
+ assert.doesNotMatch(reading,/Therefore shall he say/);
+});
+
+test('memorials sharing Hebrews 13:7-9a stop at the appointed clause',()=>{
+ L.setData(require('../data.js'));
+ const r=D.records['Hebrews 13:7-9a'];
+ assert.equal(r.wholeVerses,false);
+ assert.equal(r.boundedOfficeExcerpt,true);
+ assert.match(r.text,/Be not led away with various and strange doctrines\.$/);
+ for(const day of ['2027-01-05','2027-01-26','2027-05-26','2027-12-03']){
+  const html=H.modern(L,new Date(day+'T00:00:00Z'),'L',{epiphany:'sunday',ascension:'sunday',corpus:'sunday'});
+  const reading=html.split('Short reading · ')[1]?.split('</div>')[0]||'';
+  assert.match(reading,/Hebrews 13:7-9a<\/b><div>Remember your prelates/,day);
+  assert.match(reading,/Be not led away with various and strange doctrines\.$/,day);
+  assert.doesNotMatch(reading,/heart be established|not with meats/,day);
+ }
 });

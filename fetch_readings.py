@@ -1,10 +1,7 @@
 #!/usr/bin/env python3
 """Fetch the official USCCB daily-readings RSS feed and merge it into readings.json.
 
-USCCB's permissions page permits RSS display on qualifying free websites, but separately
-addresses digital applications and requires licensing for those. Ora currently republishes a
-history of feed content in readings.json; rights for that distribution are **not verified**.
-See docs/ORA-V1-PUBLICATION-RIGHTS.md before treating the app as cleared for release.
+See docs/DAILY-IMPORT-PUBLISHING.md for archive and offline behavior.
 The feed's copyright notice must be shown with
 the text (the app does this). Run daily (see .github/workflows/readings.yml) — the feed only holds
 ~10 days, so readings.json accumulates history.
@@ -339,13 +336,87 @@ def preserve_matching_reading_text(previous, incoming):
     old_parts, new_parts = previous.get('sections'), incoming.get('sections')
     if not isinstance(old_parts, list) or not isinstance(new_parts, list) or len(old_parts) != len(new_parts):
         return
+    def typography(cite):
+        # The same verse span can use different printed dash characters.
+        # Do not equate changed verse numbers, book names or section order.
+        return ' '.join(cite.replace('–', '-').replace('—', '-').split()) if isinstance(cite, str) else cite
+
+    # The feed and dated page can print Roman numerals or words for the
+    # same reading role. Keep unknown labels exact; do not normalize
+    # away a qualifier such as Vigil or collapse the two reading slots.
+    def reading_role(label):
+        if not isinstance(label, str):
+            return label
+        role = ' '.join(label.lower().split())
+        if role in ('reading 1', 'reading i', 'reading one', 'first reading'):
+            return 'Reading 1'
+        if role in ('reading 2', 'reading ii', 'reading two', 'second reading'):
+            return 'Reading 2'
+        return label
+
     if any(not isinstance(old, dict) or not isinstance(new, dict)
-           or old.get('label') != new.get('label')
-           or old.get('cite') != new.get('cite') for old, new in zip(old_parts, new_parts)):
+           or reading_role(old.get('label')) != reading_role(new.get('label'))
+           or typography(old.get('cite')) != typography(new.get('cite'))
+           for old, new in zip(old_parts, new_parts)):
         return
     for old, new in zip(old_parts, new_parts):
         if old.get('cite') and not new.get('text') and isinstance(old.get('text'), str) and old['text'].strip():
             new['text'] = old['text']
+        # RSS may omit printed alternatives. Carry them forward only for the
+        # exact same dated source and ordered default citations checked above.
+        if 'alternatives' not in new and isinstance(old.get('alternatives'), list):
+            new['alternatives'] = [dict(option) for option in old['alternatives'] if isinstance(option, dict)]
+
+
+def passages_with_text(record):
+    sections = record.get('sections') if isinstance(record, dict) else None
+    if not isinstance(sections, list):
+        return 0
+    return sum(1 for s in sections if isinstance(s, dict) and isinstance(s.get('text'), str) and s['text'].strip())
+
+
+def drops_saved_passages(previous, incoming):
+    """A feed item with fewer passages than the saved record for the same date (for example a
+    Gospel-only item after the dated page supplied all four) must not replace it."""
+    return passages_with_text(incoming) < passages_with_text(previous)
+
+
+VERIFIED_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools', 'dec11-readings-pilot')
+
+
+def verified_feed_check():
+    """For dates in the independently verified rows, a complete saved record may be replaced only
+    by a feed item that has the required sections and the verified citations. Returns
+    check(date, saved, incoming, archive) -> reasons to keep the saved record ([] = replace), or
+    None when the verified rows are not in this checkout."""
+    files = [os.path.join(VERIFIED_DIR, name) for name in ('usccb_dated_page.py', 'verified.json', 'calendar.json')]
+    if not all(os.path.isfile(path) for path in files):
+        return None
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('ora_verified_pages', files[0])
+    pages = importlib.util.module_from_spec(spec)
+    no_pyc, sys.dont_write_bytecode = sys.dont_write_bytecode, True
+    try:
+        sys.modules[spec.name] = pages
+        spec.loader.exec_module(pages)
+    finally:
+        sys.dont_write_bytecode = no_pyc
+    with open(files[1], encoding='utf-8') as f:
+        verified = json.load(f)
+    with open(files[2], encoding='utf-8') as f:
+        calendar = json.load(f)
+
+    def check(iso, incoming, archive):
+        if not isinstance(verified.get(iso), dict):
+            return []                                   # unverified dates: unchanged behaviour
+        day = datetime.date.fromisoformat(iso)
+        expected = pages.expectation_for(day, calendar.get(iso), verified, require_verified=True)
+        if not expected.supported:
+            return []
+        # A first fill needs the same proof as a replacement. If the feed
+        # is incomplete, leave the archive alone for dated-page recovery.
+        return pages.validate_record(incoming, day, expected, archive)
+    return check
 
 
 def main():
@@ -372,6 +443,23 @@ def main():
     if os.path.exists(out_path):
         with open(out_path, encoding='utf-8') as archive:
             old = json.load(archive)
+    kept = sorted(k for k, v in new.items() if drops_saved_passages(old.get(k), v))
+    for k in kept:
+        print(f'::warning::{k}: the feed item has {passages_with_text(new[k])} passages with text; '
+              f'keeping the saved record with {passages_with_text(old[k])}.')
+        del new[k]
+    try:
+        verified_check = verified_feed_check()
+    except (OSError, ValueError, ImportError, SyntaxError) as error:
+        print(f'::warning::Verified readings rows unavailable ({error}); verified dates are not checked.')
+        verified_check = None
+    if verified_check:
+        for k in sorted(new):
+            reasons = verified_check(k, new[k], old)
+            if reasons:
+                print(f'::warning::{k}: the feed item does not match the verified readings '
+                      f'({", ".join(reasons)}); keeping the saved record.')
+                del new[k]
     for k, v in new.items():
         preserve_matching_reading_text(old.get(k), v)
         if old.get(k, {}).get('audio') and not v.get('audio'):

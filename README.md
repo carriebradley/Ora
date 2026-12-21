@@ -7,7 +7,7 @@ Run locally with `python3 -m http.server 8765`, then open `http://localhost:8765
 ## Main sections
 
 - Today: the selected tradition's day, fasting observance, quote and sacred art.
-- Pray: Roman and Byzantine morning, evening and night prayer; Traditional/Sarum hours. Roman hours are clearly labeled devotional adaptations, not the complete official modern Liturgy of the Hours. Text-to-speech sessions are currently disabled; linked Divine Office audio is separate.
+- Pray: Roman and Byzantine morning, evening and night prayer; Traditional/Sarum hours. Roman Pray is limited to Morning Prayer, Evening Prayer and Compline, not the complete official modern Liturgy of the Hours. Text-to-speech sessions are currently disabled; linked Divine Office audio is separate.
 - Readings: Roman daily readings, Byzantine references/text when available, and Traditional/Sarum Mass readings.
 - Liturgy: separate Roman Mass and Divine Liturgy prayer readers. Scripture stays in Readings; publisher references are consolidated in More. For dates with verified Edmonton source data, the Ukrainian Liturgy has English troparia, kontakia, prokeimenon, Alleluia verses and Communion hymn in the optional dated propers section; the Melkite calendar remains independent.
 - Justice: Catholic social teaching and spiritual readings.
@@ -26,7 +26,7 @@ Roman Ascension, Corpus Christi and Epiphany transfers and Sarum Lady-Day transf
 | `tools/import_melkite_calendar.py` | Reproducible import from the supplied calendar PDF; requires PyMuPDF |
 | `sarum.js`, `sarummass.js` | Traditional calendar and Mass texts |
 | `hours.js`, `content.js` | Prayer texts, devotional adaptations and prayer flows |
-| `oor.js`, `oortext.json` | Office of Readings index and 105 bundled second-reading records (historical alternatives and permitted translations; not the complete official Office) |
+| `oor.js`, `oortext.json` | Archived Roman Office of Readings index and source records; not loaded by the app or its offline shell |
 | `app.js`, `index.html` | UI |
 | `sw.js` | Versioned offline app shell and persistent downloaded texts |
 | `fetch_readings.py`, `fetch_divineoffice.py`, `fetch_angelus.py` | Scheduled content updates |
@@ -37,9 +37,9 @@ The active feed workflow is `.github/workflows/readings.yml`. The verification w
 
 Before marking Version 1 complete, follow the [iPhone acceptance checklist](docs/ORA-V1-IPHONE-ACCEPTANCE.md) after the automated release gate passes. The real-device check is essential for installed Safari behavior and private PDF/EPUB persistence; these are not covered by Chromium alone.
 
-## Sources and reproduction
+## Text sources and credits
 
-Newton calendar facts are attributed by date/page. Ora includes some ICEL First Edition Office prayers under ICEL's conditional free-website policy, but the USCCB's publication/authentication requirements are separate. Roman daily readings are presently imported from the official USCCB RSS feed into a publicly downloadable JSON file; whether that accumulated use in an installable PWA is licensed has **not** been verified. The public-release decision and alternatives are documented in [the Version 1 rights review](docs/ORA-V1-PUBLICATION-RIGHTS.md). Complete copyrighted liturgical service books are not bundled by Ora; private books stay on the user's device. Public-domain Douay, patristic and historical Sarum sources and modern quotation links are credited within the app. See [release report](docs/ORA-RELEASE-2026-11-11.md) for exact source checks, limitations and remaining blockers.
+Newton calendar facts are attributed by date and page. Roman daily readings come from the official USCCB RSS feed and are served through Ora’s dated readings archive. Selected First Edition Roman Office prayers, Douay–Rheims Scripture, and historical translations are identified in the app. See [Roman prayer sources](docs/ROMAN-PRAYER-SOURCES.md) for editions and credits, and [readings delivery](docs/DAILY-IMPORT-PUBLISHING.md) for archive and offline behavior. Private service books stay on the device.
 
 ## Verification
 

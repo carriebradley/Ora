@@ -97,18 +97,21 @@
 6/11|Saint Barnabas, Apostle|M|r
 6/13|Saint Anthony of Padua, Priest and Doctor of the Church|M|w
 6/24|Nativity of Saint John the Baptist|S|w
+6/28|Saint Irenaeus, Bishop and Martyr|M|r
 6/29|Saints Peter and Paul, Apostles|S|r
 7/3|Saint Thomas, Apostle|F|r
 7/11|Saint Benedict, Abbot|M|w
 7/14|Saint Kateri Tekakwitha, Virgin|M|w
 7/15|Saint Bonaventure, Bishop and Doctor|M|w
 7/22|Saint Mary Magdalene|F|w
+7/23|Saint Bridget, Religious|O|w
 7/25|Saint James, Apostle|F|r
 7/26|Saints Joachim and Anne, Parents of the Blessed Virgin Mary|M|w
 7/29|Saints Martha, Mary and Lazarus|M|w
 7/31|Saint Ignatius of Loyola, Priest|M|w
 8/1|Saint Alphonsus Liguori, Bishop and Doctor|M|w
 8/6|Transfiguration of the Lord|FL|w
+8/9|Saint Teresa Benedicta of the Cross, Virgin and Martyr|O|r
 8/8|Saint Dominic, Priest|M|w
 8/10|Saint Lawrence, Deacon and Martyr|F|r
 8/11|Saint Clare, Virgin|M|w
@@ -149,6 +152,7 @@
 11/11|Saint Martin of Tours, Bishop|M|w
 11/12|Saint Josaphat, Bishop and Martyr|M|r
 11/13|Saint Frances Xavier Cabrini, Virgin|M|w
+11/18|The Dedication of the Basilicas of Saints Peter and Paul, Apostles|O|w
 11/21|Presentation of the Blessed Virgin Mary|M|w
 11/22|Saint Cecilia, Virgin and Martyr|M|r
 11/23|Saint Clement I, Pope and Martyr|O|r
@@ -331,6 +335,23 @@
     return { sundayCycle: ['A', 'B', 'C'][X % 3], weekdayCycle: (X + 1) % 2 === 1 ? 'I' : 'II' };
   }
 
+  function isUsRomanCalendar(o) {
+    return o.epiphany === 'sunday' && o.corpus === 'sunday'
+      && ['thursday', 'sunday'].includes(o.ascension);
+  }
+
+  // GIRM 373 (U.S. adaptation). A particular day of prayer and penance,
+  // not a feast rank, obligation to attend Mass, or replacement Office.
+  function usPrayerDay(d, o) {
+    if (!isUsRomanCalendar(o) || d.getUTCMonth() !== 0) return null;
+    const jan22 = D(d.getUTCFullYear(), 1, 22);
+    if (!same(d, dow(jan22) === 0 ? add(jan22, 1) : jan22)) return null;
+    return {
+      name: 'Day of Prayer for the Legal Protection of Unborn Children',
+      source: 'https://www.usccb.org/january-22'
+    };
+  }
+
   function roman(d, o) {
     o = opts(o);
     const y = d.getUTCFullYear();
@@ -343,17 +364,22 @@
       if(e.since && y<e.since)continue;
       if (!same(ofTransfer(e, y, o), d)) continue;
       const kind=heartCollision&&e.kind==='M'?'O':e.kind;
-      cands.push({ title: e.name, p: OF_P[kind], rank: OF_RANK[kind], color: e.color, season: t.season, kind, transferred: e.m !== d.getUTCMonth() + 1 || e.d !== d.getUTCDate() });
+      const title = e.m === 6 && e.d === 28 && y >= 2022 && e.name === 'Saint Irenaeus, Bishop and Martyr'
+        ? 'Saint Irenaeus, Bishop, Martyr, and Doctor of the Church' : e.name;
+      cands.push({ title, p: OF_P[kind], rank: OF_RANK[kind], color: e.color, season: t.season, kind, transferred: e.m !== d.getUTCMonth() + 1 || e.d !== d.getUTCDate() });
     }
     cands.sort((a, b) => a.p - b.p || (b.temporal ? 1 : 0) - (a.temporal ? 1 : 0));
     const w = cands[0], also = [];
     for (const c of cands.slice(1)) if (c.p <= 11 || c.kind==='O')
       also.push({ title: c.title, note: (w.p >= 9 && c.p >= 10) ? 'Optional commemoration' : 'Outranked — not observed this year' });
+    if (w.temporal && w.rank === 'Weekday' && w.season === 'Ordinary Time' && dow(d) === 6)
+      also.push({ title: 'Saturday Memorial of the Blessed Virgin Mary', note: 'Optional commemoration' });
     const fast = [];
     if (dow(d) !== 0 && (w.title === 'Ash Wednesday' || /^Good Friday/.test(w.title))) fast.push('Day of fast and abstinence');
     else if (dow(d) === 5 && t.season === 'Lent' && w.kind !== 'S') fast.push('Friday of Lent — abstinence from meat');
     const c = ofCycles(d);
-    return Object.assign({}, w, { also, fast: fast.join('; '), sundayCycle: c.sundayCycle, weekdayCycle: c.weekdayCycle, date: iso(d) });
+    const prayerDay = usPrayerDay(d, o);
+    return Object.assign({}, w, prayerDay ? { prayerDay } : {}, { also, fast: fast.join('; '), sundayCycle: c.sundayCycle, weekdayCycle: c.weekdayCycle, date: iso(d) });
   }
 
   /* ---------- Roman Rite, Extraordinary Form (1962 Missal; 1960 Code of Rubrics) ---------- */

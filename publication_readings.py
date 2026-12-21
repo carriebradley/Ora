@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Generate a citation-only USCCB feed archive. No source body redistribution.
 
-The JSON conversion does not grant permissions or clear historical Git content.
-See docs/ORA-V1-PUBLICATION-RIGHTS.md. No effect on Ora unless explicitly used.
+The conversion leaves Git history and client caches unchanged.
+See docs/DAILY-IMPORT-PUBLISHING.md. No effect on Ora unless explicitly used.
 """
 import argparse
 import json
@@ -31,7 +31,14 @@ def references_only(source):
                 label = section.get('label')
                 cite = section.get('cite')
                 if isinstance(label, str) and isinstance(cite, str) and (label.strip() or cite.strip()):
-                    parts.append({'label': label, 'cite': cite})
+                    part = {'label': label, 'cite': cite}
+                    options = section.get('alternatives')
+                    if isinstance(options, list):
+                        cites = [{'cite': a['cite']} for a in options if isinstance(a, dict)
+                                 and isinstance(a.get('cite'), str) and a['cite'].strip()]
+                        if cites:
+                            part['alternatives'] = cites
+                    parts.append(part)
         href = f'https://bible.usccb.org/bible/readings/{key[5:7]}{key[8:10]}{key[2:4]}.cfm'
         safe = {'link': href, 'sections': parts}
         if isinstance(record.get('title'), str):

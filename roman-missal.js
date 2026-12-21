@@ -53,7 +53,15 @@
   const selected=select(sections,title);
   return selected?[selected.page]:[];
  }
- function order(sections){return sections.flatMap((s,i)=>/^the introductory rites$/i.test(s.title.trim())?[{title:s.title,page:i+1}]:[]).slice(0,1);}
+ function order(sections){
+  const find=re=>sections.flatMap((s,i)=>re.test(String(s.title||'').trim())?[{title:s.title,page:i+1}]:[]);
+  const intro=find(/^(?:the )?introductory rites$/i);
+  const full=find(/^(?:the )?order of mass(?: with the people)?$/i);
+  // A slightly more general book heading can be just a title page. Prefer the
+  // actual opening rites when they have their own section, but never guess.
+  if(intro.length===1)return intro;
+  return full.length===1?full:[];
+ }
 
  // Display-only filtering: saved personal documents remain intact.
  const prayerHeading=/^(?:entrance antiphon|collect|prayer over the offerings|prayer after communion|communion antiphon|responsorial psalm|psalm \d+|first reading|second reading|gospel|alleluia|gloria|glory to god|apostles.? creed|nicene creed|profession of faith|kyrie|holy holy|sanctus|agnus dei|lamb of god|preface|eucharistic prayer|the introductory rites|the liturgy of the word|the liturgy of the eucharist|the concluding rites)\b/i;

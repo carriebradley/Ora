@@ -153,7 +153,13 @@ class DailyReadingsAudioTests(unittest.TestCase):
     def test_import_reports_a_feed_with_usable_readings(self):
         xml = b'''<rss><channel><item>
           <link>https://bible.usccb.org/bible/readings/010127.cfm</link>
-          <description><![CDATA[<h4>Reading 1 <a>Test 1:1</a></h4><p>Reading fixture.</p>]]></description>
+          <description><![CDATA[
+            <h4>Reading 1 <a>Numbers 6:22-27</a></h4><p>Reading fixture.</p>
+            <h4>Responsorial Psalm <a>Psalm 67:2-3, 5, 6, 8</a></h4><p>Psalm fixture.</p>
+            <h4>Reading 2 <a>Galatians 4:4-7</a></h4><p>Second reading fixture.</p>
+            <h4>Alleluia</h4><p>R. Alleluia. Acclamation fixture.</p>
+            <h4>Gospel <a>Luke 2:16-21</a></h4><p>Gospel fixture.</p>
+          ]]></description>
         </item></channel></rss>'''
         with tempfile.TemporaryDirectory() as directory:
             archive = Path(directory, 'readings.json')
@@ -312,7 +318,12 @@ class DailyImportReportTests(unittest.TestCase):
 
     def test_reports_text_references_and_christmas_daytime_podcast(self):
         records = {
-            '2026-12-24': {'sections': [{'text': 'Reading fixture'}], 'audio': '123'},
+            '2026-12-24': {'sections': [
+                {'label': 'Reading I', 'cite': '2 Samuel 7:1-5, 8b-12, 14a, 16', 'text': 'Synthetic first passage.'},
+                {'label': 'Psalm', 'cite': 'Psalm 89:2-3, 4-5, 27 and 29', 'text': 'Synthetic psalm passage.'},
+                {'label': 'Alleluia', 'cite': '', 'text': 'R. Alleluia. An uncited test verse. R. Alleluia.'},
+                {'label': 'Gospel', 'cite': 'Luke 1:67-79', 'text': 'Synthetic Gospel passage.'},
+            ], 'audio': '123'},
             '2026-12-25': {'sections': [{'cite': 'Test 1:1'}], 'audio': '234', 'audio_suffix': 'night'},
         }
         status, log, report = self.report(json.dumps(records))
@@ -338,13 +349,70 @@ class DailyImportReportTests(unittest.TestCase):
             with self.subTest(archive=archive, outcomes=outcomes):
                 status, log, report = self.report(archive, **outcomes)
                 self.assertEqual(status, 1)
-                self.assertIn('::error::One or more import or save steps failed.', log)
+                self.assertIn('::error::An import, save or archive validation check failed.', log)
                 if outcomes:
                     self.assertIn('| Divine Office audio | failure |', report)
                     self.assertIn('| Save updates | skipped |', report)
                 else:
                     self.assertIn('::error::Unable to read the saved readings archive.', log)
 
+
+
+class ReadingAlternativeTests(unittest.TestCase):
+    def test_exact_rss_match_keeps_saved_alternative_without_replacing_default(self):
+        source = 'https://bible.usccb.org/bible/readings/012527.cfm'
+        alt = {'cite': 'Acts 9:1-22', 'text': 'Synthetic alternate passage'}
+        saved = {'link': source, 'sections': [
+            {'label': 'Reading 1', 'cite': 'Acts 22:3-16', 'text': 'Old', 'alternatives': [alt]},
+        ]}
+        incoming = {'link': source, 'sections': [
+            {'label': 'Reading 1', 'cite': 'Acts 22:3-16', 'text': 'New'},
+        ]}
+        preserve_matching_reading_text(saved, incoming)
+        self.assertEqual(incoming['sections'][0]['text'], 'New')
+        self.assertEqual(incoming['sections'][0]['alternatives'], [alt])
+        incoming['sections'][0]['alternatives'][0]['text'] = 'Changed'
+        self.assertEqual(saved['sections'][0]['alternatives'][0], alt)
+        unrelated = {'link': source, 'sections': [
+            {'label': 'Reading 1', 'cite': 'Acts 9:1-22', 'text': 'Different citation'},
+        ]}
+        preserve_matching_reading_text(saved, unrelated)
+        self.assertNotIn('alternatives', unrelated['sections'][0])
+
+    def test_citation_dash_and_spacing_keep_alternate_for_same_source_and_role(self):
+        source = 'https://bible.usccb.org/bible/readings/012527.cfm'
+        alt = {'cite': 'Acts 9:1-22', 'text': 'Synthetic alternate'}
+        saved = {'link': source, 'sections': [
+            {'label': 'Reading 1', 'cite': 'Acts 22:3–16', 'text': 'Saved', 'alternatives': [alt]},
+        ]}
+        cases = [
+            (source, 'Reading 1', 'Acts  22:3-16', True),
+            (source, 'Reading 1', 'Acts 22:3—16', True),
+            (source, 'Reading I', 'Acts 22:3–16', True),
+            (source, 'First Reading', 'Acts 22:3-16', True),
+            (source, 'Reading II', 'Acts 22:3–16', False),
+            (source, 'Reading I (Vigil)', 'Acts 22:3–16', False),
+            (source, 'Reading 1', 'Acts 22:3-17', False),
+            (source, 'Gospel', 'Acts 22:3-16', False),
+            (source.replace('0125', '0126'), 'Reading 1', 'Acts 22:3-16', False),
+        ]
+        for link, role, citation, keep in cases:
+            with self.subTest(link=link, role=role, citation=citation):
+                section = {'label': role, 'cite': citation, 'text': 'Incoming'}
+                preserve_matching_reading_text(saved, {'link': link, 'sections': [section]})
+                self.assertEqual(section['text'], 'Incoming')
+                self.assertEqual(section['cite'], citation)
+                self.assertEqual(section.get('alternatives'), [alt] if keep else None)
+
+    def test_citation_only_keeps_alternate_citation_but_discards_its_text(self):
+        from publication_readings import references_only
+        date = '2027-01-25'
+        section = {'label': 'Reading 1', 'cite': 'Acts 22:3-16', 'text': 'Default text',
+                   'alternatives': [{'cite': 'Acts 9:1-22', 'text': 'Alternate text'}]}
+        result = references_only({date: {'sections': [section]}})
+        self.assertEqual(result[date]['sections'], [
+            {'label': 'Reading 1', 'cite': 'Acts 22:3-16', 'alternatives': [{'cite': 'Acts 9:1-22'}]},
+        ])
 
 if __name__ == '__main__':
     unittest.main()

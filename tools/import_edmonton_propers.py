@@ -3,7 +3,7 @@
 
 The source is the Ukrainian Catholic Eparchy of Edmonton's date-specific
 liturgical calendar. Do not mix these texts with Melkite editions. Only
-previously verified Edmonton 2026 dates are candidates. Partial fetch failures
+previously verified Edmonton dates are candidates. Partial fetch failures
 leave earlier verified records unchanged; they never produce invented hymns.
 
 Usage:
@@ -77,16 +77,25 @@ def extract(html, iso):
     }
 
 
-def valid_source_dates(year=2026):
+def valid_source_dates(year):
     """Dates already vetted by the Edmonton calendar importer."""
     path = ROOT / f'edmonton-{year}.js'
+    if not path.is_file():
+        return set()
     source = path.read_text(encoding='utf-8')
     marker = 'function(){return '
     if marker not in source:
         raise ValueError('Edmonton data wrapper changed')
     raw = source.split(marker, 1)[1]
     data, _ = json.JSONDecoder().raw_decode(raw)
-    return set(data['days'])
+    if data.get('year') != year or not isinstance(data.get('days'), dict):
+        raise ValueError(f'Wrong year or format in {path.name}')
+    return {iso for iso in data['days'] if iso.startswith(f'{year}-')}
+
+
+def verified_candidate_dates(start, end):
+    supported = set().union(*(valid_source_dates(year) for year in range(start.year, end.year + 1)))
+    return sorted(iso for iso in supported if start.isoformat() <= iso <= end.isoformat())
 
 
 def main():
@@ -101,8 +110,7 @@ def main():
     end = dt.date.fromisoformat(args.end) if args.end else today + dt.timedelta(days=45)
     if end < start or (end-start).days > 120:
         raise ValueError('Import window must be between 0 and 120 days')
-    supported = valid_source_dates(2026)
-    candidates = sorted(iso for iso in supported if start.isoformat() <= iso <= end.isoformat())
+    candidates = verified_candidate_dates(start, end)
     if not candidates:
         print('No verified Edmonton dates in the selected import window.')
         return

@@ -1,7 +1,24 @@
-const V = 'ora-v540', DATA = 'ora-data-v1';
-const FILES = ['./', 'index.html', 'app.js', 'liturgy-schedule.js', 'epub-reader.js', 'roman-missal.js', 'liturgical-format.js', 'liturgy-reader.js', 'liturgy-document.js', 'liturgy-reader-ui.js', 'source-reader.js', 'vendor/pdfjs/pdf.mjs', 'vendor/pdfjs/pdf.worker.mjs', 'edmonton-2026.js', 'edmonton.js', 'calendar.js', 'melkite.js', 'melkite-2026.js', 'sarummass.js', 'sarum.js', 'data.js', 'content.js', 'edmonton-matins-texts.js', 'byzantine-office.js', 'sacred-art.js', 'liturgical-colors.js', 'byzlect.js', 'justice.js', 'justice-readings.js', 'felire.js', 'oor.js', 'roman-office-texts-data.js', 'roman-office-texts.js', 'roman-office.js', 'roman-short-readings.js', 'hours.js', 'oortext.json', 'ukrainian-propers.json', 'melkite-propers-2026.json', 'manifest.webmanifest', 'icon.svg', 'icon-180.png'];
-const JSON_FILES = new Set(['readings.json', 'fathers.json', 'matins.json', 'oortext.json', 'office_audio.json', 'angelus.json', 'ukrainian-propers.json', 'melkite-propers-2026.json']);
-const VERSIONED_JSON = new Set(['oortext.json', 'ukrainian-propers.json', 'melkite-propers-2026.json']);
+const V = 'ora-v702', DATA = 'ora-data-v1';
+const FILES = ['index.html', 'app.js', 'liturgy-schedule.js', 'epub-reader.js', 'roman-missal.js', 'roman-office-book.js', 'liturgical-format.js', 'liturgy-reader.js', 'liturgy-document.js', 'liturgy-reader-ui.js', 'source-reader.js', 'vendor/pdfjs/pdf.mjs', 'vendor/pdfjs/pdf.worker.mjs', 'edmonton-2026.js', 'edmonton.js', 'calendar.js', 'melkite.js', 'melkite-2026.js', 'sarummass.js', 'sarum.js', 'data.js', 'content.js', 'edmonton-matins-texts.js', 'byzantine-office.js', 'sacred-art.js', 'liturgical-colors.js', 'byzlect.js', 'justice.js', 'justice-readings.js', 'felire.js', 'roman-office-texts-data.js', 'roman-office-texts.js', 'roman-office.js', 'roman-short-readings.js', 'hours.js', 'ukrainian-propers.json', 'melkite-propers-2026.json', 'manifest.webmanifest', 'icon.svg', 'icon-180.png'];
+const JSON_FILES = new Set(['readings.json', 'fathers.json', 'matins.json', 'office_audio.json', 'angelus.json', 'ukrainian-propers.json', 'melkite-propers-2026.json']);
+const VERSIONED_JSON = new Set(['ukrainian-propers.json', 'melkite-propers-2026.json']);
+
+// A slow response that was requested earlier must not roll back the
+// readings saved by a later successful request from another open tab.
+let readingsRequest = 0, lastSavedReadingsRequest = 0;
+let readingsCacheWrites = Promise.resolve();
+function saveReadingsResponse(cache, request, response, sequence) {
+  const saved = readingsCacheWrites.then(async () => {
+    if (sequence < lastSavedReadingsRequest) return await cache.match(request) || response;
+    try {
+      await cache.put(request, response.clone());
+      lastSavedReadingsRequest = sequence;
+    } catch (_) { /* storage full: keep serving online */ }
+    return response;
+  });
+  readingsCacheWrites = saved.catch(() => {});
+  return saved;
+}
 
 // Read-only build handshake: a background-activated worker can already
 // control an old open page before the user presses "Update now".
@@ -11,8 +28,36 @@ self.addEventListener('message', event => {
 });
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    const shell = await caches.open(V);
+    await shell.addAll(FILES.map(file => new Request(file, { cache: 'reload' })));
+    // Keep two keys for the very same startup page, never a second fetch
+    // that could return HTML from another deployment.
+    const entry = await shell.match('index.html');
+    if (!entry) throw new Error('Missing Ora startup page during installation');
+    await shell.put('./', entry);
+    await self.skipWaiting();
+  })());
 });
+// The installed worker must not serve files from a different published build
+// when an update is interrupted. A missing or invalid version response is
+// treated as unknown: keep the installed shell rather than mixing scripts.
+let checkedBuild = null, checkedAt = 0;
+const checkPublishedBuild = () => {
+  checkedAt = Date.now();
+  checkedBuild = (async () => {
+    try {
+      const response = await fetch('sw.js?build-check=' + checkedAt, { cache: 'no-store' });
+      if (!response.ok) return null;
+      const match = (await response.text()).match(/const V = ['"](ora-v\d+)['"]/);
+      return match?.[1] || null;
+    } catch (_) { return null; }
+  })();
+  return checkedBuild;
+};
+const recentPublishedBuild = () => checkedBuild && Date.now() - checkedAt < 30000
+  ? checkedBuild : checkPublishedBuild();
+const isCurrentBuild = async () => await recentPublishedBuild() === V;
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const data = await caches.open(DATA);
@@ -35,6 +80,13 @@ self.addEventListener('activate', e => {
   })());
 });
 
+const startupUnavailable = () => new Response(`<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ora could not open</title><main><h1>Ora could not open</h1>
+<p>The saved startup page is unavailable. Connect to the internet, then try again.</p>
+<p>You don't need to delete the app or clear its data.</p><p><a href="">Try again</a></p></main></html>`,
+  { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== self.location.origin) return;
@@ -49,10 +101,17 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (JSON_FILES.has(file)) {
+    const readingsSequence = file === 'readings.json' ? ++readingsRequest : null;
     e.respondWith((async () => {
       // Bundled reading and hymn libraries belong to this shell version, so
       // older persistent downloads cannot hide the current offline bundle.
       const data = await caches.open(VERSIONED_JSON.has(file) ? V : DATA);
+      // Versioned Office/typikon bundles belong to the installed shell.
+      // Preserve their exact bytes if the published version is not verified.
+      if (VERSIONED_JSON.has(file) && !(await isCurrentBuild())) {
+        return await data.match(e.request) ||
+          new Response('Installed library unavailable.', { status: 503 });
+      }
       try {
         const response = await fetch(e.request, { cache: 'no-store' });
         if (!response.ok) throw new Error('HTTP ' + response.status);
@@ -66,6 +125,7 @@ self.addEventListener('fetch', e => {
                Array.isArray(parsed[day]?.sections) && parsed[day].sections.length > 0))) {
           throw new Error('Readings update contains no dated reading sections');
         }
+        if (readingsSequence !== null) return await saveReadingsResponse(data, e.request, response, readingsSequence);
         try { await data.put(e.request, response.clone()); } catch (_) { /* storage full: keep serving online */ }
         return response;
       } catch (_) {
@@ -77,14 +137,23 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     const shell = await caches.open(V);
     if (e.request.mode === 'navigate') {
+      // A newer/unknown published version must not mix its HTML with scripts
+      // installed by this worker, even while the next install is failing.
+      const published = await checkPublishedBuild();
+      const installed = await shell.match('index.html') || await shell.match('./');
+      if (published !== V) return installed || startupUnavailable();
       try {
         const fresh = await fetch(e.request, { cache: 'no-store' });
         if (fresh.ok) return fresh;
       } catch (_) { /* offline: use installed shell */ }
-      return await shell.match('index.html') || new Response('Ora is unavailable offline.', { status: 503 });
+      return installed || startupUnavailable();
     }
-    // Fetch updated application scripts/styles when online; retain cached
-    // copies for offline use. Avoid a new HTML shell loading stale app.js.
+    // The installed shell is a coherent set. When the next version has
+    // arrived (or a version probe fails), do not overwrite this set.
+    if (!(await isCurrentBuild())) {
+      return await shell.match(e.request) ||
+        new Response('Installed app resource unavailable.', { status: 503 });
+    }
     try {
       const fresh = await fetch(e.request, { cache: 'no-store' });
       if (fresh.ok) {

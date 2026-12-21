@@ -1,12 +1,20 @@
 name: update-readings
 on:
-  # GitHub Actions cron uses UTC. Run just after midnight Eastern in both DST
-  # (04:05 UTC) and standard time (05:05 UTC), then refresh during the day.
-  # The extra midnight-window run is intentional; imports merge by date.
+  # Start at 12:10 a.m. Boston time, with staggered retries if GitHub delays a run
+  # or the daily readings are not in the feed yet. A separate UTC schedule
+  # also gives the import an hourly chance before and after midnight.
   schedule:
-    - cron: '5 4,5,10,14,18,22 * * *'
+    - cron: '10,17,37 0 * * *'
+      timezone: 'America/New_York'
+    - cron: '23 * * * *'
+  # Exercise import or verified-coverage changes once on deployment, independently of cron.
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/readings.yml'
+      - 'tools/dec11-readings-pilot/verified.json'
   workflow_dispatch:
-permissions: { contents: read }
+permissions: { contents: read, actions: read }
 concurrency:
   group: ora-daily-imports
   cancel-in-progress: false
@@ -24,10 +32,35 @@ jobs:
         with:
           ref: main
           persist-credentials: false
+      - name: Capture pre-import readings for publication attribution
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          cp readings.json "$RUNNER_TEMP/ora-readings-baseline.tmp"
+          mv "$RUNNER_TEMP/ora-readings-baseline.tmp" "$RUNNER_TEMP/ora-readings-baseline.json"
       - name: Import Mass readings and podcasts
         id: mass
         run: python3 fetch_readings.py
         continue-on-error: true
+      # Fill Boston today (first) and tomorrow from the dated USCCB page only when
+      # the feed left them without text AND the date's default form is in the
+      # independently verified rows. Unverified dates are never fetched.
+      - name: Fill verified dates from the dated USCCB page
+        id: dated
+        if: env.ORA_READINGS_PUBLICATION_MODE == 'full'
+        continue-on-error: true
+        env:
+          MASS: ${{ steps.mass.outcome }}
+        run: |
+          set -euo pipefail
+          if [[ "$MASS" != success ]]; then git restore -- readings.json; fi
+          cp readings.json "$RUNNER_TEMP/readings.before-dated.json"
+          pilot=tools/dec11-readings-pilot
+          if ! python3 -IB "$pilot/evening_import.py" --ora-root "$GITHUB_WORKSPACE" --scheduled --live --write \
+              --calendar "$pilot/calendar.json" --verified "$pilot/verified.json"; then
+            cp "$RUNNER_TEMP/readings.before-dated.json" readings.json
+            exit 1
+          fi
       # Fail closed for citation-only distribution even when the RSS request
       # failed and the old file is all that remains in this checkout.
       - name: Enforce optional citation-only public archive
@@ -48,8 +81,10 @@ jobs:
         id: save
         env:
           GH_TOKEN: ${{ secrets.ORA_IMPORT_TOKEN }}
+          ORA_CHECKS_TOKEN: ${{ github.token }}
           MASS: ${{ steps.mass.outcome }}
           REFERENCES: ${{ steps.references.outcome }}
+          DATED: ${{ steps.dated.outcome }}
           OFFICE: ${{ steps.office.outcome }}
           ANGELUS: ${{ steps.angelus.outcome }}
         run: |
@@ -57,7 +92,8 @@ jobs:
           # Failed importers may have partially overwritten their output.
           # Restore those files so the report describes the saved archive.
           # Citation-only enforcement is an independent successful update.
-          if [[ "$MASS" == success || "$REFERENCES" == success ]]; then git add -- readings.json; else git restore -- readings.json; fi
+          # A successful dated-page step wrote only verified dates on top of a clean archive.
+          if [[ "$MASS" == success || "$REFERENCES" == success || "$DATED" == success ]]; then git add -- readings.json; else git restore -- readings.json; fi
           if [[ "$OFFICE" == success ]]; then git add -- office_audio.json; else git restore -- office_audio.json; fi
           if [[ "$ANGELUS" == success ]]; then git add -- angelus.json; else git restore -- angelus.json; fi
           python3 tools/publish_daily_import.py
@@ -66,9 +102,12 @@ jobs:
         env:
           MASS: ${{ steps.mass.outcome }}
           READINGS_FEED: ${{ steps.mass.outputs.readings_feed }}
+          DATED: ${{ steps.dated.outcome }}
+          DATED_FETCH_FAILED_DATES: ${{ steps.dated.outputs.fetch_failed_dates }}
           OFFICE: ${{ steps.office.outcome }}
           ANGELUS: ${{ steps.angelus.outcome }}
           SAVE: ${{ steps.save.outcome }}
           PUBLICATION: ${{ steps.save.outputs.publication }}
           IMPORT_PR: ${{ steps.save.outputs.pull_request }}
+          ORA_READINGS_BASELINE: ${{ runner.temp }}/ora-readings-baseline.json
         run: python3 tools/report_readings_import.py

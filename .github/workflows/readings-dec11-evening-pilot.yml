@@ -1,0 +1,44 @@
+name: Dec 11 evening readings pilot
+on:
+  workflow_dispatch:
+permissions: { contents: read, actions: read }
+concurrency:
+  group: ora-daily-imports
+  cancel-in-progress: false
+jobs:
+  pilot:
+    if: github.repository == 'carriebradley/Ora' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ORA_READINGS_PUBLICATION_MODE: ${{ vars.ORA_READINGS_PUBLICATION_MODE || 'full' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Submit December 11 only during the December 10 Boston evening
+        env:
+          GH_TOKEN: ${{ secrets.ORA_IMPORT_TOKEN }}
+          ORA_CHECKS_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          pilot=tools/dec11-readings-pilot
+          now="$(date +%s)"
+          [[ "$(TZ=America/New_York date -d "@$now" +%F)" == 2026-12-10 ]]
+          local_hour="$(TZ=America/New_York date -d "@$now" +%H)"
+          (( 10#$local_hour >= 18 && 10#$local_hour <= 21 ))
+          now="$(date -u -d "@$now" +%Y-%m-%dT%H:%M:%S+00:00)"
+          git config user.name 'ora-bot'
+          git config user.email 'ora-bot@users.noreply.github.com'
+          python3 -IB "$pilot/evening_import.py" --ora-root "$GITHUB_WORKSPACE" \
+            --calendar "$pilot/calendar.json" --verified "$pilot/verified.json" \
+            --rss-live --live --now "$now" --submit --json > "$RUNNER_TEMP/ora-dec11-result.json"
+          python3 - "$RUNNER_TEMP/ora-dec11-result.json" <<'PY'
+          import json, sys
+          with open(sys.argv[1], encoding='utf-8') as f:
+              result = json.load(f)
+          assert result['date'] == '2026-12-11'
+          assert result['source'] in ('rss', 'archive', 'dated-page')
+          print(f"{result['date']}: {result['source']}, {result['sections']} sections, {result['action']}.")
+          PY

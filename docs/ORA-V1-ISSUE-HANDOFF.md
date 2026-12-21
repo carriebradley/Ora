@@ -8,7 +8,7 @@
 - Verify Byzantine Ukrainian and Melkite services from their own eparchial/specific texts, and preserve historically sourced Traditional/Sarum material.
 - Keep the simple Today cards, original layout choices, purple fasting indicators, offline and private PDF/EPUB preservation.
 - A green build or 462/462 structural sections does **not** certify fidelity. We need element-by-element source comparisons.
-- Public PWA copyright/licensing and ecclesiastical approval are separate decisions. No V1 freeze before an agreed fidelity threshold, release checks and on-device acceptance.
+- Base the V1 freeze on the agreed fidelity threshold and release checks. Record on-device acceptance separately.
 
 ## Restart every development chat
 1. Fetch [main](https://github.com/carriebradley/Ora), the current deployment/verification result, and the **master V1 tracker issue**.

@@ -78,3 +78,41 @@ test('verified Vespers short readings use complete bundled public-domain passage
  assert.equal(R.properReading(L,date('2026-12-25'),'L',us),null);
  assert.match(H.modern(L,date('2026-11-15'),'V',us),/Short reading · 2 Corinthians 1:3-4/);
 });
+
+test('Holy Family’s heading distinguishes Evening Prayer I and II without labeling daytime prayer',()=>{
+ const saturday=date('2026-12-26'),sunday=date('2026-12-27');
+ assert.match(H.modern(L,saturday,'V',us),/Holy Family · Evening Prayer I<\/p>/);
+ assert.match(H.modern(L,sunday,'V',us),/Holy Family · Evening Prayer II<\/p>/);
+ assert.doesNotMatch(H.modern(L,saturday,'L',us),/Holy Family · Evening Prayer/);
+ assert.doesNotMatch(H.modern(L,sunday,'L',us),/Holy Family · Evening Prayer/);
+});
+
+test('the late Christmas octave renders the appointed evening reading, including the Holy Innocents half verse',()=>{
+ for(const [iso,ref] of [
+  ['2026-12-28','Ephesians 2:3b-5'],
+  ['2026-12-29','1 John 1:1-3'],
+  ['2026-12-30','2 Peter 1:3-4']
+ ]) {
+  const html=H.modern(L,date(iso),'V',us);
+  assert.ok(html.includes('Short reading · '+ref+'</b>'),iso);
+  if(iso==='2026-12-28'){
+   assert.match(html,/<div>We were by nature children of wrath, even as the rest:/);
+   assert.doesNotMatch(html,/fulfilling the will of the flesh/);
+   assert.match(html,/appointed excerpt/);
+  }
+ }
+});
+
+test('Epiphany and Baptism first Vespers have the appointed Timothy canticle without a network placeholder',()=>{
+ for(const [iso,options] of [
+  ['2027-01-02',us],['2027-01-05',{...us,epiphany:'jan6'}],
+  ['2027-01-09',us],['2027-08-06',us]
+ ]){
+  const html=H.modern(L,date(iso),'V',options);
+  assert.match(html,/Canticle · See 1 Timothy 3:16/,iso);
+  assert.doesNotMatch(html,/data-ref="1 Timothy 3:16"/,iso);
+  assert.match(html,/Was manifested in the flesh, was justified in the spirit\./,iso);
+  assert.match(html,/Is believed in the world, is taken up in glory\./,iso);
+  assert.doesNotMatch(html,/And evidently great is the mystery of godliness/,iso);
+ }
+});

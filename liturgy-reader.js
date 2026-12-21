@@ -21,7 +21,31 @@
       tx.oncomplete=()=>resolve(value);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error || new Error('Document could not be saved.'));
     });
   }
-  const get=id=>request('readonly',s=>s.get(id));
+  async function get(id) {
+    const saved=await request('readonly',s=>s.get(id));
+    // Older Roman Missals were saved as WebKit Blobs, which may not open
+    // offline. When their bytes are readable, cache them without replacing
+    // the original or overwriting a concurrent bookmark/replacement.
+    if(id!=='roman'||!saved?.blob||saved.bytes)return saved;
+    try {
+      const bytes=await saved.blob.arrayBuffer();
+      if(bytes.byteLength!==saved.size)return saved;
+      const db=await database();
+      return await new Promise((resolve,reject)=>{
+        const tx=db.transaction('documents','readwrite'),s=tx.objectStore('documents'),r=s.get(id);
+        let current;
+        r.onsuccess=()=>{
+          current=r.result;
+          if(!current||current.bytes||current.updated!==saved.updated||current.size!==saved.size||current.name!==saved.name)return;
+          current={...current,bytes};
+          s.put(current);
+        };
+        tx.oncomplete=()=>resolve(current);
+        tx.onabort=()=>reject(tx.error||new Error('The original Missal is unchanged.'));
+        tx.onerror=()=>reject(tx.error||new Error('The original Missal is unchanged.'));
+      });
+    } catch(_) { return saved; }
+  }
   const all=()=>request('readonly',s=>s.getAll());
   const remove=id=>request('readwrite',s=>s.delete(id));
   // PDF.js iterates ReadableStream chunks with for-await. Safari before 27
@@ -74,8 +98,8 @@
     const format=head.includes('%PDF-')?'pdf':head.startsWith('PK\x03\x04')?'epub':null;
     if(!format)throw new Error('This file is not a PDF or EPUB.');
     // WebKit can fail to read a persisted Blob with offline mode enabled.
-    // Store the new Office book as bytes; existing books keep their Blob records.
-    const contents=id==='roman-office'?{bytes:await file.arrayBuffer()}:{blob:file};
+    // Store new Roman books as bytes so reopening them does not depend on WebKit Blob access.
+    const contents=['roman-office','roman'].includes(id)?{bytes:await file.arrayBuffer()}:{blob:file};
     const doc=await load(contents.bytes??contents.blob,format);
     const pages=doc.numPages;await doc.destroy();
     const record={id,format,name:file.name || 'Liturgical text.'+format,size:file.size,pages,page:1,...contents,updated:new Date().toISOString()};

@@ -31,7 +31,7 @@ function attr(tag,name){
 test('every pre-cached offline shell asset exists and has a unique in-scope path',()=>{
   assert.ok(assets.length>=30,'Unexpectedly small PWA shell');
   assert.equal(precached.size,assets.length,'Duplicate service worker cache path');
-  assert.ok(precached.has('./'),'Offline document-root navigation should be cached');
+  assert.ok(!precached.has('./'),'Document root is copied from the installed index, not fetched separately');
   assert.ok(precached.has('index.html'),'Offline deep-link fallback should be cached');
   for(const file of assets){
     if(file==='./')continue;
@@ -79,6 +79,6 @@ test('local private-book reader and downloaded liturgy prerequisites are availab
     'liturgy-reader.js','liturgy-document.js','liturgy-reader-ui.js',
     'epub-reader.js','source-reader.js',
     'vendor/pdfjs/pdf.mjs','vendor/pdfjs/pdf.worker.mjs',
-    'oortext.json','ukrainian-propers.json','melkite-propers-2026.json'
+    'ukrainian-propers.json','melkite-propers-2026.json'
   ])requireCached(asset,'Core offline reader dependency');
 });

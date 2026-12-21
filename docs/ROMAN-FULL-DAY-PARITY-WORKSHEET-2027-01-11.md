@@ -24,6 +24,12 @@ Future statuses should be `match-approved`, `appointed-different-translation`, `
 
 **No copied prayer text:** source links and short Scripture citations are sufficient for this tracker. Do not publish licensed prayers or a user's private Missal EPUB content in GitHub issues, code fixtures or test logs.
 
+## Official dated Mass Lectionary page — December 7, 2026
+
+The [USCCB January 11, 2027 daily Lectionary page](https://bible.usccb.org/bible/readings/011127.cfm) independently confirms all four Mass appointments in **Lectionary 305**: Hebrews 1:1–6; responsorial Psalm 97:1, 2b, 6, 7c, 9; Alleluia Mark 1:15; and Gospel Mark 1:14–20. Previously, the Psalm and acclamation rows relied on a secondary index; all four now use the primary **dated USCCB** page, with `official-dated-lectionary` provenance. No approved-text wording is copied into Ora's tests.
+
+At this checkpoint, the canonical JSON contains **27/27 bounded component comparisons** and **0/27 word-for-word approved-edition certifications**. A verified citation or correct renderer selection is not proof that the complete First Edition/Third Edition prayer wording, optional texts, or private approved book matches. The original discrepancy statuses for the unbundled Office of Readings and Daytime Hours remain unchanged.
+
 ## Source witnesses for this day (not official book certification)
 
 - [Office of Readings: ordinary Monday, Week I](https://divineoffice.org/ord-w01-mon-or/) — first reading Sirach 1:1–18, second reading identified as a letter of St. Clement of Rome; compare the appointed excerpt and text before marking verified.
@@ -31,7 +37,7 @@ Future statuses should be `match-approved`, `appointed-different-translation`, `
 - [Evening Prayer: ordinary Monday, Week I](https://divineoffice.org/ord-w01-mon-ep/) — the witness identifies Psalm 11, Psalm 15, Ephesians 1:3–10 and short reading Colossians 1:9b–11.
 - [Monday Night Prayer](https://divineoffice.org/ord-mon-np-w1-w3/) — source comparison must account for the weekday/solemnity context and permitted optional prayers.
 - [GILH](https://divineoffice.org/general-instructions/), especially nos. 76–79: outside choir, a person may choose the most appropriate of Midmorning, Midday or Midafternoon Prayer. These remain separate Hours; do not collapse them into Lauds.
-- [Reference-edition decision, Issue #154](ROMAN-LITURGICAL-REFERENCE-BASELINE-2026-2027.md); rights and publisher-specific distribution remain [Issue #166](https://github.com/carriebradley/Ora/issues/166).
+- [Reference-edition decision, Issue #154](ROMAN-LITURGICAL-REFERENCE-BASELINE-2026-2027.md).
 
 ## Initial source-to-Ora selection comparison — November 22, 2026
 

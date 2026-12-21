@@ -36,7 +36,7 @@ def normalize(raw):
     if value.startswith('Tobit 4:'):value='Tobit 4:16,17,19,20'
     if value.startswith('Zechariah 2:14-17'):value='Zechariah 2:10-13'
     if value.startswith('Malachi 3:23-24'):value='Malachi 4:5-6'
-    # NAB Micah 5:2–4a = Vulgate 5:3–5a; preserve the final peace clause.
+    # The Vulgate mapping spans 5:3–5; take only the appointed clauses below.
     if value.startswith('Micah 5:2, 3, 4a'):value='Micah 5:3-5a'
     return value
 
@@ -49,7 +49,14 @@ def build(raw,chapters):
         code=f'{CODES[book]:02}{c:03}';entry=chapters.get(code)
         if not entry or v not in entry['verses']:raise ValueError(f'Missing verse {book} {c}:{v}')
         text=entry['verses'][v]
-        if book=='Micah' and c==5 and v==5 and '4a' in raw:
+        if raw=='Micah 5:2, 3, 4a' and c==5 and v==4:
+            # Mary, Mother of God Lauds: the Latin office takes Micah 5:2–3a, 4a.
+            # The four-volume English witness (/0101-mp/) likewise jumps from
+            # the name of the Lord to peace, omitting the rest of Douay v. 4.
+            boundary=': and they shall be converted, for now shall he be magnified even to the ends of the earth.'
+            if not text.endswith(boundary):raise ValueError('Micah verse 4 boundary changed')
+            text=text[:-len(boundary)]+'.'
+        if raw=='Micah 5:2, 3, 4a' and c==5 and v==5:
             prefix='And this man shall be our peace'
             if not text.startswith(prefix):raise ValueError('Micah boundary changed')
             text=prefix+'.'
@@ -73,7 +80,7 @@ def build(raw,chapters):
                 if lo>hi:raise ValueError('Invalid verse range')
                 for v in range(lo,hi+1):take(c,v)
             chapter=last_ch
-    # Two verified Week I Monday Office readings start at half-verses.
+    # These verified Office readings begin within a verse.
     # Check the exact public-domain chapter prefix before clipping; if
     # the underlying chapter changes, do not silently misquote the Office.
     text=' '.join(selected)
@@ -83,22 +90,52 @@ def build(raw,chapters):
             'If '),
         'Colossians 1:9b-11':(
             'Therefore we also, from the day that we heard it, cease not to pray for you, and to beg that ',
-            'That ')
+            'That '),
+        # Holy Innocents Vespers (Divine Office: /1228-ep2/).
+        'Ephesians 2:3b-5':(
+            'In which also we all conversed in time past, in the desires of our flesh, fulfilling the will of the flesh and of our thoughts, and were ',
+            'We were ')
     }
     bounded=raw in excerpt_starts
     if bounded:
         opening,replacement=excerpt_starts[raw]
         if not text.startswith(opening):raise ValueError('Office half-verse boundary changed: '+raw)
         text=replacement+text[len(opening):]
+    if raw=='Acts 6:2b-5a':
+        # St Stephen Lauds starts with the speech and ends before the list.
+        opening='Then the twelve calling together the multitude of the disciples, said: '
+        boundary='And the saying was liked by all the multitude.'
+        following=' And they chose Stephen,'
+        end=text.find(boundary+following)
+        if not text.startswith(opening+'It is not reason') or end<0:
+            raise ValueError('Stephen Lauds boundary changed')
+        text=text[len(opening):end+len(boundary)]
+        bounded=True
+    if raw=='Isaiah 61:1-2a':
+        # Baptism of the Lord Lauds ends at the acceptable year of the Lord.
+        ending=', and the day of vengeance of our God: to comfort all that mourn:'
+        if not text.endswith(ending):raise ValueError('Isaiah 61 boundary changed')
+        text=text[:-len(ending)]+'.'
+        bounded=True
+    if raw=='Colossians 1:2b-6a':
+        # The Office's greeting in NAB 2b starts in Douay 3. Its final
+        # thought stops before the report of when the Colossians heard.
+        opening='To the saints and faithful brethren in Christ Jesus, who are at Colossa. Grace be to you and peace from God our Father, and from the Lord Jesus Christ. '
+        ending=', since the day you heard and knew the grace of God in truth.'
+        if not text.startswith(opening) or not text.endswith(ending):
+            raise ValueError('Office half-verse boundary changed: '+raw)
+        text='Grace be to you and peace from God our Father. '+text[len(opening):-len(ending)]+'.'
+        bounded=True
     display=re.sub(r'(?<=\d)[ab]\b','',ref)
     if bounded:display=raw
-    if book=='Micah' and '4a' in raw:display='Micah 5:3-5a'
+    if raw=='Colossians 1:2b-6a':display='Colossians 1:3a-6a'
+    if raw=='Micah 5:2, 3, 4a':display='Micah 5:3, 4a, 5a'; bounded=True
     if book=='Hosea' and '16:2' in raw:display='Hosea 6:1-3a'
     return {'ref':display,'officeRef':raw,'text':text,'source':sources,
             'translation':'Douay-Rheims-Challoner','rights':'public-domain',
             'wholeVerses':bool(re.search(r'\d[ab]\b',raw)) and book not in ('Micah','Hosea') and not bounded,
             'boundedOfficeExcerpt':bounded,
-            'referenceAdjusted':ref!=re.sub(r'^See\s+','',raw).replace('—','-').replace('–','-')}
+            'referenceAdjusted':raw=='Colossians 1:2b-6a' or ref!=re.sub(r'^See\s+','',raw).replace('—','-').replace('–','-')}
 
 def lxx_judith(capture):
     body=' '.join(re.findall(r'^L\d+: ?(.*)$',capture,re.M))
