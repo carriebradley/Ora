@@ -259,9 +259,14 @@
       : !first && (dow === 0 || maryMotherOfGodII) ? 'Evening Prayer II (Vespers)' : 'Evening Prayer (Vespers)';
     // Use the office's effective date, not the date still selected in Today or Mass.
     const holyFamilyVespers = which === 'V' && observance.title === 'The Holy Family of Jesus, Mary and Joseph';
+    // The calendar week's psalter can differ from the psalmody actually used at festal Lauds.
+    const sundayWeekOne = items.length === MP[1][0].length && items.every((item, i) => item === MP[1][0][i]);
+    const psalterLabel = plan.festiveMorning
+      ? (sundayWeekOne ? 'Sunday Psalter · Week I' : 'Proper psalmody')
+      : `Psalter Week ${['', 'I', 'II', 'III', 'IV'][pw]}`;
     const heading = holyFamilyVespers
       ? `Holy Family · Evening Prayer ${first ? 'I' : 'II'}`
-      : `${first ? 'Evening Prayer I · ' : ''}${name} · Psalter Week ${['', 'I', 'II', 'III', 'IV'][pw]}`;
+      : `${first ? 'Evening Prayer I · ' : ''}${name} · ${psalterLabel}`;
     let h = `<p class="roman-office-heading muted" style="font-size:.82rem">${heading}</p>`;
     const properReading=RO.properReading(L,d,which,options,first) || SR.records[official?.readingRef];
     const missing = [
