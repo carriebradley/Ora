@@ -1393,16 +1393,17 @@
       "referenceAdjusted": false
     },
     "2 Corinthians 6:1-4a": {
-      "ref": "2 Corinthians 6:1-4",
+      "ref": "2 Corinthians 6:1-4a",
       "officeRef": "2 Corinthians 6:1-4a",
-      "text": "And we helping do exhort you, that you receive not the grace of God in vain. For he saith: In an accepted time have I heard thee; and in the day of salvation have I helped thee. Behold, now is the acceptable time; behold, now is the day of salvation. Giving no offence to any man, that our ministry be not blamed: But in all things let us exhibit ourselves as the ministers of God, in much patience, in tribulation, in necessities, in distresses,",
+      "text": "And we helping do exhort you, that you receive not the grace of God in vain. For he saith: In an accepted time have I heard thee; and in the day of salvation have I helped thee. Behold, now is the acceptable time; behold, now is the day of salvation. Giving no offence to any man, that our ministry be not blamed: But in all things let us exhibit ourselves as the ministers of God.",
       "source": [
         "https://www.drbo.org/chapter/54006.htm"
       ],
       "translation": "Douay-Rheims-Challoner",
       "rights": "public-domain",
-      "wholeVerses": true,
-      "referenceAdjusted": false
+      "wholeVerses": false,
+      "referenceAdjusted": false,
+      "boundedOfficeExcerpt": true
     },
     "See Nehemiah 8:9, 10": {
       "ref": "Nehemiah 8:9, 10",

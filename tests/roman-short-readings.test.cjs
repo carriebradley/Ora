@@ -123,3 +123,19 @@ test('Ash Wednesday and four Lenten Wednesdays keep the Philippians evening read
   assert.doesNotMatch(reading,/my dearly beloved|crooked and perverse generation|shine as lights/,day);
  }
 });
+
+test('Lent Sunday First Vespers stops 2 Corinthians at the appointed clause',()=>{
+ L.setData(require('../data.js'));
+ const s={epiphany:'sunday',ascension:'thursday',corpus:'sunday'};
+ const r=D.records['2 Corinthians 6:1-4a'];
+ assert.equal(r.ref,r.officeRef);
+ assert.equal(r.boundedOfficeExcerpt,true);
+ assert.equal(r.wholeVerses,false);
+ for(const day of ['2027-02-13','2027-02-20','2027-02-27','2027-03-06']){
+  const html=H.modern(L,new Date(day+'T00:00:00Z'),'V',s);
+  const reading=html.split('Short reading · ')[1]?.split('</div>')[0]||'';
+  assert.match(reading,/^2 Corinthians 6:1-4a<\/b><div>And we helping/,day);
+  assert.match(reading,/as the ministers of God\.$/,day);
+  assert.doesNotMatch(reading,/in much patience|in tribulation|in distresses/,day);
+ }
+});
