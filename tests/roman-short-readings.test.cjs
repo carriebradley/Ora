@@ -108,3 +108,18 @@ test('memorials sharing Hebrews 13:7-9a stop at the appointed clause',()=>{
   assert.doesNotMatch(reading,/heart be established|not with meats/,day);
  }
 });
+
+test('Ash Wednesday and four Lenten Wednesdays keep the Philippians evening reading within the appointed clauses',()=>{
+ L.setData(require('../data.js'));
+ const r=D.records['Philippians 2:12b-15a'];
+ assert.equal(r.ref,r.officeRef);
+ assert.equal(r.wholeVerses,false);
+ assert.equal(r.boundedOfficeExcerpt,true);
+ for(const day of ['2027-02-10','2027-02-17','2027-02-24','2027-03-03','2027-03-10']){
+  const html=H.modern(L,new Date(day+'T00:00:00Z'),'V',{epiphany:'sunday',ascension:'thursday',corpus:'sunday'});
+  const reading=html.split('Short reading · ')[1]?.split('</div>')[0]||'';
+  assert.match(reading,/^Philippians 2:12b-15a<\/b><div>With fear and trembling work out your salvation\./,day);
+  assert.match(reading,/sincere children of God, without reproof\.$/,day);
+  assert.doesNotMatch(reading,/my dearly beloved|crooked and perverse generation|shine as lights/,day);
+ }
+});

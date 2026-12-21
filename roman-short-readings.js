@@ -1320,16 +1320,17 @@
       "referenceAdjusted": false
     },
     "Philippians 2:12b-15a": {
-      "ref": "Philippians 2:12-15",
+      "ref": "Philippians 2:12b-15a",
       "officeRef": "Philippians 2:12b-15a",
-      "text": "Wherefore, my dearly beloved, (as you have always obeyed, not as in my presence only, but much more now in my absence,) with fear and trembling work out your salvation. For it is God who worketh in you, both to will and to accomplish, according to his good will. And do ye all things without murmurings and hesitations; That you may be blameless, and sincere children of God, without reproof, in the midst of a crooked and perverse generation; among whom you shine as lights in the world.",
+      "text": "With fear and trembling work out your salvation. For it is God who worketh in you, both to will and to accomplish, according to his good will. And do ye all things without murmurings and hesitations; That you may be blameless, and sincere children of God, without reproof.",
       "source": [
         "https://www.drbo.org/chapter/57002.htm"
       ],
       "translation": "Douay-Rheims-Challoner",
       "rights": "public-domain",
-      "wholeVerses": true,
-      "referenceAdjusted": false
+      "wholeVerses": false,
+      "referenceAdjusted": false,
+      "boundedOfficeExcerpt": true
     },
     "See 1 Kings 8:51-53a": {
       "ref": "1 Kings 8:51-53",
