@@ -1139,3 +1139,46 @@ test('January 30 keeps the Benedictus in the responsorial slot offline',async()=
  assert.ok(html.includes('/readings/013027.cfm'));
  assert.doesNotMatch(html,/Psalm 37|Psalm 95|Mark 4:26-34|Mark 1:21-28/);
 });
+
+test('Holy Saturday does not treat flattened citations or a generic recording as the Vigil', async () => {
+ const date='2027-03-27', audio='12345';
+ const cached={first:'Genesis 1:1—2:2',psalm:'Psalm 118:1-2, 16-17, 22-23',gospel:'Mark 16:1-7'};
+ const state=await exercise({readings:{firstReading:cached.first,psalm:cached.psalm,gospel:cached.gospel}},
+   {date,cached,feed:{[date]:{sections:[],audio}}});
+ assert.equal(state.requests,0);
+ for(const fullUI of [true,false]){
+  for(const input of [state.reading,{...cached,recording:{audio}}]){
+   const html=render(input,date,fullUI);
+   assert.match(html,/No Mass is celebrated during the day/);
+   assert.match(html,/Easter Vigil after nightfall/);
+   assert.match(html,/readings\/032727\.cfm/);
+   assert.doesNotMatch(html,/Genesis|Psalm 118|12345|USCCB audio|Listen to daily Mass/);
+  }
+ }
+});
+
+test('both readers preserve existing Vigil archive text without revalidating the feed',async()=>{
+ const date='2027-03-27';
+ const sections=[
+  ['Reading I','Genesis 1:1—2:2'],['Responsorial Psalm','Psalm 104:1-2, 5-6'],
+  ['Reading III','Exodus 14:15—15:1'],['Responsorial Psalm','Exodus 15:1-2, 3-4, 5-6, 17-18'],
+  ['Epistle','Romans 6:3-11'],['Responsorial Psalm','Psalm 118:1-2, 16-17, 22-23'],
+  ['Gospel','Mark 16:1-7']
+ ].map(([label,cite],i)=>({label,cite,text:'Synthetic Vigil passage '+i}));
+ const full={title:'Holy Saturday At the Easter Vigil',sections,audio:'12345'};
+ const verified=await exercise(null,{date,feed:{[date]:full}});
+ assert.equal(verified.reading.full,full);
+ assert.equal(verified.requests,0);
+ for(const fullUI of [true,false]){
+  const html=render(verified.reading,date,fullUI);
+  let previous=-1;
+  for(const section of sections){
+   const next=html.indexOf(section.text); assert.ok(next>previous); previous=next;
+  }
+  assert.doesNotMatch(html,/12345/);
+ }
+ const easter='2027-03-28';
+ const next=await exercise(null,{date:easter,feed:{[easter]:{sections:[{label:'Gospel',cite:'John 20:1-9',text:'Easter Day fixture'}]}}});
+ const nextHtml=render(next.reading,easter);
+ assert.match(nextHtml,/Easter Day fixture/); assert.doesNotMatch(nextHtml,/Easter Vigil/);
+});

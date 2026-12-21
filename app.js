@@ -162,6 +162,8 @@
      Fallbacks: the public citations API, then plain links. */
   const READINGS_API = 'https://cpbjr.github.io/catholic-readings-api/readings';
   const MONTHS = ['january','february','march','april','may','june','july','august','september','october','november','december'];
+  // Source: USCCB Lectionary 41 for Holy Saturday, March 27, 2027.
+  const EASTER_VIGIL_2027 = '2027-03-27';
   const christmasMass = iso => iso.slice(5) === '12-25';
   const CHRISTMAS_DAY_LABEL = 'Mass during the Day';
   const CHRISTMAS_EVE_2026 = '2026-12-24';
@@ -522,6 +524,8 @@
   const offerRomanReadingsAudio = (iso, track) => !usesFixedEpiphany(iso) &&
     (Boolean(track) || (!ascensionMass(iso) && iso !== PENTECOST_DAY_DATE && iso !== ADVENT_MONDAY_2027 && !PETER_PAUL_READINGS_2027[iso]));
   function romanReadingAudio(iso, recording, alternate) {
+    // A date-only track does not establish that the recording is for the Vigil.
+    if (iso === EASTER_VIGIL_2027) return null;
     if (alternate) {
       if (!alternate.podcast) return null;
       const label = christmasMass(iso) ? `Christmas ${alternate.label}` : alternate.label;
@@ -948,6 +952,8 @@
       const full = f[iso];
       if (hasReadingSections(full, iso)) {
         st.readings[iso] = {full, copyright: f._copyright};
+      } else if (iso === EASTER_VIGIL_2027) {
+        st.readings[iso] = null; // The weekday citation provider flattens the Vigil’s order.
       } else {
         const recording = officialTrack(iso, full) ? full : null;
         const saved = christmasMass(iso) ? CHRISTMAS_DAY_CITATIONS : selectedMass(iso) || VERIFIED_MASS_CITATIONS[iso] || store.get('ora.readings.' + iso, null);
@@ -1038,6 +1044,12 @@
     let h = '';
     const recording = readingRecording(r);
     const source = alternate ? {url: alternate.source, label: 'USCCB page'} : romanReadingSource(iso);
+    if (iso === EASTER_VIGIL_2027) {
+      h += '<h3>Holy Saturday · Easter Vigil after nightfall</h3><p class="muted">No Mass is celebrated during the day.</p>';
+      if (!r?.full) return h +
+        '<p><a class="btn" target="_blank" rel="noopener" href="' + source.url +
+        '">Read the Easter Vigil in order on USCCB</a></p>';
+    }
     if (r === 'loading' || r?.citationsPending) h += '<p class="muted">Loading readings…</p>';
     else if (r && r.full) {
       const incompleteText = !completeReadingText(r.full);
@@ -3921,7 +3933,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v701';
+  const APP_BUILD = 'ora-v702';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
