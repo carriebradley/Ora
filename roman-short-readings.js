@@ -2328,17 +2328,18 @@
       "wholeVerses": false,
       "referenceAdjusted": false
     },
+    // Friday after Epiphany Lauds: the final lines of the office's v. 23 are DRA v. 24.
     "Isaiah 45:22-23": {
-      "ref": "Isaiah 45:22-23",
+      "ref": "Isaiah 45:22-24",
       "officeRef": "Isaiah 45:22-23",
-      "text": "Be converted to me, and you shall be saved, all ye ends of the earth: for I am God, and there is no other. I have sworn by myself, the word of justice shall go out of my mouth, and shall not return:",
+      "text": "Be converted to me, and you shall be saved, all ye ends of the earth: for I am God, and there is no other. I have sworn by myself, the word of justice shall go out of my mouth, and shall not return: For every knee shall be bowed to me, and every tongue shall swear.",
       "source": [
         "https://www.drbo.org/chapter/27045.htm"
       ],
       "translation": "Douay-Rheims-Challoner",
       "rights": "public-domain",
-      "wholeVerses": false,
-      "referenceAdjusted": false
+      "wholeVerses": true,
+      "referenceAdjusted": true
     },
     "Acts 26:16b-18": {
       "ref": "Acts 26:16-18",
