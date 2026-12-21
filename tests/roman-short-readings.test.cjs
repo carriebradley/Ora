@@ -93,3 +93,18 @@ test('Friday Lauds after Epiphany includes the appointed final lines of Isaiah 4
  assert.match(reading,/For every knee shall be bowed to me, and every tongue shall swear\.$/);
  assert.doesNotMatch(reading,/Therefore shall he say/);
 });
+
+test('memorials sharing Hebrews 13:7-9a stop at the appointed clause',()=>{
+ L.setData(require('../data.js'));
+ const r=D.records['Hebrews 13:7-9a'];
+ assert.equal(r.wholeVerses,false);
+ assert.equal(r.boundedOfficeExcerpt,true);
+ assert.match(r.text,/Be not led away with various and strange doctrines\.$/);
+ for(const day of ['2027-01-05','2027-01-26','2027-05-26','2027-12-03']){
+  const html=H.modern(L,new Date(day+'T00:00:00Z'),'L',{epiphany:'sunday',ascension:'sunday',corpus:'sunday'});
+  const reading=html.split('Short reading · ')[1]?.split('</div>')[0]||'';
+  assert.match(reading,/Hebrews 13:7-9a<\/b><div>Remember your prelates/,day);
+  assert.match(reading,/Be not led away with various and strange doctrines\.$/,day);
+  assert.doesNotMatch(reading,/heart be established|not with meats/,day);
+ }
+});
