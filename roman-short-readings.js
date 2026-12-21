@@ -509,15 +509,16 @@
       "referenceAdjusted": false
     },
     "Hebrews 13:7-9a": {
-      "ref": "Hebrews 13:7-9",
+      "ref": "Hebrews 13:7-9a",
       "officeRef": "Hebrews 13:7-9a",
-      "text": "Remember your prelates who have spoken the word of God to you; whose faith follow, considering the end of their conversation, Jesus Christ, yesterday, and today; and the same for ever. Be not led away with various and strange doctrines. For it is best that the heart be established with grace, not with meats; which have not profited those that walk in them.",
+      "text": "Remember your prelates who have spoken the word of God to you; whose faith follow, considering the end of their conversation, Jesus Christ, yesterday, and today; and the same for ever. Be not led away with various and strange doctrines.",
       "source": [
         "https://www.drbo.org/chapter/65013.htm"
       ],
       "translation": "Douay-Rheims-Challoner",
       "rights": "public-domain",
-      "wholeVerses": true,
+      "wholeVerses": false,
+      "boundedOfficeExcerpt": true,
       "referenceAdjusted": false
     },
     "1 Peter 5:1-4": {
