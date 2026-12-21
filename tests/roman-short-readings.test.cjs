@@ -80,3 +80,16 @@ test('Saint Stephen Morning Prayer uses the appointed Acts clauses, not the whol
  assert.match(reading,/And the saying was liked by all the multitude\.$/);
  assert.doesNotMatch(reading,/calling together|they chose Stephen/);
 });
+
+test('Friday Lauds after Epiphany includes the appointed final lines of Isaiah 45',()=>{
+ L.setData(require('../data.js'));
+ const r=D.records['Isaiah 45:22-23'];
+ assert.equal(r.officeRef,'Isaiah 45:22-23');
+ assert.equal(r.ref,'Isaiah 45:22-24');
+ assert.equal(r.referenceAdjusted,true);
+ const html=H.modern(L,new Date('2027-01-08T00:00:00Z'),'L',{epiphany:'sunday',ascension:'sunday',corpus:'sunday'});
+ const reading=html.split('Short reading · ')[1]?.split('</div>')[0]||'';
+ assert.match(reading,/Isaiah 45:22-24<\/b><div>Be converted to me/);
+ assert.match(reading,/For every knee shall be bowed to me, and every tongue shall swear\.$/);
+ assert.doesNotMatch(reading,/Therefore shall he say/);
+});
