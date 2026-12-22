@@ -1408,14 +1408,15 @@
     "See Nehemiah 8:9, 10": {
       "ref": "Nehemiah 8:9, 10",
       "officeRef": "See Nehemiah 8:9, 10",
-      "text": "And Nehemias (he is Athersatha) and Esdras the priest and scribe, and the Levites who interpreted to all the people, said: This is a holy day to the Lord our God: do not mourn, nor weep: for all the people wept, when they heard the words of the law. And he said to them: Go, eat fat meats, and drink sweet wine, and send portions to them that have not prepared for themselves: because it is the holy day of the Lord, and be not sad: for the joy of the Lord is our strength.",
+      "text": "This is a holy day to the Lord our God: do not mourn, nor weep, because it is the holy day of the Lord. And be not sad: for the joy of the Lord is our strength.",
       "source": [
         "https://www.drbo.org/chapter/16008.htm"
       ],
       "translation": "Douay-Rheims-Challoner",
       "rights": "public-domain",
       "wholeVerses": false,
-      "referenceAdjusted": false
+      "referenceAdjusted": false,
+      "boundedOfficeExcerpt": true
     },
     "1 Corinthians 9:24-25": {
       "ref": "1 Corinthians 9:24-25",

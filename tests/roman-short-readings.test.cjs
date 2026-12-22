@@ -139,3 +139,19 @@ test('Lent Sunday First Vespers stops 2 Corinthians at the appointed clause',()=
   assert.doesNotMatch(reading,/in much patience|in tribulation|in distresses/,day);
  }
 });
+
+test('Lent Sunday Lauds uses only the appointed clauses from Nehemiah',()=>{
+ L.setData(require('../data.js'));
+ const settings={epiphany:'sunday',ascension:'thursday',corpus:'sunday'};
+ const item=D.records['See Nehemiah 8:9, 10'];
+ for(const day of ['2027-02-14','2027-02-21','2027-02-28','2027-03-07']){
+  const html=H.modern(L,new Date(day+'T00:00:00Z'),'L',settings);
+  const reading=html.split('Short reading · ')[1]?.split('</div>')[0]||'';
+  assert.match(reading,/^Nehemiah 8:9, 10<\/b><div>This is a holy day to the Lord our God:/,day);
+  assert.match(reading,/do not mourn, nor weep, because it is the holy day of the Lord\./,day);
+  assert.match(reading,/the joy of the Lord is our strength\.$/,day);
+  assert.doesNotMatch(reading,/Esdras|people wept|fat meats|sweet wine|send portions/,day);
+ }
+ assert.equal(item.boundedOfficeExcerpt,true);
+ assert.equal(item.wholeVerses,false);
+});
