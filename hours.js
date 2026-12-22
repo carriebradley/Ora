@@ -261,9 +261,13 @@
     const holyFamilyVespers = which === 'V' && observance.title === 'The Holy Family of Jesus, Mary and Joseph';
     // The calendar week's psalter can differ from the psalmody actually used at festal Lauds.
     const sundayWeekOne = items.length === MP[1][0].length && items.every((item, i) => item === MP[1][0][i]);
-    const psalterLabel = plan.festiveMorning
-      ? (sundayWeekOne ? 'Sunday Psalter · Week I' : 'Proper psalmody')
-      : `Psalter Week ${['', 'I', 'II', 'III', 'IV'][pw]}`;
+    // Good Friday and Holy Saturday have their own Lauds and Vespers psalmody.
+    const easterOffset = Math.round((d - L.westernEaster(d.getUTCFullYear())) / 86400000);
+    const psalterLabel = easterOffset === -2 || easterOffset === -1
+      ? 'Proper psalmody'
+      : plan.festiveMorning
+        ? (sundayWeekOne ? 'Sunday Psalter · Week I' : 'Proper psalmody')
+        : `Psalter Week ${['', 'I', 'II', 'III', 'IV'][pw]}`;
     const heading = holyFamilyVespers
       ? `Holy Family · Evening Prayer ${first ? 'I' : 'II'}`
       : `${first ? 'Evening Prayer I · ' : ''}${name} · ${psalterLabel}`;

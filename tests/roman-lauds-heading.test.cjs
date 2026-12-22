@@ -18,3 +18,19 @@ test('weekday Lauds and Holy Family Evening Prayer keep their regular headings',
  assert.match(header(render('2026-12-26','V')),/Holy Family · Evening Prayer I$/);
  assert.match(header(render('2026-12-27','V')),/Holy Family · Evening Prayer II$/);
 });
+
+test('Good Friday and Holy Saturday label their proper psalmody without changing the office',()=>{
+ for(const [date,morning,evening] of [
+  ['2027-03-26',/Canticle · Habakkuk 3/,/Short reading · 1 Peter 2:21-24/],
+  ['2027-03-27',/Canticle · Isaiah 38/,/Short reading · 1 Peter 1:18-21/]
+ ]){
+  const lauds=render(date), vespers=render(date,'V');
+  assert.match(header(lauds),/Morning Prayer \(Lauds\) · Proper psalmody$/);
+  assert.match(header(vespers),/^Evening Prayer \(Vespers\) · Proper psalmody$/);
+  assert.match(lauds,morning);
+  assert.match(vespers,evening);
+  assert.match(vespers,/Psalm 143/);
+ }
+ assert.match(header(render('2027-03-24')),/Psalter Week II$/);
+ assert.match(header(render('2027-03-28')),/Sunday Psalter · Week I$/);
+});
