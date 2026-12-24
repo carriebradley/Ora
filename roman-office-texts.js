@@ -337,10 +337,14 @@
       // GILH 235(b), clarified by the USCCB Committee on Divine Worship
       // newsletter Feb–Mar 2022, p. 8 and note 2: if the Proper has no
       // Gospel antiphon, either the current weekday or a Common is valid.
-      // These five complete Proper entries contain only Office of Readings
+      // These complete Proper entries contain only Office of Readings
       // exceptions and the collect. Use the existing weekday antiphon,
       // visibly identified as the permitted option, not an inferred proper.
       const verifiedWeekdayOptions={
+        '0726-mp':['Saints Joachim and Anne, Parents of the Blessed Virgin Mary','https://liturgies.net/saints/annjoachim/readings.htm'],
+        '0726-ep2':['Saints Joachim and Anne, Parents of the Blessed Virgin Mary','https://liturgies.net/saints/annjoachim/readings.htm'],
+        '0927-mp':['Saint Vincent de Paul, Priest','https://www.liturgies.net/saints/vincentdepaul/readings.htm'],
+        '0927-ep2':['Saint Vincent de Paul, Priest','https://www.liturgies.net/saints/vincentdepaul/readings.htm'],
         '0715-ep2':['Saint Bonaventure, Bishop and Doctor','https://liturgies.net/saints/bonaventure/readings.htm'],
         '0913-ep2':['Saint John Chrysostom, Bishop and Doctor','https://www.liturgies.net/saints/johnchrysostom/catholicreadings.htm'],
         '0920-ep2':['Saints Andrew Kim Tae-gon, Paul Chong Ha-sang and Companions, Martyrs','https://liturgies.net/saints/andrewkimtaegon/readings.htm'],
@@ -348,8 +352,9 @@
         '1015-ep2':['Saint Teresa of Jesus, Virgin and Doctor','https://liturgies.net/saints/teresaofavila/readings.htm']
       };
       const weekdayOption=verifiedWeekdayOptions[id];
-      if(day.rank==='Memorial'&&which==='V'&&!plan.first&&!selected.gospelAntiphon&&
-        weekdayOption?.[0]===day.title&&base.gospelAntiphon){
+      if(day.rank==='Memorial'&&!plan.first&&!selected.gospelAntiphon&&
+        weekdayOption?.[0]===day.title&&base.gospelAntiphon&&
+        (which==='L'?id.endsWith('-mp'):which==='V'&&id.endsWith('-ep2'))){
         selected.gospelAntiphon=base.gospelAntiphon;
         selected.gospelAntiphonOption='weekday';
         selected.gospelAntiphonSource=weekdayOption[1];
