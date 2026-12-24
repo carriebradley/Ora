@@ -172,7 +172,7 @@
     // Holy Saturday has proper Lauds, not Saturday Week II.
     if(which==='L' && L.iso(d)===L.iso(L.add(L.westernEaster(d.getUTCFullYear()),-1)))
       selected=['p63',B('Canticle · Isaiah 38','Isaiah 38:10-14','Isaiah 38:17-20'),'p150'];
-    return {d,first,dow,pw,items:selected,festiveMorning,reference:RO.reference};
+    return {d,first,dow,pw,items:selected,festiveMorning,properEvening:which==='V'&&!!proper,reference:RO.reference};
   }
   function romanNightPlan(L, date, options) {
     return RO.night(L,date,options);
@@ -263,7 +263,7 @@
     const sundayWeekOne = items.length === MP[1][0].length && items.every((item, i) => item === MP[1][0][i]);
     // Good Friday and Holy Saturday have their own Lauds and Vespers psalmody.
     const easterOffset = Math.round((d - L.westernEaster(d.getUTCFullYear())) / 86400000);
-    const psalterLabel = easterOffset === -2 || easterOffset === -1
+    const psalterLabel = easterOffset === -2 || easterOffset === -1 || plan.properEvening
       ? 'Proper psalmody'
       : plan.festiveMorning
         ? (sundayWeekOne ? 'Sunday Psalter · Week I' : 'Proper psalmody')
