@@ -18,6 +18,15 @@
     }
     const baptism=options.epiphany==='sunday'&&epiphany.getUTCDate()>=7
       ? L.add(epiphany,1):L.add(epiphany,7-epiphany.getUTCDay());
+    // The Proper of Seasons assigns Week I to weekdays before the
+    // observed Epiphany (Jan 2 onward). The dated seasonal psalmody
+    // witnesses for Monday–Saturday confirm Week I, even when the
+    // second Sunday of Christmas is Jan 1 or Epiphany is transferred.
+    // Leave solemnities, Sunday forms and the Christmas octave intact.
+    if(date.getUTCMonth()===0&&date.getUTCDate()>=2&&date<epiphany&&date.getUTCDay()!==0){
+      const day=L.roman(date,options);
+      if(day.season==='Christmas Time'&&['Weekday','Memorial'].includes(day.rank))return 1;
+    }
     if(date>=christmas||date<=baptism){
       const nativity=date>=christmas?christmas:L.D(y-1,12,25);
       const sunday=L.add(nativity,(7-nativity.getUTCDay())%7);
@@ -85,6 +94,29 @@
   // Match resolved observances so transferred celebrations keep their own Office.
   function properPsalmody(L,date,which,options={},first=false){
     const day=L.roman(date,options),easter=L.westernEaster(date.getUTCFullYear()),offset=days(date,easter);
+    // October 2: a memorial with proper psalmody (USCCB Feb–Mar 2022 newsletter, p. 8).
+    // https://divineoffice.org/1002-mp/ and https://divineoffice.org/1002-ep2/
+    if(!first&&day.title==='Guardian Angels'){
+      if(which==='L')return ['p62(2-9)','c210','p149'];
+      if(which==='V')return ['p33(2-11)','p33(12-23)',ascensionCanticle];
+    }
+    // September 15: Proper of Saints, Vol IV pp. 1403–1404.
+    // GILH 235(a): specific memorial psalmody takes precedence over weekday.
+    if(!first&&day.title==='Our Lady of Sorrows'){
+      if(which==='L')return ['p62(2-9)','c210','p149'];
+      if(which==='V')return ['p121','p126',eph];
+    }
+    // October 7: Proper of Saints Vol IV 1472–1474, GILH 235(a).
+    if(!first&&day.title==='Our Lady of the Rosary'){
+      if(which==='L')return ['p62(2-9)','c210','p149'];
+      if(which==='V')return [...marianSecond];
+    }
+    // November 11: Saint Martin of Tours, Proper of Saints Vol IV,
+    // with psalmody as indicated in the proper/Common of Pastors (GILH 235a).
+    if(!first&&day.title==='Saint Martin of Tours, Bishop'){
+      if(which==='L')return ['p62(2-9)','c210','p149'];
+      if(which==='V')return ['p14','p111',rev15];
+    }
     // September 29, Proper of Saints (U.S. First Edition).
     if(!first&&day.title==='Saints Michael, Gabriel and Raphael, Archangels'){
       if(which==='L')return ['p62(2-9)','c210','p149'];
@@ -135,12 +167,18 @@
       // August 10: the feast uses both halves of Psalm 116 and the martyr canticle.
       if(!first&&day.title==='Saint Lawrence, Deacon and Martyr')
         return ['p114','p115','b:Canticle · Revelation 4–5|Revelation 4:11|Revelation 5:9-10|Revelation 5:12'];
+      // US First Edition supplement p.46: Guadalupe Evening Prayer uses the Marian Common.
+      // https://divineoffice.org/1212-ep2/?accessible=true&date=20231212
+      if(!first&&day.title==='Our Lady of Guadalupe')return [...marianSecond];
       if(!first&&/^Nativity of the Blessed Virgin Mary$/.test(day.title))return ['p121','p126',eph];
       if(!first&&/^Visitation of the Blessed Virgin Mary/.test(day.title))return ['p121','p126','b:Canticle · Revelation 19|Revelation 19:1-7'];
+      // April 25: St Mark's observed feast uses the same apostolic evening
+      // psalmody, witnessed at https://liturgies.net/saints/mark/eveningprayer.htm.
+      if(!first&&day.title==='Saint Mark, Evangelist')return ['p115','p125',eph];
       // October 18: the feast uses the evening psalmody of the Common of Apostles.
       if(!first&&day.title==='Saint Luke, Evangelist')return ['p115','p125',eph];
       // The Common of Apostles for these fixed feasts.
-      if(!first&&(/^Saint (?:Andrew|Thomas), Apostle/.test(day.title)||day.title==='Saints Simon and Jude, Apostles'||day.title==='Saint Bartholomew, Apostle'||day.title==='Saint Matthew, Apostle and Evangelist'))return ['p115','p125',eph];
+      if(!first&&(/^Saint (?:Andrew|Thomas|James), Apostle/.test(day.title)||day.title==='Saints Simon and Jude, Apostles'||day.title==='Saint Bartholomew, Apostle'||day.title==='Saint Matthew, Apostle and Evangelist'))return ['p115','p125',eph];
       if(!first&&isMaryMagdaleneFeast(day,date))return ['p121','p126',eph];
       if(!first&&/^Presentation of the Lord$/.test(day.title))return [...christmasSecond];
       if(/^Annunciation of the Lord$/.test(day.title))return [...(first?christmasFirst:christmasSecond)];
@@ -250,6 +288,13 @@
     ref:'Revelation 21:2-3, 22, 27',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
     text:"And I, John, saw the holy city, the new Jerusalem, coming down out of heaven from God, prepared as a bride adorned for her husband. And I heard a great voice from the throne, saying: Behold the tabernacle of God with men: and he will dwell with them. And they shall be his people: and God himself with them shall be their God. And I saw no temple therein. For the Lord God Almighty is the temple thereof, and the Lamb. There shall not enter into it any thing defiled or that worketh abomination or maketh a lie: but they that are written in the book of life of the Lamb."
   });
+  // Guadalupe (Supplement p.46): precisely the first two verses from the
+  // already verified Challoner Revelation 21 passage, not the Lateran's
+  // additional verses 22 and 27.
+  const guadalupeEvening=Object.freeze({
+    ref:'Revelation 21:2-3',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
+    text:lateranEvening.text.split(' And I saw no temple therein.')[0]
+  });
   // U.S. First Edition appointments for October 18; partial verses are bounded.
   const lukeMorning=Object.freeze({
     ref:'1 Corinthians 15:1-2a, 3-4',translation:'Douay-Rheims',rights:'public-domain',boundedOfficeExcerpt:true,
@@ -296,6 +341,41 @@
   const martyrsVespersReading=Object.freeze({
     ref:'1 Peter 4:13-14',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
     text:"But if you partake of the sufferings of Christ, rejoice that when his glory shall be revealed, you may also be glad with exceeding joy. If you be reproached for the name of Christ, you shall be blessed: for that which is of the honour, glory, and power of God, and that which is his Spirit, resteth upon you."
+  });
+  // October 2 readings from the proper Office, public-domain Douay–Rheims.
+  // Exodus 23:20-21a: stop after hearing the angel's voice (drbo.org/chapter/02023.htm).
+  // Revelation 8:3-4: both whole verses (drbo.org/chapter/73008.htm).
+  const guardianMorning=Object.freeze({
+    ref:'Exodus 23:20-21a',translation:'Douay-Rheims',rights:'public-domain',boundedOfficeExcerpt:true,
+    text:"Behold I will send my angel, who shall go before thee, and keep thee in thy journey, and bring thee into the place that I have prepared. Take notice of him, and hear his voice."
+  });
+  const guardianEvening=Object.freeze({
+    ref:'Revelation 8:3-4',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
+    text:"And another angel came, and stood before the altar, having a golden censer; and there was given to him much incense, that he should offer of the prayers of all saints upon the golden altar, which is before the throne of God. And the smoke of the incense of the prayers of the saints ascended up before God from the hand of the angel."
+  });
+  // Sept 15: verified Proper of Saints, divineoffice.org/0915-mp/ and /0915-ep2/.
+  // Pinned public-domain Douay–Rheims: Colossians 1:24–25 (whole),
+  // 2 Timothy 2:10–12a (ends with reigning with Christ, not denial).
+  const sorrowsMorning=Object.freeze({
+    ref:'Colossians 1:24-25',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
+    text:"Who now rejoice in my sufferings for you, and fill up those things that are wanting of the sufferings of Christ, in my flesh, for his body, which is the church: Whereof I am made a minister according to the dispensation of God, which is given me towards you, that I may fulfill the word of God:"
+  });
+  const sorrowsEvening=Object.freeze({
+    ref:'2 Timothy 2:10-12a',translation:'Douay-Rheims',rights:'public-domain',boundedOfficeExcerpt:true,
+    text:"Therefore I endure all things for the sake of the elect, that they also may obtain the salvation, which is in Christ Jesus, with heavenly glory. A faithful saying: for if we be dead with him, we shall live also with him. If we suffer, we shall also reign with him."
+  });
+  // October 7 Lauds: see Isaiah 61:10, omitting the bridegroom comparison.
+  // Both dated witnesses show this adaptation of the verse. Use the existing
+  // public-domain Douay–Rheims wording, not the modern translation.
+  const rosaryMorning=Object.freeze({
+    ref:'See Isaiah 61:10',translation:'Douay-Rheims',rights:'public-domain',boundedOfficeExcerpt:true,
+    text:"I will greatly rejoice in the Lord, and my soul shall be joyful in my God: for he hath clothed me with the garments of salvation: and with the robe of justice he hath covered me, as a bride adorned with her jewels."
+  });
+  // Nov 11 Lauds: Hebrews 13:7–8, verified dated Proper of Saints;
+  // pinned public-domain Douay–Rheims verses, do not include verse 9.
+  const martinMorning=Object.freeze({
+    ref:'Hebrews 13:7-8',translation:'Douay-Rheims',rights:'public-domain',wholeVerses:true,
+    text:"Remember your prelates who have spoken the word of God to you; whose faith follow, considering the end of their conversation, Jesus Christ, yesterday, and today; and the same for ever."
   });
   // September 29: remove the land promise from Genesis and the address from Revelation.
   const archangelsMorning=Object.freeze({
@@ -353,6 +433,22 @@
       const ref=which==='L'?'Romans 13:11-12':which==='V'?(first?'1 Thessalonians 5:23-24':'Philippians 4:4-5'):null;
       return ref?shortReadingData()?.records[ref]||null:null;
     }
+    if(!first&&day.title==='Guardian Angels'){
+      if(which==='L')return guardianMorning;
+      if(which==='V')return guardianEvening;
+    }
+    if(!first&&day.title==='Our Lady of Sorrows'){
+      if(which==='L')return sorrowsMorning;
+      if(which==='V')return sorrowsEvening;
+    }
+    if(!first&&day.title==='Our Lady of the Rosary'){
+      if(which==='L')return rosaryMorning;
+      if(which==='V')return shortReadingData()?.records['Galatians 4:4-5']||null;
+    }
+    if(!first&&day.title==='Saint Martin of Tours, Bishop'){
+      if(which==='L')return martinMorning;
+      if(which==='V')return shortReadingData()?.records['1 Peter 5:1-4']||null;
+    }
     if(!first&&day.title==='Saints Michael, Gabriel and Raphael, Archangels'){
       if(which==='L')return archangelsMorning;
       if(which==='V')return archangelsEvening;
@@ -369,6 +465,7 @@
       if(which==='L')return lateranMorning;
       if(which==='V')return first ? shortReadingData()?.records['Ephesians 2:19-22']||null : lateranEvening;
     }
+    if(!first&&which==='V'&&day.title==='Our Lady of Guadalupe')return guadalupeEvening;
     if(!first&&day.title==='Saint Luke, Evangelist'){
       if(which==='L')return lukeMorning;
       if(which==='V')return lukeEvening;
@@ -399,7 +496,7 @@
       if(which==='L')return allSaintsMorning;
       if(which==='V')return first ? shortReadingData()?.records['Hebrews 12:22-24']||null : allSaintsEveningII;
     }
-    if(!first&&(/^Saint Thomas, Apostle/.test(day.title)||day.title==='Saints Simon and Jude, Apostles'||day.title==='Saint Bartholomew, Apostle'||day.title==='Saint Matthew, Apostle and Evangelist')){
+    if(!first&&(/^Saint (?:Thomas|James), Apostle/.test(day.title)||day.title==='Saints Simon and Jude, Apostles'||day.title==='Saint Bartholomew, Apostle'||day.title==='Saint Matthew, Apostle and Evangelist')){
       const ref=which==='L'?'Ephesians 2:19-22':which==='V'?'Ephesians 4:11-13':null;
       return ref?shortReadingData()?.records[ref]||null:null;
     }

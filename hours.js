@@ -184,10 +184,6 @@
       : ['Grant rest to those who are weary.','Bring reconciliation to those who are divided.','Remember the sick, the lonely, and those in danger.','Welcome the faithful departed into your mercy.'];
     return '<div class="sec"><b>Intercessions (devotional)</b>'+groups.map(line=>'<p>'+line+'<br><span class="roman-response">— Lord, hear our prayer.</span></p>').join('')+'</div>';
   }
-  // Late-Advent Tuesdays whose Vespers keep the psalter Revelation 4:11; 5:9, 10, 12 canticle, as
-  // witnessed for that date (liturgies.net advent/december22ep and the Week IV Tuesday Evening Prayer).
-  // Dec 21 proper and Week IV Tuesday psalter: First Edition Vol. I, pp. 358, 1098.
-  const VERIFIED_LATE_ADVENT_TUESDAYS=new Set(['2026-12-22','2027-12-21']);
   // Hayes, Breviary Offices from Lauds to Compline (1874), pp. 82–83 (scan pp. 119–120).
   const HISTORICAL_O_ADONAI = 'O Lord and Ruler of the house of Israel, Who appearedst unto Moses in a flame of fire in the bush, and gavest unto him the law in Sinai: Come and redeem us with an outstretched arm.';
   const HISTORICAL_O_RADIX = 'O Root of Jesse, Who standest for an ensign of the people, at Whom kings shall shut their mouths, unto Whom the Gentiles shall pray: Come and deliver us, and tarry not.';
@@ -208,14 +204,47 @@
     const civilDay=date.getUTCDate();
     const lateAdventVespers=which==='V' && season==='Advent' && date.getUTCMonth()===11;
     const historicalO=lateAdventVespers && (first
-      ? pw===4 && d.getUTCDate()===civilDay+1 && (civilDay===18 || civilDay===19) && ROMAN_HISTORICAL_O[civilDay]
+      ? pw===4 && d.getUTCDate()===civilDay+1 && ROMAN_HISTORICAL_O[civilDay]
       : !official?.gospelAntiphon && ROMAN_HISTORICAL_O[civilDay]);
     const gospelAntiphon=historicalO || official?.gospelAntiphon;
     // Match the verified Tuesday psalter slot, since some propers use the same citation.
+    // Advent Dec 17–23: the date proper points to the current weekday psalter
+    // (First Edition Vol. I p. 358); Tuesday Weeks III and IV both sing
+    // Revelation 4:11; 5:9, 10, 12 (pp. 974, 1098; also liturgies.net
+    // advent/psalms/week3tuesdayep.htm and week4tuesdayep.htm).
     const verifiedTuesday=which==='V' && !first && dow===2 && items===EP[pw][2]
-      && (observance.rank==='Weekday' || observance.title==='Saints Timothy and Titus, Bishops')
+      // GILH 235(a), summarized by USCCB Feb–Mar 2022 newsletter p. 9:
+      // on ordinary days a memorial retains weekday psalmody unless
+      // it has a proper. Exact EP[pw][2] identity excludes proper plans.
+      // The 2026 Clare Vespers witness confirms the Week III Tuesday
+      // psalmody and six-stanza hymn: https://divineoffice.org/0811-ep2/
+      && (observance.rank==='Weekday' || observance.title==='Saints Timothy and Titus, Bishops'
+        || (observance.rank==='Memorial' && !plan.properEvening
+          && (season==='Ordinary Time'||season==='Easter Time'||(season==='Advent'&&(d.getUTCMonth()===10||d.getUTCDate()<17)))))
       && (['Ordinary Time','Lent','Holy Week','Easter Time'].includes(season)
-        || (season==='Advent' && (d.getUTCMonth()===10 || d.getUTCDate()<17 || VERIFIED_LATE_ADVENT_TUESDAYS.has(L.iso(d)))));
+        || (season==='Advent' && (d.getUTCMonth()===10 || d.getUTCDate()<17 || (d.getUTCDate()<=23 && (pw===3 || pw===4)))));
+    // Vol I Proper of Seasons 591, Psalter Tuesday Week II 846:
+    // https://divineoffice.org/xmas-after-epiphany-tue-ep/
+    // The seasonal witness confirms both halves of Psalm 49 and the
+    // same six-stanza canticle. GILH 235(a) retains the weekday psalter
+    // on memorials after Jan 1 unless proper psalmody is supplied.
+    let observedEpiphany=L.D(d.getUTCFullYear(),1,6);
+    if(options.epiphany==='sunday'){
+      const jan2=L.D(d.getUTCFullYear(),1,2); observedEpiphany=L.add(jan2,(7-jan2.getUTCDay())%7);
+    }
+    const verifiedAfterEpiphanyTuesday=which==='V'&&!first&&dow===2&&pw===2
+      &&items===EP[2][2]&&!plan.properEvening&&season==='Christmas Time'
+      &&d.getUTCMonth()===0&&d>observedEpiphany&&['Weekday','Memorial'].includes(observance.rank);
+    // The Tuesday before Epiphany appoints Psalms 20 and 21 and the
+    // Redemption hymn (liturgies.net/Liturgies/Catholic/loh/christmas/
+    // tuesdaybeforeepiphany/eveningprayer.htm). GILH 235(a) retains the
+    // weekday psalmody for ordinary memorials including Christmas after Jan 1.
+    // Only the already-matching Week I plan is covered; do not mask a
+    // different pre-Epiphany psalmody selection or a proper office.
+    const verifiedBeforeEpiphanyTuesday=which==='V'&&!first&&dow===2&&pw===1
+      &&items===EP[1][2]&&!plan.properEvening&&season==='Christmas Time'
+      &&d.getUTCMonth()===0&&d.getUTCDate()>=2&&d<observedEpiphany
+      &&['Weekday','Memorial'].includes(observance.rank);
     // Saint John Neumann uses the Tuesday Week II hymn when January 5 falls in this slot.
     // https://divineoffice.org/0105-ep2/
     const verifiedNeumann=which==='V' && !first && dow===2 && pw===2 && items===EP[2][2]
@@ -248,7 +277,7 @@
       && dow===2 && pw===3 && items===EP[3][2] && season==='Advent'
       && official?.id==='1214-ep2' && observance.title==='Saint John of the Cross, Priest and Doctor';
     // All Saints II sings the same verified six-stanza Redemption hymn.
-    const useRedemptionBundle=verifiedTuesday||verifiedNeumann||verifiedSacredHeart||verifiedChristKing||verifiedHolyCross||verifiedLawrence||verifiedJustin||verifiedJohnOfTheCross
+    const useRedemptionBundle=verifiedTuesday||verifiedAfterEpiphanyTuesday||verifiedBeforeEpiphanyTuesday||verifiedNeumann||verifiedSacredHeart||verifiedChristKing||verifiedHolyCross||verifiedLawrence||verifiedJustin||verifiedJohnOfTheCross
       ||(which==='V' && !first && observance.title==='All Saints');
     const seasonal=season==='Advent'?'Adv':season==='Easter Time'?'Pasch':season==='Holy Week'||season==='Paschal Triduum'?'Quad5':season==='Lent'?(d>=L.add(L.westernEaster(d.getUTCFullYear()),-14)?'Quad5':'Quad'):'';
     const hymn = (seasonal && H.seas[seasonal][which]) || D.hymn, coll = tmp.O || sun.O || '';

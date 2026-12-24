@@ -28,7 +28,7 @@
     const proper=record(id);
     if(proper){
       const selected={...proper,proper:true,id};
-      if(day.rank==='Memorial'&&!(which==='L'&&/^Saint Agnes,/.test(day.title))){
+      if(day.rank==='Memorial'&&day.title!=='Guardian Angels'&&!(which==='L'&&/^Saint Agnes,/.test(day.title))){
         // Memorial psalmody belongs to the current weekday, including its
         // Easter antiphons. Never replace those with Ordinary Time refrains.
         const offset=Math.round((date-L.westernEaster(date.getUTCFullYear()))/864e5);
@@ -50,6 +50,194 @@
       }
       return selected;
     }
+    // Fourth Sunday of Advent: the seasonal Office fixes the psalmody,
+    // responses and intercessions, independently of the date. The three
+    // full Week IV Sunday witnesses confirm those existing bundled
+    // sections. The Gospel antiphon belongs to the particular date;
+    // leave EP's civil-date O Antiphon to the existing renderer.
+    if(day.temporal&&day.season==='Advent'&&plan.pw===4&&plan.dow===0){
+      const hour=which==='L'?'mp':plan.first?'ep1':'ep2';
+      const sunday=record('1220-adv-w04-sun-'+hour);
+      if(sunday?.antiphons?.length===3&&matchesPsalmody(sunday.psalmodyRefs,plan.items)){
+        const benedictusSources={18:'1218-adv-w03-fri-mp',19:'1219-adv-w03-sat-mp',21:'1221-adv-w04-mon-mp',23:'1223-adv-w04-wed-mp',24:'1224-adv-w04-thu-mp'};
+        const benedictus=which==='L'&&date.getUTCMonth()===11?record(benedictusSources[date.getUTCDate()]):null;
+        return {id,proper:true,
+          source:'https://www.liturgies.net/Liturgies/Catholic/loh/advent/week4sunday'+hour+'.htm',
+          antiphons:sunday.antiphons,psalmodyRefs:sunday.psalmodyRefs,
+          responsory:sunday.responsory,intercessions:sunday.intercessions,
+          ...(benedictus?{gospelAntiphon:benedictus.gospelAntiphon}:{})};
+      }
+    }
+    // December 17–24 weekday propers direct the psalmody to the current
+    // weekday and prescribe subsequent fields by civil date. Independent
+    // date-proper transcriptions corroborate only the fields listed below.
+    // Never move weekday antiphons or readings, or mix with Sunday EP I/II.
+    // The existing collects may follow the revised Missal; leave them
+    // missing until the U.S. First Edition wording can be checked.
+    if(day.temporal&&day.season==='Advent'&&!plan.first&&plan.dow!==0&&date.getUTCMonth()===11){
+      const weekdayProper={
+        '17-mp':['1217-adv-w03-thu-mp','responsory','gospelAntiphon'],
+        '17-ep':['1217-adv-w03-thu-ep2','gospelAntiphon','intercessions'],
+        '18-mp':['1218-adv-w03-fri-mp','responsory','gospelAntiphon'],
+        '18-ep':['1218-adv-w03-fri-ep','gospelAntiphon','intercessions'],
+        '19-mp':['1219-adv-w03-sat-mp','responsory','gospelAntiphon','intercessions'],
+        '21-mp':['1221-adv-w04-mon-mp','responsory','gospelAntiphon','intercessions'],
+        '21-ep':['1221-adv-w04-mon-ep','responsory','gospelAntiphon','intercessions'],
+        '22-mp':['1222-adv-w04-tue-mp','responsory'],
+        '22-ep':['1222-adv-w04-tue-ep','responsory','gospelAntiphon','intercessions'],
+        '23-mp':['1223-adv-w04-wed-mp','responsory','gospelAntiphon','intercessions'],
+        '23-ep':['1223-w04-wed-ep','responsory','gospelAntiphon'],
+        '24-mp':['1224-adv-w04-thu-mp','responsory','gospelAntiphon']
+      };
+      const hour=which==='L'?'mp':'ep',dd=date.getUTCDate(),entry=weekdayProper[dd+'-'+hour];
+      let selected=null;
+      if(entry){
+        const [sourceId,...fields]=entry,sourceRecord=record(sourceId);
+        if(sourceRecord)selected={id,proper:true,
+          source:'https://www.liturgies.net/Liturgies/Catholic/loh/advent/december'+dd+hour+'.htm',
+          ...Object.fromEntries(fields.map(field=>[field,sourceRecord[field]]))};
+      }
+      // Dec 17–23: the date Proper refers the psalm antiphons to the
+      // relevant weekday Psalter (Vol I p. 358). Each listed Week III/IV
+      // Advent witness prints all three existing antiphons twice, in the
+      // appointed psalmody order. Reuse only the three antiphons, not
+      // another date's Gospel antiphon, collect, or psalm-prayers.
+      const lateWeekdaySources={
+        '3-fri-mp':'1218-adv-w03-fri-mp','3-fri-ep':'1218-adv-w03-fri-ep',
+        '3-sat-mp':'1219-adv-w03-sat-mp',
+        '4-mon-mp':'1221-adv-w04-mon-mp','4-mon-ep':'1221-adv-w04-mon-ep',
+        '4-tue-mp':'1222-adv-w04-tue-mp','4-tue-ep':'1222-adv-w04-tue-ep',
+        '4-wed-mp':'1223-adv-w04-wed-mp','4-wed-ep':'1223-w04-wed-ep'
+      };
+      const weekdayId=lateWeekdaySources[plan.pw+'-'+days[plan.dow]+'-'+hour];
+      const weekdaySource=record(weekdayId);
+      if(dd>=17&&dd<=23&&weekdaySource?.antiphons?.length===3&&matchesPsalmody(weekdaySource.psalmodyRefs,plan.items)){
+        const fullDays=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+        const psalmodySource='https://www.liturgies.net/Liturgies/Catholic/loh/advent/psalms/week'+plan.pw+fullDays[plan.dow]+hour+'.htm';
+        selected={...(selected||{id,proper:true,source:psalmodySource}),psalmodySource,
+          antiphons:weekdaySource.antiphons,psalmodyRefs:weekdaySource.psalmodyRefs};
+      }
+      // December 24 is a separate date Proper: the rubric explicitly
+      // retains the current weekday psalmody but prints its three own
+      // antiphons, all matching the existing 2026 Thursday record.
+      if(dd===24&&which==='L'&&selected&&plan.items.length===3){
+        selected.antiphons=record('1224-adv-w04-thu-mp').antiphons;
+      }
+      if(selected)return selected;
+    }
+    // Guardian Angels has its own proper texts at both Hours; never silently reuse weekday text.
+    if(day.title==='Guardian Angels')return null;
+    // Proper antiphons/responsories exist for Our Lady of Sorrows as well.
+    // Until verified First Edition text is bundled, never reuse weekday propers.
+    if(day.title==='Our Lady of Sorrows')return null;
+    // Dated witnesses for Bartholomew (Aug 24), Matthew (Sept 21), and
+    // Simon and Jude (Oct 28): Vol IV Common of Apostles 1680/1673 or 1684.
+    // Only already bundled Common sections; never substitute another saint's
+    // proper Gospel antiphon or collect. Restrict by title and selected hour.
+    const apostleCommonSources={
+      'Saint Bartholomew, Apostle':{md:'0824',mp:'https://divineoffice.org/0824-mp-bartholomew/?accessible=true&date=20260824',ep2:'https://divineoffice.org/0824-ep2-bartholomew/?accessible=true&date=20260824'},
+      'Saint Matthew, Apostle and Evangelist':{md:'0921',mp:'https://divineoffice.org/0921-mp/?accessible=true&date=20260921',ep2:'https://divineoffice.org/0921-ep2/?accessible=true&date=20260921'},
+      'Saints Simon and Jude, Apostles':{md:'1028',mp:'https://divineoffice.org/1028-mp/?accessible=true&date=20261028',ep2:'https://divineoffice.org/1028-ep2/?accessible=true&date=20261028'}
+    };
+    const apostle=apostleCommonSources[day.title];
+    if(apostle&&(id===apostle.md+'-mp'||id===apostle.md+'-ep2')){
+      const morning=id===apostle.md+'-mp';
+      const antiphonSource=record(morning?'easter-0514-mp':'0611-ep2');
+      const responseSource=record(morning?'0222-mp':'1130-ep2');
+      const intercessionSource=record(morning?'easter-0514-mp':'1130-ep2');
+      if(antiphonSource?.antiphons&&matchesPsalmody(antiphonSource.psalmodyRefs,plan.items)){
+        return {id,proper:true,
+          source:morning?apostle.mp:apostle.ep2,
+          psalmodyRefs:antiphonSource.psalmodyRefs,
+          antiphons:morning?antiphonSource.antiphons.map(a=>a.replace(/, alleluia\.$/,'.')):antiphonSource.antiphons,
+          responsory:responseSource.responsory,intercessions:intercessionSource.intercessions};
+      }
+    }
+    // Aug 10: Vol IV Proper 1307/1309, Common of One Martyr 1731/1739.
+    // The dated witnesses both select the same common responsory and
+    // intercessions already in the Saint Josaphat records. Do not reuse his
+    // antiphons or collect: Lawrence has distinct propers.
+    if(day.title==='Saint Lawrence, Deacon and Martyr'&&(id==='0810-mp'||id==='0810-ep2')){
+      const morning=id==='0810-mp',common=record(morning?'1112-mp':'1112-ep2');
+      return {id,proper:true,
+        source:morning?'https://divineoffice.org/0810-mp-lawrence/?accessible=true&date=20260810':'https://divineoffice.org/0810-ep2-lawrence/',
+        responsory:common.responsory,intercessions:common.intercessions};
+    }
+    // St Thomas: Proper of Saints Vol III pp. 1518–1519 directs the
+    // intercessions to Common of Apostles pp. 1667–1668. The non-Easter
+    // responsory and all ten intercession lines match the dated witness
+    // https://www.liturgies.net/saints/thomas/morningprayer.htm and the
+    // already bundled Chair of Peter Common. No saint-specific substitutions.
+    if(id==='0703-mp'&&day.title==='Saint Thomas, Apostle'&&which==='L'){
+      const common=record('0222-mp');
+      return {id,proper:true,
+        source:'https://www.liturgies.net/saints/thomas/morningprayer.htm',
+        responsory:common.responsory,intercessions:common.intercessions};
+    }
+    // July 25: the observed feast's full Common responsory/intercessions
+    // match the already bundled Chair of Peter MP and Philip/James EP.
+    // Keep James's distinct proper Gospel antiphons and collect missing.
+    if(day.title==='Saint James, Apostle'&&(id==='0725-mp'||id==='0725-ep2')){
+      const morning=id==='0725-mp',common=record(morning?'0222-mp':'0503-ep2');
+      return {id,proper:true,
+        source:'https://www.liturgies.net/saints/jamesthegreater/'+(morning?'morning':'evening')+'prayer.htm',
+        responsory:common.responsory,intercessions:common.intercessions};
+    }
+    // St Mark's Easter responsory matches the bundled Easter Common.
+    // Short reading boundaries differ between witnesses: no substitution.
+    if(id==='0425-ep2'&&day.title==='Saint Mark, Evangelist'&&day.season==='Easter Time'&&which==='V'){
+      return {id,proper:true,source:'https://liturgies.net/saints/mark/eveningprayer.htm',
+        responsory:record('easter-0514-ep2').responsory};
+    }
+    // September 8: the dated Nativity of Mary offices confirm the complete
+    // Common responsories and the first permitted Evening Prayer intercession
+    // form already bundled elsewhere. Do not borrow another feast's propers.
+    if(day.title==='Nativity of the Blessed Virgin Mary'&&(id==='0908-mp'||id==='0908-ep2')){
+      const morning=id==='0908-mp';
+      return {id,proper:true,
+        source:'https://www.liturgies.net/saints/mary/nativity/'+(morning?'morningprayer':'eveningprayer')+'.htm',
+        responsory:record(morning?'1121-mp':'0531-ep2').responsory,
+        ...(!morning?{intercessions:record('1208-ep2').intercessions}:{})};
+    }
+    // All Saints Lauds: Vol IV 1529 and two complete witnesses agree
+    // with the already bundled Common responsory. Keep unique propers open.
+    if(day.title==='All Saints'&&id==='1101-mp'&&which==='L'){
+      return {id,proper:true,source:'https://www.liturgies.net/saints/allsaints/morningprayer.htm',
+        responsory:record('1124-ep2').responsory};
+    }
+    // Oct 7: both dated witnesses confirm the full response and first
+    // permitted BVM intercession forms already present in the bundle.
+    // The feast's other proper texts have not been matched.
+    if(day.title==='Our Lady of the Rosary'&&(id==='1007-mp'||id==='1007-ep2')){
+      const morning=id==='1007-mp';
+      return {id,proper:true,source:'https://www.liturgies.net/saints/mary/rosary/'+(morning?'morningprayer':'eveningprayer')+'.htm',
+        responsory:record('0325-mp-annunciation').responsory,
+        intercessions:record(morning?'immaculate-heart-mp':'1208-ep2').intercessions};
+    }
+    // Nov 11: the complete Common of Pastors responses and petitions are
+    // verified against the dated witnesses. The saint-specific fields remain open.
+    if(day.title==='Saint Martin of Tours, Bishop'&&(id==='1111-mp'||id==='1111-ep2')){
+      const morning=id==='1111-mp',common=record(morning?'1203-mp':'1203-ep2');
+      return {id,proper:true,source:morning?'https://www.liturgies.net/saints/martin/morningprayer.htm':'https://divineoffice.org/1111-ep2/',
+        responsory:common.responsory,intercessions:common.intercessions};
+    }
+    // December 13: the observed 2025 Saint Lucy Lauds witness directs
+    // the weekday psalmody and Common of One Martyr. Complete responsory
+    // and intercessions match the bundled Josaphat Common exactly.
+    // Do not substitute the weekday's or another saint's unique propers.
+    if(day.title==='Saint Lucy, Virgin and Martyr'&&id==='1213-mp'&&which==='L'){
+      const common=record('1112-mp');
+      return {id,proper:true,source:'https://divineoffice.org/1213-mp/',
+        responsory:common.responsory,intercessions:common.intercessions};
+    }
+    // December 27: John uses the verified apostolic morning responsory
+    // and Christmas evening responsory. The other proper fields are distinct.
+    if(day.title==='Saint John, Apostle and Evangelist'&&(id==='1227-mp'||id==='1227-ep2')){
+      const morning=id==='1227-mp';
+      return {id,proper:true,
+        source:'https://www.liturgies.net/Liturgies/Catholic/loh/christmas/john/'+(morning?'morning':'evening')+'prayer.htm',
+        responsory:record(morning?'0222-mp':'xmas-second-sunday-ep2').responsory};
+    }
     if(!base)return null;
     // Psalter responsories/intercessions are appointed in Ordinary Time.
     // Sunday Gospel antiphons and collects belong to the particular Sunday,
@@ -58,13 +246,71 @@
       const selected={...base,id:base.source.split('/').filter(Boolean).at(-1)};
       if(plan.first||plan.dow===0||!day.temporal||day.rank==='Memorial'){delete selected.collect;delete selected.gospelAntiphon;}
       if(plan.festiveMorning||/^(?:Solemnity|Feast(?: of the Lord)?)$/.test(day.rank))return null;
+      // Jerome Lauds: Vol IV Proper of Saints 1449 and Common of
+      // Doctors 1782. The dated 2026 office prints the identical
+      // Common Benedictus antiphon on both sides of the canticle.
+      // Reuse the one already bundled for Ambrose, without changing
+      // permitted weekday psalmody, response, petitions, or the collect.
+      if(day.title==='Saint Jerome, Priest and Doctor'&&id==='0930-mp'&&which==='L'){
+        selected.gospelAntiphon=record('1207-mp').gospelAntiphon;
+        selected.gospelAntiphonSource='https://divineoffice.org/0930-mp/';
+      }
+      // Teresa of Avila Lauds: Vol IV Common of Doctors 1782,
+      // Proper of Saints 1484. Both printed antiphon occurrences
+      // match the same existing Common as Jerome, not Thérèse.
+      if(day.title==='Saint Teresa of Jesus, Virgin and Doctor'&&id==='1015-mp'&&which==='L'){
+        selected.gospelAntiphon=record('1207-mp').gospelAntiphon;
+        selected.gospelAntiphonSource='https://divineoffice.org/1015-mp/';
+      }
+      // Both dated 2026 Lauds witnesses print the existing common
+      // antiphon at both canticle boundaries. Preserve the weekday
+      // memorial psalter and all other choices; collect still unverified.
+      if(day.title==='Saint Clare, Virgin'&&id==='0811-mp'&&which==='L'){
+        selected.gospelAntiphon=record('1113-mp').gospelAntiphon;
+        selected.gospelAntiphonSource='https://divineoffice.org/0811-mp/';
+      }
+      if(day.title==='Saint Charles Borromeo, Bishop'&&id==='1104-mp'&&which==='L'){
+        selected.gospelAntiphon=record('1203-mp').gospelAntiphon;
+        selected.gospelAntiphonSource='https://divineoffice.org/1104-mp/';
+      }
+      // Dated 2026 Evening Prayer witnesses, Common of Virgins
+      // Vol III 1805 and Common of Pastors Vol IV 1772. Both
+      // canticle boundaries match their bundled Common antiphons.
+      if(day.title==='Saint Clare, Virgin'&&id==='0811-ep2'&&which==='V'&&!plan.first){
+        selected.gospelAntiphon=record('1113-ep2').gospelAntiphon;
+        selected.gospelAntiphonSource='https://divineoffice.org/0811-ep2/';
+      }
+      if(day.title==='Saint Charles Borromeo, Bishop'&&id==='1104-ep2'&&which==='V'&&!plan.first){
+        selected.gospelAntiphon=record('1203-ep2').gospelAntiphon;
+        selected.gospelAntiphonSource='https://divineoffice.org/1104-ep2/';
+      }
       return selected;
     }
     // Before December 17 and on Lenten weekdays the psalmody is from the
     // weekday psalter. Proper antiphons at other seasons must be sourced.
     if(day.temporal&&plan.dow!==0&&!plan.first&&
       ((day.season==='Advent'&&(date.getUTCMonth()===10||date.getUTCDate()<17))||day.season==='Lent'))
-      return {antiphons:base.antiphons,psalmPrayers:base.psalmPrayers,source:base.source};
+      {
+        const weekday={antiphons:base.antiphons,psalmPrayers:base.psalmPrayers,source:base.source};
+        // Each listed Advent office has the complete matching seasonal
+        // responsory in its independent dated-week transcription. Keep
+        // the normal psalter and leave other unverified propers missing.
+        const earlyAdventResponse={
+          'adv-w01-mon-ep':'week1mondayep',
+          'adv-w01-thu-mp':'week1thursdaymp',
+          'adv-w01-thu-ep':'week1thursdayep',
+          'adv-w02-mon-mp':'week2mondaymp',
+          'adv-w02-mon-ep':'week2mondayep',
+          'adv-w02-sat-mp':'week2saturdaymp',
+          'adv-w03-thu-mp':'week3thursdaymp',
+          'adv-w03-thu-ep':'week3thursdayep'
+        };
+        if(day.season==='Advent'&&earlyAdventResponse[id]){
+          weekday.responsory=record(which==='L'?'adv-w01-tue-mp':'adv-w01-tue-ep').responsory;
+          weekday.responsorySource='https://www.liturgies.net/Liturgies/Catholic/loh/advent/'+earlyAdventResponse[id]+'.htm';
+        }
+        return weekday;
+      }
     return null;
   }
   function matchesPsalmody(refs,items){
