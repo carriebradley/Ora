@@ -310,6 +310,22 @@
         selected.gospelAntiphon=record(morning?'1117-mp':'1117-ep2').gospelAntiphon;
         selected.gospelAntiphonSource='https://divineoffice.org/0909-'+(morning?'mp':'ep2')+'/';
       }
+      // These memorials are supplied by the imported Roman calendar data.
+      // Their dated witnesses identify the memorial in the actual prayer
+      // body and repeat exactly the already-bundled Common antiphon on
+      // both sides of the Gospel canticle. No unrelated collect is reused.
+      const importedMemorialCommons={
+        '0804-mp':['Saint John Vianney, Priest','1203-mp'],
+        '0804-ep2':['Saint John Vianney, Priest','1203-ep2'],
+        '0821-mp':['Saint Pius X, Pope','1203-mp'],
+        '0913-mp':['Saint John Chrysostom, Bishop and Doctor','1207-mp'],
+        '0920-mp':['Saints Andrew Kim Tae-gon, Paul Chong Ha-sang and Companions, Martyrs','0206-mp']
+      };
+      const importedCommon=importedMemorialCommons[id];
+      if(day.rank==='Memorial'&&!plan.first&&importedCommon?.[0]===day.title){
+        selected.gospelAntiphon=record(importedCommon[1]).gospelAntiphon;
+        selected.gospelAntiphonSource='https://divineoffice.org/'+id+'/';
+      }
       return selected;
     }
     // Before December 17 and on Lenten weekdays the psalmody is from the
