@@ -15,7 +15,7 @@ module.exports=async function(browser){
  const build=files['sw.js'].match(/const V = '(ora-v\d+)'/)?.[1];
  assert.ok(build&&files['app.js'].includes(`const APP_BUILD = '${build}'`));
  const oldBuild='ora-v'+(Number(build.slice(5))-1);
- let published=oldBuild,failing=null,recovering=false;
+ let published=oldBuild,failing=null,recovering=false,earlyAssets=false;
  const recoveryRequests=[];
  const newMarker='/* fixture new build */',newHtml='<!-- fixture new build -->';
  const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript',
@@ -32,7 +32,7 @@ module.exports=async function(browser){
   if(!full.startsWith(root+path.sep)||!type)return res.writeHead(404).end();
   try{
    let body=Object.hasOwn(files,file)?files[file].replace(build,published):await fs.readFile(full);
-   if(published===build&&/\.(m?js|html)$/.test(file)&&file!=='sw.js')
+   if((published===build||earlyAssets)&&/\.(m?js|html)$/.test(file)&&file!=='sw.js')
     body=body+'\n'+(file.endsWith('.html')?newHtml:newMarker)+'\n';
    res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store'}).end(body);
   }catch{return res.writeHead(404).end();}
@@ -103,6 +103,16 @@ module.exports=async function(browser){
    undefined,{description:'saved Office bookmark'});
   await reader.getByRole('button',{name:'Close'}).click();
   await reopen();assertOneBuild('old','baseline');
+
+  // A stale edge can still return the old worker while newer static assets
+  // are visible. This must not contaminate the active installed build.
+  earlyAssets=true;
+  await reopen();assertOneBuild('old','old worker with newer static assets');
+  assert.equal(await page.evaluate(workerIs,oldBuild),true);
+  await context.setOffline(true);
+  await reopen();assertOneBuild('old','offline after partial publication');
+  await context.setOffline(false);
+  earlyAssets=false;
 
   published=build;failing='hours.js';
   await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));

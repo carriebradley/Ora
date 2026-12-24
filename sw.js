@@ -1,4 +1,4 @@
-const V = 'ora-v739', DATA = 'ora-data-v1';
+const V = 'ora-v740', DATA = 'ora-data-v1';
 const FILES = ['index.html', 'app.js', 'liturgy-schedule.js', 'epub-reader.js', 'roman-missal.js', 'roman-office-book.js', 'liturgical-format.js', 'liturgy-reader.js', 'liturgy-document.js', 'liturgy-reader-ui.js', 'source-reader.js', 'vendor/pdfjs/pdf.mjs', 'vendor/pdfjs/pdf.worker.mjs', 'edmonton-2026.js', 'edmonton.js', 'calendar.js', 'melkite.js', 'melkite-2026.js', 'sarummass.js', 'sarum.js', 'data.js', 'content.js', 'edmonton-matins-texts.js', 'byzantine-office.js', 'sacred-art.js', 'liturgical-colors.js', 'byzlect.js', 'justice.js', 'justice-readings.js', 'felire.js', 'roman-office-texts-data.js', 'roman-office-texts.js', 'roman-office.js', 'roman-short-readings.js', 'hours.js', 'ukrainian-propers.json', 'melkite-propers-2026.json', 'manifest.webmanifest', 'icon.svg', 'icon-180.png'];
 const JSON_FILES = new Set(['readings.json', 'fathers.json', 'matins.json', 'office_audio.json', 'angelus.json', 'ukrainian-propers.json', 'melkite-propers-2026.json']);
 const VERSIONED_JSON = new Set(['ukrainian-propers.json', 'melkite-propers-2026.json']);
@@ -139,17 +139,31 @@ self.addEventListener('fetch', e => {
     if (e.request.mode === 'navigate') {
       // A newer/unknown published version must not mix its HTML with scripts
       // installed by this worker, even while the next install is failing.
-      const published = await checkPublishedBuild();
       const installed = await shell.match('index.html') || await shell.match('./');
-      if (published !== V) return installed || startupUnavailable();
+      // An installed, complete entry belongs to this worker. A published
+      // version response can be stale while other assets are already newer.
+      // Never replace an existing complete startup page mid-build.
+      if (installed) return installed;
+      const published = await checkPublishedBuild();
+      if (published !== V) return startupUnavailable();
       try {
         const fresh = await fetch(e.request, { cache: 'no-store' });
         if (fresh.ok) return fresh;
       } catch (_) { /* offline: use installed shell */ }
       return installed || startupUnavailable();
     }
-    // The installed shell is a coherent set. When the next version has
-    // arrived (or a version probe fails), do not overwrite this set.
+    // Read the already-installed static shell before any network probe.
+    // Even a successful same-version probe cannot prove individual asset
+    // bytes are from that version during publication. Dynamic JSON follows
+    // its existing independent refresh rules above.
+    const installedPath = FILES.find(path => !VERSIONED_JSON.has(path) &&
+      new URL(path, self.location.href).pathname === u.pathname);
+    if (installedPath) {
+      const installed = await shell.match(installedPath);
+      if (installed) return installed;
+    }
+    // Preserve the existing guarded recovery behavior for cache misses and
+    // other same-origin resources, without rewriting installed shell assets.
     if (!(await isCurrentBuild())) {
       return await shell.match(e.request) ||
         new Response('Installed app resource unavailable.', { status: 503 });

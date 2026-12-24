@@ -271,15 +271,35 @@ test('Unverifiable build and missing cached asset fail closed instead of mixing 
   assert.equal(networkResources,0,'no unverified newer scripts were served');
 });
 
-test('Verified current build continues refreshing shell assets online',async()=>{
+test('A current version probe cannot authorize newer static shell bytes',async()=>{
+  const w=worker();await w.lifecycle('install');await w.lifecycle('activate');
+  const current=fs.readFileSync(require.resolve('../sw.js'),'utf8').match(/const V = '(ora-v\d+)'/)[1];
+  const shell=await w.caches.open(current);
+  const calls=[];
+  w.context.fetch=async request=>{
+    calls.push(String(request));
+    if(String(request).includes('sw.js?build-check='))
+      return new Response("const V = '"+current+"';");
+    return new Response('different deployment bytes');
+  };
+  assert.equal(await (await w.request('index.html?tab=pray','navigate')).text(),'<html>Ora</html>');
+  for(const file of ['app.js','hours.js','vendor/pdfjs/pdf.mjs']){
+    assert.equal(await (await w.request(file)).text(),'<html>Ora</html>');
+    assert.equal(await (await shell.match(file)).text(),'<html>Ora</html>');
+  }
+  assert.deepEqual(calls.filter(x=>!x.includes('sw.js?build-check=')),[]);
+  w.context.fetch=async()=>{throw Error('offline');};
+  assert.equal(await (await w.request('hours.js')).text(),'<html>Ora</html>');
+});
+test('Verified current build continues refreshing other same-origin resources online',async()=>{
   const w=worker();await w.lifecycle('install');await w.lifecycle('activate');
   const current=fs.readFileSync(require.resolve('../sw.js'),'utf8').match(/const V = '(ora-v\d+)'/)[1];
   w.context.fetch=async request=>String(request).includes('sw.js?build-check=')
     ? new Response("const V = '"+current+"', DATA = 'ora-data-v1';")
     : new Response('refreshed current build asset');
-  assert.equal(await (await w.request('hours.js')).text(),'refreshed current build asset');
+  assert.equal(await (await w.request('extra-art.jpg')).text(),'refreshed current build asset');
   w.context.fetch=async()=>{throw new Error('offline');};
-  assert.equal(await (await w.request('hours.js')).text(),'refreshed current build asset');
+  assert.equal(await (await w.request('extra-art.jpg')).text(),'refreshed current build asset');
 });
 
 test('Dynamic reading feeds remain refreshable during a shell update',async()=>{
