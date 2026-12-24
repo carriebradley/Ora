@@ -314,7 +314,15 @@
       // Their dated witnesses identify the memorial in the actual prayer
       // body and repeat exactly the already-bundled Common antiphon on
       // both sides of the Gospel canticle. No unrelated collect is reused.
+      // July 14 and 15: the complete saints' Proper rubrics explicitly
+      // appoint the Common of Virgins / Doctors. Indexed dated 2026
+      // Office witnesses print the identical bundled Gospel antiphons at
+      // both canticle boundaries; direct dated-page retrieval was denied.
+      // These are selections of existing Common text, not new propers.
       const importedMemorialCommons={
+        '0714-mp':['Saint Kateri Tekakwitha, Virgin','1113-mp'],
+        '0714-ep2':['Saint Kateri Tekakwitha, Virgin','1113-ep2'],
+        '0715-mp':['Saint Bonaventure, Bishop and Doctor','1207-mp'],
         '0804-mp':['Saint John Vianney, Priest','1203-mp'],
         '0804-ep2':['Saint John Vianney, Priest','1203-ep2'],
         '0821-mp':['Saint Pius X, Pope','1203-mp'],
