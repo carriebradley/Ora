@@ -284,6 +284,16 @@
         selected.gospelAntiphon=record('1203-ep2').gospelAntiphon;
         selected.gospelAntiphonSource='https://divineoffice.org/1104-ep2/';
       }
+      // Saint Peter Claver: both dated 2026 offices direct the reader
+      // to the Common of Holy Men (Vol IV 1833 and 1839). The full
+      // Gospel antiphons match the existing November 17 Common at
+      // both canticle boundaries. Keep all weekday choices intact.
+      if(day.title==='Saint Peter Claver, Priest'&&day.rank==='Memorial'&&
+        ((id==='0909-mp'&&which==='L')||(id==='0909-ep2'&&which==='V'&&!plan.first))){
+        const morning=which==='L';
+        selected.gospelAntiphon=record(morning?'1117-mp':'1117-ep2').gospelAntiphon;
+        selected.gospelAntiphonSource='https://divineoffice.org/0909-'+(morning?'mp':'ep2')+'/';
+      }
       return selected;
     }
     // Before December 17 and on Lenten weekdays the psalmody is from the
