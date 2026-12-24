@@ -22,3 +22,15 @@ test('Mary, Mother of God names both evening forms even when January 1 is a week
   assert.match(heading('2026-12-30'),/^Evening Prayer \(Vespers\)/);
   assert.match(heading('2026-12-25'),/^Evening Prayer \(Vespers\)/);
 });
+
+test('proper Vespers psalmody is not mislabeled as a running psalter week',()=>{
+ L.setData(require('../data.js'));
+ for(const iso of ['2027-01-25','2027-02-02','2027-03-26','2027-03-27','2027-04-01','2027-06-24','2027-08-06','2027-09-14','2027-10-18','2027-11-01','2028-08-05','2028-08-06']){
+  assert.match(heading(iso),/Proper psalmody$/,iso);
+ }
+ assert.match(heading('2028-08-05'),/^Evening Prayer I ·/);
+ assert.match(heading('2028-08-06'),/^Evening Prayer II \(Vespers\)/);
+ for(const iso of ['2027-01-12','2027-08-05','2027-08-07','2027-09-13','2027-10-19'])assert.match(heading(iso),/Psalter Week [IV]+$/,iso);
+ assert.equal(heading('2026-12-27'),'Holy Family · Evening Prayer II');
+ assert.match(heading('2027-08-06','L'),/Sunday Psalter · Week I$/);
+});
