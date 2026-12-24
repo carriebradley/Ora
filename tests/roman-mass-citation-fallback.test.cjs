@@ -1182,3 +1182,21 @@ test('both readers preserve existing Vigil archive text without revalidating the
  const nextHtml=render(next.reading,easter);
  assert.match(nextHtml,/Easter Day fixture/); assert.doesNotMatch(nextHtml,/Easter Vigil/);
 });
+
+test('February verified dates include the exact acclamation, lectionary and dated link offline',async()=>{
+ const rows={
+  '2027-02-04':['Hebrews 12:18-19, 21-24','Psalm 48:2-3ab, 3cd-4, 9, 10-11','Mark 1:15','Mark 6:7-13','326','020427'],
+  '2027-02-08':['Genesis 1:1-19','Psalm 104:1-2a, 5-6, 10, 12, 24, 35c','Matthew 4:23','Mark 6:53-56','329','020827'],
+  '2027-02-11':['Deuteronomy 30:15-20','Psalm 1:1-2, 3, 4 and 6','Matthew 4:17','Luke 9:22-25','220','021127']
+ };
+ for(const [date,[first,psalm,acclamation,gospel,lectionary,slug]] of Object.entries(rows)){
+  const {reading,requests}=await exercise(null,{date,reject:true});
+  assert.equal(requests,0,date);
+  const html=render(reading,date,false);
+  for(const ref of [first,psalm,acclamation,gospel,'U.S. Lectionary '+lectionary,'/readings/'+slug+'.cfm'])
+   assert.ok(html.includes(ref),date+' '+ref);
+  for(const [other,refs] of Object.entries(rows)){
+   if(other!==date) assert.ok(!html.includes(refs[3]),date+' must not show '+other+' Gospel');
+  }
+ }
+});
