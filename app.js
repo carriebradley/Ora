@@ -889,7 +889,7 @@
       acclamation: 'John 3:16', gospel: 'Mark 4:35-41',
       sourceNote: 'U.S. Lectionary 322 · dated readings.'
     }),
-    // Independently verified English USCCB dated pages 020427, 020827 and 021127.
+    // Independently verified English USCCB dated pages 020427 and 020827.
     '2027-02-04': Object.freeze({
       first: 'Hebrews 12:18-19, 21-24', psalm: 'Psalm 48:2-3ab, 3cd-4, 9, 10-11',
       acclamation: 'Mark 1:15', gospel: 'Mark 6:7-13',
@@ -900,10 +900,11 @@
       acclamation: 'Matthew 4:23', gospel: 'Mark 6:53-56',
       sourceNote: 'U.S. Lectionary 329 · dated readings.'
     }),
-    '2027-02-11': Object.freeze({
-      first: 'Deuteronomy 30:15-20', psalm: 'Psalm 1:1-2, 3, 4 and 6',
-      acclamation: 'Matthew 4:17', gospel: 'Luke 9:22-25',
-      sourceNote: 'U.S. Lectionary 220 · dated readings.'
+    // https://bible.usccb.org/bible/readings/021327.cfm
+    '2027-02-13': Object.freeze({
+      first: 'Isaiah 58:9b-14', psalm: 'Psalm 86:1-2, 3-4, 5-6',
+      acclamation: 'Ezekiel 33:11', gospel: 'Luke 5:27-32',
+      sourceNote: 'Saturday after Ash Wednesday · U.S. Lectionary 222.'
     }),
     // USCCB 2027 calendar, printed p. 15, and U.S. Lectionary no. 305.
     '2027-01-11': Object.freeze({
@@ -3953,7 +3954,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v733';
+  const APP_BUILD = 'ora-v734';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
