@@ -54,6 +54,19 @@
     const first=nextHasFirst&&(tomorrow.p<today.p||octaveClose);
     return {d:first?nextDate:date,first,observance:first?tomorrow:today};
   }
+  // The dated Divine Office podcast uses the U.S. transferred Epiphany
+  // (2027-01-02 Evening Prayer I, explicitly named in the recording URL).
+  // Never present a known Epiphany Vespers recording alongside a different
+  // selected Office; generic or unidentifiable filenames remain unchanged.
+  function recordingMatchesOffice(L,date,hour,options,record){
+    if(hour!=='EveningPrayer'||typeof record?.u!=='string')return true;
+    let file;
+    try{file=new URL(record.u).pathname.split('/').pop();}catch{return true;}
+    const match=/^divine-epiphany-ep([12])(?:\.\d{4})?\.mp3$/i.exec(file);
+    if(!match)return true;
+    const plan=evening(L,date,options);
+    return plan.observance.title==='The Epiphany of the Lord' && plan.first===(match[1]==='1');
+  }
   // GILH 209: the corresponding evening liturgy replaces this Hour.
   function eveningPrayerRubric(L,date){
     const offset=days(date,L.westernEaster(date.getUTCFullYear()));
@@ -957,5 +970,5 @@
   };
   for(const text of Object.values(canticles)){Object.freeze(text.paragraphs);Object.freeze(text);}
   function canticleText(refs){return canticles[refs==='Tobit 13:1b-8'?'Tobit 13:1-8':refs]||null;}
-  return {reference,psalterWeek,evening,eveningPrayerRubric,night,properPsalmody,properReading,canticleText};
+  return {reference,psalterWeek,evening,eveningPrayerRubric,recordingMatchesOffice,night,properPsalmody,properReading,canticleText};
 });
