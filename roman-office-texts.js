@@ -334,6 +334,26 @@
         selected.gospelAntiphon=record(importedCommon[1]).gospelAntiphon;
         selected.gospelAntiphonSource='https://divineoffice.org/'+id+'/';
       }
+      // GILH 235(b), clarified by the USCCB Committee on Divine Worship
+      // newsletter Feb–Mar 2022, p. 8 and note 2: if the Proper has no
+      // Gospel antiphon, either the current weekday or a Common is valid.
+      // These five complete Proper entries contain only Office of Readings
+      // exceptions and the collect. Use the existing weekday antiphon,
+      // visibly identified as the permitted option, not an inferred proper.
+      const verifiedWeekdayOptions={
+        '0715-ep2':['Saint Bonaventure, Bishop and Doctor','https://liturgies.net/saints/bonaventure/readings.htm'],
+        '0913-ep2':['Saint John Chrysostom, Bishop and Doctor','https://www.liturgies.net/saints/johnchrysostom/catholicreadings.htm'],
+        '0920-ep2':['Saints Andrew Kim Tae-gon, Paul Chong Ha-sang and Companions, Martyrs','https://liturgies.net/saints/andrewkimtaegon/readings.htm'],
+        '0930-ep2':['Saint Jerome, Priest and Doctor','https://liturgies.net/saints/jerome/readings.htm'],
+        '1015-ep2':['Saint Teresa of Jesus, Virgin and Doctor','https://liturgies.net/saints/teresaofavila/readings.htm']
+      };
+      const weekdayOption=verifiedWeekdayOptions[id];
+      if(day.rank==='Memorial'&&which==='V'&&!plan.first&&!selected.gospelAntiphon&&
+        weekdayOption?.[0]===day.title&&base.gospelAntiphon){
+        selected.gospelAntiphon=base.gospelAntiphon;
+        selected.gospelAntiphonOption='weekday';
+        selected.gospelAntiphonSource=weekdayOption[1];
+      }
       return selected;
     }
     // Before December 17 and on Lenten weekdays the psalmody is from the

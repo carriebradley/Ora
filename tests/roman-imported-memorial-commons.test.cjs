@@ -29,7 +29,7 @@ test('imported calendar memorials use the verified Common Gospel antiphon, not a
   assert.doesNotMatch(html,/<li>(?:Benedictus|Magnificat) antiphon<\/li>/);
   assert.match(html,/<li>Concluding prayer<\/li>/);
  }
- for(const [m,d,h] of [[7,15,'V'],[7,29,'L'],[7,29,'V'],[8,20,'L'],[8,20,'V'],[8,21,'V'],[9,13,'V'],[9,20,'V']]){
+ for(const [m,d,h] of [[7,29,'L'],[7,29,'V'],[8,20,'L'],[8,20,'V'],[8,21,'V']]){
   const date=L.D(2027,m,d),p=H.modernPsalmody(L,date,h,options),r=RT.select(L,p.d,h,options,p);
   assert.equal(r?.gospelAntiphon,undefined);
   assert.match(H.modern(L,date,h,options),/<li>(?:Benedictus|Magnificat) antiphon<\/li>/);

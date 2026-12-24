@@ -331,7 +331,7 @@
     if (official?.responsory) h += `<div class="sec"><b>Responsory</b>${RT.vr(official.responsory)}</div>`;
     else if (D.resp) h += `<div class="sec"><b>Short responsory (traditional)</b>${lines(D.resp)}</div>`;
     const gospelAnt=gospelAntiphon?`<div class="ant"><i>Ant.</i> ${esc(gospelAntiphon)}</div>`:'';
-    h += `<div class="sec"><b>${which === 'L' ? 'Benedictus' : 'Magnificat'}</b>${historicalO?'<p class="muted roman-reading-credit">Antiphon · historical English</p>':''}${gospelAnt}${RT.html(which==='L'?RT.ordinary.benedictus:RT.ordinary.magnificat)}${RT.html(RT.ordinary.gloria)}${gospelAnt}</div>`;
+    h += `<div class="sec"><b>${which === 'L' ? 'Benedictus' : 'Magnificat'}</b>${historicalO?'<p class="muted roman-reading-credit">Antiphon · historical English</p>':official?.gospelAntiphonOption==='weekday'?'<p class="muted roman-reading-credit">Antiphon · permitted weekday option</p>':''}${gospelAnt}${RT.html(which==='L'?RT.ordinary.benedictus:RT.ordinary.magnificat)}${RT.html(RT.ordinary.gloria)}${gospelAnt}</div>`;
     h += official?.intercessions?`<div class="sec"><b>Intercessions</b>${RT.html(official.intercessions)}</div>`:devotionalIntercessions(which);
     h += `<div class="sec"><b>Our Father</b>${RT.html(RT.ordinary.ourFather)}</div>`;
     if (official?.collect) h += `<div class="sec"><b>Concluding prayer</b>${RT.html(official.collect)}</div>`;
