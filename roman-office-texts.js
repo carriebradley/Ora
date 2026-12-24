@@ -340,11 +340,10 @@
       // These complete Proper entries contain only Office of Readings
       // exceptions and the collect. Use the existing weekday antiphon,
       // visibly identified as the permitted option, not an inferred proper.
+      // July 26 and September 27 are excluded: the Latin Proper has
+      // distinct antiphons and the English mirrors conflict. The weekday
+      // option requires confirmed absence, not an incomplete transcription.
       const verifiedWeekdayOptions={
-        '0726-mp':['Saints Joachim and Anne, Parents of the Blessed Virgin Mary','https://liturgies.net/saints/annjoachim/readings.htm'],
-        '0726-ep2':['Saints Joachim and Anne, Parents of the Blessed Virgin Mary','https://liturgies.net/saints/annjoachim/readings.htm'],
-        '0927-mp':['Saint Vincent de Paul, Priest','https://www.liturgies.net/saints/vincentdepaul/readings.htm'],
-        '0927-ep2':['Saint Vincent de Paul, Priest','https://www.liturgies.net/saints/vincentdepaul/readings.htm'],
         '0715-ep2':['Saint Bonaventure, Bishop and Doctor','https://liturgies.net/saints/bonaventure/readings.htm'],
         '0913-ep2':['Saint John Chrysostom, Bishop and Doctor','https://www.liturgies.net/saints/johnchrysostom/catholicreadings.htm'],
         '0920-ep2':['Saints Andrew Kim Tae-gon, Paul Chong Ha-sang and Companions, Martyrs','https://liturgies.net/saints/andrewkimtaegon/readings.htm'],
