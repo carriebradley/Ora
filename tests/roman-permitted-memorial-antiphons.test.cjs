@@ -18,3 +18,15 @@ test('proper antiphons, saint feasts, first Vespers and already-verified morning
   const date=L.D(2027,m,d),p=H.modernPsalmody(L,date,h,opts),r=RT.select(L,p.d,h,opts,p);assert.notEqual(r?.gospelAntiphonOption,'weekday');assert.doesNotMatch(H.modern(L,date,h,opts),/Antiphon · permitted weekday option/);
  }
 });
+test('Joachim and Anne and Vincent de Paul have permitted weekday antiphons at both hours',()=>{
+ for (const [m,d,md,title] of [[7,26,'0726','Saints Joachim and Anne'],[9,27,'0927','Saint Vincent de Paul']]) for(const h of ['L','V']){
+  const date=L.D(2027,m,d),p=H.modernPsalmody(L,date,h,opts),day=L.roman(p.d,opts),base=RT.psalter(p.pw,p.dow,h,p.first),selected=RT.select(L,p.d,h,opts,p);
+  assert.equal(day.rank,'Memorial');assert.ok(day.title.startsWith(title));assert.equal(RT.properId(L,p.d,h,opts,p.first),md+(h==='L'?'-mp':'-ep2'));
+  assert.equal(selected.gospelAntiphon,base.gospelAntiphon);assert.equal(selected.gospelAntiphonOption,'weekday');assert.equal(selected.collect,undefined);
+  assert.deepEqual(selected.antiphons,base.antiphons);assert.equal(selected.responsory,base.responsory);assert.equal(selected.intercessions,base.intercessions);
+  const html=H.modern(L,date,h,opts);assert.match(html,/Antiphon · permitted weekday option/);assert.doesNotMatch(html,/<li>(?:Benedictus|Magnificat) antiphon<\/li>/);assert.match(html,/<li>Concluding prayer<\/li>/);
+ }
+ for(const [y,m,d,h] of [[2026,7,26,'L'],[2025,7,26,'V'],[2026,9,27,'L'],[2025,9,27,'V'],[2027,10,4,'L'],[2027,10,4,'V']]){
+  const date=L.D(y,m,d),p=H.modernPsalmody(L,date,h,opts),selected=RT.select(L,p.d,h,opts,p);assert.notEqual(selected?.gospelAntiphonOption,'weekday');assert.doesNotMatch(H.modern(L,date,h,opts),/Antiphon · permitted weekday option/);
+ }
+});
