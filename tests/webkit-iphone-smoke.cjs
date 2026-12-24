@@ -1,5 +1,6 @@
 'use strict';
 const openSavedOfficeInMore=require('./open-saved-office.cjs');
+const {holdPreviewOnReload,openWhilePreviewFinishes}=require('./saved-book-preview-press.cjs');
 // WebKit on Linux, with iPhone viewport/touch emulation. This is NOT iOS Safari
 // and cannot certify installed-PWA storage retention across OS updates.
 // Playwright WebKit ephemeral contexts cannot persist File/Blob in IndexedDB:
@@ -188,7 +189,7 @@ function pdf(){
   await page.locator('#liturgical-file').setInputFiles({
    name:'webkit-private-test.pdf',mimeType:'application/pdf',buffer:pdf()
   });
-  await page.waitForFunction(()=>!document.querySelector('[data-reader="open"]')?.disabled,
+  await page.waitForFunction(()=>document.querySelector('[data-reader="open"]')?.disabled===false,
    null,{timeout:12000}).catch(async error=>{
     const detail=await page.evaluate(async()=>{
      const element=document.querySelector('.liturgical-text');
@@ -207,8 +208,9 @@ function pdf(){
     throw error;
    });
   await page.evaluate(async()=>LiturgyReader.bookmark('chrysostom',2));
+  await holdPreviewOnReload(page);
   await page.reload();
-  await page.waitForFunction(()=>!document.querySelector('[data-reader="open"]')?.disabled);
+  await page.waitForFunction(()=>document.querySelector('[data-reader="open"]')?.disabled===false);
   let first=await page.evaluate(async()=>{
    const book=await LiturgyReader.get('chrysostom');
    return {page:book?.page,pages:book?.pages,name:book?.name,bytes:book?.blob?.size};
@@ -234,9 +236,7 @@ function pdf(){
     return doc;
    };
   });
-  await page.locator('.reader-offline summary').click();
-  await page.locator('[data-reader="open"]').click();
-  await page.waitForFunction(()=>document.querySelector('#reader-status')?.textContent==='Page 2 of 2');
+  await openWhilePreviewFinishes(page);
   await page.locator('[data-reader="mode"]').click();
   await page.waitForFunction(()=>document.querySelector('#reader-text')?.textContent.includes('page two'),
    null,{timeout:9000}).catch(async error=>{

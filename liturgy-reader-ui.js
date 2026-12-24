@@ -4,6 +4,23 @@
   const labels={roman:'Roman Mass','roman-office':'Liturgy of the Hours',chrysostom:'St. John Chrysostom · Edmonton', 'melkite-chrysostom':'St. John Chrysostom · Melkite',basil:'St. Basil the Great',presanctified:'Presanctified Gifts · Ukrainian','melkite-basil':'St. Basil the Great · Melkite','melkite-presanctified':'Presanctified Gifts · Melkite'};
   const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const previewBooks=new Map(),prayerPreviews=new Map();let hydrateVersion=0;
+  // A saved book's inline preview sits above its management buttons. If
+  // asynchronous extraction finishes while a user is pressing a control,
+  // inserting the preview moves that control out from under the pointer.
+  // Let the native click finish before moving the page. Do not block the
+  // book's Open action or change any saved bytes/bookmarks.
+  const managerPresses=new Map();
+  function finishManagerPress(pointerId){
+    const press=managerPresses.get(pointerId);if(!press)return;
+    managerPresses.delete(pointerId);press.release();
+  }
+  async function waitForManagerPress(section){
+    while(section.isConnected){
+      const presses=[...managerPresses.values()].filter(p=>p.section===section);
+      if(!presses.length)return;
+      await Promise.all(presses.map(p=>p.done));
+    }
+  }
   async function prayerPreview(saved,book,parser){
     const cached=prayerPreviews.get(saved.id);
     if(!cached||cached.updated!==saved.updated)prayerPreviews.set(saved.id,{updated:saved.updated,promise:parser(book)});
@@ -484,10 +501,11 @@
   }
   async function hydrate(){
     const token=++hydrateVersion,section=document.querySelector('.liturgical-text');if(!section)return;
+    await waitForManagerPress(section);if(!section.isConnected||token!==hydrateVersion)return;
     section.querySelector('.byz-seasonal-booklet-note')?.remove();
     delete section.dataset.placedDaily;
     const status=section.querySelector('.reader-status'),preview=section.querySelector('.reader-inline-text'),controls=section.querySelector('.reader-inline-controls'),tools=null;
-    try{const saved=await LiturgyReader.get(section.dataset.textId);if(!section.isConnected||token!==hydrateVersion)return;
+    try{const saved=await LiturgyReader.get(section.dataset.textId);await waitForManagerPress(section);if(!section.isConnected||token!==hydrateVersion)return;
       status.textContent=saved?`${saved.name} · ${saved.pages} ${saved.format==='epub'?'sections':'pages'} · saved on this device`:'No text saved for this service yet.';
       section.querySelector('[data-reader="open"]').disabled=!saved;section.querySelector('[data-reader="remove"]').disabled=!saved;
       if(section.dataset.textId==='roman-office'){
@@ -506,7 +524,7 @@
           if(!cached||cached.updated!==saved.updated)previewBooks.set(saved.id,{updated:saved.updated,promise:LiturgyReader.load(saved.bytes??saved.blob,saved.format)});
           book=await previewBooks.get(saved.id).promise;
         }else book=await LiturgyReader.load(saved.bytes??saved.blob,saved.format);
-        if(!section.isConnected||token!==hydrateVersion)return;
+        await waitForManagerPress(section);if(!section.isConnected||token!==hydrateVersion)return;
         const roman=section.dataset.textId==='roman'&&book.kind==='epub';
         const massMatch=roman?RomanMissal.lookup(book.sections,section.dataset.dayTitle):null;
         const selectedMass=massMatch?.selection;
@@ -531,7 +549,7 @@
             return liturgy?{sections:liturgy,recognized:LiturgicalFormat.verifiedPrayerEdition(liturgy,section.dataset.textId)}:
               {sections:await continuousSavedPdfText(b),recognized:false};
           });
-          if(!section.isConnected||token!==hydrateVersion)return;
+          await waitForManagerPress(section);if(!section.isConnected||token!==hydrateVersion)return;
           // A private, unrecognized PDF still reads continuously. Never
           // treat its unverified text as a known edition or inject dated hymns.
           continuous=true;
@@ -554,7 +572,7 @@
             const fallback=await continuousSavedPdfText(b);
             return {sections:fallback?LiturgicalFormat.startAtOpeningBlessing(fallback):null,recognized:false,seasonal};
           });
-          if(!section.isConnected||token!==hydrateVersion)return;
+          await waitForManagerPress(section);if(!section.isConnected||token!==hydrateVersion)return;
           // Do not require a recognized edition merely to read the saved PDF
           // without the Previous/Next page controls.
           continuous=true;
@@ -576,11 +594,11 @@
           arrangeDailyHymns(section,preview,prayers);
           continuous=true;
         }
-        else{const page=await book.getPage(selected),content=await page.getTextContent();if(!section.isConnected||token!==hydrateVersion)return;preview.textContent=content.items.map(item=>item.str+(item.hasEOL?'\n':' ')).join('').trim()||'This page has no selectable text. Use Open saved text for the original page.';}
+        else{const page=await book.getPage(selected),content=await page.getTextContent();await waitForManagerPress(section);if(!section.isConnected||token!==hydrateVersion)return;preview.textContent=content.items.map(item=>item.str+(item.hasEOL?'\n':' ')).join('').trim()||'This page has no selectable text. Use Open saved text for the original page.';}
         preview.hidden=false;if(controls)controls.hidden=continuous;if(controls)controls.querySelector('.reader-inline-page').textContent=`${book.kind==='epub'?'Section':'Page'} ${selected} of ${book.numPages}`;if(controls)controls.querySelector('[data-reader="inline-prev"]').disabled=selected<=1;if(controls)controls.querySelector('[data-reader="inline-next"]').disabled=selected>=book.numPages;
-      }catch(_){if(section.isConnected&&token===hydrateVersion){preview.textContent='Preview unavailable. Use Open saved text to view this book.';preview.hidden=false;}}
+      }catch(_){await waitForManagerPress(section);if(section.isConnected&&token===hydrateVersion){preview.textContent='Preview unavailable. Use Open saved text to view this book.';preview.hidden=false;}}
       finally{if(book&&book.kind!=='epub')await book.destroy();}
-    }catch(_){if(section.isConnected)status.textContent='Device storage is unavailable. You can still open the source links.';}
+    }catch(_){await waitForManagerPress(section);if(section.isConnected&&token===hydrateVersion)status.textContent='Device storage is unavailable. You can still open the source links.';}
   }
   let doc=null,task=null,session=0,pageVersion=0,pageNumber=1,record=null,objectURL=null,returnFocus=null,textMode=false;
   const dialog=()=>document.getElementById('liturgical-reader');
@@ -702,6 +720,26 @@
     });
     select.value=String(pageNumber);dialog().querySelector('#reader-search-status').textContent=term?found+' matching sections':'';
   }
+  document.addEventListener('pointerdown',e=>{
+    const manager=e.target.closest?.('.reader-offline'),section=manager?.closest('.liturgical-text');
+    if(!section||e.button!==0||!e.target.closest('button,summary,input,label,a'))return;
+    finishManagerPress(e.pointerId);
+    let release;const done=new Promise(resolve=>{release=resolve;});
+    managerPresses.set(e.pointerId,{section,done,release});
+  },true);
+  const endManagerPress=e=>{
+    const press=managerPresses.get(e.pointerId);if(!press)return;
+    // A pointerup precedes the native click. Release after that event task;
+    // pointercancel also handles the start of a scroll or swipe.
+    setTimeout(()=>{if(managerPresses.get(e.pointerId)===press)finishManagerPress(e.pointerId);},0);
+  };
+  document.addEventListener('pointerup',endManagerPress,true);
+  document.addEventListener('pointercancel',endManagerPress,true);
+  document.addEventListener('lostpointercapture',endManagerPress,true);
+  document.addEventListener('pointermove',e=>{if(e.buttons===0)endManagerPress(e);},true);
+  const clearManagerPresses=()=>{for(const id of managerPresses.keys())finishManagerPress(id);};
+  window.addEventListener('blur',clearManagerPresses);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearManagerPresses();});
   document.addEventListener('input',async e=>{if(e.target.id==='reader-search')fillSections(e.target.value);if(e.target.id==='inline-book-search'){const section=e.target.closest('.liturgical-text'),cached=previewBooks.get(section.dataset.textId);if(cached)bookOptions(section,await cached.promise,e.target.value);}});
   document.addEventListener('click',async e=>{
     const b=e.target.closest('[data-reader]');if(!b)return;
