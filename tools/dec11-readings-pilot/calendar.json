@@ -258,5 +258,20 @@
     "title": "Fourth Sunday in Ordinary Time",
     "rank": "Sunday",
     "season": "Ordinary Time"
+  },
+  "2027-02-04": {
+    "title": "Thursday of the Fourth Week in Ordinary Time",
+    "rank": "Weekday",
+    "season": "Ordinary Time"
+  },
+  "2027-02-08": {
+    "title": "Monday of the Fifth Week in Ordinary Time",
+    "rank": "Weekday",
+    "season": "Ordinary Time"
+  },
+  "2027-02-11": {
+    "title": "Thursday after Ash Wednesday",
+    "rank": "Weekday",
+    "season": "Lent"
   }
 }

@@ -1133,5 +1133,114 @@ class JanuaryCoverageBoundaryTests(unittest.TestCase):
         self.assertEqual(repeat['changed'], [])
         self.assertEqual(fetch.urls, [])
 
+class FebruaryCoverageBoundaryTests(unittest.TestCase):
+    def test_february_four_strict_pin_only_recovers_verified_date(self):
+        iso = '2027-02-04'
+        neighbor = '2027-02-05'
+        url = U.page_url(dt.date.fromisoformat(iso))
+        appointments = [
+            ('Reading 1', 'Hebrews 12:18-19, 21-24'),
+            ('Responsorial Psalm', 'Psalm 48:2-3ab, 3cd-4, 9, 10-11'),
+            ('Alleluia', 'Mark 1:15'), ('Gospel', 'Mark 6:7-13'),
+        ]
+        blocks = ''.join(
+            f'<header class="content-header"><h3 class="name">{label}</h3>'
+            f'<p class="address">{cite}</p></header><p>Synthetic section {i}.</p>'
+            for i, (label, cite) in enumerate(appointments))
+        page = (f'<html><head><link rel="canonical" href="{url}"></head><body>'
+                f'<time datetime="{iso}">{iso}</time>'
+                '<div class="b-lectionary"><h2>Thursday of the Fourth Week in Ordinary Time</h2>'
+                '<p>Lectionary: 326</p></div>'
+                f'<div class="b-verse">{blocks}</div></body></html>')
+        saved = {iso: {'audio': '1234567', 'sections': []},
+                 neighbor: {'audio': '7654321', 'sections': []}}
+        now = iso + 'T12:00:00-05:00'
+        report, fetch = plan(now, arch=saved, fetch=Fetcher({url: page}), verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'], [iso], report['dates'])
+        self.assertEqual(fetch.urls, [url])
+        self.assertEqual(report['candidate'][neighbor], saved[neighbor])
+        record = report['candidate'][iso]
+        self.assertEqual(record['audio'], saved[iso]['audio'])
+        self.assertEqual([a['cite'] for a in record['sections']], [cite for _, cite in appointments])
+        repeat, fetch = plan(now, arch=report['candidate'], fetch=Fetcher({}), verified=PRODUCTION_VERIFIED)
+        self.assertEqual(repeat['changed'], [])
+        self.assertEqual(fetch.urls, [])
+        mislabeled, _ = plan(now, arch=saved, fetch=Fetcher({url: page.replace('Mark 6:7-13', 'Mark 6:14-29')}), verified=PRODUCTION_VERIFIED)
+        self.assertEqual(mislabeled['changed'], [])
+        self.assertEqual(mislabeled['candidate'], saved)
+
+
+    def test_february_eight_strict_pin_only_recovers_verified_date(self):
+        iso = '2027-02-08'
+        neighbor = '2027-02-09'
+        url = U.page_url(dt.date.fromisoformat(iso))
+        appointments = [
+            ('Reading 1', 'Genesis 1:1-19'),
+            ('Responsorial Psalm', 'Psalm 104:1-2a, 5-6, 10, 12, 24, 35c'),
+            ('Alleluia', 'Matthew 4:23'), ('Gospel', 'Mark 6:53-56'),
+        ]
+        blocks = ''.join(
+            f'<header class="content-header"><h3 class="name">{label}</h3>'
+            f'<p class="address">{cite}</p></header><p>Synthetic section {i}.</p>'
+            for i, (label, cite) in enumerate(appointments))
+        page = (f'<html><head><link rel="canonical" href="{url}"></head><body>'
+                f'<time datetime="{iso}">{iso}</time>'
+                '<div class="b-lectionary"><h2>Monday of the Fifth Week in Ordinary Time</h2>'
+                '<p>Lectionary: 329</p></div>'
+                f'<div class="b-verse">{blocks}</div></body></html>')
+        saved = {iso: {'audio': '1234567', 'sections': []},
+                 neighbor: {'audio': '7654321', 'sections': []}}
+        now = iso + 'T12:00:00-05:00'
+        report, fetch = plan(now, arch=saved, fetch=Fetcher({url: page}), verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'], [iso], report['dates'])
+        self.assertEqual(fetch.urls, [url])
+        self.assertEqual(report['candidate'][neighbor], saved[neighbor])
+        record = report['candidate'][iso]
+        self.assertEqual(record['audio'], saved[iso]['audio'])
+        self.assertEqual([a['cite'] for a in record['sections']], [cite for _, cite in appointments])
+        repeat, fetch = plan(now, arch=report['candidate'], fetch=Fetcher({}), verified=PRODUCTION_VERIFIED)
+        self.assertEqual(repeat['changed'], [])
+        self.assertEqual(fetch.urls, [])
+        mislabeled, _ = plan(now, arch=saved, fetch=Fetcher({url: page.replace('Mark 6:53-56', 'Mark 7:1-13')}), verified=PRODUCTION_VERIFIED)
+        self.assertEqual(mislabeled['changed'], [])
+        self.assertEqual(mislabeled['candidate'], saved)
+
+
+    def test_february_eleven_strict_pin_only_recovers_verified_date(self):
+        iso = '2027-02-11'
+        neighbor = '2027-02-12'
+        url = U.page_url(dt.date.fromisoformat(iso))
+        appointments = [
+            ('Reading 1', 'Deuteronomy 30:15-20'),
+            ('Responsorial Psalm', 'Psalm 1:1-2, 3, 4 and 6'),
+            ('Alleluia', 'Matthew 4:17'), ('Gospel', 'Luke 9:22-25'),
+        ]
+        blocks = ''.join(
+            f'<header class="content-header"><h3 class="name">{label}</h3>'
+            f'<p class="address">{cite}</p></header><p>Synthetic section {i}.</p>'
+            for i, (label, cite) in enumerate(appointments))
+        page = (f'<html><head><link rel="canonical" href="{url}"></head><body>'
+                f'<time datetime="{iso}">{iso}</time>'
+                '<div class="b-lectionary"><h2>Thursday after Ash Wednesday</h2>'
+                '<p>Lectionary: 220</p></div>'
+                f'<div class="b-verse">{blocks}</div></body></html>')
+        saved = {iso: {'audio': '1234567', 'sections': []},
+                 neighbor: {'audio': '7654321', 'sections': []}}
+        now = iso + 'T12:00:00-05:00'
+        report, fetch = plan(now, arch=saved, fetch=Fetcher({url: page}), verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'], [iso], report['dates'])
+        self.assertEqual(fetch.urls, [url])
+        self.assertEqual(report['candidate'][neighbor], saved[neighbor])
+        record = report['candidate'][iso]
+        self.assertEqual(record['audio'], saved[iso]['audio'])
+        self.assertEqual([a['cite'] for a in record['sections']], [cite for _, cite in appointments])
+        repeat, fetch = plan(now, arch=report['candidate'], fetch=Fetcher({}), verified=PRODUCTION_VERIFIED)
+        self.assertEqual(repeat['changed'], [])
+        self.assertEqual(fetch.urls, [])
+        mislabeled, _ = plan(now, arch=saved, fetch=Fetcher({url: page.replace('Luke 9:22-25', 'Matthew 9:14-15')}), verified=PRODUCTION_VERIFIED)
+        self.assertEqual(mislabeled['changed'], [])
+        self.assertEqual(mislabeled['candidate'], saved)
+
+
 if __name__ == '__main__':
     unittest.main()
