@@ -3390,6 +3390,10 @@
     document.querySelectorAll('.doaud:not([data-done])').forEach(el => {
       el.dataset.done = '1';
       const day = doAudio[el.dataset.iso] || {}, kk = Object.keys(day).find(k => k.toLowerCase() === el.dataset.k.toLowerCase()), x = kk && day[kk];
+      if (x && self.RomanOffice?.recordingMatchesOffice && !self.RomanOffice.recordingMatchesOffice(L,P(el.dataset.iso),kk,S,x)) {
+        if (!el.dataset.q) el.innerHTML = '<p class="muted" style="font-size:.74rem;margin:2px 0 6px">This recording is for a different liturgical calendar.</p>';
+        return;
+      }
       if (!x) { if (el.dataset.q) return; el.innerHTML = `<p class="muted" style="font-size:.74rem;margin:2px 0 6px">No Divine Office recording for this day yet (they are posted the evening before).</p>`; return; }
       el.innerHTML = `<div style="margin:4px 0 2px"><audio controls preload="none" src="${esc(x.u)}" style="width:100%;height:38px"></audio></div><p class="muted" style="font-size:.72rem;margin:0 0 8px">Listen · ${esc(x.t)} · recording by <a href="https://divineoffice.org" target="_blank" rel="noopener">Divine Office</a></p>`;
     });
@@ -3949,7 +3953,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v732';
+  const APP_BUILD = 'ora-v733';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
