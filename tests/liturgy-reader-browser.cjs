@@ -1,4 +1,5 @@
 const assert=require('node:assert/strict'),path=require('node:path');
+const {holdPreviewOnReload,openWhilePreviewFinishes}=require('./saved-book-preview-press.cjs');
 function pdf(){
  const objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 400] /Resources << /Font << /F1 5 0 R >> >> /Contents 6 0 R >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 400] /Resources << /Font << /F1 5 0 R >> >> /Contents 7 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
  for(const s of ['Ora private reader test page one','Ora private reader test page two']){const stream=`BT /F1 14 Tf 20 350 Td (${s}) Tj ET`;objects.push(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);}
@@ -37,8 +38,8 @@ module.exports=async(page,context,base,artifacts,violations)=>{
  page.once('dialog',d=>d.accept());
  await page.locator('#liturgical-file').setInputFiles({name:'invalid.pdf',mimeType:'application/pdf',buffer:Buffer.from('not a PDF')});
  await page.waitForFunction(()=>document.querySelector('.reader-status')?.textContent.includes('previous text is unchanged'));
- await page.reload();await page.waitForFunction(()=>!document.querySelector('[data-reader="open"]').disabled);
- await ensureOffline();await page.locator('[data-reader="open"]').click();await page.waitForFunction(()=>document.querySelector('#reader-status')?.textContent==='Page 2 of 2');
+ await holdPreviewOnReload(page);await page.reload();
+ await openWhilePreviewFinishes(page);
  await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('#liturgical-reader').open);
  // A plausible opening prayer is NOT evidence of a verified source edition.
  // The unknown PDF remains readable, but no dated hymns are auto-inserted.
