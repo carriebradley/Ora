@@ -137,15 +137,16 @@
       "referenceAdjusted": false
     },
     "1 John 3:1a, 2": {
-      "ref": "1 John 3:1, 2",
+      "ref": "1 John 3:1a, 2",
       "officeRef": "1 John 3:1a, 2",
-      "text": "Behold what manner of charity the Father hath bestowed upon us, that we should be called, and should be the sons of God. Therefore the world knoweth not us, because it knew not him. Dearly beloved, we are now the sons of God; and it hath not yet appeared what we shall be. We know, that, when he shall appear, we shall be like to him: because we shall see him as he is.",
+      "text": "Behold what manner of charity the Father hath bestowed upon us, that we should be called, and should be the sons of God. Dearly beloved, we are now the sons of God; and it hath not yet appeared what we shall be. We know, that, when he shall appear, we shall be like to him: because we shall see him as he is.",
       "source": [
         "https://www.drbo.org/chapter/69003.htm"
       ],
       "translation": "Douay-Rheims-Challoner",
       "rights": "public-domain",
-      "wholeVerses": true,
+      "wholeVerses": false,
+      "boundedOfficeExcerpt": true,
       "referenceAdjusted": false
     },
     "Tobit 4:15a. 16a. 18a. 19": {
@@ -305,15 +306,16 @@
       "referenceAdjusted": false
     },
     "Romans 3:23-25a": {
-      "ref": "Romans 3:23-25",
+      "ref": "Romans 3:23-25a",
       "officeRef": "Romans 3:23-25a",
-      "text": "For all have sinned, and do need the glory of God. Being justified freely by his grace, through the redemption, that is in Christ Jesus, Whom God hath proposed to be a propitiation, through faith in his blood, to the shewing of his justice, for the remission of former sins,",
+      "text": "For all have sinned, and do need the glory of God. Being justified freely by his grace, through the redemption, that is in Christ Jesus, Whom God hath proposed to be a propitiation, through faith in his blood, to the shewing of his justice.",
       "source": [
         "https://www.drbo.org/chapter/52003.htm"
       ],
       "translation": "Douay-Rheims-Challoner",
       "rights": "public-domain",
-      "wholeVerses": true,
+      "wholeVerses": false,
+      "boundedOfficeExcerpt": true,
       "referenceAdjusted": false
     },
     "Romans 8:35, 37": {
@@ -329,15 +331,16 @@
       "referenceAdjusted": false
     },
     "1 Peter 5:5b-7": {
-      "ref": "1 Peter 5:5-7",
+      "ref": "1 Peter 5:5b-7",
       "officeRef": "1 Peter 5:5b-7",
-      "text": "In like manner, ye young men, be subject to the ancients. And do you all insinuate humility one to another, for God resisteth the proud, but to the humble he giveth grace. Be you humbled therefore under the mighty hand of God, that he may exalt you in the time of visitation: Casting all your care upon him, for he hath care of you.",
+      "text": "And do you all insinuate humility one to another, for God resisteth the proud, but to the humble he giveth grace. Be you humbled therefore under the mighty hand of God, that he may exalt you in the time of visitation: Casting all your care upon him, for he hath care of you.",
       "source": [
         "https://www.drbo.org/chapter/67005.htm"
       ],
       "translation": "Douay-Rheims-Challoner",
       "rights": "public-domain",
-      "wholeVerses": true,
+      "wholeVerses": false,
+      "boundedOfficeExcerpt": true,
       "referenceAdjusted": false
     },
     "Romans 14:17-19": {
@@ -377,27 +380,29 @@
       "referenceAdjusted": false
     },
     "1 Corinthians 2:7-10a": {
-      "ref": "1 Corinthians 2:7-10",
+      "ref": "1 Corinthians 2:7-10a",
       "officeRef": "1 Corinthians 2:7-10a",
-      "text": "But we speak the wisdom of God in a mystery, a wisdom which is hidden, which God ordained before the world, unto our glory: Which none of the princes of this world knew; for if they had known it, they would never have crucified the Lord of glory. But, as it is written: That eye hath not seen, nor ear heard, neither hath it entered into the heart of man, what things God hath prepared for them that love him. But to us God hath revealed them, by his Spirit. For the Spirit searcheth all things, yea, the deep things of God.",
+      "text": "But we speak the wisdom of God in a mystery, a wisdom which is hidden, which God ordained before the world, unto our glory: Which none of the princes of this world knew; for if they had known it, they would never have crucified the Lord of glory. But, as it is written: That eye hath not seen, nor ear heard, neither hath it entered into the heart of man, what things God hath prepared for them that love him. But to us God hath revealed them, by his Spirit.",
       "source": [
         "https://www.drbo.org/chapter/53002.htm"
       ],
       "translation": "Douay-Rheims-Challoner",
       "rights": "public-domain",
-      "wholeVerses": true,
+      "wholeVerses": false,
+      "boundedOfficeExcerpt": true,
       "referenceAdjusted": false
     },
     "Romans 12:14-16a": {
-      "ref": "Romans 12:14-16",
+      "ref": "Romans 12:14-16a",
       "officeRef": "Romans 12:14-16a",
-      "text": "Bless them that persecute you: bless, and curse not. Rejoice with them that rejoice; weep with them that weep. Being of one mind one towards another. Not minding high things, but consenting to the humble. Be not wise in your own conceits.",
+      "text": "Bless them that persecute you: bless, and curse not. Rejoice with them that rejoice; weep with them that weep. Being of one mind one towards another. Not minding high things, but consenting to the humble.",
       "source": [
         "https://www.drbo.org/chapter/52012.htm"
       ],
       "translation": "Douay-Rheims-Challoner",
       "rights": "public-domain",
-      "wholeVerses": true,
+      "wholeVerses": false,
+      "boundedOfficeExcerpt": true,
       "referenceAdjusted": false
     },
     "1 Thessalonians 5:23-24": {
@@ -546,15 +551,16 @@
       "referenceAdjusted": false
     },
     "2 Peter 3:8b-9": {
-      "ref": "2 Peter 3:8-9",
+      "ref": "2 Peter 3:8b-9",
       "officeRef": "2 Peter 3:8b-9",
-      "text": "But of this one thing be not ignorant, my beloved, that one day with the Lord is as a thousand years, and a thousand years as one day. The Lord delayeth not his promise, as some imagine, but dealeth patiently for your sake, not willing that any should perish, but that all should return to penance.",
+      "text": "One day with the Lord is as a thousand years, and a thousand years as one day. The Lord delayeth not his promise, as some imagine, but dealeth patiently for your sake, not willing that any should perish, but that all should return to penance.",
       "source": [
         "https://www.drbo.org/chapter/68003.htm"
       ],
       "translation": "Douay-Rheims-Challoner",
       "rights": "public-domain",
-      "wholeVerses": true,
+      "wholeVerses": false,
+      "boundedOfficeExcerpt": true,
       "referenceAdjusted": false
     },
     "Isaiah 11:1-5": {
@@ -618,15 +624,16 @@
       "referenceAdjusted": false
     },
     "James 5:7-8, 9b": {
-      "ref": "James 5:7-8, 9",
+      "ref": "James 5:7-8, 9b",
       "officeRef": "James 5:7-8, 9b",
-      "text": "Be patient therefore, brethren, until the coming of the Lord. Behold, the husbandman waiteth for the precious fruit of the earth: patiently bearing till he receive the early and latter rain. Be you therefore also patient, and strengthen your hearts: for the coming of the Lord is at hand. Grudge not, brethren, one against another, that you may not be judged. Behold the judge standeth before the door.",
+      "text": "Be patient therefore, brethren, until the coming of the Lord. Behold, the husbandman waiteth for the precious fruit of the earth: patiently bearing till he receive the early and latter rain. Be you therefore also patient, and strengthen your hearts: for the coming of the Lord is at hand. Behold the judge standeth before the door.",
       "source": [
         "https://www.drbo.org/chapter/66005.htm"
       ],
       "translation": "Douay-Rheims-Challoner",
       "rights": "public-domain",
-      "wholeVerses": true,
+      "wholeVerses": false,
+      "boundedOfficeExcerpt": true,
       "referenceAdjusted": false
     },
     "Zechariah 2:14-17": {
@@ -690,15 +697,16 @@
       "referenceAdjusted": false
     },
     "Isaiah 11:1-3a": {
-      "ref": "Isaiah 11:1-3",
+      "ref": "Isaiah 11:1-3a",
       "officeRef": "Isaiah 11:1-3a",
-      "text": "And there shall come forth a rod out of the root of Jesse, and a flower shall rise up out of his root. And the spirit of the Lord shall rest upon him: the spirit of wisdom, and of understanding, the spirit of counsel, and of fortitude, the spirit of knowledge, and of godliness. And he shall be filled with the spirit of the fear of the Lord. He shall not judge according to the sight of the eyes, nor reprove according to the hearing of the ears.",
+      "text": "And there shall come forth a rod out of the root of Jesse, and a flower shall rise up out of his root. And the spirit of the Lord shall rest upon him: the spirit of wisdom, and of understanding, the spirit of counsel, and of fortitude, the spirit of knowledge, and of godliness. And he shall be filled with the spirit of the fear of the Lord.",
       "source": [
         "https://www.drbo.org/chapter/27011.htm"
       ],
       "translation": "Douay-Rheims-Challoner",
       "rights": "public-domain",
-      "wholeVerses": true,
+      "wholeVerses": false,
+      "boundedOfficeExcerpt": true,
       "referenceAdjusted": false
     },
     "Isaiah 2:3b": {
