@@ -155,3 +155,51 @@ test('Lent Sunday Lauds uses only the appointed clauses from Nehemiah',()=>{
  assert.equal(item.boundedOfficeExcerpt,true);
  assert.equal(item.wholeVerses,false);
 });
+
+test('Advent weekday Hours and their fallback records use the exact appointed reading boundaries',()=>{
+ L.setData(require('../data.js'));
+ const settings={epiphany:'sunday',ascension:'thursday',corpus:'sunday'};
+ const cases=[
+  ['2026-12-04','V','2 Peter 3:8b-9',/^One day with the Lord/,/all should return to penance\.$/,/be not ignorant, my beloved/],
+  ['2026-12-11','V','2 Peter 3:8b-9',/^One day with the Lord/,/all should return to penance\.$/,/be not ignorant, my beloved/],
+  ['2027-12-10','V','2 Peter 3:8b-9',/^One day with the Lord/,/all should return to penance\.$/,/be not ignorant, my beloved/],
+  ['2026-12-22','V','James 5:7-8, 9b',/^Be patient therefore/,/Behold the judge standeth before the door\.$/,/Grudge not/],
+  ['2026-12-23','V','2 Peter 3:8b-9',/^One day with the Lord/,/all should return to penance\.$/,/be not ignorant, my beloved/],
+  ['2026-12-24','L','Isaiah 11:1-3a',/^And there shall come forth a rod/,/filled with the spirit of the fear of the Lord\.$/,/He shall not judge according to the sight/],
+  ['2027-12-17','L','Isaiah 11:1-3a',/^And there shall come forth a rod/,/filled with the spirit of the fear of the Lord\.$/,/He shall not judge according to the sight/],
+ ];
+ for(const [date,hour,ref,start,end,excluded] of cases){
+  const record=D.records[ref];
+  const html=H.modern(L,new Date(date+'T00:00:00Z'),hour,settings);
+  const reading=html.split('Short reading · ')[1]?.split('</div>')[0]||'';
+  const [citation,body]=reading.split('</b><div>');
+  assert.equal(citation,ref,date);
+  assert.match(body,start,date);assert.match(body,end,date);assert.doesNotMatch(body,excluded,date);
+  assert.equal(record.wholeVerses,false);assert.equal(record.boundedOfficeExcerpt,true);
+ }
+ assert.match(D.records['Isaiah 11:1-5'].text,/He shall not judge according to the sight/,'full passage remains intact');
+});
+
+test('ordinary partial-verse excerpts are bounded on weekdays and the Visitation',()=>{
+ L.setData(require('../data.js'));
+ const opts={epiphany:'sunday',ascension:'thursday',corpus:'sunday'};
+ const cases=[
+  ['1 John 3:1a, 2','V',['2027-01-12','2027-02-09','2027-07-27'],/^Behold what manner of charity/,/we shall see him as he is\.$/,/Therefore the world knoweth not us/],
+  ['Romans 3:23-25a','V',['2027-01-19','2027-06-08','2027-07-06'],/^For all have sinned/,/to the shewing of his justice\.$/,/remission of former sins/],
+  ['1 Peter 5:5b-7','V',['2027-01-20','2027-05-31','2027-06-09','2027-07-07'],/^And do you all insinuate humility/,/he hath care of you\.$/,/young men, be subject/],
+  ['1 Corinthians 2:7-10a','V',['2027-01-22','2027-07-09','2027-09-03'],/^But we speak the wisdom of God/,/by his Spirit\.$/,/Spirit searcheth all things/],
+  ['Romans 12:14-16a','L',['2027-01-23','2027-06-12','2027-07-10'],/^Bless them that persecute you/,/consenting to the humble\.$/,/wise in your own conceits/],
+ ];
+ for(const [ref,h,dates,start,end,excluded] of cases){
+  assert.equal(D.records[ref].wholeVerses,false,ref);
+  assert.equal(D.records[ref].boundedOfficeExcerpt,true,ref);
+  for(const date of dates){
+   const html=H.modern(L,new Date(date+'T00:00:00Z'),h,opts);
+   const reading=html.split('Short reading · ')[1]?.split('</div>')[0]||'';
+   assert.equal(reading,ref+'</b><div>'+D.records[ref].text,date);
+   const verse=reading.split('</b><div>')[1];
+   assert.match(verse,start,date);assert.match(verse,end,date);assert.doesNotMatch(verse,excluded,date);
+   assert.match(html,/alternative translation\) · appointed excerpt/,date);
+  }
+ }
+});
