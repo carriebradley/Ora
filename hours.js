@@ -49,6 +49,12 @@
     for (const part of ref.split(';')) {
       const m = part.match(/^(\d+)(?:\(([^)]*)\))?$/); if (!m || !H.ps[m[1]]) continue;
       let rows = modern ? modernRows(H.ps[m[1]]) : H.ps[m[1]], title = '';
+      // Vulgate Psalm 135 has a final verse 27, stored as 26b in the
+      // historical chant rows. The modern Psalm 136 office ends at 26
+      // (USCCB Psalm 136; First Edition Monday IV Vespers). Re-number
+      // only this modern view, keeping the Traditional psalter intact.
+      if (modern && m[1] === '135') rows = rows.map(r => r[0] === 26
+        ? [r[1] === 'b' ? 27 : 26, '', r[2]] : r);
       if (rows.length && rows[0][0] === 't') { title = rows[0][2]; rows = rows.slice(1); }
       if (m[2]) {
         const parse = x => { const q = x.match(/^(\d+)([a-z]?)$/); return q ? [+q[1], q[2]] : [0, '']; };
