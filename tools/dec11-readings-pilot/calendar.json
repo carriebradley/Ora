@@ -273,5 +273,10 @@
     "title": "Thursday after Ash Wednesday",
     "rank": "Weekday",
     "season": "Lent"
+  },
+  "2027-02-13": {
+    "title": "Saturday after Ash Wednesday",
+    "rank": "Weekday",
+    "season": "Lent"
   }
 }
