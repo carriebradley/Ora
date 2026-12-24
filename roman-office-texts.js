@@ -227,8 +227,24 @@
     // Do not substitute the weekday's or another saint's unique propers.
     if(day.title==='Saint Lucy, Virgin and Martyr'&&id==='1213-mp'&&which==='L'){
       const common=record('1112-mp');
+      // The Dec 13, 2025 witness directs the weekday Psalter (Vol I 911)
+      // and prints all six Week II Saturday antiphon boundaries. The
+      // six possible weekday slots on Dec 13 also have independently
+      // checked pre-Dec 17 Advent witnesses. Only restore psalm antiphons;
+      // the saint-specific Benedictus and collect still need verification.
+      const lucyPsalmody={
+        '2-3':['ord-w02-wed-mp','https://divineoffice.org/adv-w02-wed-mp/'],
+        '2-4':['ord-w02-thu-mp','https://www.liturgies.net/Liturgies/Catholic/loh/advent/week2thursdaymp.htm'],
+        '2-5':['ord-w02-fri-mp','https://www.liturgies.net/Liturgies/Catholic/loh/advent/week2fridaymp.htm'],
+        '2-6':['ord-w02-sat-mp','https://divineoffice.org/1213-mp/'],
+        '3-1':['ord-w03-mon-mp','https://www.liturgies.net/Liturgies/Catholic/loh/advent/week3mondaymp.htm'],
+        '3-2':['adv-w03-tue-mp','https://www.liturgies.net/Liturgies/Catholic/loh/advent/week3tuesdaymp.htm']
+      }[plan.pw+'-'+plan.dow];
+      const weekday=lucyPsalmody&&record(lucyPsalmody[0]);
+      const verified=weekday?.antiphons?.length===3&&matchesPsalmody(weekday.psalmodyRefs,plan.items);
       return {id,proper:true,source:'https://divineoffice.org/1213-mp/',
-        responsory:common.responsory,intercessions:common.intercessions};
+        responsory:common.responsory,intercessions:common.intercessions,
+        ...(verified?{antiphons:weekday.antiphons,psalmodyRefs:weekday.psalmodyRefs,psalmodySource:lucyPsalmody[1]}:{})};
     }
     // December 27: John uses the verified apostolic morning responsory
     // and Christmas evening responsory. The other proper fields are distinct.
