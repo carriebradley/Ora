@@ -78,3 +78,15 @@ test('a section explicitly nested under a different date does not override its o
  assert.equal(page(sections,'2026-12-09','morning').reason,'missing');
  assert.equal(page(sections,'2026-12-10','morning').selection?.page,2);
 });
+
+test('an explicit First Vespers on the effective date outranks an unlabelled civil-day evening',()=>{
+ const sections=[s('Saturday, December 26, 2026'),s('Evening Prayer'),s('Sunday, December 27, 2026'),s('Evening Prayer I'),s('Morning Prayer'),s('Evening Prayer II')];
+ assert.equal(page(sections,'2026-12-26','evening',true).selection?.page,4);
+ assert.equal(page(sections,'2026-12-27','evening').selection?.page,6);
+ assert.equal(page(sections,'2026-12-26','evening',false).selection?.page,2);
+});
+test('duplicate explicitly marked First Vespers across both date headings are ambiguous',()=>{
+ const sections=[s('Saturday, December 26, 2026'),s('Evening Prayer I'),s('Sunday, December 27, 2026'),s('Evening Prayer I'),s('Evening Prayer II')];
+ assert.deepEqual(page(sections,'2026-12-26','evening',true),{selection:null,reason:'ambiguous',count:2});
+ assert.equal(page(sections,'2026-12-27','evening').selection?.page,5);
+});
