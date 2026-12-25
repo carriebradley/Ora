@@ -130,6 +130,7 @@
 9/15|Our Lady of Sorrows|M|w
 9/16|Saints Cornelius, Pope, and Cyprian, Bishop, Martyrs|M|r
 9/21|Saint Matthew, Apostle and Evangelist|F|r
+9/23|Saint Pius of Pietrelcina, Priest|M|w|2002
 9/27|Saint Vincent de Paul, Priest|M|w
 9/29|Saints Michael, Gabriel and Raphael, Archangels|F|w
 9/30|Saint Jerome, Priest and Doctor|M|w
@@ -143,6 +144,7 @@
 10/15|Saint Teresa of Jesus, Virgin and Doctor|M|w
 10/17|Saint Ignatius of Antioch, Bishop and Martyr|M|r
 10/18|Saint Luke, Evangelist|F|r
+10/19|Saints John de Brébeuf and Isaac Jogues, Priests, and Companions, Martyrs|M|r
 10/28|Saints Simon and Jude, Apostles|F|r
 11/1|All Saints|S|w
 11/2|Commemoration of All the Faithful Departed (All Souls)|S|v
