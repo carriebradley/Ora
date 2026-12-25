@@ -1621,6 +1621,13 @@
       '<div class="calendar-observance' + (index ? ' subsequent' : '') + '">' + esc(item) + '</div>'
     ).join('') + '</div>';
   }
+  function bostonObligationNotice(iso) {
+    const feast = L.bostonHolyDay(iso);
+    if (!feast) return '';
+    const timing = feast === 'Ascension of the Lord' && S.ascension === 'sunday'
+      ? ' · Boston observes Ascension on Thursday, independently of your selected calendar setting.' : '';
+    return `<div class="boston-obligation" style="margin-top:12px"><b>Roman Catholic · Boston: Holy day of obligation</b><br>${esc(feast + timing)} · <a href="https://www.evangelizeboston.com/resources/divine-worship/" target="_blank" rel="noopener noreferrer">Archdiocesan calendar</a></div>`;
+  }
   function glanceHTML(v) {
     const rows = [['Roman', v.roman, 'roman'], ['Byzantine', v.byz, 'byz'], ['Traditional', v.sarum, 'sarum']];
     return `<section class="card glance"><div class="lab liturgical-day-heading">${todayAccent("calendar")}<span class="grow">The Liturgical Day</span></div>` + rows.map(([n, r, k]) => {
@@ -1642,7 +1649,7 @@
       const discipline = LiturgicalColors.discipline(r,k);
       const prayerDay = k === 'roman' ? r.prayerDay : null;
       return `<div class="gl ${x.kind}${S.rite === k ? ' selected' : ''}" style="--today-category:${CALENDAR_CATEGORY_COLORS[season.color]||col(season.color)}" data-category="${esc(season.color)}" data-vestment="${esc(vestment)}" data-observance="${esc(observance)}" data-season="${esc(season.label)}" data-discipline="${esc(discipline?.kind||'')}" role="button" tabindex="0" data-act="rite" data-v="${k}" aria-pressed="${S.rite === k}" aria-label="Use ${n} for prayers and readings. ${esc(colors)}${discipline ? '; '+esc(discipline.label) : ''}${prayerDay ? '; '+esc(prayerDay.name)+' (U.S.)' : ''}"><span class="today-rite">${todaySeasonDot(season)}<span class="gn">${n}</span></span><span class="today-badges"><span class="gb" style="--badge-fill:${badgeFill};background:${badgeFill};color:${ink}">${esc(x.badge)}</span></span>${detail ? `<div class="gd">${detailHTML}${prayerDay ? `<br><span class="muted">${esc(prayerDay.name)} · U.S.</span>` : ''}</div>` : ''}</div>`;
-    }).join('') + '</section>';
+    }).join('') + bostonObligationNotice(v.iso) + '</section>';
   }
 
   /* ---------- tabs ---------- */
@@ -3202,7 +3209,8 @@
       const dots = ['roman', 'byz', 'sarum'].filter(k => st.layers[k]).map(k => calendarSwatch(v[k],k)).join('');
       const disciplineGuidance = ['roman','byz','sarum'].filter(k=>st.layers[k]).map(k=>({rite:k,info:LiturgicalColors.discipline(v[k],k)})).filter(x=>x.info);
       const f = disciplineGuidance.length>0;
-      const label = fmtLong(iso) + '. ' + ['roman', 'byz', 'sarum'].filter(k => st.layers[k]).map(k => {const p=calendarPair(v[k],k);return RITES[k]+': '+v[k].title+(v[k].fast?'. '+v[k].fast:'')+'. '+vestmentLabel(v[k],v[k].color||'w')+'; daily observance color '+COLOR_NAMES[p.observance]+'; liturgical season '+LiturgicalColors.season(v[k],k).label+' ('+(COLOR_NAMES[p.category]||p.category)+')';}).join('. ');
+      const obligation = st.layers.roman ? L.bostonHolyDay(iso) : null;
+      const label = fmtLong(iso) + '. ' + (obligation ? 'Roman Catholic Boston: Holy day of obligation, '+obligation+'. ' : '') + ['roman', 'byz', 'sarum'].filter(k => st.layers[k]).map(k => {const p=calendarPair(v[k],k);return RITES[k]+': '+v[k].title+(v[k].fast?'. '+v[k].fast:'')+'. '+vestmentLabel(v[k],v[k].color||'w')+'; daily observance color '+COLOR_NAMES[p.observance]+'; liturgical season '+LiturgicalColors.season(v[k],k).label+' ('+(COLOR_NAMES[p.category]||p.category)+')';}).join('. ');
       h += `<button class="cell ${out ? 'out' : ''} ${iso === today ? 'today' : ''} ${iso === st.date ? 'sel' : ''}" data-act="pick" data-d="${iso}" aria-label="${esc(label)}" aria-pressed="${iso === st.date}"${iso === today ? ' aria-current="date"' : ''}><span>${d.getUTCDate()}</span>${f ? '<span class="f" aria-hidden="true" title="'+esc(disciplineGuidance.map(x=>RITES[x.rite]+': '+x.info.label).join('; '))+'">ƒ</span>' : ''}<span class="dots" aria-hidden="true">${dots}</span></button>`;
     }
     const keys=[['g','Green · Ordinary Time / After Pentecost'],['v','Violet · Advent, Lent, fasts, Ember and Rogation Days'],['r','Red · Whitsuntide, Pentecost, martyrs and the Cross'],['w','Off-white · Christmas and other saints / feasts'],['gold','Gold · Easter/Pascha season and major feasts'],['rose','Rose · Gaudete (Advent III) and Laetare (Lent IV)'],['blue','Blue · Marian observance accent']];
@@ -3214,7 +3222,7 @@
     h += '<p class="calendar-guide-note">Ora’s devotional colors reflect the season and daily observance, not the vestment rubrics. The ring appears only when the colors differ. The ƒ marks separate fasting or abstinence guidance, which may not be obligatory. Sundays are not fasting days.</p></details>';
     h += '</section>';
     const v = dayInfo(st.date);
-    h += `<h3 class="calendar-selected-heading">${esc(fmtLong(st.date))}</h3>${st.layers.roman ? cardRoman(v) : ''}${st.layers.byz ? cardByz(v) : ''}${st.layers.sarum ? cardSarum(v) : ''}`;
+    h += `<h3 class="calendar-selected-heading">${esc(fmtLong(st.date))}</h3>${st.layers.roman ? (L.bostonHolyDay(v.iso) ? '<section class="card">'+bostonObligationNotice(v.iso)+'</section>' : '') + cardRoman(v) : ''}${st.layers.byz ? cardByz(v) : ''}${st.layers.sarum ? cardSarum(v) : ''}`;
     return h;
   }
 
@@ -3996,7 +4004,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v762';
+  const APP_BUILD = 'ora-v763';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

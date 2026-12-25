@@ -1,0 +1,33 @@
+const assert=require('node:assert/strict');
+module.exports=async function checkBostonHolyDays(browser,base){
+ const context=await browser.newContext({timezoneId:'America/New_York',viewport:{width:390,height:844},serviceWorkers:'block'});
+ try{
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await context.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+  for(const [iso,want] of [['2027-01-01',true],['2026-12-25',true],['2026-12-24',false],['2027-01-02',false],['2027-05-06',true],['2027-05-09',false],['2027-11-01',false],['2028-11-01',true],['2029-01-01',false]]){
+   await page.goto(`${base}index.html?tab=today&rite=roman&date=${iso}`);
+   assert.equal(await page.locator('#dp').inputValue(),iso);
+   for(const tab of ['today','calendar']){
+    if(tab==='calendar')await page.locator('#nav [data-tab="calendar"]').click();
+    const n=page.locator('.boston-obligation');
+    assert.equal(await n.count(),want?1:0,iso+' '+tab);
+    if(want){
+     assert.match(await n.innerText(),/Roman Catholic · Boston: Holy day of obligation/);
+     assert.equal(await n.locator('a').getAttribute('href'),'https://www.evangelizeboston.com/resources/divine-worship/');
+    }
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,iso+' narrow view');
+    if(tab==='calendar'){
+     const cell=page.locator('.cell[data-d="'+iso+'"]');
+     assert.equal(/Holy day of obligation/.test(await cell.getAttribute('aria-label')),want,iso+' calendar aria label');
+     if(want){
+      await page.locator('button[data-act="layer"][data-v="roman"]').click();assert.equal(await n.count(),0);
+      assert.doesNotMatch(await cell.getAttribute('aria-label'),/Holy day of obligation/);
+      await page.locator('button[data-act="layer"][data-v="roman"]').click();assert.equal(await n.count(),1);
+     }
+    }
+   }
+  }
+  assert.deepEqual(errors,[]);
+ }finally{await context.close()}
+};
