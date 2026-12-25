@@ -298,5 +298,10 @@
     "title": "Saturday after Ash Wednesday",
     "rank": "Weekday",
     "season": "Lent"
+  },
+  "2027-02-18": {
+    "title": "Thursday of the 1st Week of Lent",
+    "rank": "Weekday",
+    "season": "Lent"
   }
 }
