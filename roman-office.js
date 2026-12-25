@@ -24,7 +24,7 @@
     // second Sunday of Christmas is Jan 1 or Epiphany is transferred.
     // Leave solemnities, Sunday forms and the Christmas octave intact.
     if(date.getUTCMonth()===0&&date.getUTCDate()>=2&&date<epiphany&&date.getUTCDay()!==0){
-      const day=L.roman(date,options);
+      const day=(L.romanOffice||L.roman)(date,options);
       if(day.season==='Christmas Time'&&['Weekday','Memorial'].includes(day.rank))return 1;
     }
     if(date>=christmas||date<=baptism){
@@ -44,7 +44,7 @@
     return cycle(35-days(advent,sunday)/7);
   }
   function evening(L,date,options={}){
-    const today=L.roman(date,options),nextDate=L.add(date,1),tomorrow=L.roman(nextDate,options);
+    const today=(L.romanOffice||L.roman)(date,options),nextDate=L.add(date,1),tomorrow=(L.romanOffice||L.roman)(nextDate,options);
     // Days within the Easter octave have no separate First Vespers.
     const nextHasFirst=!/within the Octave of Easter/i.test(tomorrow.title)
       &&(tomorrow.rank==='Solemnity'||nextDate.getUTCDay()===0);
@@ -59,6 +59,16 @@
   // Never present a known Epiphany Vespers recording alongside a different
   // selected Office; generic or unidentifiable filenames remain unchanged.
   function recordingMatchesOffice(L,date,hour,options,record){
+    if(['MorningPrayer','EveningPrayer'].includes(hour) && date.getUTCDay()===0 &&
+      date.getUTCMonth()===10 && date.getUTCDate()===2){
+      // Do not attach an All Souls communal Office recording to the
+      // individually recited Sunday Office. Require a recognizably
+      // matching Sunday recording; unknown filenames remain unverified.
+      let name='';
+      try{name=new URL(record?.u).pathname.split('/').pop();}catch{}
+      const suffix=hour==='MorningPrayer'?'mp':'ep2';
+      return new RegExp('^divine-ord-w31-sun-'+suffix+'(?:\\.\\d{4})?\\.mp3$','i').test(name);
+    }
     if(hour!=='EveningPrayer'||typeof record?.u!=='string')return true;
     let file;
     try{file=new URL(record.u).pathname.split('/').pop();}catch{return true;}
@@ -106,7 +116,7 @@
   // Sources and individual verification are recorded in the dated audit.
   // Match resolved observances so transferred celebrations keep their own Office.
   function properPsalmody(L,date,which,options={},first=false){
-    const day=L.roman(date,options),easter=L.westernEaster(date.getUTCFullYear()),offset=days(date,easter);
+    const day=(L.romanOffice||L.roman)(date,options),easter=L.westernEaster(date.getUTCFullYear()),offset=days(date,easter);
     // October 2: a memorial with proper psalmody (USCCB Feb–Mar 2022 newsletter, p. 8).
     // https://divineoffice.org/1002-mp/ and https://divineoffice.org/1002-ep2/
     if(!first&&day.title==='Guardian Angels'){
@@ -430,7 +440,7 @@
     return shortReadingData()?.records[ref]||null;
   }
   function properReading(L,date,which,options={},first=false){
-    const day=L.roman(date,options);
+    const day=(L.romanOffice||L.roman)(date,options);
     if(!first&&day.season==='Advent'&&day.rank==='Weekday'){
       const inDecember=date.getUTCMonth()===11;
       const afterSixteenth=inDecember&&date.getUTCDate()>16;

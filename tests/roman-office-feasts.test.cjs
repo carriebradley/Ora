@@ -64,9 +64,9 @@ test('All Saints selects the appointed First Edition psalmody and readings',()=>
  }
 });
 
-test('All Souls retains the appointed Office of the Dead on weekdays and Sunday',()=>{
+test('All Souls retains the appointed Office of the Dead on weekdays',()=>{
  const RO=require('../roman-office.js');
- for(const ds of ['2026-11-02','2027-11-02','2031-11-02']){
+ for(const ds of ['2026-11-02','2027-11-02']){
   const d=date(ds);
   const m=H.modernPsalmody(L,d,'L',us),v=evening(ds);
   assert.equal(L.iso(v.d),ds);assert.equal(v.first,false);
@@ -477,5 +477,29 @@ test('Verified early Advent weekday readings cover both November and December wi
  ]){
   const ps=H.modernPsalmody(L,date(iso),hour,us);
   assert.equal(RO.properReading(L,ps.d,hour,us,ps.first)?.ref||null,oldRef,iso+hour);
+ }
+});
+
+test('All Souls Sunday uses the ordinary Sunday Office for individual recitation, not Mass calendar',()=>{
+ const RO=require('../roman-office.js'),RT=require('../roman-office-texts.js');
+ for(const y of [2014,2025,2031,2036]) {
+  const d=L.D(y,11,2);assert.equal(d.getUTCDay(),0);
+  assert.match(L.roman(d,us).title,/All Souls/);
+  assert.equal(L.romanOffice(d,us).kind,undefined);
+  assert.equal(L.romanOffice(d,us).rank,'Sunday');
+  const m=H.modernPsalmody(L,d,'L',us),v=H.modernPsalmody(L,d,'V',us);
+  assert.equal(m.pw,3);assert.equal(v.first,false);assert.equal(v.pw,3);
+  assert.notEqual(m.items[0],'p50');assert.notEqual(v.items[0],'p120');
+  assert.equal(RT.properId(L,d,'L',us),'ord-w31-sun-mp');
+  assert.equal(RT.properId(L,d,'V',us),'ord-w31-sun-ep2');
+  assert.equal(RO.evening(L,d,us).observance.title,'31st Sunday in Ordinary Time');
+  assert.equal(RO.night(L,d,us).kind,'sunday-ii');
+  assert.match(H.modern(L,d,'L',us),/31st Sunday in Ordinary Time/);
+  assert.match(H.modern(L,d,'V',us),/31st Sunday in Ordinary Time/);
+  assert.equal(RO.evening(L,L.D(y,11,1),us).observance.title,'All Saints');
+  assert.equal(RO.recordingMatchesOffice(L,d,'MorningPrayer',us,{u:'https://example.test/divine-1102-mp.mp3'}),false);
+  assert.equal(RO.recordingMatchesOffice(L,d,'EveningPrayer',us,{u:'https://example.test/divine-1102-ep2.mp3'}),false);
+  assert.equal(RO.recordingMatchesOffice(L,d,'MorningPrayer',us,{u:'https://example.test/divine-ord-w31-sun-mp.mp3'}),true);
+  assert.equal(RO.recordingMatchesOffice(L,d,'EveningPrayer',us,{u:'https://example.test/divine-ord-w31-sun-mp.mp3'}),false);
  }
 });
