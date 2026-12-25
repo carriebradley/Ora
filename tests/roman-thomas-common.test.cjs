@@ -31,3 +31,21 @@ test('Easter II donor retains its own seasonal ending and neighboring offices ar
  const thomasEvening=H.modernPsalmody(L,D('2027-07-03'),'V',S);
  assert.notEqual(R.select(L,thomasEvening.d,'V',S,thomasEvening)?.id,'0703-mp');
 });
+
+test('Thomas feast Evening Prayer uses verified apostolic common and proper Magnificat antiphon',()=>{
+ for(const iso of ['2026-07-03','2028-07-03','2029-07-03','2030-07-03']){
+  const d=D(iso),p=H.modernPsalmody(L,d,'V',S),r=R.select(L,p.d,'V',S,p);
+  const common=R.record('1130-ep2'),donor=R.record('easter-w02-sun-mp');
+  assert.equal(r?.id,'0703-ep2',iso);
+  assert.equal(r.responsory,common.responsory);assert.equal(r.intercessions,common.intercessions);
+  assert.equal(r.gospelAntiphon,donor.gospelAntiphon);
+  const html=H.modern(L,d,'V',S);
+  assert.equal(html.split(donor.gospelAntiphon).length-1,2,iso);
+  const warning=html.match(/<details class="roman-office-coverage">([\s\S]*?)<\/details>/)?.[1]||'';
+  assert.deepEqual([...warning.matchAll(/<li>(.*?)<\/li>/g)].map(x=>x[1]),['Psalm and canticle antiphons','Concluding prayer']);
+ }
+ for(const iso of ['2027-07-03','2032-07-03','2033-07-03','2028-07-02','2028-07-04']){
+  const p=H.modernPsalmody(L,D(iso),'V',S);
+  assert.notEqual(R.select(L,p.d,'V',S,p)?.id,'0703-ep2',iso);
+ }
+});
