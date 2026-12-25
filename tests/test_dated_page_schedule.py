@@ -624,19 +624,38 @@ class ImporterThenRecoveryTests(unittest.TestCase):
         self.assertEqual(final, self.dec11)
         self.assertIn('2026-12-11', out)                                  # the importer says why it kept it
 
-    def test_complete_correctly_dated_rss_still_updates_the_record(self):
+    def test_complete_correctly_dated_rss_with_unordered_changed_words_is_held(self):
         sections = [('Reading I', 'Isaiah 48:17-19', 'Synthetic corrected first reading.'),
                     ('Responsorial Psalm', 'Psalm 1:1-2, 3, 4 and 6', 'Synthetic corrected psalm text.'),
                     ('Alleluia', '', 'R. Alleluia. Synthetic corrected acclamation verse.'),
                     ('Gospel', 'Matthew 11:16-19', 'Synthetic corrected Gospel text.')]
-        self.import_rss(rss_xml(sections))
+        log = self.import_rss(rss_xml(sections))
         rep = self.recover()
         final = self.read()['2026-12-11']
-        self.assertEqual([(s['label'], s['cite'], s['text']) for s in final['sections']], sections)
+        # A validated citation does not prove changed wording is a newer
+        # source revision. Keep the existing passage text independently of
+        # display-label typography; report the potential correction by hash.
+        self.assertEqual([s['text'] for s in final['sections']], [s['text'] for s in self.dec11['sections']])
         self.assertEqual(final['link'], DEC11_URL)
         self.assertEqual(final['audio'], '2439183165')
-        self.assertEqual(rep['dates'][0]['source'], 'archive')            # recovery accepts it, fetches nothing
+        self.assertIn('possible correction held', log)
+        self.assertNotIn('Synthetic corrected', log)
+        self.assertEqual(rep['dates'][0]['source'], 'archive')
         self.assertEqual(rep['changed'], [])
+
+    def test_complete_verified_rss_fills_audio_only_record_without_review_flag(self):
+        sections = [('Reading I', 'Isaiah 48:17-19', 'Synthetic first reading.'),
+                    ('Responsorial Psalm', 'Psalm 1:1-2, 3, 4 and 6', 'Synthetic psalm text.'),
+                    ('Alleluia', '', 'R. Alleluia. Synthetic acclamation verse.'),
+                    ('Gospel', 'Matthew 11:16-19', 'Synthetic Gospel text.')]
+        archive = self.read()
+        archive['2026-12-11']['sections'] = []
+        with open(self.path,'w',encoding='utf-8') as f: json.dump(archive,f)
+        log=self.import_rss(rss_xml(sections))
+        self.assertNotIn('possible correction held', log)
+        final=self.read()['2026-12-11']
+        self.assertEqual([(s['label'],s['cite'],s['text']) for s in final['sections']],sections)
+        self.assertEqual(final['audio'],'2439183165')
 
     def assert_saved_record_kept(self, sections, reason):
         out = self.import_rss(rss_xml(sections))
