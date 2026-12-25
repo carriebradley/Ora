@@ -327,7 +327,18 @@
         '0804-ep2':['Saint John Vianney, Priest','1203-ep2'],
         '0821-mp':['Saint Pius X, Pope','1203-mp'],
         '0913-mp':['Saint John Chrysostom, Bishop and Doctor','1207-mp'],
-        '0920-mp':['Saints Andrew Kim Tae-gon, Paul Chong Ha-sang and Companions, Martyrs','0206-mp']
+        '0920-mp':['Saints Andrew Kim Tae-gon, Paul Chong Ha-sang and Companions, Martyrs','0206-mp'],
+        // Pius: 2002 decree (Notitiae 38, 549–554) directs the
+        // universal Office to the Common of Pastors or Religious,
+        // with only OOR exceptions and its own collect. Do not use
+        // the distinct local Franciscan antiphons.
+        '0923-mp':['Saint Pius of Pietrelcina, Priest','1203-mp'],
+        '0923-ep2':['Saint Pius of Pietrelcina, Priest','1203-ep2'],
+        // North American Martyrs: Proper directs to Several Martyrs
+        // or Pastors (Spanish Vol IV pp.1191–92); dated U.S. witness
+        // uses Several Martyrs and the proper collect (Vol IV p.1504).
+        '1019-mp':['Saints John de Brébeuf and Isaac Jogues, Priests, and Companions, Martyrs','1124-mp'],
+        '1019-ep2':['Saints John de Brébeuf and Isaac Jogues, Priests, and Companions, Martyrs','1124-ep2']
       };
       const importedCommon=importedMemorialCommons[id];
       if(day.rank==='Memorial'&&!plan.first&&importedCommon?.[0]===day.title){
