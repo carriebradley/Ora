@@ -305,6 +305,24 @@
         selected.gospelAntiphon=record('lent-w02-wed-mp').gospelAntiphon;
         selected.gospelAntiphonSource='https://divineoffice.org/ord-w29-sun-mp/';
       }
+      // Vol IV Proper 252, 317 and 340 (Christian Prayer 629, 632
+      // and 633). Both canticle boundaries were checked in the dated
+      // Sunday offices and independently corroborated by Liturgies.net.
+      // Reuse the existing Lent antiphons with the witnessed lead-in or
+      // whitespace adjustment, without changing the neighboring Office.
+      if(day.rank==='Sunday'&&id==='ord-w24-sun-ep1'&&which==='V'&&plan.first){
+        selected.gospelAntiphon=record('lent-w03-tue-mp').gospelAntiphon
+          .replace('The Lord said: Peter,','Jesus said to Peter:');
+        selected.gospelAntiphonSource='https://divineoffice.org/ord-w24-sun-ep1/';
+      }
+      if(day.rank==='Sunday'&&id==='ord-w26-sun-ep2'&&which==='V'&&!plan.first){
+        selected.gospelAntiphon=record('lent-w02-thu-mp').gospelAntiphon.trim();
+        selected.gospelAntiphonSource='https://divineoffice.org/ord-w26-sun-ep2/';
+      }
+      if(day.rank==='Sunday'&&id==='ord-w27-sun-ep1'&&which==='V'&&plan.first){
+        selected.gospelAntiphon=record('lent-w02-fri-mp').gospelAntiphon;
+        selected.gospelAntiphonSource='https://divineoffice.org/ord-w27-sun-ep1/';
+      }
       // Jerome Lauds: Vol IV Proper of Saints 1449 and Common of
       // Doctors 1782. The dated 2026 office prints the identical
       // Common Benedictus antiphon on both sides of the canticle.
