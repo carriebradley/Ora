@@ -323,5 +323,10 @@
     "title": "Friday of the 2nd Week of Lent",
     "rank": "Weekday",
     "season": "Lent"
+  },
+  "2027-03-02": {
+    "title": "Tuesday of the 3rd Week of Lent",
+    "rank": "Weekday",
+    "season": "Lent"
   }
 }
