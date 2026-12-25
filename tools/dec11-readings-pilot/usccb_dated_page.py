@@ -100,7 +100,7 @@ def cite_alts(cite: str) -> frozenset:
     for part in re.split(r'\bor\b', (cite or '').lower()):
         p = part.replace('\xa0', ' ')
         p = re.sub(r'[‐-―−]', '-', p)
-        p = re.sub(r'\band\b', ',', p)
+        p = re.sub(r'\band\b|&', ',', p)
         p = re.sub(r'[\s.]+', '', p)
         if p:
             out.add(p)
@@ -489,14 +489,12 @@ def _plain(key, label, roles):
 
 
 def verified_pins(entry: dict) -> dict:
-    """Pins from one row of Ora's VERIFIED_MASS_CITATIONS: First Reading and Gospel always; the
-    Psalm slot and Second Reading too when the row has a Second Reading (a Sunday, where the
-    psalm slot may hold a canticle such as Luke 1:46-54). A weekday Psalm is pinned only when
-    its exact appointment was explicitly verified for strict comparison."""
+    """Pin every supplied appointment, not only Sunday psalms. The psalm
+    slot can hold a canticle; rows without a verified psalm remain unchanged."""
     pins = {R1: entry['first'], GOS: entry['gospel']}
     if entry.get('second'):
         pins[R2] = entry['second']
-    if (entry.get('second') or entry.get('pin_psalm') is True) and entry.get('psalm'):
+    if entry.get('psalm'):
         pins[PS] = entry['psalm']
     return pins
 

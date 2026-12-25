@@ -1153,6 +1153,36 @@ class JanuaryCoverageBoundaryTests(unittest.TestCase):
         self.assertEqual(repeat['changed'], [])
         self.assertEqual(fetch.urls, [])
 
+class VerifiedPsalmPinTests(unittest.TestCase):
+    def test_all_supplied_weekday_psalms_are_enforced_without_requiring_second_reading(self):
+        checked = []
+        for iso, row in PRODUCTION_VERIFIED.items():
+            if row.get('second') or not row.get('psalm') or iso == '2026-12-24':
+                continue
+            day = dt.date.fromisoformat(iso)
+            exp = U.expectation_for(day, CALENDAR(day), PRODUCTION_VERIFIED, require_verified=True)
+            self.assertTrue(exp.supported, iso)
+            self.assertEqual(exp.forms[exp.default].pins[U.PS], row['psalm'], iso)
+            # Each test uses citations only and synthetic text. A plausible but
+            # unrelated psalm may never pass with matching first reading and Gospel.
+            good = [
+                {'label':'Reading 1', 'cite': row['first'], 'text':'Synthetic first reading.'},
+                {'label':'Responsorial Psalm', 'cite': row['psalm'], 'text':'Synthetic psalm text.'},
+                {'label':'Alleluia', 'cite':'', 'text':'Synthetic acclamation verse.'},
+                {'label':'Gospel', 'cite':row['gospel'], 'text':'Synthetic gospel text.'},
+            ]
+            self.assertFalse(U.check_sections(good, exp.forms[exp.default]), iso)
+            wrong = copy.deepcopy(good)
+            wrong[1]['cite'] = 'Psalm 151:1-7'
+            self.assertTrue(any(reason.startswith('pin_mismatch:') for reason in U.check_sections(wrong, exp.forms[exp.default])), iso)
+            checked.append(iso)
+        self.assertGreaterEqual(len(checked), 40)
+
+    def test_exact_ampersand_separator_is_equivalent_but_verse_numbers_are_not(self):
+        self.assertTrue(U.cite_matches('Psalm 78:3 and 4bc, 6c-7, 8', 'Psalm 78:3 & 4bc, 6c-7, 8'))
+        self.assertFalse(U.cite_matches('Psalm 78:3 and 4b, 6c-7, 8', 'Psalm 78:3 & 4bc, 6c-7, 8'))
+
+
 class FebruaryCoverageBoundaryTests(unittest.TestCase):
     def test_february_one_strict_pin_only_recovers_verified_date(self):
         iso = '2027-02-01'
