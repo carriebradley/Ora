@@ -948,6 +948,12 @@
       acclamation: 'Matthew 16:18', gospel: 'Matthew 16:13-19',
       sourceNote: 'U.S. Lectionary 535 · dated readings.'
     }),
+    // https://bible.usccb.org/bible/readings/022427.cfm
+    '2027-02-24': Object.freeze({
+      first: 'Jeremiah 18:18-20', psalm: 'Psalm 31:5-6, 14, 15-16',
+      acclamation: 'John 8:12', gospel: 'Matthew 20:17-28',
+      sourceNote: 'U.S. Lectionary 232 · dated readings.'
+    }),
     // USCCB 2027 calendar, printed p. 15, and U.S. Lectionary no. 305.
     '2027-01-11': Object.freeze({
       first: 'Hebrews 1:1-6',
@@ -4006,7 +4012,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v763';
+  const APP_BUILD = 'ora-v764';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
