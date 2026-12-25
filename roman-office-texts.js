@@ -280,6 +280,20 @@
         selected.gospelAntiphon=record('easter-w03-mon-mp').gospelAntiphon.replace(/, alleluia\.$/,'.');
         selected.gospelAntiphonSource='https://divineoffice.org/ord-w18-sun-mp/';
       }
+      // Vol IV Proper 91 and 154 (Christian Prayer 623 and 626).
+      // Both Sunday prayer bodies repeat these existing Easter antiphons,
+      // with only the confirmed editorial differences. Unlike Sunday 18,
+      // each of these appointed Sunday texts retains Alleluia.
+      if(day.rank==='Sunday'&&id==='ord-w19-sun-mp'&&which==='L'){
+        selected.gospelAntiphon=record('easter-w03-thu-mp').gospelAntiphon.replace('amen, I','amen I');
+        selected.gospelAntiphonSource='https://divineoffice.org/ord-w19-sun-mp/';
+      }
+      if(day.rank==='Sunday'&&id==='ord-w21-sun-mp'&&which==='L'){
+        selected.gospelAntiphon=record('easter-w03-sat-mp').gospelAntiphon
+          .replace(/^Simon Peter said: /,'').replace('; and we believe','. We believe')
+          .replace('you are the Christ','you are Christ');
+        selected.gospelAntiphonSource='https://divineoffice.org/ord-w21-sun-mp/';
+      }
       // Jerome Lauds: Vol IV Proper of Saints 1449 and Common of
       // Doctors 1782. The dated 2026 office prints the identical
       // Common Benedictus antiphon on both sides of the canticle.
