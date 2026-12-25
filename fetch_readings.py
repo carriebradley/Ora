@@ -112,6 +112,49 @@ def is_pentecost_day_2027(sections):
             and not any('john7:37-39' in citation(s) for s in sections))
 
 
+# Citations independently witnessed in the dated-page fixtures. The
+# December RSS layout has a separate Or heading; the January layout
+# has not yet arrived. Do not apply a pair to a different date or slot.
+PINNED_RSS_FIRST_READING_OPTIONS = {
+    '2026-12-21': ('Song of Songs 2:8-14', 'Zephaniah 3:14-18a'),
+    '2027-01-26': ('2 Timothy 1:1-8', 'Titus 1:1-5'),
+}
+
+
+def separate_pinned_reading_option(date, sections):
+    pins = PINNED_RSS_FIRST_READING_OPTIONS.get(date)
+    if not pins:
+        return True
+    option_indices = [i for i, section in enumerate(sections)
+                      if section['label'].casefold().rstrip(':') == 'or']
+    if not option_indices:
+        return True
+    if option_indices != [1]:
+        return False
+    primary, option = sections[:2]
+    if (reading_role(primary['label']) != 'Reading 1'
+            or (typography(primary['cite']), typography(option['cite'])) != pins
+            or not primary['text'].strip() or not option['text'].strip()):
+        return False
+    primary['alternatives'] = [{'cite': option['cite'], 'text': option['text']}]
+    del sections[1]
+    return True
+
+
+def without_memorial_footer(description, date):
+    """Remove the site's exact, same-date optional memorial navigation list.
+
+    Only the observed closing-body, nested-list shape with a single
+    explicit memorial-page link and navigation prefix is removed. An
+    arbitrary paragraph, scripture list or differently dated link stays.
+    """
+    mmdd = date[5:7] + date[8:10]
+    pattern = (r'(</p>\s*</div>\s*)<ul\s+class="nested"\s*>\s*<li>\s*Readings for the\s+'
+               r'<a\s+href="https://bible\.usccb\.org/bible/readings/'
+               + mmdd + r'-memorial-[a-z0-9-]+\.cfm"[^>]*>[^<]+</a>\s*</li>\s*</ul>')
+    return re.sub(pattern, r'\1', description, flags=re.I)
+
+
 def parse(xml_bytes):
     root = ET.fromstring(xml_bytes)
     ch = root.find('channel')
@@ -132,7 +175,7 @@ def parse(xml_bytes):
         except ValueError:
             print(f'::warning::Skipping readings feed item with invalid date: {date}')
             continue
-        p = Sections(); p.feed(it.findtext('description') or ''); p.close()
+        p = Sections(); p.feed(without_memorial_footer(it.findtext('description') or '', date)); p.close()
         if not any(section['text'] or section['cite'] for section in p.sections):
             continue
         # The dated Christmas page also points to Vigil, Night and Dawn Masses.
@@ -141,6 +184,8 @@ def parse(xml_bytes):
                 continue
             if not m.group(4) and '-day.cfm' in out.get(date, {}).get('link', '').lower():
                 continue
+        if not separate_pinned_reading_option(date, p.sections):
+            continue
         if date == PENTECOST_DAY_2027:
             if not is_pentecost_day_2027(p.sections):
                 continue
