@@ -446,6 +446,84 @@ def preserve_matching_reading_text(previous, incoming):
             new['alternatives'] = [dict(option) for option in old['alternatives'] if isinstance(option, dict)]
 
 
+def complete_default_slots(record):
+    """Recognize a fully populated standard Mass record conservatively.
+
+    Unknown legacy labels and partial archives are deliberately not frozen
+    by this guard. They still follow the existing validation/recovery rules.
+    """
+    sections = record.get('sections') if isinstance(record, dict) else None
+    if not isinstance(sections, list):
+        return False
+    roles = []
+    for part in sections:
+        if not isinstance(part, dict) or not isinstance(part.get('text'), str) or not part['text'].strip():
+            return False
+        label = reading_role(part.get('label'))
+        if not isinstance(label, str):
+            return False
+        label = ' '.join(label.casefold().split())
+        role = {
+            'reading': 'first', 'reading 1': 'first', 'reading 2': 'second',
+            'responsorial psalm': 'psalm', 'psalm': 'psalm',
+            'sequence': 'sequence', 'alleluia': 'acclamation',
+            'verse before the gospel': 'acclamation', 'gospel acclamation': 'acclamation',
+            'acclamation before the gospel': 'acclamation',
+            'lenten gospel acclamation': 'acclamation', 'gospel': 'gospel',
+        }.get(label)
+        if role is None or (role != 'acclamation' and not isinstance(part.get('cite'), str)):
+            return False
+        if role not in ('acclamation', 'sequence') and not part['cite'].strip():
+            return False
+        roles.append(role)
+    return roles in (['first', 'psalm', 'acclamation', 'gospel'],
+                     ['first', 'psalm', 'second', 'acclamation', 'gospel'],
+                     ['first', 'psalm', 'second', 'sequence', 'acclamation', 'gospel'])
+
+
+def hold_unordered_appointment(iso, previous, incoming, *, verified_check=None, archive=None):
+    """Hold a complete record if its source/ordered citation identity changes.
+
+    A verified mismatch of the prior citation or dated URL is different:
+    the caller already validated the incoming appointment against independent
+    date pins, so existing recovery of a demonstrably wrong record may run.
+    """
+    if not complete_default_slots(previous):
+        return []
+    def identity(record):
+        sections=record.get('sections')
+        if not isinstance(sections,list) or not all(isinstance(s,dict) for s in sections):
+            return None
+        return (record.get('link'), [(reading_role(s.get('label')),typography(s.get('cite'))) for s in sections])
+    if identity(previous)==identity(incoming):
+        return []
+    if verified_check:
+        # No exception for an unverified date (the validator returns []).
+        # Check both records rather than assuming the caller did so.
+        if not verified_check(iso,incoming,archive or {}):
+            prior=verified_check(iso,previous,archive or {})
+            if any(reason.startswith(('pin_mismatch:', 'url_date_mismatch:', 'url_form_mismatch:')) for reason in prior):
+                print(f'::warning::{iso}: independently verified appointment repair (saved citation or dated URL failed pins; incoming passed).')
+                return []
+    def digest(record):
+        return hashlib.sha256(json.dumps({'link':record.get('link'),'sections':record.get('sections')},
+                                         sort_keys=True,ensure_ascii=False,separators=(',',':')).encode('utf-8')).hexdigest()
+    before,after=digest(previous),digest(incoming)
+    # Keep the entire saved record except independently sourced incoming
+    # audio metadata. No mixing text from two different appointments.
+    audio=incoming.get('audio')
+    suffix=incoming.get('audio_suffix')
+    incoming.clear()
+    incoming.update(copy.deepcopy(previous))
+    if audio:
+        incoming['audio']=audio
+        if suffix:
+            incoming['audio_suffix']=suffix
+        else:
+            incoming.pop('audio_suffix',None)
+    return [f'{iso}: possible correction held (appointment identity differs; no reliable source version; saved={before} incoming={after})']
+
+
 def hold_unordered_corrections(iso, previous, incoming):
     """Protect already published wording in the identical dated default slots.
 
@@ -551,7 +629,7 @@ def verified_feed_check():
 
     def check(iso, incoming, archive):
         if not isinstance(verified.get(iso), dict):
-            return []                                   # unverified dates: unchanged behaviour
+            return []                                   # no independent pins; correction guard still applies
         day = datetime.date.fromisoformat(iso)
         expected = pages.expectation_for(day, calendar.get(iso), verified, require_verified=True)
         if not expected.supported:
@@ -606,7 +684,9 @@ def main():
     held_dates = []
     for k, v in new.items():
         preserve_matching_reading_text(old.get(k), v)
-        held = hold_unordered_corrections(k, old.get(k), v)
+        held = hold_unordered_appointment(k, old.get(k), v, verified_check=verified_check, archive=old)
+        if not held:
+            held = hold_unordered_corrections(k, old.get(k), v)
         if held:
             held_dates.append(k)
         for reason in held:

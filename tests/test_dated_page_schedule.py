@@ -680,7 +680,7 @@ class ImporterThenRecoveryTests(unittest.TestCase):
             ('Alleluia', '', 'R. Alleluia. Synthetic acclamation verse text.'),
             ('Gospel', 'Luke 1:39-47', 'Synthetic wrong Gospel text.')], 'pin_mismatch:gospel')
 
-    def test_unverified_dates_keep_the_ordinary_feed_behaviour(self):
+    def test_unverified_complete_dates_hold_changed_appointments_for_review(self):
         dec12 = 'https://bible.usccb.org/bible/readings/121226.cfm'
         archive = self.read()
         archive['2026-12-12'] = {'audio': '2439183240', 'link': dec12, 'sections': [
@@ -691,9 +691,10 @@ class ImporterThenRecoveryTests(unittest.TestCase):
             json.dump(archive, f)
         incoming = [('Reading I', 'Zechariah 2:14-17', 'Feed text.'), ('Responsorial Psalm', 'Judith 13', 'Feed text.'),
                     ('Alleluia', '', 'R. Alleluia. Feed acclamation verse.'), ('Gospel', 'Luke 1:39-47', 'Feed text.')]
-        self.import_rss(rss_xml(incoming, link=dec12, title='Our Lady of Guadalupe'))
+        out = self.import_rss(rss_xml(incoming, link=dec12, title='Our Lady of Guadalupe'))
         final = self.read()['2026-12-12']
-        self.assertEqual([(s['label'], s['cite'], s['text']) for s in final['sections']], incoming)
+        self.assertEqual(final, archive['2026-12-12'])
+        self.assertIn('appointment identity differs', out)
         self.assertEqual(final['audio'], '2439183240')
 
     def test_audio_only_then_gospel_only_rss_is_recovered_from_the_verified_page(self):
