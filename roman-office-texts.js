@@ -294,6 +294,17 @@
           .replace('you are the Christ','you are Christ');
         selected.gospelAntiphonSource='https://divineoffice.org/ord-w21-sun-mp/';
       }
+      // Vol IV Proper of Seasons 375 and 409 (Christian Prayer 634
+      // and 635). Both direct Sunday offices and the dated October 2021
+      // witnesses repeat these already bundled antiphons at both boundaries.
+      if(day.rank==='Sunday'&&id==='ord-w28-sun-mp'&&which==='L'){
+        selected.gospelAntiphon=record('0621-ep2').gospelAntiphon;
+        selected.gospelAntiphonSource='https://divineoffice.org/ord-w28-sun-mp/';
+      }
+      if(day.rank==='Sunday'&&id==='ord-w29-sun-mp'&&which==='L'){
+        selected.gospelAntiphon=record('lent-w02-wed-mp').gospelAntiphon;
+        selected.gospelAntiphonSource='https://divineoffice.org/ord-w29-sun-mp/';
+      }
       // Jerome Lauds: Vol IV Proper of Saints 1449 and Common of
       // Doctors 1782. The dated 2026 office prints the identical
       // Common Benedictus antiphon on both sides of the canticle.
