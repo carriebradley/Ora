@@ -188,6 +188,18 @@
         gospelAntiphon:record('easter-w02-sun-ep2').gospelAntiphon.replace(/, alleluia\.$/,'.'),
         gospelAntiphonSource:'https://divineoffice.org/0703-mp-thomas/'};
     }
+    // Thomas Evening Prayer: eBreviary July 3 2012 pp.6–8 and
+    // Divine Office proper corroborate the bundled Apostle Common
+    // responsory/intercessions and Easter II Lauds Gospel-antiphon donor.
+    // Preserve the proper's alleluia and leave unique psalm antiphons and
+    // older concluding prayer unresolved. Never select for First Vespers.
+    if(id==='0703-ep2'&&day.title==='Saint Thomas, Apostle'&&which==='V'&&!plan.first){
+      const common=record('1130-ep2');
+      return {id,proper:true,source:'https://divineoffice.org/0703-ep2-thomas/',
+        responsory:common.responsory,intercessions:common.intercessions,
+        gospelAntiphon:record('easter-w02-sun-mp').gospelAntiphon,
+        gospelAntiphonSource:'https://divineoffice.org/0703-ep2-thomas/'};
+    }
     // July 25: the observed feast's full Common responsory/intercessions
     // match the already bundled Chair of Peter MP and Philip/James EP.
     // Keep James's distinct proper Gospel antiphons and collect missing.
