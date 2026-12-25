@@ -1203,3 +1203,12 @@ test('February verified dates include the exact acclamation, lectionary and date
   }
  }
 });
+
+test('February 7 Sunday fallback includes the verified second reading as well as its other four appointments',async()=>{
+ const date='2027-02-07';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0,date);
+ const html=render(reading,date,false);
+ for(const ref of ['Job 7:1-4, 6-7','Psalm 147:1-2, 3-4, 5-6','1 Corinthians 9:16-19, 22-23','Matthew 8:17','Mark 1:29-39','U.S. Lectionary 74','/readings/020727.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Hebrews 13:15-17|Genesis 1:1-19/);
+});
