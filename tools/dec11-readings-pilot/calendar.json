@@ -313,5 +313,10 @@
     "title": "Chair of Saint Peter, Apostle",
     "rank": "Feast",
     "season": "Lent"
+  },
+  "2027-02-24": {
+    "title": "Wednesday of the 2nd Week of Lent",
+    "rank": "Weekday",
+    "season": "Lent"
   }
 }
