@@ -1686,5 +1686,41 @@ class FebruaryCoverageBoundaryTests(unittest.TestCase):
         self.assertEqual(mislabeled['candidate'], saved)
 
 
+    def test_march_two_strict_pin_only_recovers_verified_date(self):
+        iso = '2027-03-02'
+        neighbor = '2027-03-03'
+        url = U.page_url(dt.date.fromisoformat(iso))
+        appointments = [
+            ('Reading 1', 'Daniel 3:25, 34-43'),
+            ('Responsorial Psalm', 'Psalm 25:4-5ab, 6 and 7bc, 8-9'),
+            ('Verse Before the Gospel', 'Joel 2:12-13'), ('Gospel', 'Matthew 18:21-35'),
+        ]
+        blocks = ''.join(
+            f'<header class="content-header"><h3 class="name">{label}</h3>'
+            f'<p class="address">{cite}</p></header><p>Synthetic section {i}.</p>'
+            for i, (label, cite) in enumerate(appointments))
+        page = (f'<html><head><link rel="canonical" href="{url}"></head><body>'
+                f'<time datetime="{iso}">{iso}</time>'
+                '<div class="b-lectionary"><h2>Tuesday of the Third Week of Lent</h2>'
+                '<p>Lectionary: 238</p></div>'
+                f'<div class="b-verse">{blocks}</div></body></html>')
+        saved = {iso: {'audio': '1234567', 'sections': []},
+                 neighbor: {'audio': '7654321', 'sections': []}}
+        now = iso + 'T12:00:00-05:00'
+        report, fetch = plan(now, arch=saved, fetch=Fetcher({url: page}), verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'], [iso], report['dates'])
+        self.assertEqual(fetch.urls, [url])
+        self.assertEqual(report['candidate'][neighbor], saved[neighbor])
+        record = report['candidate'][iso]
+        self.assertEqual(record['audio'], saved[iso]['audio'])
+        self.assertEqual([a['cite'] for a in record['sections']], [cite for _, cite in appointments])
+        repeat, fetch = plan(now, arch=report['candidate'], fetch=Fetcher({}), verified=PRODUCTION_VERIFIED)
+        self.assertEqual(repeat['changed'], [])
+        self.assertEqual(fetch.urls, [])
+        mislabeled, _ = plan(now, arch=saved, fetch=Fetcher({url: page.replace('Daniel 3:25, 34-43', 'Daniel 3:25, 34-42')}), verified=PRODUCTION_VERIFIED)
+        self.assertEqual(mislabeled['changed'], [])
+        self.assertEqual(mislabeled['candidate'], saved)
+
+
 if __name__ == '__main__':
     unittest.main()
