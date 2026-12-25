@@ -376,5 +376,11 @@
     "psalm": "Psalm 138:1-2ab, 2cde-3, 7c-8",
     "gospel": "Matthew 7:7-12",
     "source": "https://bible.usccb.org/bible/readings/021827.cfm"
+  },
+  "2027-02-20": {
+    "first": "Deuteronomy 26:16-19",
+    "psalm": "Psalm 119:1-2, 4-5, 7-8",
+    "gospel": "Matthew 5:43-48",
+    "source": "https://bible.usccb.org/bible/readings/022027.cfm"
   }
 }
