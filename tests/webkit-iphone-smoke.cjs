@@ -1,6 +1,6 @@
 'use strict';
 const openSavedOfficeInMore=require('./open-saved-office.cjs');
-const {holdPreviewOnReload,openWhilePreviewFinishes}=require('./saved-book-preview-press.cjs');
+const {holdPreviewOnReload,openWhilePreviewFinishes,openReadingsWhilePreviewFinishes}=require('./saved-book-preview-press.cjs');
 // WebKit on Linux, with iPhone viewport/touch emulation. This is NOT iOS Safari
 // and cannot certify installed-PWA storage retention across OS updates.
 // Playwright WebKit ephemeral contexts cannot persist File/Blob in IndexedDB:
@@ -433,6 +433,7 @@ function pdf(){
    assert.match(await originalRomanPDF.getAttribute('href'),/^blob:/,'the original is offered without a rendering worker');
    await romanReader.getByRole('button',{name:'Close'}).click();
   }finally{await context.setOffline(false);}
+  await holdPreviewOnReload(page);
   await page.goto(base+'index.html?tab=liturgy&rite=roman&date=2026-12-25');
   await page.getByRole('button',{name:'Roman Mass',exact:true}).click();
   await romanManage.click();
@@ -444,7 +445,7 @@ function pdf(){
   const beforeDawn=await savedMissal();
   await roman.evaluate(el=>{el.dataset.formSwitchCheck='saved-missal';});
   const inlineChristmas=page.locator('[data-inline-mass-readings="2026-12-25"]');
-  await inlineChristmas.locator(':scope > summary').click();
+  await openReadingsWhilePreviewFinishes(page);
   await inlineChristmas.getByRole('button',{name:'Mass at Dawn',exact:true}).click();
   await inlineChristmas.getByText('Luke 2:15-20',{exact:true}).waitFor();
   assert.equal(await roman.getAttribute('data-form-switch-check'),'saved-missal');

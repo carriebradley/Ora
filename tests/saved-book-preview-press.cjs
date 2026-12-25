@@ -48,4 +48,32 @@ async function openWhilePreviewFinishes(page){
  await page.waitForFunction(()=>document.querySelector('#reader-status')?.textContent==='Page 2 of 2');
  await page.waitForFunction(()=>document.querySelector('.reader-inline-text')?.textContent.includes('page two'));
 }
-module.exports={holdPreviewOnReload,openWhilePreviewFinishes};
+// Exercise the same native press with the Roman readings disclosure,
+// which is a sibling below the private Missal rather than a manager child.
+async function openReadingsWhilePreviewFinishes(page){
+ await page.waitForFunction(()=>window.oraTestPreviewBlocked===true);
+ const inline=page.locator('[data-inline-mass-readings="2026-12-25"]');
+ const summary=inline.locator(':scope > summary');
+ assert.equal(await inline.evaluate(el=>el.open),false);
+ await summary.evaluate(el=>el.scrollIntoView({block:'center'}));
+ const box=await summary.boundingBox();assert.ok(box);
+ const x=box.x+box.width/2,y=box.y+box.height/2;
+ const hit=()=>page.evaluate(([x,y])=>!!document.elementFromPoint(x,y)?.closest('[data-inline-mass-readings] > summary'),[x,y]);
+ assert.equal(await hit(),true,'initial press hits the actual disclosure, not fixed navigation');
+ await page.mouse.move(x,y);await page.mouse.down();
+ let early=false,after,stillHits;
+ try{
+  await page.evaluate(()=>window.oraTestReleasePreview());
+  try{
+   await page.waitForFunction(()=>document.querySelector('.reader-inline-text')?.textContent.includes('page two'),null,{timeout:3500});
+   early=true;
+  }catch(e){if(e.name!=='TimeoutError')throw e;}
+  after=await summary.boundingBox();stillHits=await hit();
+ }finally{await page.mouse.up();}
+ assert.equal(early,false,'preview must not move the date-specific disclosure during a press');
+ assert.ok(after&&Math.abs(after.y-box.y)<1,'disclosure holds position until click');
+ assert.equal(stillHits,true,'native release still targets the disclosure');
+ await page.waitForFunction(()=>document.querySelector('[data-inline-mass-readings="2026-12-25"]')?.open);
+ await page.waitForFunction(()=>document.querySelector('.reader-inline-text')?.textContent.includes('page two'));
+}
+module.exports={holdPreviewOnReload,openWhilePreviewFinishes,openReadingsWhilePreviewFinishes};
