@@ -28,6 +28,20 @@ module.exports=async function checkBostonHolyDays(browser,base){
     }
    }
   }
+  // Model a cached pre-notice calendar script with a current app.js. The
+  // app must still show the day and keep navigation working until it updates.
+  await context.route(base+'calendar.js',async route=>{
+   const response=await route.fetch();
+   const body=(await response.text()).replace('return { day, roman, bostonHolyDay, oorKey,','return { day, roman, oorKey,');
+   await route.fulfill({response,body});
+  });
+  await page.goto(`${base}index.html?tab=today&rite=roman&date=2027-01-01`);
+  assert.equal(await page.locator('#dp').inputValue(),'2027-01-01');
+  assert.match(await page.locator('.glance').innerText(),/Mary, the Holy Mother of God/);
+  assert.equal(await page.locator('.boston-obligation').count(),0);
+  await page.locator('#nav [data-tab="calendar"]').click();
+  assert.equal(await page.locator('.calendar-overview').count(),1);
+  assert.equal(await page.locator('.boston-obligation').count(),0);
   assert.deepEqual(errors,[]);
  }finally{await context.close()}
 };
