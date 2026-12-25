@@ -115,7 +115,8 @@ def cite_matches(got: str, pinned: str) -> bool:
 _LABELS = [
     (R1, re.compile(r'^(reading( 1| i| one)?|first reading)$')),
     (R2, re.compile(r'^(reading (2|ii|two)|second reading)$')),
-    (PS, re.compile(r'^(responsorial )?psalm$')),
+    # The dated February 1, 2027 page prints simply 'Responsorial'.
+    (PS, re.compile(r'^(responsorial(?: psalm)?|psalm)$')),
     (SEQ, re.compile(r'^sequence$')),
     (ACC, re.compile(r'^(alleluia|verse before the gospel|gospel acclamation|acclamation before the gospel|lenten gospel acclamation)$')),
     (GOS, re.compile(r'^gospel$')),
@@ -490,12 +491,13 @@ def _plain(key, label, roles):
 def verified_pins(entry: dict) -> dict:
     """Pins from one row of Ora's VERIFIED_MASS_CITATIONS: First Reading and Gospel always; the
     Psalm slot and Second Reading too when the row has a Second Reading (a Sunday, where the
-    psalm slot may hold a canticle such as Luke 1:46-54)."""
+    psalm slot may hold a canticle such as Luke 1:46-54). A weekday Psalm is pinned only when
+    its exact appointment was explicitly verified for strict comparison."""
     pins = {R1: entry['first'], GOS: entry['gospel']}
     if entry.get('second'):
         pins[R2] = entry['second']
-        if entry.get('psalm'):
-            pins[PS] = entry['psalm']
+    if (entry.get('second') or entry.get('pin_psalm') is True) and entry.get('psalm'):
+        pins[PS] = entry['psalm']
     return pins
 
 
