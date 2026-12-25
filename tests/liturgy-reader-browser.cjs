@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),path=require('node:path');
-const {holdPreviewOnReload,openWhilePreviewFinishes}=require('./saved-book-preview-press.cjs');
+const {holdPreviewOnReload,openWhilePreviewFinishes,openReadingsWhilePreviewFinishes}=require('./saved-book-preview-press.cjs');
 function pdf(){
  const objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 400] /Resources << /Font << /F1 5 0 R >> >> /Contents 6 0 R >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 400] /Resources << /Font << /F1 5 0 R >> >> /Contents 7 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
  for(const s of ['Ora private reader test page one','Ora private reader test page two']){const stream=`BT /F1 14 Tf 20 350 Td (${s}) Tj ET`;objects.push(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);}
@@ -152,6 +152,25 @@ module.exports=async(page,context,base,artifacts,violations)=>{
  await ensureOffline();page.once('dialog',d=>d.accept());await page.locator('[data-reader="remove"]').click();
  await page.waitForFunction(()=>document.querySelector('[data-reader="open"]').disabled);
  assert.equal(await page.evaluate(async()=>!!await LiturgyReader.get('basil')),true,'removal leaves the other service book intact');
+ // The Roman readings disclosure follows the same async private preview.
+ // Use a synthetic two-page Missal, then clean up only that fixture.
+ await page.goto(`${base}index.html?tab=liturgy&rite=roman&date=2026-12-25`);
+ await page.getByRole('button',{name:'Roman Mass',exact:true}).click();
+ await ensureOffline();
+ await page.locator('#liturgical-file').setInputFiles({name:'inline-press-test.pdf',mimeType:'application/pdf',buffer:pdf()});
+ await page.waitForFunction(()=>document.querySelector('.reader-inline-text')?.textContent.includes('page one'));
+ await page.evaluate(()=>LiturgyReader.bookmark('roman',2));
+ await holdPreviewOnReload(page);await page.reload();
+ await page.waitForFunction(()=>window.oraTestPreviewBlocked===true);
+ await ensureOffline();
+ const before=await page.evaluate(async()=>{const r=await LiturgyReader.get('roman');return {page:r.page,bytes:Array.from(new Uint8Array(r.bytes))}});
+ await openReadingsWhilePreviewFinishes(page);
+ const inline=page.locator('[data-inline-mass-readings="2026-12-25"]');
+ await inline.getByRole('button',{name:'Mass at Dawn',exact:true}).click();
+ await inline.getByText('Luke 2:15-20',{exact:true}).waitFor();
+ assert.deepEqual(await page.evaluate(async()=>{const r=await LiturgyReader.get('roman');return {page:r.page,bytes:Array.from(new Uint8Array(r.bytes))}}),before);
+ await ensureOffline();page.once('dialog',d=>d.accept());await page.locator('[data-reader="remove"]').click();
+ await page.waitForFunction(async()=>!(await LiturgyReader.get('roman')));
  assert.deepEqual(requests,[],'private documents generate no upload requests');page.off('request',watch);
  console.log('Private PDF: validation, canvas, text, bookmarks, slots, deletion, offline and no uploads passed.');
 };

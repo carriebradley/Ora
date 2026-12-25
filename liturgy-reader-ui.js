@@ -721,7 +721,13 @@
     select.value=String(pageNumber);dialog().querySelector('#reader-search-status').textContent=term?found+' matching sections':'';
   }
   document.addEventListener('pointerdown',e=>{
-    const manager=e.target.closest?.('.reader-offline'),section=manager?.closest('.liturgical-text');
+    const manager=e.target.closest?.('.reader-offline');
+    // The Roman readings disclosure is a sibling below the private Missal.
+    // Its summary and form buttons move with the preview just like the
+    // management controls. Protect their native press against late hydration.
+    const readings=e.target.closest?.('.mass-inline-readings');
+    const section=manager?.closest('.liturgical-text')||
+      readings?.closest('.simple-liturgy')?.querySelector('.liturgical-text[data-text-id="roman"]');
     if(!section||e.button!==0||!e.target.closest('button,summary,input,label,a'))return;
     finishManagerPress(e.pointerId);
     let release;const done=new Promise(resolve=>{release=resolve;});
