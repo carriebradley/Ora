@@ -918,6 +918,12 @@
       acclamation: 'Matthew 4:23', gospel: 'Mark 6:53-56',
       sourceNote: 'U.S. Lectionary 329 · dated readings.'
     }),
+    // https://bible.usccb.org/bible/readings/021227.cfm
+    '2027-02-12': Object.freeze({
+      first: 'Isaiah 58:1-9a', psalm: 'Psalm 51:3-4, 5-6ab, 18-19',
+      acclamation: 'See Amos 5:14', gospel: 'Matthew 9:14-15',
+      sourceNote: 'Friday after Ash Wednesday · U.S. Lectionary 221.'
+    }),
     // https://bible.usccb.org/bible/readings/021327.cfm
     '2027-02-13': Object.freeze({
       first: 'Isaiah 58:9b-14', psalm: 'Psalm 86:1-2, 3-4, 5-6',
@@ -3972,7 +3978,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v758';
+  const APP_BUILD = 'ora-v759';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

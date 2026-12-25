@@ -1190,6 +1190,7 @@ test('February verified dates include the exact acclamation, lectionary and date
   '2027-02-06':['Hebrews 13:15-17, 20-21','Psalm 23:1-3a, 3b-4, 5, 6','John 10:27','Mark 6:30-34','328','020627'],
   '2027-02-08':['Genesis 1:1-19','Psalm 104:1-2a, 5-6, 10, 12, 24, 35c','Matthew 4:23','Mark 6:53-56','329','020827'],
   '2027-02-11':['Deuteronomy 30:15-20','Psalm 1:1-2, 3, 4 and 6','Matthew 4:17','Luke 9:22-25','220','021127'],
+  '2027-02-12':['Isaiah 58:1-9a','Psalm 51:3-4, 5-6ab, 18-19','See Amos 5:14','Matthew 9:14-15','221','021227'],
   '2027-02-13':['Isaiah 58:9b-14','Psalm 86:1-2, 3-4, 5-6','Ezekiel 33:11','Luke 5:27-32','222','021327']
  };
  for(const [date,[first,psalm,acclamation,gospel,lectionary,slug]] of Object.entries(rows)){
