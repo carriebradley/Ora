@@ -303,5 +303,10 @@
     "title": "Thursday of the 1st Week of Lent",
     "rank": "Weekday",
     "season": "Lent"
+  },
+  "2027-02-20": {
+    "title": "Saturday of the 1st Week of Lent",
+    "rank": "Weekday",
+    "season": "Lent"
   }
 }
