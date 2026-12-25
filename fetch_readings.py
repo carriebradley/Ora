@@ -67,6 +67,34 @@ def is_christmas_day_readings(sections):
     return bool(gospels) and all(re.match(r'John 1:1\s*[-–—]\s*(?:18|5)\b', cite, re.I) for cite in gospels)
 
 
+def separate_christmas_gospel_options(sections):
+    """Separate the explicitly printed Christmas Day short Gospel.
+
+    The RSS feed puts the OR paragraph and alternate citation inside the
+    long Gospel's body. Do not split the internal 'Or again:' in Hebrews.
+    If an explicit separator is present but its structure is not the
+    verified long/short appointment, reject this item instead of guessing.
+    """
+    for section in sections:
+        if section['label'].casefold() != 'gospel':
+            continue
+        text = section['text']
+        markers = list(re.finditer(r'(?mi)^OR:[ \t]*$', text))
+        if not markers:
+            continue
+        citation = lambda value: re.sub(r'\s+', '', value.replace('–', '-').replace('—', '-').casefold())
+        if len(markers) != 1 or citation(section['cite']) != 'john1:1-18':
+            return False
+        marker = markers[0]
+        default = text[:marker.start()].strip()
+        match = re.fullmatch(r'\s*(John 1:1[-–—]5,\s*9[-–—]14)\s*\n\s*(.+)', text[marker.end():], re.I | re.S)
+        if not default or not match or not match.group(2).strip():
+            return False
+        section['text'] = default
+        section['alternatives'] = [{'cite': match.group(1), 'text': match.group(2).strip()}]
+    return True
+
+
 PENTECOST_DAY_2027 = '2027-05-16'
 
 
@@ -107,8 +135,11 @@ def parse(xml_bytes):
         if not any(section['text'] or section['cite'] for section in p.sections):
             continue
         # The dated Christmas page also points to Vigil, Night and Dawn Masses.
-        if christmas_day and not is_christmas_day_readings(p.sections):
-            continue
+        if christmas_day:
+            if not is_christmas_day_readings(p.sections) or not separate_christmas_gospel_options(p.sections):
+                continue
+            if not m.group(4) and '-day.cfm' in out.get(date, {}).get('link', '').lower():
+                continue
         if date == PENTECOST_DAY_2027:
             if not is_pentecost_day_2027(p.sections):
                 continue
