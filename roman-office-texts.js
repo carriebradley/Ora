@@ -181,7 +181,12 @@
       const common=record('0222-mp');
       return {id,proper:true,
         source:'https://www.liturgies.net/saints/thomas/morningprayer.htm',
-        responsory:common.responsory,intercessions:common.intercessions};
+        responsory:common.responsory,intercessions:common.intercessions,
+        // Vol III p.1519, Divine Office proper and eBreviary July 3 2012
+        // Morning Prayer pp.8–9 match the bundled Easter II EP II text
+        // precisely, except that the proper has no Easter alleluia.
+        gospelAntiphon:record('easter-w02-sun-ep2').gospelAntiphon.replace(/, alleluia\.$/,'.'),
+        gospelAntiphonSource:'https://divineoffice.org/0703-mp-thomas/'};
     }
     // July 25: the observed feast's full Common responsory/intercessions
     // match the already bundled Chair of Peter MP and Philip/James EP.

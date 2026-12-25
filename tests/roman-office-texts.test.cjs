@@ -81,7 +81,7 @@ test('eligible-text bundle contains no Scripture bodies, hymn lyrics, recordings
 test('Morning and Evening Prayer identify missing appointed text without changing the available prayers',()=>{
  const {modern}=H;
  for (const [iso,which,antiphon] of [
-  ['2027-07-03','L','Benedictus antiphon'],
+  ['2027-07-03','L','Psalm and canticle antiphons'],
   ['2027-11-01','V','Magnificat antiphon']
  ]){
   const html=modern(L,date(iso),which,us);
