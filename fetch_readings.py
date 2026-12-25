@@ -10,6 +10,7 @@ usage: python3 tools/fetch_readings.py [--file sample.xml] [--out readings.json]
 """
 import json, re, sys, os, datetime, urllib.request, urllib.error
 import tempfile
+import hashlib, copy
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from html import unescape
@@ -360,6 +361,25 @@ def write_archive(out_path, data):
             os.unlink(temporary)
 
 
+def typography(cite):
+    # The same verse span can use different printed dash characters.
+    # Do not equate changed verse numbers, book names or section order.
+    return ' '.join(cite.replace('–', '-').replace('—', '-').split()) if isinstance(cite, str) else cite
+
+# The feed and dated page can print Roman numerals or words for the
+# same reading role. Keep unknown labels exact; do not normalize
+# away a qualifier such as Vigil or collapse the two reading slots.
+def reading_role(label):
+    if not isinstance(label, str):
+        return label
+    role = ' '.join(label.lower().split())
+    if role in ('reading 1', 'reading i', 'reading one', 'first reading'):
+        return 'Reading 1'
+    if role in ('reading 2', 'reading ii', 'reading two', 'second reading'):
+        return 'Reading 2'
+    return label
+
+
 def preserve_matching_reading_text(previous, incoming):
     """Retain saved text only for an unchanged source and identical ordered sections."""
     if not isinstance(previous, dict) or previous.get('link') != incoming.get('link'):
@@ -367,24 +387,6 @@ def preserve_matching_reading_text(previous, incoming):
     old_parts, new_parts = previous.get('sections'), incoming.get('sections')
     if not isinstance(old_parts, list) or not isinstance(new_parts, list) or len(old_parts) != len(new_parts):
         return
-    def typography(cite):
-        # The same verse span can use different printed dash characters.
-        # Do not equate changed verse numbers, book names or section order.
-        return ' '.join(cite.replace('–', '-').replace('—', '-').split()) if isinstance(cite, str) else cite
-
-    # The feed and dated page can print Roman numerals or words for the
-    # same reading role. Keep unknown labels exact; do not normalize
-    # away a qualifier such as Vigil or collapse the two reading slots.
-    def reading_role(label):
-        if not isinstance(label, str):
-            return label
-        role = ' '.join(label.lower().split())
-        if role in ('reading 1', 'reading i', 'reading one', 'first reading'):
-            return 'Reading 1'
-        if role in ('reading 2', 'reading ii', 'reading two', 'second reading'):
-            return 'Reading 2'
-        return label
-
     if any(not isinstance(old, dict) or not isinstance(new, dict)
            or reading_role(old.get('label')) != reading_role(new.get('label'))
            or typography(old.get('cite')) != typography(new.get('cite'))
@@ -397,6 +399,71 @@ def preserve_matching_reading_text(previous, incoming):
         # exact same dated source and ordered default citations checked above.
         if 'alternatives' not in new and isinstance(old.get('alternatives'), list):
             new['alternatives'] = [dict(option) for option in old['alternatives'] if isinstance(option, dict)]
+
+
+def hold_unordered_corrections(iso, previous, incoming):
+    """Protect already published wording in the identical dated default slots.
+
+    RSS has a publication date, not a reliable per-passage revision stamp.
+    A different body therefore cannot prove it is newer. Retain current
+    wording, report hashes only, and leave audio and newly supplied options
+    independent. Changed appointments remain subject to the date validator.
+    """
+    if not isinstance(previous, dict) or previous.get('link') != incoming.get('link'):
+        return []
+    old_parts, new_parts = previous.get('sections'), incoming.get('sections')
+    if not isinstance(old_parts, list) or not isinstance(new_parts, list) or len(old_parts)!=len(new_parts):
+        return []
+    key=lambda part: (reading_role(part.get('label')), typography(part.get('cite')))
+    if any(not isinstance(a,dict) or not isinstance(b,dict) or key(a)!=key(b)
+           for a,b in zip(old_parts,new_parts)):
+        return []
+    reasons=[]
+    normalize=lambda value:' '.join(value.split()) if isinstance(value,str) else ''
+    digest=lambda value:hashlib.sha256(normalize(value).encode('utf-8')).hexdigest()
+    def retain(a,b,slot):
+        before,after=normalize(a.get('text')),normalize(b.get('text'))
+        if before and before!=after:
+            if after:
+                reasons.append(f'{iso} {slot}: possible correction held (no reliable source version; '
+                               f'saved={digest(before)} incoming={digest(after)})')
+            b['text']=a['text']
+    for a,b in zip(old_parts,new_parts):
+        slot=str(a.get('label','part'))
+        prior_count=len(reasons)
+        retain(a,b,slot)
+        old_options=a.get('alternatives')
+        def option_keys(options):
+            return [typography(o.get('cite')) for o in options if isinstance(o,dict)] if isinstance(options,list) else []
+        # A disputed default revision plus changed option layout may be a
+        # parser migration (e.g. flattened OR). Keep the old structure;
+        # never duplicate a new separately parsed option in the old body.
+        if len(reasons)>prior_count and option_keys(old_options)!=option_keys(b.get('alternatives')):
+            if 'alternatives' in a:
+                b['alternatives']=copy.deepcopy(old_options)
+            else:
+                b.pop('alternatives',None)
+            continue
+        if not isinstance(old_options,list) or not old_options:continue
+        new_options=b.get('alternatives')
+        if not isinstance(new_options,list):
+            b['alternatives']=copy.deepcopy(old_options)
+            continue
+        old_by_cite={typography(o.get('cite')):o for o in old_options if isinstance(o,dict)}
+        new_by_cite={typography(o.get('cite')):o for o in new_options if isinstance(o,dict)}
+        # Multiple options with the same printed citation cannot be compared
+        # confidently. Preserve the saved list, not an arbitrary match.
+        if len(old_by_cite)!=len(old_options) or len(new_by_cite)!=len(new_options):
+            reasons.append(f'{iso} {slot}: possible correction held (ambiguous alternative identity; no reliable source version)')
+            b['alternatives']=copy.deepcopy(old_options)
+            continue
+        if not old_by_cite.keys()<=new_by_cite.keys():
+            reasons.append(f'{iso} {slot}: possible correction held (saved alternative omitted; no reliable source version)')
+            b['alternatives']=copy.deepcopy(old_options)
+            continue
+        for cite,old_option in old_by_cite.items():
+            retain(old_option,new_by_cite[cite],f'{slot} alternate {cite}')
+    return reasons
 
 
 def passages_with_text(record):
@@ -491,8 +558,14 @@ def main():
                 print(f'::warning::{k}: the feed item does not match the verified readings '
                       f'({", ".join(reasons)}); keeping the saved record.')
                 del new[k]
+    held_dates = []
     for k, v in new.items():
         preserve_matching_reading_text(old.get(k), v)
+        held = hold_unordered_corrections(k, old.get(k), v)
+        if held:
+            held_dates.append(k)
+        for reason in held:
+            print(f'::warning::{reason}')
         if old.get(k, {}).get('audio') and not v.get('audio'):
             v['audio'] = old[k]['audio']
             if 'audio_suffix' in old[k]:
@@ -521,6 +594,16 @@ def main():
     if output := os.environ.get('GITHUB_OUTPUT'):
         with open(output, 'a', encoding='utf-8') as workflow_output:
             workflow_output.write(f"readings_feed={'fallback' if rss_failed else 'available'}\n")
+    if held_dates and (summary := os.environ.get('GITHUB_STEP_SUMMARY')):
+        try:
+            with open(summary, 'a', encoding='utf-8') as report:
+                report.write('**Possible reading corrections held for review:** '
+                             + ', '.join(sorted(held_dates))
+                             + '. Ora kept the previously published wording because no reliable source revision was available. Fingerprints are in the import log.\n')
+        except OSError:
+            # The archive is already intact; summary failure must not
+            # discard valid first fills or independent audio updates.
+            print('::warning::Could not write the correction review summary; see import warnings.')
     print(f'{len(new)} days from feed; {len(days)} total in {out_path}')
 
 
