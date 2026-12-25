@@ -323,6 +323,14 @@
         selected.gospelAntiphon=record('lent-w02-fri-mp').gospelAntiphon;
         selected.gospelAntiphonSource='https://divineoffice.org/ord-w27-sun-ep1/';
       }
+      // Vol IV Proper of Seasons 437 (Christian Prayer 636).
+      // Direct First Vespers witness and independent Liturgies.net
+      // corroborate the existing Lent antiphon with these differences.
+      if(day.rank==='Sunday'&&id==='ord-w30-sun-ep1'&&which==='V'&&plan.first){
+        selected.gospelAntiphon=record('lent-w03-fri-mp').gospelAntiphon
+          .replace('the Law?','the law?').replace('him: you','him: You').replace(/\.$/,', alleluia.');
+        selected.gospelAntiphonSource='https://divineoffice.org/ord-w30-sun-ep1/';
+      }
       // Jerome Lauds: Vol IV Proper of Saints 1449 and Common of
       // Doctors 1782. The dated 2026 office prints the identical
       // Common Benedictus antiphon on both sides of the canticle.
