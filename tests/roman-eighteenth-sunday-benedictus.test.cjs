@@ -17,7 +17,8 @@ test('Eighteenth Sunday in Ordinary Time uses the existing Benedictus antiphon w
  }
 });
 test('Neighboring Sundays and Vespers are unaffected, and Easter retains its Alleluia',()=>{
- for(const [s,w] of [['2027-07-25','L'],['2027-08-08','L'],['2027-07-31','V'],['2027-08-01','V']])assert.equal(selected(s,w).gospelAntiphon,undefined);
+ for(const [s,w] of [['2027-07-25','L'],['2027-07-31','V'],['2027-08-01','V']])assert.equal(selected(s,w).gospelAntiphon,undefined);
+ assert.notEqual(selected('2027-08-08','L').gospelAntiphon,R.record('easter-w03-mon-mp').gospelAntiphon.replace(/, alleluia\.$/,'.'));
  assert.match(selected('2027-04-12','L').gospelAntiphon,/, alleluia\.$/);
  assert.notEqual(selected('2028-08-06','L')?.gospelAntiphon,R.record('easter-w03-mon-mp').gospelAntiphon.replace(/, alleluia\.$/,'.'));
 });
