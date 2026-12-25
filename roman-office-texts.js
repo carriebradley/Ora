@@ -23,7 +23,7 @@
     return record(`ord-w${String(sunday?week+4:week).padStart(2,'0')}-${sunday?'sun':days[day]}-${hour}`);
   }
   function select(L,date,which,options,plan){
-    const day=L.roman(date,options),base=psalter(plan.pw,plan.dow,which,plan.first);
+    const day=(L.romanOffice||L.roman)(date,options),base=psalter(plan.pw,plan.dow,which,plan.first);
     const id=properId(L,date,which,options,plan.first);
     const proper=record(id);
     if(proper){
@@ -517,11 +517,11 @@
       if(options.ascension==='sunday')return id+'-before-ascension';
       return id.endsWith('-mp')?'easter-w6-fri-mp-after-ascension':'easter-w06-fri-ep2-after-ascension';
     }
-    if(/^0514-(?:mp|ep2)$/.test(id)&&L.roman(date,options).season==='Easter Time')return 'easter-'+id;
+    if(/^0514-(?:mp|ep2)$/.test(id)&&(L.romanOffice||L.roman)(date,options).season==='Easter Time')return 'easter-'+id;
     return properSources[id]||id;
   }
   function rawProperId(L,date,which,options={},first=false){
-    const day=L.roman(date,options),hour=which==='L'?'mp':first?'ep1':date.getUTCDay()===0?'ep2':'ep';
+    const day=(L.romanOffice||L.roman)(date,options),hour=which==='L'?'mp':first?'ep1':date.getUTCDay()===0?'ep2':'ep';
     const md=L.iso(date).slice(5).replace('-','');
     const feastHour=which==='L'?'mp':first?'ep1':'ep2';
     const named=[

@@ -340,6 +340,27 @@ module.exports=async function(page,base,artifacts){
     assert.match(await page.locator('#st0').innerText(),canticle);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   }
+  // All Souls Sunday has different Mass and individual Office appointments.
+  await page.goto(`${base}index.html?tab=today&rite=roman&date=2031-11-02`);
+  assert.match(await page.locator('.glance').innerText(),/All Souls/);
+  await page.goto(`${base}index.html?tab=pray&rite=roman&date=2031-11-02&kind=morning`);
+  assert.match(await page.locator('#st0').innerText(),/Individual recitation: 31st Sunday in Ordinary Time/);
+  assert.equal(await page.locator('#dp').inputValue(),'2031-11-02');
+  assert.doesNotMatch(await page.locator('#st0').innerText(),/Isaiah 38:10–14/);
+  await page.locator('[data-act="kind"][data-v="evening"]').click();
+  assert.match(await page.locator('#st0 .roman-office-heading').innerText(),/Evening Prayer II.*Psalter Week III/);
+  assert.match(await page.locator('#st0').innerText(),/Individual recitation: 31st Sunday in Ordinary Time/);
+  await page.locator('#hdr [data-act="prev"]').click();
+  assert.equal(await page.locator('#dp').inputValue(),'2031-11-01');
+  assert.doesNotMatch(await page.locator('#st0').innerText(),/Individual recitation: 31st Sunday/);
+  await page.locator('#hdr [data-act="next"]').click();
+  assert.equal(await page.locator('#dp').inputValue(),'2031-11-02');
+  assert.match(await page.locator('#st0').innerText(),/Mass remains All Souls/);
+  await page.locator('[data-act="kind"][data-v="night"]').click();
+  assert.match(await page.locator('#st0 .roman-office-heading').innerText(),/Night Prayer after Second Vespers · 31st Sunday in Ordinary Time/i);
+  assert.match(await page.locator('#st0').innerText(),/Psalm 91/i);
+  assert.match(await page.locator('#st0').innerText(),/Revelation 22:4–5/i);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.setViewportSize({width:390,height:844});await page.emulateMedia({colorScheme:'light'});
   for(const [date,kind,prayer]of [
     ['2026-12-01','morning',/Jerusalem/],['2026-12-24','evening',/Christ/],

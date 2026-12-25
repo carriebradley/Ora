@@ -156,7 +156,7 @@
     return `<div class="psalm"><div class="muted" style="font-size:.78rem">${esc(heading)}</div>${credit}${body}<div class="muted" style="margin-top:6px">${esc(RT.ordinary.gloria).replace(/\n/g, '<br>')}</div></div>`;
   }
   function modernPsalmody(L, date, which, options) {
-    const context=which==='V'?RO.evening(L,date,options):{d:date,first:false,observance:L.roman(date,options)};
+    const context=which==='V'?RO.evening(L,date,options):{d:date,first:false,observance:(L.romanOffice||L.roman)(date,options)};
     const {d,first}=context;
     const dow=d.getUTCDay(),pw=psalterWeek(L,d,options);
     // General Instruction of the Liturgy of the Hours, no. 134:
@@ -204,7 +204,7 @@
     const plan=modernPsalmody(L,date,which,options);
     const {d,first,dow,pw,items}=plan,official=RT.select(L,plan.d,which,options,plan);
     const wk = week(L, d), tmp = H.temp[`${wk}-${dow}`] || {}, sun = H.temp[`${wk}-0`] || {}, D = H.days[dow][which];
-    const observance=L.roman(d,options),season=observance.season;
+    const observance=(L.romanOffice||L.roman)(d,options),season=observance.season;
     // Keep the verified Advent IV First Vespers handoffs. In other Vespers
     // the O Antiphons follow Dec 17–23 (USCCB); only fill a missing proper.
     const civilDay=date.getUTCDate();
@@ -310,6 +310,11 @@
       ? `Holy Family · Evening Prayer ${first ? 'I' : 'II'}`
       : `${first ? 'Evening Prayer I · ' : ''}${name} · ${psalterLabel}`;
     let h = `<p class="roman-office-heading muted" style="font-size:.82rem">${heading}</p>`;
+    if (d.getUTCDay()===0 && d.getUTCMonth()===10 && d.getUTCDate()===2) {
+      h += observance.rank==='Sunday'
+        ? '<p class="muted">Individual recitation: '+esc(observance.title)+'. Mass remains All Souls; the Office of the Dead may be used for Morning or Evening Prayer celebrated with the people.</p>'
+        : '<p class="muted">Update Ora to confirm the individual Sunday Office for this date.</p>';
+    }
     const properReading=RO.properReading(L,d,which,options,first) || SR.records[official?.readingRef];
     const missing = [
       [official?.antiphons?.length === items.length, 'Psalm and canticle antiphons'],

@@ -72,6 +72,21 @@
    found=found.filter(i=>vespers(sections[i].title)!=='I');
    if(found.length>1){const marked=found.filter(i=>vespers(sections[i].title)==='II');if(marked.length===1)found=marked;}
   }
+  // Personal recitation on Sunday Nov 2 uses the 31st Sunday Office.
+  // A private book may instead print the communal Office of the Dead.
+  // Only choose a section with a verified date and explicit Sunday title.
+  if(day.getUTCMonth()===10&&day.getUTCDate()===2&&day.getUTCDay()===0&&
+     (hour==='morning'||hour==='evening')&&found.length){
+   const sundayTitle=/\b31 sunday in ordinary time\b/;
+   found=found.filter(i=>{
+    const context=sections[i].context,heading=sections[i].title;
+    let anchor='';
+    for(let j=i-1;j>=0;j--){if(parseDate(sections[j].title)){anchor=sections[j].title;break;}}
+    return [heading,context,anchor].some(value=>sundayTitle.test(key(value)))&&
+      ![heading,context,anchor].some(value=>/\ball souls\b|\boffice of the dead\b/.test(key(value)));
+   });
+   if(!found.length)return none('office-unconfirmed');
+  }
   if(found.length===1)return {selection:{page:found[0]+1,title:sections[found[0]].title},reason:'found',count:1};
   if(found.length>1)return {selection:null,reason:'ambiguous',count:found.length};
   if(dates>1)return {selection:null,reason:'ambiguous',count:dates};

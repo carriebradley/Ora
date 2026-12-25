@@ -32,7 +32,7 @@ module.exports=async function checkBostonHolyDays(browser,base){
   // app must still show the day and keep navigation working until it updates.
   await context.route(base+'calendar.js',async route=>{
    const response=await route.fetch();
-   const body=(await response.text()).replace('return { day, roman, bostonHolyDay, oorKey,','return { day, roman, oorKey,');
+   const body=(await response.text()).replace(/return \{ day, roman, (?:romanOffice, )?bostonHolyDay, oorKey,/, 'return { day, roman, oorKey,');
    await route.fulfill({response,body});
   });
   await page.goto(`${base}index.html?tab=today&rite=roman&date=2027-01-01`);
@@ -42,6 +42,13 @@ module.exports=async function checkBostonHolyDays(browser,base){
   await page.locator('#nav [data-tab="calendar"]').click();
   assert.equal(await page.locator('.calendar-overview').count(),1);
   assert.equal(await page.locator('.boston-obligation').count(),0);
+  // A pre-resolver calendar paired with the new app must also keep
+  // the Hours usable; it may not claim the corrected Sunday appointment.
+  await page.goto(`${base}index.html?tab=pray&date=2027-01-01&rite=roman&kind=morning`);
+  assert.ok(await page.locator('#st0 .roman-office-heading').isVisible());
+  await page.goto(`${base}index.html?tab=pray&date=2031-11-02&rite=roman&kind=morning`);
+  assert.match(await page.locator('#st0').innerText(),/Update Ora to confirm the individual Sunday Office/);
+  assert.doesNotMatch(await page.locator('#st0').innerText(),/Individual recitation: 31st Sunday/);
   assert.deepEqual(errors,[]);
  }finally{await context.close()}
 };

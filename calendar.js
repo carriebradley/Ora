@@ -407,6 +407,17 @@
     return Object.assign({}, w, prayerDay ? { prayerDay } : {}, { also, fast: fast.join('; '), sundayCycle: c.sundayCycle, weekdayCycle: c.weekdayCycle, date: iso(d) });
   }
 
+  // U.S. First Edition Vol IV, Proper of Saints, Nov 2; USCCB
+  // May 2025 Newsletter p.20 and Feb–Mar 2014 p.12. For individual
+  // recitation on Sunday Nov 2, use the ordinary Sunday Office.
+  // The Mass and calendar still celebrate All Souls.
+  function romanOffice(d, o) {
+    const mass = roman(d, o);
+    if (dow(d) !== 0 || d.getUTCMonth() !== 10 || d.getUTCDate() !== 2) return mass;
+    const {kind, transferred, ...common} = mass;
+    return {...common, ...ofTemporal(d, opts(o)), also: []};
+  }
+
   /* ---------- Roman Rite, Extraordinary Form (1962 Missal; 1960 Code of Rubrics) ---------- */
   // m/d|name|class|color|flags   flags: L = feast of the Lord (displaces a Sunday), X = displaces even a class I Sunday
   const EF_SEED = `1/1|Circumcision of Our Lord|2|w|L
@@ -827,7 +838,7 @@
     return { date: iso(d), weekday: DN[dow(d)], roman: roman(d, o), ef: extraordinary(d, o), byz: byzantine(d, o) };
   }
 
-  return { day, roman, bostonHolyDay, oorKey, extraordinary, byzantine, byzAnnaDay, westernEaster, julianEaster, advent, setData, DEFAULTS, D, add, iso, DN, MN, ORD };
+  return { day, roman, romanOffice, bostonHolyDay, oorKey, extraordinary, byzantine, byzAnnaDay, westernEaster, julianEaster, advent, setData, DEFAULTS, D, add, iso, DN, MN, ORD };
 });
 
 

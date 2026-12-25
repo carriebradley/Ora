@@ -90,3 +90,14 @@ test('duplicate explicitly marked First Vespers across both date headings are am
  assert.deepEqual(page(sections,'2026-12-26','evening',true),{selection:null,reason:'ambiguous',count:2});
  assert.equal(page(sections,'2026-12-27','evening').selection?.page,5);
 });
+
+test('Sunday All Souls date alone cannot identify the private ordinary Sunday Office',()=>{
+ const ambiguous=[s('Sunday, November 2, 2031'),s('Morning Prayer'),s('Evening Prayer II')];
+ for(const hour of ['morning','evening'])assert.equal(page(ambiguous,'2031-11-02',hour).reason,'office-unconfirmed');
+ const named=[s('Sunday, November 2, 2031 — 31st Sunday in Ordinary Time'),s('Morning Prayer'),s('Evening Prayer II')];
+ assert.equal(page(named,'2031-11-02','morning').selection.page,2);
+ assert.equal(page(named,'2031-11-02','evening').selection.page,3);
+ const both=[s('Sunday, November 2, 2031 — All Souls'),s('Morning Prayer'),s('Sunday, November 2, 2031 — 31st Sunday in Ordinary Time'),s('Morning Prayer')];
+ assert.equal(page(both,'2031-11-02','morning').selection.page,4);
+ assert.equal(page([s('Tuesday, November 2, 2027'),s('Morning Prayer')],'2027-11-02','morning').selection.page,2);
+});

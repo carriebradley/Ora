@@ -705,6 +705,7 @@
       await loaded.destroy();
       if(!section.isConnected)return;
       status.textContent=match.reason==='ambiguous'?`Your book has ${match.count} possible sections for ${name}, so Ora didn’t choose one. Use Resume and the book’s sections to pick it.`:
+        match.reason==='office-unconfirmed'?`Your book does not identify the 31st Sunday Office for this date. Use Resume and the book’s sections to find the Sunday prayers; the Office of the Dead is permitted when celebrated with the people.`:
         match.reason==='unconfirmed'?`Your book’s heading for this date doesn’t give the weekday or year, so Ora didn’t open it. Use Resume and the book’s sections to find ${name}.`:
         `${name} wasn’t found in your saved book, so Ora didn’t open another day. Use Resume and the book’s sections to find it.`;
     }catch(_){status.textContent='Your saved book couldn’t be read. Use Resume to open it.';}
