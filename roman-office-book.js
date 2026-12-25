@@ -60,16 +60,17 @@
   const day=new Date(date+'T00:00:00Z');
   if(!Number.isFinite(day.getTime())||day.toISOString().slice(0,10)!==date)return none('missing');
   let {found,dates,unconfirmed}=candidates(sections,day,hour);
-  if(hour==='evening'&&found.length){
-   // Keep Evening Prayer I or II as Ora shows it; a plain "Evening Prayer" stays a candidate.
-   const kept=found.filter(i=>{const v=vespers(sections[i].title);return first?v!=='II':v!=='I';});
-   found=kept;
-   if(found.length>1){const marked=found.filter(i=>vespers(sections[i].title)===(first?'I':'II'));if(marked.length===1)found=marked;}
-  }
-  if(hour==='evening'&&first&&!found.length){
-   // Some books print Evening Prayer I under the following day; accept it only when labelled so.
+  if(hour==='evening'&&first){
+   // Explicit First Vespers under either civil or effective date is
+   // stronger evidence than an unlabelled civil-day service. Never
+   // choose between two explicitly marked candidates.
    const next=new Date(day.getTime()+864e5);
-   found=candidates(sections,next,hour).found.filter(i=>vespers(sections[i].title)==='I');
+   const marked=[...found,...candidates(sections,next,hour).found]
+     .filter(i=>vespers(sections[i].title)==='I');
+   found=marked.length?[...new Set(marked)]:found.filter(i=>!vespers(sections[i].title));
+  }else if(hour==='evening'&&found.length){
+   found=found.filter(i=>vespers(sections[i].title)!=='I');
+   if(found.length>1){const marked=found.filter(i=>vespers(sections[i].title)==='II');if(marked.length===1)found=marked;}
   }
   if(found.length===1)return {selection:{page:found[0]+1,title:sections[found[0]].title},reason:'found',count:1};
   if(found.length>1)return {selection:null,reason:'ambiguous',count:found.length};

@@ -17,15 +17,15 @@ function zip(files){
  const directory=Buffer.concat(central),end=Buffer.alloc(22);end.writeUInt32LE(0x06054b50);end.writeUInt16LE(Object.keys(files).length,8);end.writeUInt16LE(Object.keys(files).length,10);end.writeUInt32LE(directory.length,12);end.writeUInt32LE(offset,16);
  return Buffer.concat([...chunks,directory,end]);
 }
-function officeBook({ambiguous=false}={}){
+function officeBook({ambiguous=false,vespers=false,duplicateFirst=false}={}){
  const day=(date,hours)=>`<html xmlns="http://www.w3.org/1999/xhtml"><body><h1>${date}</h1><p>Fictional notes for ${date}.</p>`+
   hours.map(([heading,text])=>`<h2>${heading}</h2><p>${text}</p>`).join('')+'</body></html>';
  return zip({
   mimetype:'application/epub+zip',
   'META-INF/container.xml':'<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="book/content.opf"/></rootfiles></container>',
   'book/content.opf':'<package xmlns="http://www.idpf.org/2007/opf"><manifest><item id="a" href="one.xhtml" media-type="application/xhtml+xml"/><item id="b" href="two.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="a"/><itemref idref="b"/></spine></package>',
-  'book/one.xhtml':day('Wednesday, December 9',[['Morning Prayer','Fictional Wednesday morning text.'],['Evening Prayer','Fictional Wednesday evening text.']]),
-  'book/two.xhtml':day('Thursday 10 December 2026',[['Morning Prayer','Fictional Thursday morning text.'],
+  'book/one.xhtml':vespers?day('Saturday, December 26, 2026',[[duplicateFirst?'Evening Prayer I':'Evening Prayer','Fictional Saturday civil evening text.']]):day('Wednesday, December 9',[['Morning Prayer','Fictional Wednesday morning text.'],['Evening Prayer','Fictional Wednesday evening text.']]),
+  'book/two.xhtml':vespers?day('Sunday, December 27, 2026',[['Evening Prayer I','Fictional Sunday First Vespers text.'],['Morning Prayer','Fictional Sunday morning text.'],['Evening Prayer II','Fictional Sunday Second Vespers text.']]):day('Thursday 10 December 2026',[['Morning Prayer','Fictional Thursday morning text.'],
    ...(ambiguous?[['Morning Prayer','Fictional second Thursday morning text.']]:[]),['Evening Prayer','Fictional Thursday evening text.']])
  });
 }
@@ -142,6 +142,30 @@ module.exports=async function(browser,base){
   await until(async()=>/possible sections/.test(await hourStatus.textContent()),'an ambiguous match is reported');
   assert.equal(await hourStatus.textContent(),'Your book has 2 possible sections for Morning Prayer for Thursday, December 10, so Ora didn’t choose one. Use Resume and the book’s sections to pick it.');
   assert.equal(await reader.evaluate(d=>d.open),false,'nothing opens for an ambiguous match');
+
+  // Late Christmas octave: explicit First Vespers under Sunday outranks
+  // the unlabelled Saturday evening. A duplicate explicit heading is ambiguous.
+  await page.goto(base+'index.html?tab=pray&rite=roman&kind=evening&date=2026-12-26');
+  await show();
+  await save('synthetic-vespers.epub',officeBook({vespers:true}),'6 sections');
+  assert.equal(await dateHour.innerText(),'Open Evening Prayer I for Saturday, December 26');
+  const prior=await bookmark();
+  await dateHour.click();
+  await openedAt(4,'Fictional Sunday First Vespers text');
+  await close();
+  assert.equal(await bookmark(),prior,'explicit First Vespers preserves bookmark');
+  await context.setOffline(true);
+  await page.reload();
+  await show();
+  await until(async()=>await dateHour.isVisible(),'First Vespers button returns offline');
+  await dateHour.click();
+  await openedAt(4,'Fictional Sunday First Vespers text');
+  await close();
+  await context.setOffline(false);
+  await save('synthetic-vespers-duplicate.epub',officeBook({vespers:true,duplicateFirst:true}),'6 sections');
+  await dateHour.click();
+  await until(async()=>/2 possible sections/.test(await hourStatus.textContent()),'duplicate First Vespers is ambiguous');
+  assert.equal(await reader.evaluate(d=>d.open),false,'no guessed First Vespers');
 
   // A saved PDF keeps Resume alone.
   await save('synthetic-office.pdf',pdf(),'2 pages');
