@@ -132,7 +132,7 @@
     if(day.title==='Our Lady of Sorrows')return null;
     // Dated witnesses for Bartholomew (Aug 24), Matthew (Sept 21), and
     // Simon and Jude (Oct 28): Vol IV Common of Apostles 1680/1673 or 1684.
-    // Only already bundled Common sections; never substitute another saint's
+    // Only verified already bundled sections; never substitute another saint's
     // proper Gospel antiphon or collect. Restrict by title and selected hour.
     const apostleCommonSources={
       'Saint Bartholomew, Apostle':{md:'0824',mp:'https://divineoffice.org/0824-mp-bartholomew/?accessible=true&date=20260824',ep2:'https://divineoffice.org/0824-ep2-bartholomew/?accessible=true&date=20260824'},
@@ -150,7 +150,16 @@
           source:morning?apostle.mp:apostle.ep2,
           psalmodyRefs:antiphonSource.psalmodyRefs,
           antiphons:morning?antiphonSource.antiphons.map(a=>a.replace(/, alleluia\.$/,'.')):antiphonSource.antiphons,
-          responsory:responseSource.responsory,intercessions:intercessionSource.intercessions};
+          responsory:responseSource.responsory,intercessions:intercessionSource.intercessions,
+          // Matthew EP: Vol IV Proper 1344; the dated 2026 witness
+          // repeats the same antiphon as the bundled Tenth Sunday EP I,
+          // apart from comma punctuation. Spanish Proper p.1106 confirms
+          // this distinct appointment. Neither Matthew's MP nor the
+          // other apostles' Gospel antiphons have this match.
+          ...(id==='0921-ep2'&&!plan.first&&which==='V'?{
+            gospelAntiphon:record('ord-w10-sun-ep1').gospelAntiphon,
+            gospelAntiphonSource:'https://divineoffice.org/0921-ep2/'
+          }:{})};
       }
     }
     // Aug 10: Vol IV Proper 1307/1309, Common of One Martyr 1731/1739.
