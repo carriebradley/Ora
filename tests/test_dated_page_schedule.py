@@ -1160,7 +1160,7 @@ class FebruaryCoverageBoundaryTests(unittest.TestCase):
         url = U.page_url(dt.date.fromisoformat(iso))
         appointments = [
             ('Reading 1', 'Hebrews 11:32-40'),
-            ('Responsorial Psalm', 'Psalm 31:20, 21, 22, 23, 24'),
+            ('Responsorial', 'Psalm 31:20, 21, 22, 23, 24'),
             ('Alleluia', 'Luke 7:16'), ('Gospel', 'Mark 5:1-20'),
         ]
         blocks = ''.join(
@@ -1188,6 +1188,15 @@ class FebruaryCoverageBoundaryTests(unittest.TestCase):
         mislabeled, _ = plan(now, arch=saved, fetch=Fetcher({url: page.replace('Mark 5:1-20', 'Mark 6:14-29')}), verified=PRODUCTION_VERIFIED)
         self.assertEqual(mislabeled['changed'], [])
         self.assertEqual(mislabeled['candidate'], saved)
+        self.assertEqual(record['sections'][1]['label'], 'Responsorial')
+        for invalid in ('Responsorial Hymn', 'Psalm for another Mass'):
+            refused, _ = plan(now, arch=saved, fetch=Fetcher({url: page.replace('>Responsorial<', '>'+invalid+'<')}), verified=PRODUCTION_VERIFIED)
+            self.assertEqual(refused['changed'], [])
+            self.assertEqual(refused['candidate'], saved)
+        wrong_psalm, _ = plan(now, arch=saved, fetch=Fetcher({url: page.replace('Psalm 31:20, 21, 22, 23, 24', 'Psalm 32:1-2')}), verified=PRODUCTION_VERIFIED)
+        self.assertEqual(wrong_psalm['changed'], [])
+        self.assertEqual(wrong_psalm['candidate'], saved)
+
 
 
     def test_february_four_strict_pin_only_recovers_verified_date(self):

@@ -418,10 +418,12 @@ def reading_role(label):
     if not isinstance(label, str):
         return label
     role = ' '.join(label.lower().split())
-    if role in ('reading 1', 'reading i', 'reading one', 'first reading'):
+    if role in ('reading', 'reading 1', 'reading i', 'reading one', 'first reading'):
         return 'Reading 1'
     if role in ('reading 2', 'reading ii', 'reading two', 'second reading'):
         return 'Reading 2'
+    if role in ('responsorial', 'responsorial psalm', 'psalm'):
+        return 'Responsorial Psalm'
     return label
 
 

@@ -79,3 +79,23 @@ class AppointmentReview(unittest.TestCase):
         self.assertEqual(incoming['audio'],'200')
         self.assertNotIn('audio_suffix',incoming)
         self.assertEqual(old,snapshot)
+
+    def test_printed_responsorial_alias_preserves_same_slot_and_holds_changed_body(self):
+        # The official February 1, 2027 page prints “Responsorial”.
+        # A spelling-only label change is not an appointment change.
+        old=record();rows=[PARTS[0],('Responsorial','Psalm 1:1-2','Synthetic changed psalm.'),*PARTS[2:]]
+        result,log,_=replay(old,rows)
+        self.assertEqual(result['sections'][1]['text'],old['sections'][1]['text'])
+        self.assertIn('possible correction held',log)
+        self.assertNotIn('appointment identity',log)
+        old['sections'][1]['label']='Responsorial'
+        changed=PARTS[:-1]+[('Gospel','John 2:1-5','Synthetic incoming Gospel.')]
+        result,log,_=replay(old,changed)
+        self.assertEqual(result,old)
+        self.assertIn('appointment identity',log)
+
+    def test_bare_reading_label_is_first_reading_not_a_new_appointment(self):
+        old=record();old['sections'][0]['label']='Reading'
+        result,log,_=replay(old,PARTS)
+        self.assertNotIn('possible correction held',log)
+        self.assertEqual(result['sections'][0]['text'],old['sections'][0]['text'])
