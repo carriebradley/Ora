@@ -271,6 +271,15 @@
       const selected={...base,id:base.source.split('/').filter(Boolean).at(-1)};
       if(plan.first||plan.dow===0||!day.temporal||day.rank==='Memorial'){delete selected.collect;delete selected.gospelAntiphon;}
       if(plan.festiveMorning||/^(?:Solemnity|Feast(?: of the Lord)?)$/.test(day.rank))return null;
+      // Vol IV Proper of Seasons 58 (Christian Prayer 622). The
+      // Eighteenth Sunday Lauds witness repeats the bundled Easter
+      // Week III Monday Benedictus antiphon without its Easter suffix.
+      // The dated 2026 Year A listing agrees; this is the US English
+      // First Edition's fixed Sunday antiphon, not a Mass-cycle choice.
+      if(day.rank==='Sunday'&&id==='ord-w18-sun-mp'&&which==='L'){
+        selected.gospelAntiphon=record('easter-w03-mon-mp').gospelAntiphon.replace(/, alleluia\.$/,'.');
+        selected.gospelAntiphonSource='https://divineoffice.org/ord-w18-sun-mp/';
+      }
       // Jerome Lauds: Vol IV Proper of Saints 1449 and Common of
       // Doctors 1782. The dated 2026 office prints the identical
       // Common Benedictus antiphon on both sides of the canticle.
