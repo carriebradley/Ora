@@ -412,5 +412,11 @@
     "psalm": "Psalm 95:1-2, 6-7, 8-9",
     "gospel": "Luke 11:14-23",
     "source": "https://bible.usccb.org/bible/readings/030427.cfm"
+  },
+  "2027-03-06": {
+    "first": "Hosea 6:1-6",
+    "psalm": "Psalm 51:3-4, 18-19, 20-21ab",
+    "gospel": "Luke 18:9-14",
+    "source": "https://bible.usccb.org/bible/readings/030627.cfm"
   }
 }
