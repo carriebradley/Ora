@@ -329,6 +329,7 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  await checkLateOfficeRecording(browser, base, 'timer');
  await checkLateOfficeRecording(browser, base, 'reconnect');
  await checkTodayRollover(browser, base);
+ await require('./boston-holy-days-browser.cjs')(browser,base);
  await require('./boston-midnight-browser.cjs')(browser, base);
  await require('./roman-readings-date-race-browser.cjs')(browser,base);
  await require('./private-office-update-browser.cjs')(browser);

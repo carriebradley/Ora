@@ -41,6 +41,29 @@
   let EXTRA = [];            // extra fixed Roman OF entries [m,d,name,kind] from imported calendars
   function setData(data) { EXTRA = (data && data.romanExtra) || []; ofCache = null; }
 
+  // Archdiocese of Boston Office of Divine Worship, published 2026–2028 list.
+  // Local Mass obligation is a separate calendar fact, never inferred from feast rank,
+  // and it does not change the user's Ascension or other calendar settings.
+  // https://www.evangelizeboston.com/resources/divine-worship/
+  const BOSTON_HOLY_DAYS = Object.freeze({
+    '2026-01-01': 'Mary, the Holy Mother of God',
+    '2026-05-14': 'Ascension of the Lord',
+    '2026-12-08': 'Immaculate Conception',
+    '2026-12-25': 'Nativity of the Lord',
+    '2027-01-01': 'Mary, the Holy Mother of God',
+    '2027-05-06': 'Ascension of the Lord',
+    '2027-12-08': 'Immaculate Conception',
+    '2027-12-25': 'Nativity of the Lord',
+    '2028-05-25': 'Ascension of the Lord',
+    '2028-08-15': 'Assumption of the Blessed Virgin Mary',
+    '2028-11-01': 'All Saints',
+    '2028-12-08': 'Immaculate Conception',
+    '2028-12-25': 'Nativity of the Lord'
+  });
+  function bostonHolyDay(date) {
+    return Object.hasOwn(BOSTON_HOLY_DAYS, date) ? BOSTON_HOLY_DAYS[date] : null;
+  }
+
   /* ---------- computus ---------- */
   function westernEaster(y) {
     const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4,
@@ -804,7 +827,7 @@
     return { date: iso(d), weekday: DN[dow(d)], roman: roman(d, o), ef: extraordinary(d, o), byz: byzantine(d, o) };
   }
 
-  return { day, roman, oorKey, extraordinary, byzantine, byzAnnaDay, westernEaster, julianEaster, advent, setData, DEFAULTS, D, add, iso, DN, MN, ORD };
+  return { day, roman, bostonHolyDay, oorKey, extraordinary, byzantine, byzAnnaDay, westernEaster, julianEaster, advent, setData, DEFAULTS, D, add, iso, DN, MN, ORD };
 });
 
 
