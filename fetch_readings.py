@@ -558,6 +558,51 @@ def hold_unordered_appointment(iso, previous, incoming, *, verified_check=None, 
     return [f'{iso}: possible correction held (appointment identity differs; no reliable source version; saved={before} incoming={after})']
 
 
+# One demonstrated parser artifact, not a source wording correction. The
+# December 23, 2026 raw RSS item, parsed before/after the exact same-date
+# memorial navigation filter, produced these two normalized fingerprints.
+# The old body ends with one non-scriptural navigation line. Never use a
+# generic suffix heuristic or accept a new, unpinned body as a correction.
+KNOWN_NAVIGATION_MIGRATIONS = {
+    ('2026-12-23', 'https://bible.usccb.org/bible/readings/122326.cfm', 'Gospel', 'Luke 1:57-66'): (
+        '15b9291f477956f4cda34ef5e2ff1bb3b871324c03f060f797c4e7a818b303e5',
+        'df631878d87b5036795ac6c076801dcd1f21c45e5054c8a5c89f278eaa7ebed8',
+    ),
+}
+
+
+def known_navigation_migration(iso, link, old, new):
+    """Return proven navigation-only cleanup (or known prior copy), else None."""
+    key = (iso, link, reading_role(old.get('label')), typography(old.get('cite')))
+    if not all(isinstance(value, str) for value in key):
+        return None
+    expected = KNOWN_NAVIGATION_MIGRATIONS.get(key)
+    if not expected or old.get('alternatives') or new.get('alternatives'):
+        return None
+    if (reading_role(new.get('label')), typography(new.get('cite'))) != key[2:]:
+        return None
+    before, after = old.get('text'), new.get('text')
+    if not isinstance(before, str) or not isinstance(after, str):
+        return None
+    digest = lambda value: hashlib.sha256(' '.join(value.split()).encode('utf-8')).hexdigest()
+    hashes = (digest(before), digest(after))
+    if hashes == expected:
+        dirty, clean, forward = before, after, True
+    elif hashes == expected[::-1]:
+        dirty, clean, forward = after, before, False
+    else:
+        return None
+    matches = list(re.finditer(r'^Readings for the\s+', dirty, re.M))
+    if len(matches) != 1 or len(dirty[matches[0].start():].splitlines()) != 1:
+        return None
+    prefix = dirty[:matches[0].start()].rstrip()
+    if digest(prefix) != expected[1] or ' '.join(prefix.split()) != ' '.join(clean.split()):
+        return None
+    # On cleanup preserve all saved passage line breaks; on late arrival
+    # preserve the already-clean saved text. Neither copies incoming wording.
+    return prefix if forward else before
+
+
 def hold_unordered_corrections(iso, previous, incoming):
     """Protect already published wording in the identical dated default slots.
 
@@ -588,7 +633,15 @@ def hold_unordered_corrections(iso, previous, incoming):
     for a,b in zip(old_parts,new_parts):
         slot=str(a.get('label','part'))
         prior_count=len(reasons)
-        retain(a,b,slot)
+        migrated=known_navigation_migration(iso, previous.get('link'), a, b)
+        if migrated is not None:
+            b['text']=migrated
+            if migrated!=a.get('text'):
+                print(f'{iso} {slot}: removed independently verified non-scriptural navigation footer.')
+            else:
+                print(f'{iso} {slot}: known prior navigation-contaminated copy ignored.')
+        else:
+            retain(a,b,slot)
         old_options=a.get('alternatives')
         def option_keys(options):
             return [typography(o.get('cite')) for o in options if isinstance(o,dict)] if isinstance(options,list) else []
