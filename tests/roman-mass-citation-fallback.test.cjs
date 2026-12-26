@@ -1419,3 +1419,12 @@ test('June 3 Charles Lwanga memorial preserves the complete multi-chapter first 
  for(const ref of ['Tobit 6:10-11; 7:1bcde, 9-17; 8:4-9a','Psalm 128:1-2, 3, 4-5','See 2 Timothy 1:10','Mark 12:28-34','U.S. Lectionary 356','/readings/060327.cfm'])assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Tobit 2:9-14|Mark 12:13-17/);
 });
+
+test('June 6 Tenth Sunday in Ordinary Time has five exact citations offline',async()=>{
+ const date='2027-06-06';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,true);
+ for(const ref of ['Genesis 3:9-15','Psalm 130:1-2, 3-4, 5-6, 7-8','2 Corinthians 4:13—5:1','John 12:31b-32','Mark 3:20-35','U.S. Lectionary 89','/readings/060627.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Tobit 6:10-11|Mark 12:28-34|Matthew 28:16-20/);
+});
