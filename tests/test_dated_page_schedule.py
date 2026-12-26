@@ -2180,5 +2180,36 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
             rejected, _ = plan(now, arch=saved, fetch=Fetcher({url:bad}), verified=PRODUCTION_VERIFIED)
             self.assertEqual(rejected['candidate'], saved)
 
+
+class TrinityCoverage(unittest.TestCase):
+    def test_trinity_five_parts_recover_without_touching_neighbor(self):
+        date, neighbor = '2027-05-23', '2027-05-24'
+        url = U.page_url(dt.date.fromisoformat(date))
+        title = 'The Solemnity of the Most Holy Trinity'
+        refs = ['Deuteronomy 4:32-34, 39-40', 'Psalm 33:4-5, 6, 9, 18-19, 20, 22',
+                'Romans 8:14-17', 'Revelation 1:8', 'Matthew 28:16-20']
+        parts = list(zip(('Reading 1','Responsorial Psalm','Reading 2','Alleluia','Gospel'), refs))
+        blocks = ''.join(f'<header class="content-header"><h3 class="name">{label}</h3>'
+                         f'<p class="address"><a>{cite}</a></p></header><p>Synthetic part {i} text.</p>'
+                         for i,(label,cite) in enumerate(parts))
+        page = (f'<html><head><title>{title} | USCCB</title><link rel="canonical" href="{url}"></head>'
+                f'<body><time datetime="{date}">{date}</time><h2>{title}</h2><div class="b-verse">{blocks}</div></body></html>')
+        saved = {date:{'sections':[], 'audio':'12345678'}, neighbor:{'sections':[], 'audio':'23456789'}}
+        now = date+'T12:00:00-04:00'
+        report, fetch = plan(now, arch=saved, fetch=Fetcher({url:page}), verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'], [date], report['dates'])
+        self.assertEqual(fetch.urls, [url])
+        self.assertEqual(report['candidate'][neighbor], saved[neighbor])
+        self.assertEqual(report['candidate'][date]['audio'], saved[date]['audio'])
+        self.assertEqual([s['cite'] for s in report['candidate'][date]['sections']], refs)
+        repeat, fetch = plan(now, arch=report['candidate'], fetch=Fetcher({}), verified=PRODUCTION_VERIFIED)
+        self.assertEqual(repeat['changed'], [])
+        self.assertEqual(fetch.urls, [])
+        for bad in (page.replace(refs[2],'Hebrews 9:11-15'),
+                    page.replace(refs[4],'Mark 14:12-16, 22-26'),
+                    page.replace(title,'The Solemnity of the Most Holy Body and Blood of Christ')):
+            rejected, _ = plan(now, arch=saved, fetch=Fetcher({url:bad}), verified=PRODUCTION_VERIFIED)
+            self.assertEqual(rejected['candidate'], saved)
+
 if __name__ == '__main__':
     unittest.main()
