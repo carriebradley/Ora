@@ -626,5 +626,14 @@
     "gospel": "John 16:20-23",
     "source_title": "Friday of the Sixth Week of Easter",
     "source": "https://bible.usccb.org/bible/readings/050727.cfm"
+  },
+  "2027-05-10": {
+    "first": "Acts 19:1-8",
+    "psalm": "Psalm 68:2-3ab, 4-5acd, 6-7ab",
+    "psalm_response_pairs": 4,
+    "acclamation": "Colossians 3:1",
+    "gospel": "John 16:29-33",
+    "source_title": "Monday of the Seventh Week of Easter",
+    "source": "https://bible.usccb.org/bible/readings/051027.cfm"
   }
 }
