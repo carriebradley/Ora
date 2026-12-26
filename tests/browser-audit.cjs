@@ -200,7 +200,11 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  const browser=await chromium.launch({...(process.env.ORA_CHROMIUM ? {executablePath:process.env.ORA_CHROMIUM} : fs.existsSync('/usr/bin/chromium') ? {executablePath:'/usr/bin/chromium'} : {}),headless:true,args:['--no-sandbox']});
  const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'allow'});
  const page=await context.newPage();const errors=[],results=[],violations=[];
- page.on('pageerror',e=>{errors.push(e.message);console.error('PAGE ERROR:',e.message)});
+ page.on('pageerror',e=>{errors.push(e.message);console.error('PAGE ERROR:',e.stack || e.message)});
+ page.on('requestfailed',r=>{
+  if(new URL(r.url()).pathname.endsWith('/roman-office-texts-data.js'))
+   console.error('Roman Office data-script request failed:',r.failure()?.errorText);
+ });
  await context.route('**/*',route=>route.request().url().startsWith(process.env.ORA_BASE_URL || 'http://127.0.0.1:8765/')?route.continue():route.abort());
  const base=process.env.ORA_BASE_URL || 'http://127.0.0.1:8765/';
  // Source coverage belongs in More, not among the spoken prayers. The
@@ -334,6 +338,7 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  await require('./roman-readings-date-race-browser.cjs')(browser,base);
  await require('./private-office-update-browser.cjs')(browser);
  await require('./interrupted-update-browser.cjs')(browser);
+ await require('./roman-office-bundle-unavailable-browser.cjs')(browser,base);
  const feastContext = await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
  try {
   const feastPage = await feastContext.newPage();
