@@ -590,5 +590,23 @@
     "gospel": "John 15:9-11",
     "source_title": "Memorial of Saint Catherine of Siena, Virgin and Doctor of the Church",
     "source": "https://bible.usccb.org/bible/readings/042927.cfm"
+  },
+  "2027-05-01": {
+    "first": "Acts 16:1-10",
+    "psalm": "Psalm 100:1b-2, 3, 5",
+    "psalm_response_pairs": 4,
+    "acclamation": "Colossians 3:1",
+    "gospel": "John 15:18-21",
+    "source_title": "Saturday of the Fifth Week of Easter",
+    "source": "https://bible.usccb.org/bible/readings/050127.cfm"
+  },
+  "2027-05-03": {
+    "first": "1 Corinthians 15:1-8",
+    "psalm": "Psalm 19:2-3, 4-5",
+    "psalm_response_pairs": 3,
+    "acclamation": "John 14:6b, 9c",
+    "gospel": "John 14:6-14",
+    "source_title": "Feast of Saints Philip and James, Apostles",
+    "source": "https://bible.usccb.org/bible/readings/050327.cfm"
   }
 }

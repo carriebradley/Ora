@@ -438,5 +438,15 @@
     "title": "Saint Catherine of Siena, Virgin and Doctor",
     "rank": "Memorial",
     "season": "Easter Time"
+  },
+  "2027-05-01": {
+    "title": "Saturday of the 5th Week of Easter",
+    "rank": "Weekday",
+    "season": "Easter Time"
+  },
+  "2027-05-03": {
+    "title": "Saints Philip and James, Apostles",
+    "rank": "Feast",
+    "season": "Easter Time"
   }
 }
