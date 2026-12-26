@@ -1428,3 +1428,12 @@ test('June 6 Tenth Sunday in Ordinary Time has five exact citations offline',asy
  for(const ref of ['Genesis 3:9-15','Psalm 130:1-2, 3-4, 5-6, 7-8','2 Corinthians 4:13—5:1','John 12:31b-32','Mark 3:20-35','U.S. Lectionary 89','/readings/060627.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Tobit 6:10-11|Mark 12:28-34|Matthew 28:16-20/);
 });
+
+test('June 8 Ordinary Time weekday keeps all exact citations offline',async()=>{
+ const date='2027-06-08';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['2 Corinthians 1:18-22','Psalm 119:129, 130, 131, 132, 133, 135','Matthew 5:16','Matthew 5:13-16','U.S. Lectionary 360','/readings/060827.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Genesis 3:9-15|Mark 3:20-35|2 Corinthians 4:13/);
+});

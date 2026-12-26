@@ -2171,6 +2171,10 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            ['Tobit 6:10-11; 7:1bcde, 9-17; 8:4-9a','Psalm 128:1-2, 3, 4-5','See 2 Timothy 1:10','Mark 12:28-34'],
                            title='Memorial of Saint Charles Lwanga and Companions, Martyrs')
 
+    def test_june_8_recovers_ordinary_weekday_without_touching_neighbor(self):
+        self.check_weekday('2027-06-08','2027-06-09','Tuesday',
+                           ['2 Corinthians 1:18-22','Psalm 119:129, 130, 131, 132, 133, 135','Matthew 5:16','Matthew 5:13-16'],week='Tenth')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
