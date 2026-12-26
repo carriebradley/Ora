@@ -552,7 +552,7 @@ class RepeatedPsalmResponse(unittest.TestCase):
         rss=copy.deepcopy(record);rss['sections'][1]['text']='Single legitimate synthetic psalm response.'
         self.assertEqual(U.validate_record(rss,day,spec,{}),[])
 
-    def test_may_first_third_and_fifth_dated_refrains(self):
+    def test_may_first_third_fifth_and_seventh_dated_refrains(self):
         from test_dated_page_schedule import plan, Fetcher
         cases=[
             ('2027-05-01','2027-05-02','Saturday of the Fifth Week of Easter','Saturday of the 5th Week of Easter','Weekday',4,'2a',
@@ -561,6 +561,8 @@ class RepeatedPsalmResponse(unittest.TestCase):
              ['1 Corinthians 15:1-8','Psalm 19:2-3, 4-5','John 14:6b, 9c','John 14:6-14']),
             ('2027-05-05','2027-05-06','Wednesday of the Sixth Week of Easter','Wednesday of the 6th Week of Easter','Weekday',5,None,
              ['Acts 17:15, 22—18:1','Psalm 148:1-2, 11-12, 13, 14','John 14:16','John 16:12-15']),
+            ('2027-05-07','2027-05-08','Friday of the Sixth Week of Easter','Friday of the 6th Week of Easter','Weekday',4,'8a',
+             ['Acts 18:9-18','Psalm 47:2-3, 4-5, 6-7','See Luke 24:46, 26','John 16:20-23']),
         ]
         for date,neighbor,title,cal_title,rank,count,ref,cites in cases:
             with self.subTest(date=date):
