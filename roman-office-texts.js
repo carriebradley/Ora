@@ -5,6 +5,11 @@
   else root.RomanOfficeTexts=factory(root.RomanOfficeTextsData);
 })(typeof globalThis!=='undefined'?globalThis:this,function(data){
   'use strict';
+  // A cancelled or unavailable data-script request must not abort the
+  // whole app or silently substitute a different Office. The prayer view
+  // explicitly reports an unavailable bundle until the next full load.
+  if(!data?.metadata || !data?.records || typeof data.records!=='object' ||
+    Array.isArray(data.records) || !Object.keys(data.records).length) return null;
   const ordinary=Object.freeze({
     opening:'God, come to my assistance.\n— Lord, make haste to help me.',
     gloria:'Glory to the Father, and to the Son, and to the Holy Spirit:\n— as it was in the beginning, is now, and will be for ever. Amen.',

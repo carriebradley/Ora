@@ -3133,6 +3133,9 @@
       else if (s.type === 'quote') h += `<div class="quote">“${esc(s.q.t)}”<small>${esc(s.q.s)} · ${esc(s.q.w)}</small></div>`;
       else if (s.type === 'art') h += artHTML(s.a);
       else if (s.type === 'readings') h += (rite === 'byz' ? byzReadingsHTML(v) : rite === 'sarum' ? sarumMassHTML(v) : romanReadingsHTML(st.date));
+      else if (s.type === 'office' && rite === 'roman' && (!window.Hours || !self.RomanOfficeTexts)) {
+        h += '<div class="roman-office-unavailable" role="status"><p>The Roman Office text library did not load. Reconnect and reopen Ora. Your saved books and bookmarks are not affected.</p><p>Use your breviary or the recording if available.</p></div>'+ '<div class="row">'+linksHTML('roman',s.hour)+'</div>';
+      }
       else if (s.type === 'office') h += window.Hours
         ? (rite === 'roman'
             ? (s.which === 'C' ? romanNightHTML() : officePrayerMarkup(Hours.modern(L, P(st.date), s.which, S),s.which==='L'))
@@ -4060,7 +4063,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v773';
+  const APP_BUILD = 'ora-v774';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
