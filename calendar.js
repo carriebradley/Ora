@@ -709,6 +709,21 @@
   const byzTable = () => byzCache || (byzCache = BYZ_SEED.split('\n').map(l => { const [md, name, lvl] = l.split('|'); const [m, d] = md.split('/').map(Number); return { m, d, name, lvl }; }));
   const pascha = (y, o) => o.byzPascha === 'julian' ? julianEaster(y) : westernEaster(y);
 
+  // dayInfo assembles all three calendars, and users can switch Byzantine
+  // churches without loading a new shell. Both adapters and their data must
+  // already exist before the app offers navigation.
+  function byzantineSourcesReady() {
+    try {
+      const node = typeof module === 'object' && module.exports;
+      const E = node ? require('./edmonton.js') : globalThis.Edmonton;
+      const M = node ? require('./melkite.js') : globalThis.Melkite;
+      const ready = source => typeof source?.calendar === 'function' &&
+        typeof source?.read === 'function' && source.source?.days &&
+        typeof source.source.days === 'object';
+      return Boolean(ready(E) && E.source.fixed && E.source.withheld && ready(M));
+    } catch (_) { return false; }
+  }
+
   function byzantine(d, o) {
     o = opts(o);
     if (o.byzChurch === 'ukrainian' && o.byzSource === 'edmonton') {
@@ -838,7 +853,7 @@
     return { date: iso(d), weekday: DN[dow(d)], roman: roman(d, o), ef: extraordinary(d, o), byz: byzantine(d, o) };
   }
 
-  return { day, roman, romanOffice, bostonHolyDay, oorKey, extraordinary, byzantine, byzAnnaDay, westernEaster, julianEaster, advent, setData, DEFAULTS, D, add, iso, DN, MN, ORD };
+  return { day, roman, romanOffice, bostonHolyDay, oorKey, extraordinary, byzantine, byzantineSourcesReady, byzAnnaDay, westernEaster, julianEaster, advent, setData, DEFAULTS, D, add, iso, DN, MN, ORD };
 });
 
 
