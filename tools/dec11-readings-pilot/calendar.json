@@ -428,5 +428,10 @@
     "title": "5th Sunday of Easter",
     "rank": "Sunday",
     "season": "Easter Time"
+  },
+  "2027-04-27": {
+    "title": "Tuesday of the 5th Week of Easter",
+    "rank": "Weekday",
+    "season": "Easter Time"
   }
 }

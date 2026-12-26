@@ -1338,3 +1338,13 @@ test('Fifth Sunday of Easter takes precedence on April 25 with all five citation
   assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Mark 16:15-20|1 Peter 5:5b-14|Acts 13:26-33/);
 });
+
+test('April 27 has independently verified weekday citations offline',async()=>{
+ const date='2027-04-27';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0,date);
+ const html=render(reading,date,false);
+ for(const ref of ['Acts 14:19-28','Psalm 145:10-11, 12-13ab, 21','See Luke 24:46, 26','John 14:27-31a','U.S. Lectionary 286','/readings/042727.cfm'])
+  assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/John 15:1-8|Acts 9:26-31/);
+});
