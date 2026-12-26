@@ -2,7 +2,11 @@ const assert=require('node:assert/strict'),path=require('node:path');
 module.exports=async(page,base,artifacts)=>{
  const cards='#app > .justice-daily > .card, #app > section.card, #app > details.card';
  const distinct=async()=>{
-  const styles=await page.locator(cards).evaluateAll(cards=>cards.map(c=>{const icon=c.querySelector('[data-justice-icon]'),style=getComputedStyle(c);return {border:style.borderLeftColor,right:style.borderRightColor,icon:icon?.dataset.justiceIcon,color:icon?getComputedStyle(icon).color:''};}));
+  // The readings feed can replace every card between a Playwright locator's
+  // element collection and its evaluation. Detached cards have empty computed
+  // styles, which falsely reports one color for all seven cards. Query and
+  // measure the current document in one synchronous browser evaluation.
+  const styles=await page.evaluate(selector=>[...document.querySelectorAll(selector)].map(c=>{const icon=c.querySelector('[data-justice-icon]'),style=getComputedStyle(c);return {border:style.borderLeftColor,right:style.borderRightColor,icon:icon?.dataset.justiceIcon,color:icon?getComputedStyle(icon).color:''};}),cards);
   assert.ok(styles.length>=6);assert.equal(new Set(styles.map(s=>s.border)).size,styles.length,'each card has its own color');
   assert.equal(new Set(styles.map(s=>s.icon)).size,styles.length,'each card has its own icon');
   for(const s of styles){assert.ok(s.icon);assert.equal(s.color,s.border,'icon matches its card');assert.equal(s.right,s.border,'both edges match');}
