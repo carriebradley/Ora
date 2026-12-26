@@ -244,3 +244,44 @@ class RepeatedPsalmResponse(unittest.TestCase):
         for bad in (True, 1, '4', -1, 21, None):
             row=dict(PRODUCTION_VERIFIED[date],psalm_response_pairs=bad)
             self.assertFalse(U.expectation_for(day,cal,{date:row},require_verified=True).supported)
+
+    def test_april_sixteen_named_psalm_response_reference(self):
+        from test_dated_page_schedule import plan, Fetcher
+        date='2027-04-16';neighbor='2027-04-17';day=dt.date.fromisoformat(date)
+        url=U.page_url(day)
+        parts=[('Reading 1','Acts 9:1-20'),('Responsorial Psalm','Psalm 117:1bc, 2'),
+               ('Alleluia','John 6:56'),('Gospel','John 6:52-59')]
+        primary='R. Synthetic primary response.'
+        alternate='R. Synthetic alternate response.'
+        pair='<br>Or<br>'+alternate
+        body='R. (Mark 16:15) Synthetic primary response.'+pair+('<br>Synthetic stanza.<br>'+primary+pair)*2
+        page=html(parts).replace(ISO,date).replace(URL,url).replace(TITLE,'Friday of the Third Week of Easter').replace('Synthetic passage 1.',body)
+        saved={date:{'audio':'12345678','sections':[]},neighbor:{'audio':'23456789','sections':[]}}
+        now=date+'T12:00:00-04:00'
+        report,fetch=plan(now,arch=saved,fetch=Fetcher({url:page}),verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'],[date],report['dates'])
+        self.assertEqual(fetch.urls,[url])
+        record=report['candidate'][date]
+        self.assertEqual(record['audio'],saved[date]['audio'])
+        self.assertEqual([s['cite'] for s in record['sections']],[c for _,c in parts])
+        self.assertEqual(report['candidate'][neighbor],saved[neighbor])
+        self.assertEqual(record['sections'][1]['text'].count('Or'),3)
+        repeat,fetch=plan(now,arch=report['candidate'],fetch=Fetcher({}),verified=PRODUCTION_VERIFIED)
+        self.assertEqual(repeat['changed'],[])
+        self.assertEqual(fetch.urls,[])
+        for invalid in (page.replace(pair,'',1),page.replace(alternate,'R. Different response.',1),
+                        page.replace('(Mark 16:15)','(Mark 16:14)'),
+                        page.replace('(Mark 16:15) ',''),
+                        page.replace('(Mark 16:15)','(1)'),
+                        page.replace('Synthetic passage 3.','First gospel.<br>Or<br>Unverified alternative.')):
+            rejected,_=plan(now,arch=saved,fetch=Fetcher({url:invalid}),verified=PRODUCTION_VERIFIED)
+            self.assertEqual(rejected['candidate'],saved)
+        cal={'title':'Friday of the 3rd Week of Easter','rank':'Weekday','season':'Easter Time'}
+        spec=U.expectation_for(day,cal,PRODUCTION_VERIFIED,require_verified=True)
+        rss=copy.deepcopy(record);rss['sections'][1]['text']='Single legitimate synthetic psalm response.'
+        self.assertEqual(U.validate_record(rss,day,spec,{}),[])
+        for bad in (True, '', 'unverified wording', None):
+            row=dict(PRODUCTION_VERIFIED[date],psalm_response_reference=bad)
+            self.assertFalse(U.expectation_for(day,cal,{date:row},require_verified=True).supported)
+        row=dict(PRODUCTION_VERIFIED[date]);del row['psalm_response_pairs']
+        self.assertFalse(U.expectation_for(day,cal,{date:row},require_verified=True).supported)

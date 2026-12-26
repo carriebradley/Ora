@@ -128,11 +128,12 @@ def is_or_marker(text: str) -> bool:
     return ' '.join((text or '').replace('\xa0', ' ').split()).lower().rstrip(':').strip() == 'or'
 
 
-def repeated_response_options(text: str) -> bool:
+def repeated_response_options(text: str, source_reference: str = '', require_reference: bool = False) -> bool:
     """Only accept standalone Or markers separating recurring psalm refrains.
 
     A numeric parenthetical verse reference may prefix the first printed
-    response. Do not remove any wording or normalize away distinct readings.
+    response. A date-specific named reference may also be independently pinned.
+    Do not remove any wording or normalize away distinct readings.
     """
     lines = [' '.join(line.split()) for line in text.splitlines() if line.strip()]
     markers = [i for i, line in enumerate(lines) if is_or_marker(line)]
@@ -145,9 +146,12 @@ def repeated_response_options(text: str) -> bool:
         before = re.fullmatch(r'R\.\s+(.+)', lines[i-1], re.I)
         after = re.fullmatch(r'R\.\s+(.+)', lines[i+1], re.I)
         # The first printed reference can touch the response or R. marker.
-        # Accept a numeric parenthetical only here, never arbitrary wording.
-        numbered = (re.fullmatch(r'R\.\s*\(\d+[a-z]?\)\s*(\S.*)', lines[i-1], re.I)
+        # Accept only a numeric or explicitly pinned reference, never arbitrary wording.
+        reference_pattern = re.escape(source_reference) if source_reference else r'\d+[a-z]?'
+        numbered = (re.fullmatch(r'R\.\s*\(' + reference_pattern + r'\)\s*(\S.*)', lines[i-1], re.I)
                     if number == 0 else None)
+        if number == 0 and source_reference and require_reference and not numbered:
+            return False
         if not (before or numbered) or not after:
             return False
         first = numbered.group(1) if numbered else before.group(1)
@@ -446,6 +450,7 @@ class FormSpec:
     source_title: str = ''       # optional exact dated-source heading
     optional_sequence: str = ''  # separately witnessed title, optional in RSS only
     psalm_response_pairs: int = 0  # independently witnessed recurring response pairs in the dated page
+    psalm_response_reference: str = ''  # exact named reference printed before first refrain
 
 
 @dataclass
@@ -591,6 +596,7 @@ def _apply_verified(exp: Expectation, verified: dict) -> Expectation:
     source_title = row.get('source_title', '')
     optional_sequence = row.get('optional_sequence', '')
     psalm_response_pairs = row.get('psalm_response_pairs', 0)
+    psalm_response_reference = row.get('psalm_response_reference', '')
     if (not isinstance(gospel_options, list) or
             (gospel_options and (len(gospel_options) < 2 or
              any(not isinstance(c, str) or len(cite_alts(c)) != 1 for c in gospel_options) or
@@ -600,10 +606,13 @@ def _apply_verified(exp: Expectation, verified: dict) -> Expectation:
             ('psalm_response_pairs' in row and (type(psalm_response_pairs) is not int or
               not 2 <= psalm_response_pairs <= 20 or not source_title or not isinstance(row.get('psalm'), str)
               or len(cite_alts(row['psalm'])) != 1)) or
+            ('psalm_response_reference' in row and (not psalm_response_pairs or
+              not isinstance(psalm_response_reference, str) or
+              not re.fullmatch(r'[1-3]? ?[A-Z][a-z]+(?: [A-Z][a-z]+)* \d+:\d+[a-z]?', psalm_response_reference))) or
             (optional_sequence and (len(cite_alts(optional_sequence)) != 1 or SEQ in base.roles or not source_title))):
         return _unsupported(exp.date, exp.calendar, 'verified_option_pins_invalid')
     forms = {exp.default: FormSpec(base.key, base.label, base.variants, base.roles, verified_pins(row),
-                                   base.words, 'caller-supplied verified table', tuple(gospel_options), source_title, optional_sequence, psalm_response_pairs)}
+                                   base.words, 'caller-supplied verified table', tuple(gospel_options), source_title, optional_sequence, psalm_response_pairs, psalm_response_reference)}
     mem = row.get('memorial')
     if isinstance(mem, dict) and mem.get('first') and mem.get('gospel'):
         forms['memorial'] = FormSpec('memorial', 'Memorial option (separate from the day\'s default readings)', ('',),
@@ -748,7 +757,7 @@ def check_sections(sections, spec: FormSpec, known: Optional[dict] = None, *, da
             if (not isinstance(ref, str) or not ref.strip() or not isinstance(body, str)
                     or len(re.sub(r'\s+', '', body)) < MIN_TEXT_CHARS):
                 bad.append(f'malformed_alternative:{r}')
-        if (spec.optional_sequence or spec.psalm_response_pairs) and r == PS and not repeated_response_options(t):
+        if (spec.optional_sequence or spec.psalm_response_pairs) and r == PS and not repeated_response_options(t, spec.psalm_response_reference, dated_page):
             bad.append('unseparated_psalm_option')
         if spec.psalm_response_pairs:
             # This date's witnessed choices are recurring refrains within
