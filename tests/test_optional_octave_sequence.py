@@ -1,0 +1,121 @@
+"""Synthetic appointed section boundaries; no source prose."""
+import copy
+import datetime as dt
+import unittest
+from test_dated_page_schedule import U, PRODUCTION_VERIFIED
+from fetch_readings import complete_default_slots, hold_unordered_appointment
+
+ISO='2027-03-29'
+DAY=dt.date.fromisoformat(ISO)
+URL=U.page_url(DAY)
+TITLE='Monday in the Octave of Easter'
+CAL={'title':'Monday within the Octave of Easter','rank':'Solemnity','season':'Easter Time'}
+PARTS=[('Reading 1','Acts 2:14, 22-33'),
+       ('Responsorial Psalm','Psalm 16:1-2a and 5, 7-8, 9-10, 11'),
+       ('Sequence-- optional','Victimae paschali laudes'),
+       ('Alleluia','Psalm 118:24'),('Gospel','Matthew 28:8-15')]
+ROW=dict(first=PARTS[0][1],psalm=PARTS[1][1],optional_sequence=PARTS[2][1],
+         acclamation=PARTS[3][1],gospel=PARTS[4][1],source=URL,source_title=TITLE)
+
+def exp(row=ROW):
+    return U.expectation_for(DAY,CAL,{**PRODUCTION_VERIFIED,ISO:row},require_verified=True)
+def rec(parts=PARTS):
+    return dict(link=URL,title=TITLE,audio='12345678',
+                sections=[dict(label=l,cite=c,text='Synthetic substantial part '+str(i))
+                          for i,(l,c) in enumerate(parts)])
+def html(parts=PARTS):
+    blocks=''.join(f'<header class="content-header"><h3 class="name">{label}</h3>'
+                   f'<p class="address"><a>{cite}</a></p></header><p>Synthetic passage {i}.</p>'
+                   for i,(label,cite) in enumerate(parts))
+    return (f'<html><head><title>{TITLE} | USCCB</title><link rel="canonical" href="{URL}"></head>'
+            f'<body><time datetime="{ISO}">{ISO}</time><div class="b-lectionary"><h2>{TITLE}</h2>'
+            '</div><div class="b-verse">'+blocks+'</div></body></html>')
+
+class OptionalSequence(unittest.TestCase):
+    def test_dated_page_retains_witnessed_optional_sequence(self):
+        errors,parts=U.validate_page(U.parse_page(html()),URL,DAY,exp(),{})
+        self.assertEqual(errors,[])
+        self.assertEqual([x['label'] for x in parts],[l for l,_ in PARTS])
+        self.assertEqual([x['cite'] for x in parts],[c for _,c in PARTS])
+    def test_dated_page_missing_or_mislabeled_sequence_rejected(self):
+        for parts in (PARTS[:2]+PARTS[3:],
+                      PARTS[:2]+[('Sequence','Victimae paschali laudes')]+PARTS[3:],
+                      PARTS[:2]+[('Sequence-- optional','Unverified alternate sequence')]+PARTS[3:],
+                      PARTS[:2]+PARTS[3:]+[PARTS[2]],
+                      PARTS[:3]+[PARTS[2]]+PARTS[3:]):
+            self.assertTrue(U.validate_page(U.parse_page(html(parts)),URL,DAY,exp(),{})[0])
+    def test_rss_may_legitimately_omit_optional_section(self):
+        for parts in (PARTS,PARTS[:2]+PARTS[3:],PARTS[:2]+[('Sequence',PARTS[2][1])]+PARTS[3:]):
+            self.assertEqual(U.validate_record(rec(parts),DAY,exp(),{}),[])
+        wrong=rec();wrong['sections'][2]['cite']='Unverified alternate sequence'
+        self.assertTrue(U.validate_record(wrong,DAY,exp(),{}))
+        wrong=rec();wrong['sections'][2]['text']=''
+        self.assertTrue(U.validate_record(wrong,DAY,exp(),{}))
+    def test_unpinned_date_does_not_admit_sequence(self):
+        row=dict(ROW);del row['optional_sequence']
+        self.assertTrue(U.validate_record(rec(),DAY,exp(row),{}))
+        self.assertEqual(U.validate_record(rec(PARTS[:2]+PARTS[3:]),DAY,exp(row),{}),[])
+    def test_full_optional_sequence_record_protected_from_unordered_replacement(self):
+        self.assertTrue(complete_default_slots(rec()))
+        incoming=rec(PARTS[:2]+PARTS[3:])
+        self.assertTrue(hold_unordered_appointment(ISO,rec(),incoming))
+        self.assertEqual(incoming,rec(), 'later omission must retain the saved full sequence')
+        self.assertFalse(complete_default_slots(rec(PARTS[:2]+[('Sequence-- optional','')]+PARTS[3:])))
+
+    def test_bad_optional_sequence_metadata_cannot_enable_a_form(self):
+        for title in ('A or B', [], None):
+            row=dict(ROW,optional_sequence=title)
+            self.assertFalse(exp(row).supported)
+        self.assertFalse(exp(dict(ROW,source_title='')).supported)
+
+    def test_psalm_response_options_are_not_flattened_readings(self):
+        # A verse number is printed only with the first refrain. The two
+        # distinct responses repeat after each stanza and remain one psalm.
+        first='R. (5) Synthetic primary refrain.'
+        primary='R. Synthetic primary refrain.'
+        alternative='R. Synthetic alternate refrain.'
+        body='\n'.join([first,'Or:',alternative,'Synthetic stanza one.',
+                        primary,'OR',alternative,'Synthetic stanza two.',
+                        primary,'Or',alternative])
+        item=rec();item['sections'][1]['text']=body
+        self.assertEqual(U.validate_record(item,DAY,exp(),{}),[])
+        for broken in (body.replace('R. (5) Synthetic primary refrain.','R. A different response.'),
+                       body.replace('Synthetic stanza one.','Or\nSynthetic stanza one.'),
+                       body.replace('R. Synthetic alternate refrain.','A separate reading.',1),
+                       body.replace('R. Synthetic alternate refrain.','R. New alternative.',1),
+                       body+'\nOr',
+                       body.replace('(5) ','(unverified) ')):
+            item=rec();item['sections'][1]['text']=broken
+            self.assertIn('unseparated_psalm_option',U.validate_record(item,DAY,exp(),{}))
+
+    def test_mandatory_gospel_and_psalm_still_required(self):
+        for parts in (PARTS[:-1],PARTS[:1]+PARTS[2:],PARTS[:2]+PARTS[3:4]):
+            self.assertTrue(U.validate_record(rec(parts),DAY,exp(),{}))
+
+class ProductionOptionalSequence(unittest.TestCase):
+    def test_scheduled_import_is_date_scoped_and_idempotent(self):
+        from test_dated_page_schedule import plan, Fetcher
+        neighbor='2027-03-30'
+        saved={ISO:{'audio':'12345678','sections':[]},neighbor:{'audio':'23456789','sections':[]}}
+        now=ISO+'T12:00:00-04:00'
+        page=html()
+        report, fetch=plan(now,arch=saved,fetch=Fetcher({URL:page}),verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'],[ISO],report['dates'])
+        self.assertEqual(fetch.urls,[URL])
+        actual=report['candidate'][ISO]
+        self.assertEqual(actual['audio'],saved[ISO]['audio'])
+        self.assertEqual([p['cite'] for p in actual['sections']],[c for l,c in PARTS])
+        self.assertEqual(report['candidate'][neighbor],saved[neighbor])
+        repeat,fetch=plan(now,arch=report['candidate'],fetch=Fetcher({}),verified=PRODUCTION_VERIFIED)
+        self.assertEqual(repeat['changed'],[])
+        self.assertEqual(fetch.urls,[])
+        for invalid in (html(PARTS[:2]+PARTS[3:]),html(PARTS[:2]+[('Sequence-- optional','Wrong title')]+PARTS[3:]),
+                        page.replace('Synthetic passage 1.','Synthetic passage 1.<br>Or<br>Separate reading')):
+            rejected,_=plan(now,arch=saved,fetch=Fetcher({URL:invalid}),verified=PRODUCTION_VERIFIED)
+            self.assertEqual(rejected['candidate'],saved)
+
+    def test_production_pin_accepts_rss_with_or_without_optional_sequence(self):
+        spec=U.expectation_for(DAY,CAL,PRODUCTION_VERIFIED,require_verified=True)
+        self.assertTrue(spec.supported)
+        self.assertEqual(U.validate_record(rec(),DAY,spec,{}),[])
+        self.assertEqual(U.validate_record(rec(PARTS[:2]+PARTS[3:]),DAY,spec,{}),[])

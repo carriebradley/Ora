@@ -493,7 +493,10 @@ def complete_default_slots(record):
         role = {
             'reading': 'first', 'reading 1': 'first', 'reading 2': 'second',
             'responsorial psalm': 'psalm', 'psalm': 'psalm',
-            'sequence': 'sequence', 'alleluia': 'acclamation',
+            'sequence': 'sequence', 'sequence-- optional': 'optional_sequence',
+            'sequence -- optional': 'optional_sequence', 'sequence – optional': 'optional_sequence',
+            'sequence - optional': 'optional_sequence', 'sequence — optional': 'optional_sequence',
+            'alleluia': 'acclamation',
             'verse before the gospel': 'acclamation', 'gospel acclamation': 'acclamation',
             'acclamation before the gospel': 'acclamation',
             'lenten gospel acclamation': 'acclamation', 'gospel': 'gospel',
@@ -502,9 +505,13 @@ def complete_default_slots(record):
             return False
         if role not in ('acclamation', 'sequence') and not part['cite'].strip():
             return False
-        roles.append(role)
+        # A complete record with a separately printed optional sequence is
+        # still protected from unordered replacement. Normalize only exact
+        # recognized labels here; keep their original rubric in the record.
+        roles.append('sequence' if role == 'optional_sequence' else role)
     return roles in (['first', 'psalm', 'acclamation', 'gospel'],
                      ['first', 'psalm', 'second', 'acclamation', 'gospel'],
+                     ['first', 'psalm', 'sequence', 'acclamation', 'gospel'],
                      ['first', 'psalm', 'second', 'sequence', 'acclamation', 'gospel'])
 
 
