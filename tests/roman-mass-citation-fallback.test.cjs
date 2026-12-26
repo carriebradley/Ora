@@ -1359,12 +1359,13 @@ test('April 29 Saint Catherine memorial has independently verified dated citatio
  assert.doesNotMatch(html,/John 14:27-31a|Acts 14:19-28/);
 });
 
-test('May 1, 5 and 7 dated weekdays and May 3 apostles feast have verified offline citations',async()=>{
+test('May 1, 5, 7 and 10 dated weekdays and May 3 apostles feast have verified offline citations',async()=>{
  for(const [date,refs,wrong] of [
   ['2027-05-01',['Acts 16:1-10','Psalm 100:1b-2, 3, 5','Colossians 3:1','John 15:18-21','U.S. Lectionary 290','/readings/050127.cfm'],/Matthew 13:54-58|Colossians 3:14-15/],
   ['2027-05-03',['1 Corinthians 15:1-8','Psalm 19:2-3, 4-5','John 14:6b, 9c','John 14:6-14','U.S. Lectionary 561','/readings/050327.cfm'],/John 15:18-21|Acts 16:1-10/],
   ['2027-05-05',['Acts 17:15, 22—18:1','Psalm 148:1-2, 11-12, 13, 14','John 14:16','John 16:12-15','U.S. Lectionary 293','/readings/050527.cfm'],/John 14:6-14|1 Corinthians 15:1-8/],
-  ['2027-05-07',['Acts 18:9-18','Psalm 47:2-3, 4-5, 6-7','See Luke 24:46, 26','John 16:20-23','U.S. Lectionary 295','/readings/050727.cfm'],/John 16:12-15|Acts 17:15/ ]
+  ['2027-05-07',['Acts 18:9-18','Psalm 47:2-3, 4-5, 6-7','See Luke 24:46, 26','John 16:20-23','U.S. Lectionary 295','/readings/050727.cfm'],/John 16:12-15|Acts 17:15/ ],
+  ['2027-05-10',['Acts 19:1-8','Psalm 68:2-3ab, 4-5acd, 6-7ab','Colossians 3:1','John 16:29-33','U.S. Lectionary 297','/readings/051027.cfm'],/John 16:20-23|Acts 18:9-18/]
  ]){
   const {reading,requests}=await exercise(null,{date,reject:true});
   assert.equal(requests,0,date);
