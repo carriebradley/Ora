@@ -644,5 +644,17 @@
     "gospel": "John 15:9-17",
     "source_title": "Feast of Saint Matthias, Apostle",
     "source": "https://bible.usccb.org/bible/readings/051427.cfm"
+  },
+  "2027-05-17": {
+    "first": "Genesis 3:9-15, 20 or Acts 1:12-14",
+    "first_options": [
+      "Genesis 3:9-15, 20",
+      "Acts 1:12-14"
+    ],
+    "acclamation_uncited": true,
+    "psalm": "Psalm 87:1-2, 3 and 5, 6-7",
+    "gospel": "John 19:25-34",
+    "source_title": "Memorial of the Blessed Virgin Mary, Mother of the Church",
+    "source": "https://bible.usccb.org/bible/readings/051727.cfm"
   }
 }

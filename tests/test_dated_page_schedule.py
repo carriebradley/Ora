@@ -1166,7 +1166,7 @@ class VerifiedPsalmPinTests(unittest.TestCase):
             # Each test uses citations only and synthetic text. A plausible but
             # unrelated psalm may never pass with matching first reading and Gospel.
             good = [
-                {'label':'Reading 1', 'cite': row['first'], 'text':'Synthetic first reading.'},
+                {'label':'Reading 1', 'cite': row.get('first_options', [row['first']])[0], 'text':'Synthetic first reading.'},
                 {'label':'Responsorial Psalm', 'cite': row['psalm'], 'text':'Synthetic psalm text.'},
                 {'label':'Alleluia', 'cite':'', 'text':'Synthetic acclamation verse.'},
                 {'label':'Gospel', 'cite':row['gospel'], 'text':'Synthetic gospel text.'},
@@ -2011,6 +2011,138 @@ class FebruaryCoverageBoundaryTests(unittest.TestCase):
         missing_verse, _ = plan(now, arch=saved, fetch=Fetcher({url: page.replace('Synthetic section 2.', 'R. Alleluia')}), verified=PRODUCTION_VERIFIED)
         self.assertEqual(missing_verse['candidate'], saved)
 
+
+# Synthetic first-reading alternative validation; no source prose.
+FIRST_OPTION_ISO = '2027-05-17'
+FIRST_OPTION_DAY = dt.date.fromisoformat(FIRST_OPTION_ISO)
+FIRST_OPTION_URL = U.page_url(FIRST_OPTION_DAY)
+FIRST_OPTION_TITLE = 'Memorial of the Blessed Virgin Mary, Mother of the Church'
+FIRST_OPTION_CAL = {'title': 'Blessed Virgin Mary, Mother of the Church', 'rank': 'Memorial', 'season': 'Ordinary Time'}
+FIRST_OPTION_OPTIONS = ['Genesis 3:9-15, 20', 'Acts 1:12-14']
+FIRST_OPTION_ROW = dict(first=' or '.join(FIRST_OPTION_OPTIONS), first_options=FIRST_OPTION_OPTIONS, acclamation_uncited=True, psalm='Psalm 87:1-2, 3 and 5, 6-7',
+           gospel='John 19:25-34', source_title=FIRST_OPTION_TITLE, source=FIRST_OPTION_URL)
+FIRST_OPTION_PARTS = [('Reading I', FIRST_OPTION_OPTIONS[0]), ('Responsorial Psalm', FIRST_OPTION_ROW['psalm']),
+         ('Alleluia', ''), ('Gospel', FIRST_OPTION_ROW['gospel'])]
+
+def first_option_expectation(row=FIRST_OPTION_ROW):
+    return U.expectation_for(FIRST_OPTION_DAY, FIRST_OPTION_CAL, {**PRODUCTION_VERIFIED, FIRST_OPTION_ISO: row}, require_verified=True)
+
+def first_option_record():
+    sections = [dict(label=l, cite=c, text='Synthetic substantial passage '+str(i))
+                for i, (l,c) in enumerate(FIRST_OPTION_PARTS)]
+    sections[0]['alternatives'] = [dict(cite=FIRST_OPTION_OPTIONS[1], text='Synthetic distinct alternative passage.')]
+    return dict(link=FIRST_OPTION_URL, title=FIRST_OPTION_TITLE, audio='123456', sections=sections)
+
+def first_option_page_of(rec):
+    page = U.Page(title=FIRST_OPTION_TITLE, h1=FIRST_OPTION_TITLE, date_evidence=[('canonical', FIRST_OPTION_DAY)])
+    page.sections = copy.deepcopy(rec['sections'])
+    return page
+
+class FirstReadingOptions(unittest.TestCase):
+    def test_date_page_requires_both_exact_ordered_distinct_options(self):
+        exp = first_option_expectation()
+        self.assertTrue(exp.supported)
+        self.assertEqual(U.validate_page(first_option_page_of(first_option_record()), FIRST_OPTION_URL, FIRST_OPTION_DAY, exp, {})[0], [])
+        for mutation in ('missing', 'wrong-citation', 'reversed', 'duplicate-text', 'flattened',
+                         'unexpected-other', 'flattened-other', 'combined-cite'):
+            with self.subTest(mutation=mutation):
+                r = first_option_record()
+                s = r['sections'][0]
+                if mutation == 'missing':
+                    s.pop('alternatives')
+                elif mutation == 'wrong-citation':
+                    s['alternatives'][0]['cite'] = 'Acts 1:1-2'
+                elif mutation == 'reversed':
+                    s['cite'], s['alternatives'][0]['cite'] = s['alternatives'][0]['cite'], s['cite']
+                elif mutation == 'duplicate-text':
+                    s['alternatives'][0]['text'] = s['text']
+                elif mutation == 'flattened':
+                    s['text'] += '\nOr:\nSynthetic option.'
+                elif mutation == 'unexpected-other':
+                    r['sections'][-1]['alternatives'] = [dict(cite='John 1:1-5', text='Unrelated synthetic reading.')]
+                elif mutation == 'flattened-other':
+                    r['sections'][1]['text'] += '\nOR:\nSynthetic unwanted reading.'
+                else:
+                    s['cite'] = FIRST_OPTION_ROW['first']
+                self.assertTrue(U.validate_page(first_option_page_of(r), FIRST_OPTION_URL, FIRST_OPTION_DAY, exp, {})[0])
+
+    def test_rss_can_supply_either_choice_but_not_flattened_or_wrong_text(self):
+        exp = first_option_expectation()
+        for idx in (0,1):
+            r = first_option_record()
+            s = r['sections'][0]
+            if idx:
+                s.update(s['alternatives'][0])
+            s.pop('alternatives')
+            self.assertEqual(U.validate_record(r, FIRST_OPTION_DAY, exp, {}), [])
+        r = first_option_record()
+        r['sections'][0].pop('alternatives')
+        r['sections'][0]['text'] += '\nOR:\nSynthetic flattened reading.'
+        self.assertTrue(U.validate_record(r, FIRST_OPTION_DAY, exp, {}))
+        for bad_cite in (FIRST_OPTION_ROW['first'], 'Acts 1:1-2'):
+            r = first_option_record()
+            r['sections'][0].pop('alternatives')
+            r['sections'][0]['cite'] = bad_cite
+            self.assertTrue(U.validate_record(r, FIRST_OPTION_DAY, exp, {}))
+
+    def test_malformed_pins_do_not_enable_recovery(self):
+        for opts in (None, [], FIRST_OPTION_OPTIONS[::-1], [FIRST_OPTION_OPTIONS[0]], [FIRST_OPTION_OPTIONS[0], FIRST_OPTION_OPTIONS[0]], [FIRST_OPTION_OPTIONS[0], 'Acts 1:1-2'],
+                     [' or '.join(FIRST_OPTION_OPTIONS), FIRST_OPTION_OPTIONS[1]], 'not a list'):
+            with self.subTest(opts=opts):
+                self.assertFalse(first_option_expectation(dict(FIRST_OPTION_ROW, first_options=opts)).supported)
+        self.assertFalse(first_option_expectation(dict(FIRST_OPTION_ROW, source_title='')).supported)
+
+    def test_uncited_acclamation_is_text_bearing_and_never_fabricated(self):
+        exp = first_option_expectation()
+        for change in ({'cite':'John 1:1'}, {'text':'R. Alleluia, alleluia.'}):
+            r = first_option_record()
+            r['sections'][2].update(change)
+            self.assertTrue(U.validate_page(first_option_page_of(r), FIRST_OPTION_URL, FIRST_OPTION_DAY, exp, {})[0])
+        for row in (dict(FIRST_OPTION_ROW, acclamation_uncited='true'),
+                    dict(FIRST_OPTION_ROW, acclamation='John 1:1')):
+            self.assertFalse(first_option_expectation(row).supported)
+
+    def test_synthetic_page_import_is_lossless_and_idempotent(self):
+        def block(label, cite, body):
+            return (f'<header class="content-header"><h3 class="name">{label}</h3>'
+                    f'<p class="address"><a>{cite}</a></p></header><p>{body}</p>')
+        page = (f'<html><head><title>{FIRST_OPTION_TITLE} | USCCB</title><link rel="canonical" href="{FIRST_OPTION_URL}"></head>'
+                f'<body><time datetime="{FIRST_OPTION_ISO}">{FIRST_OPTION_ISO}</time><h2>{FIRST_OPTION_TITLE}</h2><div class="b-verse">'
+                + block(*FIRST_OPTION_PARTS[0], 'Synthetic first reading.')
+                + f'<p><span><strong>Or</strong></span><br><a>{FIRST_OPTION_OPTIONS[1]}</a><br>Synthetic alternate reading.</p>'
+                + ''.join(block(l,c,'Synthetic substantial passage '+str(i))
+                          for i, (l,c) in enumerate(FIRST_OPTION_PARTS[1:]))
+                + '</div></body></html>')
+        calendar = CALENDAR
+        verified = PRODUCTION_VERIFIED
+        self.assertTrue(U.expectation_for(FIRST_OPTION_DAY, CALENDAR(FIRST_OPTION_DAY), verified, require_verified=True).supported)
+        self.assertEqual(verified[FIRST_OPTION_ISO], FIRST_OPTION_ROW)
+        neighbor = '2027-05-18'
+        archive = {FIRST_OPTION_ISO: {'audio':'12345678','sections':[]},
+                   neighbor: {'audio':'23456789','sections':[]}}
+        now = FIRST_OPTION_ISO+'T12:00:00-04:00'
+        report, fetch = plan(now, arch=archive, fetch=Fetcher({FIRST_OPTION_URL:page}),
+                             verified=verified, calendar=calendar)
+        self.assertEqual(report['changed'], [FIRST_OPTION_ISO], report['dates'])
+        self.assertEqual(fetch.urls, [FIRST_OPTION_URL])
+        result = report['candidate']
+        self.assertEqual(result[FIRST_OPTION_ISO]['audio'], archive[FIRST_OPTION_ISO]['audio'])
+        self.assertEqual(result[neighbor], archive[neighbor])
+        self.assertEqual(result[FIRST_OPTION_ISO]['sections'][0]['cite'], FIRST_OPTION_OPTIONS[0])
+        self.assertEqual(result[FIRST_OPTION_ISO]['sections'][0]['alternatives'][0]['cite'], FIRST_OPTION_OPTIONS[1])
+        self.assertNotIn('alternate reading', result[FIRST_OPTION_ISO]['sections'][0]['text'])
+        self.assertNotIn('first reading', result[FIRST_OPTION_ISO]['sections'][0]['alternatives'][0]['text'])
+        repeat, fetch = plan(now, arch=result, fetch=Fetcher({}), verified=verified, calendar=calendar)
+        self.assertEqual(repeat['changed'], [])
+        self.assertEqual(fetch.urls, [])
+        for invalid in (page.replace(FIRST_OPTION_OPTIONS[1], 'Acts 1:1-2'), page.replace('<strong>Or</strong>', '')):
+            rejected, _ = plan(now, arch=archive, fetch=Fetcher({FIRST_OPTION_URL:invalid}),
+                               verified=verified, calendar=calendar)
+            self.assertEqual(rejected['candidate'], archive)
+
+    def test_unpinned_date_still_cannot_import(self):
+        unverified = {k:v for k,v in PRODUCTION_VERIFIED.items() if k != FIRST_OPTION_ISO}
+        self.assertFalse(U.expectation_for(FIRST_OPTION_DAY, FIRST_OPTION_CAL, unverified, require_verified=True).supported)
 
 if __name__ == '__main__':
     unittest.main()

@@ -451,6 +451,8 @@ class FormSpec:
     optional_sequence: str = ''  # separately witnessed title, optional in RSS only
     psalm_response_pairs: int = 0  # independently witnessed recurring response pairs in the dated page
     psalm_response_reference: str = ''  # exact named, see-verse or compound verse reference before first refrain
+    first_options: tuple = ()   # separately witnessed, ordered first-reading alternatives
+    acclamation_uncited: bool = False  # explicit witness prints text without a Scripture citation
 
 
 @dataclass
@@ -593,6 +595,8 @@ def _apply_verified(exp: Expectation, verified: dict) -> Expectation:
     if bool(row.get('second')) != (R2 in base.roles):
         return _unsupported(exp.date, exp.calendar, 'verified_table_conflicts_with_calendar')
     gospel_options = row.get('gospel_options', [])
+    first_options = row.get('first_options', [])
+    acclamation_uncited = row.get('acclamation_uncited', False)
     source_title = row.get('source_title', '')
     optional_sequence = row.get('optional_sequence', '')
     psalm_response_pairs = row.get('psalm_response_pairs', 0)
@@ -602,6 +606,15 @@ def _apply_verified(exp: Expectation, verified: dict) -> Expectation:
              any(not isinstance(c, str) or len(cite_alts(c)) != 1 for c in gospel_options) or
              len(cite_alts(' or '.join(gospel_options))) != len(gospel_options) or
              cite_alts(' or '.join(gospel_options)) != cite_alts(row['gospel']))) or
+            ('first_options' in row and (
+              not isinstance(first_options, list) or len(first_options) < 2 or
+              any(not isinstance(c, str) or len(cite_alts(c)) != 1 for c in first_options) or
+              len(cite_alts(' or '.join(first_options))) != len(first_options) or
+              tuple(cite_alts(c) for c in first_options) != tuple(
+                  cite_alts(c) for c in re.split(r'\bor\b', row['first'], flags=re.I)) or
+              not source_title or gospel_options or psalm_response_pairs)) or
+            (type(acclamation_uncited) is not bool or
+             (acclamation_uncited and (not source_title or row.get('acclamation') or ACC not in base.roles))) or
             not isinstance(source_title, str) or not isinstance(optional_sequence, str) or
             ('psalm_response_pairs' in row and (type(psalm_response_pairs) is not int or
               not 2 <= psalm_response_pairs <= 20 or not source_title or not isinstance(row.get('psalm'), str)
@@ -612,7 +625,8 @@ def _apply_verified(exp: Expectation, verified: dict) -> Expectation:
             (optional_sequence and (len(cite_alts(optional_sequence)) != 1 or SEQ in base.roles or not source_title))):
         return _unsupported(exp.date, exp.calendar, 'verified_option_pins_invalid')
     forms = {exp.default: FormSpec(base.key, base.label, base.variants, base.roles, verified_pins(row),
-                                   base.words, 'caller-supplied verified table', tuple(gospel_options), source_title, optional_sequence, psalm_response_pairs, psalm_response_reference)}
+                                   base.words, 'caller-supplied verified table', tuple(gospel_options), source_title, optional_sequence, psalm_response_pairs, psalm_response_reference,
+                                   first_options=tuple(first_options), acclamation_uncited=acclamation_uncited)}
     mem = row.get('memorial')
     if isinstance(mem, dict) and mem.get('first') and mem.get('gospel'):
         forms['memorial'] = FormSpec('memorial', 'Memorial option (separate from the day\'s default readings)', ('',),
@@ -732,6 +746,8 @@ def check_sections(sections, spec: FormSpec, known: Optional[dict] = None, *, da
         if r not in allowed:
             continue
         t = (s.get('text') or '').strip()
+        if r == ACC and spec.acclamation_uncited and (s.get('cite') or '').strip():
+            bad.append('unexpected_acclamation_citation')
         if not (s.get('cite') or '').strip():
             # The feed gives many Alleluia / Verse sections with no citation. That is accepted only
             # when the acclamation text itself is present (more than the bare "R. Alleluia" refrain).
@@ -769,6 +785,31 @@ def check_sections(sections, spec: FormSpec, known: Optional[dict] = None, *, da
                 bad.append('psalm_response_pair_count_mismatch')
             if r != PS and markers:
                 bad.append(f'unseparated_option:{r}')
+        # A date may explicitly pin alternative first readings. Dated pages
+        # must keep every witnessed option separate and ordered. RSS may carry
+        # one authorized option, never a combined citation/body or other choice.
+        if spec.first_options:
+            if r != R1:
+                if alternatives:
+                    bad.append(f'unexpected_printed_option:{r}')
+                if any(is_or_marker(line) for line in t.splitlines()):
+                    bad.append(f'unseparated_option:{r}')
+            if r == R1:
+                expected = tuple(cite_alts(c) for c in spec.first_options)
+                refs = (cite_alts(s.get('cite', '')), *(
+                    cite_alts(a.get('cite', '')) for a in alternatives
+                    if isinstance(a, dict) and isinstance(a.get('cite'), str)))
+                if (dated_page or alternatives) and refs != expected:
+                    bad.append('first_options_mismatch')
+                elif not dated_page and not alternatives and refs[0] not in expected:
+                    bad.append('first_option_mismatch')
+                bodies = [t, *(a['text'] for a in alternatives
+                              if isinstance(a, dict) and isinstance(a.get('text'), str))]
+                normalized = [' '.join(b.split()) for b in bodies]
+                if len(set(normalized)) != len(normalized):
+                    bad.append('duplicate_first_option_text')
+                if any(is_or_marker(line) for b in bodies for line in b.splitlines()):
+                    bad.append('unseparated_first_option')
         # Explicitly witnessed option structures are date-scoped. A dated page
         # must contain all printed choices in order, not one flattened body.
         # The RSS feed may legitimately publish just either authorized Gospel.
