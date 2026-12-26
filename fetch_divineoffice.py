@@ -9,7 +9,7 @@ workflow runs twice a day.
 
 usage: python3 fetch_divineoffice.py [--file sample.xml] [--out office_audio.json]
 """
-import json, re, sys, os, datetime, urllib.request
+import json, re, sys, os, datetime, time, urllib.request, urllib.error
 import xml.etree.ElementTree as ET
 from urllib.parse import urlparse, parse_qs
 
@@ -55,34 +55,57 @@ def parse(xml_bytes):
 def main():
     args = sys.argv[1:]
     out = args[args.index('--out') + 1] if '--out' in args else 'office_audio.json'   # run from the repository's main folder
-    if '--file' in args:
-        data = open(args[args.index('--file') + 1], 'rb').read()
-    else:
-        req = urllib.request.Request(FEED, headers={'User-Agent': 'ora-personal-prayer-app/1.0 (personal use)'})
-        data = urllib.request.urlopen(req, timeout=60).read()
+    local = '--file' in args
+    for attempt in range(1 if local else 2):
+        try:
+            if local:
+                with open(args[args.index('--file') + 1], 'rb') as f:
+                    data = f.read()
+            else:
+                req = urllib.request.Request(FEED, headers={'User-Agent': 'ora-personal-prayer-app/1.0 (personal use)'})
+                with urllib.request.urlopen(req, timeout=60 if attempt == 0 else 20) as response:
+                    data = response.read()
+        except urllib.error.HTTPError as exc:
+            print(f'Divine Office feed fetch failed: HTTP {exc.code}', file=sys.stderr)
+            return 1
+        except (urllib.error.URLError, TimeoutError):
+            print('Divine Office feed connection failed', file=sys.stderr)
+            return 1
+        try:
+            new = parse(data)
+            break
+        except ET.ParseError as exc:
+            line, column = exc.position
+            # Only retry a response that actually starts as RSS, not a challenge
+            # page or an arbitrary HTML/invalid response. Never repair malformed XML.
+            looks_like_rss = re.match(rb'\s*(?:<\?xml[^?]*\?>\s*)?<rss(?:\s|>)',
+                                       data.removeprefix(b'\xef\xbb\xbf'))
+            if not local and attempt == 0 and looks_like_rss:
+                print(f'Divine Office feed malformed XML at line {line}, column {column}; retrying once in 10s', file=sys.stderr)
+                time.sleep(10)
+                continue
+            print(f'Divine Office feed rejected: malformed XML at line {line}, column {column}', file=sys.stderr)
+            return 1
+        except ValueError as exc:
+            # Only log our own validation messages, never a feed body or enclosure URL.
+            reason = str(exc)
+            if reason not in {'not an RSS feed with a channel', 'no usable recordings in RSS feed'}:
+                reason = 'invalid episode data'
+            print(f'Divine Office feed rejected: {reason}', file=sys.stderr)
+            return 1
     try:
-        new = parse(data)
-    except ET.ParseError as exc:
-        line, column = exc.position
-        print(f'Divine Office feed rejected: malformed XML at line {line}, column {column}', file=sys.stderr)
-        return 1
-    except ValueError as exc:
-        # Only log our own validation messages, never a feed body or enclosure URL.
-        reason = str(exc)
-        if reason not in {'not an RSS feed with a channel', 'no usable recordings in RSS feed'}:
-            reason = 'invalid episode data'
-        print(f'Divine Office feed rejected: {reason}', file=sys.stderr)
-        return 1
-    try:
-        old = json.load(open(out))
+        with open(out) as f:
+            old = json.load(f)
     except Exception:
         old = {}
     for d, v in new.items():
         old.setdefault(d, {}).update(v)
     cutoff = (datetime.date.today() - datetime.timedelta(days=KEEP_DAYS)).isoformat()
     old = {d: v for d, v in sorted(old.items()) if d >= cutoff}
-    json.dump(old, open(out, 'w'), indent=0, ensure_ascii=False)
+    with open(out, 'w') as f:
+        json.dump(old, f, indent=0, ensure_ascii=False)
     print(f'{len(new)} days in feed, {len(old)} kept')
+    return 0
 
 
 if __name__ == '__main__':
