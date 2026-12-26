@@ -2166,9 +2166,15 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
         self.check_weekday('2027-05-29','2027-05-30','Saturday',
                            ['Sirach 51:12 cd-20','Psalm 19:8, 9, 10, 11','See Colossians 3:16a, 17c','Mark 11:27-33'], week='Eighth')
 
-    def check_weekday(self, date, neighbor, weekday, refs, week='Seventh'):
+    def test_june_3_memorial_recovers_multi_chapter_tobit_without_touching_sacred_heart(self):
+        self.check_weekday('2027-06-03','2027-06-04','Thursday',
+                           ['Tobit 6:10-11; 7:1bcde, 9-17; 8:4-9a','Psalm 128:1-2, 3, 4-5','See 2 Timothy 1:10','Mark 12:28-34'],
+                           title='Memorial of Saint Charles Lwanga and Companions, Martyrs')
+
+    def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None):
         url = U.page_url(dt.date.fromisoformat(date))
-        title = weekday + ' of the ' + week + ' Week in Ordinary Time'
+        wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
+        title = title or weekday + ' of the ' + week + ' Week in Ordinary Time'
         parts = list(zip(('Reading 1','Responsorial Psalm','Alleluia','Gospel'),refs))
         blocks = ''.join(f'<header class="content-header"><h3 class="name">{label}</h3>'
                          f'<p class="address"><a>{cite}</a></p></header><p>Synthetic part {i} text.</p>'
@@ -2187,7 +2193,8 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
         self.assertEqual(repeat['changed'], [])
         self.assertEqual(fetch.urls, [])
         for bad in (page.replace(refs[1],'Psalm 151:1-7'),
-                    page.replace(weekday+' of the '+week,('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week),
+                    page.replace(title,wrong_title),
+                    page.replace(refs[0],refs[0].split(';')[0] if ';' in refs[0] else 'Genesis 1:1'),
                     page.replace(refs[3],'Mark 9:41-50')):
             rejected, _ = plan(now, arch=saved, fetch=Fetcher({url:bad}), verified=PRODUCTION_VERIFIED)
             self.assertEqual(rejected['candidate'], saved)

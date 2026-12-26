@@ -1410,3 +1410,12 @@ test('June 1 Saint Justin memorial cites dated weekday readings and both Psalm r
  for(const ref of ['Tobit 2:9-14','Psalm 112:1-2, 7-8, 9','See Ephesians 1:17-18','Mark 12:13-17','U.S. Lectionary 354','/readings/060127.cfm','alternate Psalm refrains'])assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Sirach 51:12 cd-20|Mark 11:27-33/);
 });
+
+test('June 3 Charles Lwanga memorial preserves the complete multi-chapter first reading citation offline',async()=>{
+ const date='2027-06-03';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Tobit 6:10-11; 7:1bcde, 9-17; 8:4-9a','Psalm 128:1-2, 3, 4-5','See 2 Timothy 1:10','Mark 12:28-34','U.S. Lectionary 356','/readings/060327.cfm'])assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Tobit 2:9-14|Mark 12:13-17/);
+});
