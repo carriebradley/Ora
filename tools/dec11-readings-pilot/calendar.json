@@ -363,5 +363,15 @@
     "title": "Saint Joseph, Spouse of the Blessed Virgin Mary",
     "rank": "Solemnity",
     "season": "Lent"
+  },
+  "2027-03-20": {
+    "title": "Saturday of the 5th Week of Lent",
+    "rank": "Weekday",
+    "season": "Lent"
+  },
+  "2027-03-22": {
+    "title": "Monday of Holy Week",
+    "rank": "Weekday",
+    "season": "Holy Week"
   }
 }
