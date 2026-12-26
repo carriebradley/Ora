@@ -1,6 +1,9 @@
 /* Ora — app logic. Three calendars (Roman, Byzantine, Sarum), daily readings, prayer flows, art, saints, audio. */
 (() => {
   'use strict';
+  // Do not initialize an incomplete calendar. Keep the entry page's recovery card.
+  if (typeof LitCal === 'undefined' || typeof Sarum === 'undefined' || !Sarum ||
+      typeof CONTENT === 'undefined' || typeof LITDATA === 'undefined') return;
   const L = LitCal, SA = Sarum, C = CONTENT;
   L.setData(LITDATA); SA.setData(LITDATA);
 
@@ -4063,7 +4066,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v774';
+  const APP_BUILD = 'ora-v775';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
