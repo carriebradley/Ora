@@ -1375,3 +1375,13 @@ test('May 1, 5, 7 and 10 dated weekdays and May 3 and 14 apostles feasts have ve
   assert.doesNotMatch(html,wrong);
  }
 });
+
+test('May 17 Mother of the Church has both first-reading choices and no invented acclamation citation offline',async()=>{
+ const {reading,requests}=await exercise(null,{date:'2027-05-17',reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,'2027-05-17',false);
+ for(const ref of ['Genesis 3:9-15, 20','Acts 1:12-14','Psalm 87:1-2, 3 and 5, 6-7','John 19:25-34','U.S. Lectionary 572A','/readings/051727.cfm','no separate Alleluia citation is printed']){
+  assert.ok(html.includes(ref),ref);
+ }
+ assert.doesNotMatch(html,/Acts 1:15-17|John 15:9-17/);
+});
