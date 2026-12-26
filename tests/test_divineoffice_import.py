@@ -1,4 +1,8 @@
 import datetime
+import hashlib
+import io
+from email.message import Message
+from contextlib import redirect_stderr
 import json
 from pathlib import Path
 import subprocess
@@ -56,10 +60,14 @@ class DivineOfficeImportTests(unittest.TestCase):
                 self.assertNotIn('Traceback', result.stderr)
                 self.assertNotIn('Checking connection', result.stderr)
 
-    def response(self, xml):
+    def response(self, xml, content_type=None):
         response = MagicMock()
         response.__enter__.return_value.read.return_value = xml.encode()
         response.read.return_value = xml.encode()
+        headers = Message()
+        if content_type is not None:
+            headers["Content-Type"] = content_type
+        response.__enter__.return_value.headers = headers
         return response
 
     def good_feed(self):
@@ -104,6 +112,45 @@ class DivineOfficeImportTests(unittest.TestCase):
                 request.assert_called_once()
                 pause.assert_not_called()
                 self.assertEqual(self.archive.read_bytes(), self.original)
+
+    def test_malformed_remote_body_has_safe_evidence_and_no_extra_retry(self):
+        for xml, mime, expected_mime, shape, retry in (
+            ('<rss><channel></rss>', 'application/rss+xml', 'rss', 'rss', True),
+            ('<!doctype html><html><head>PRIVATE_FIXTURE</html>', 'application/rss+xml', 'rss', 'html', False),
+            ('<html><head>PRIVATE_FIXTURE</html>', 'text/html', 'html', 'html', False),
+            ('<!invalid PRIVATE_FIXTURE', 'application/x-private-fixture', 'other', 'other', False),
+            ('<!invalid PRIVATE_FIXTURE', None, 'missing', 'other', False),
+        ):
+            with self.subTest(mime=mime, shape=shape), \
+                 patch.object(sys, 'argv', ['fetch_divineoffice.py', '--out', str(self.archive)]), \
+                 patch.object(F.urllib.request, 'urlopen', side_effect=[
+                     self.response(xml,mime), self.response(xml,mime)]) as request, \
+                 patch('time.sleep') as pause, redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(F.main(), 1)
+                self.assertEqual(request.call_count, 2 if retry else 1)
+                self.assertEqual(pause.call_count, 1 if retry else 0)
+                self.assertEqual(self.archive.read_bytes(), self.original)
+                output=err.getvalue()
+                digest=hashlib.sha256(xml.encode()).hexdigest()
+                self.assertIn(f'mime={expected_mime} prefix={shape} bytes={len(xml.encode())} sha256={digest}',output)
+                self.assertIn('retry=once' if retry else 'retry=no', output)
+                self.assertEqual(output.count('response evidence'), 2 if retry else 1)
+                self.assertNotIn('PRIVATE_FIXTURE',output)
+                self.assertNotIn('application/x-private-fixture',output)
+                self.assertNotIn(xml,output)
+
+    def test_well_formed_non_feed_has_safe_evidence(self):
+        xml='<html><body>PRIVATE_FIXTURE</body></html>'
+        with patch.object(sys, 'argv', ['fetch_divineoffice.py', '--out', str(self.archive)]), \
+             patch.object(F.urllib.request, 'urlopen', return_value=self.response(xml,'text/html')) as request, \
+             patch('time.sleep') as pause, redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(F.main(),1)
+            request.assert_called_once()
+            pause.assert_not_called()
+            self.assertEqual(self.archive.read_bytes(),self.original)
+            self.assertIn('mime=html prefix=html',err.getvalue())
+            self.assertIn('retry=no',err.getvalue())
+            self.assertNotIn('PRIVATE_FIXTURE',err.getvalue())
 
     def test_valid_partial_feed_merges_without_losing_other_recordings(self):
         compact = self.date.replace('-', '')

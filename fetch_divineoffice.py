@@ -9,7 +9,7 @@ workflow runs twice a day.
 
 usage: python3 fetch_divineoffice.py [--file sample.xml] [--out office_audio.json]
 """
-import json, re, sys, os, datetime, time, urllib.request, urllib.error
+import json, re, sys, os, datetime, time, hashlib, urllib.request, urllib.error
 import xml.etree.ElementTree as ET
 from urllib.parse import urlparse, parse_qs
 
@@ -52,11 +52,37 @@ def parse(xml_bytes):
     return out
 
 
+def rss_prefix(data):
+    # Preserve the existing strict retry eligibility rule.
+    return bool(re.match(rb'\s*(?:<\?xml[^?]*\?>\s*)?<rss(?:\s|>)',
+                         data.removeprefix(b'\xef\xbb\xbf')))
+
+
+def report_response_evidence(data, content_type, retry):
+    # Report only fixed classifications, byte count, and a digest. Neither
+    # untrusted header values nor feed body/URLs are printed.
+    mime = content_type.split(';', 1)[0].strip().lower() if isinstance(content_type, str) else ''
+    mime_class = {'application/rss+xml': 'rss', 'application/xml': 'xml',
+                  'text/xml': 'xml', 'text/html': 'html',
+                  'application/xhtml+xml': 'html'}.get(mime, 'other' if mime else 'missing')
+    if rss_prefix(data):
+        prefix = 'rss'
+    elif re.match(rb'\s*(?:<!doctype\s+html\s*[^>]*>\s*)?<html(?:\s|>)',
+                  data.removeprefix(b'\xef\xbb\xbf'), re.IGNORECASE):
+        prefix = 'html'
+    else:
+        prefix = 'other'
+    print(f'Divine Office response evidence: mime={mime_class} prefix={prefix} '
+          f'bytes={len(data)} sha256={hashlib.sha256(data).hexdigest()} '
+          f'retry={"once" if retry else "no"}', file=sys.stderr)
+
+
 def main():
     args = sys.argv[1:]
     out = args[args.index('--out') + 1] if '--out' in args else 'office_audio.json'   # run from the repository's main folder
     local = '--file' in args
     for attempt in range(1 if local else 2):
+        content_type = None
         try:
             if local:
                 with open(args[args.index('--file') + 1], 'rb') as f:
@@ -65,6 +91,7 @@ def main():
                 req = urllib.request.Request(FEED, headers={'User-Agent': 'ora-personal-prayer-app/1.0 (personal use)'})
                 with urllib.request.urlopen(req, timeout=60 if attempt == 0 else 20) as response:
                     data = response.read()
+                    content_type = response.headers.get("Content-Type")
         except urllib.error.HTTPError as exc:
             print(f'Divine Office feed fetch failed: HTTP {exc.code}', file=sys.stderr)
             return 1
@@ -78,15 +105,18 @@ def main():
             line, column = exc.position
             # Only retry a response that actually starts as RSS, not a challenge
             # page or an arbitrary HTML/invalid response. Never repair malformed XML.
-            looks_like_rss = re.match(rb'\s*(?:<\?xml[^?]*\?>\s*)?<rss(?:\s|>)',
-                                       data.removeprefix(b'\xef\xbb\xbf'))
-            if not local and attempt == 0 and looks_like_rss:
+            retry = not local and attempt == 0 and rss_prefix(data)
+            if not local:
+                report_response_evidence(data, content_type, retry)
+            if retry:
                 print(f'Divine Office feed malformed XML at line {line}, column {column}; retrying once in 10s', file=sys.stderr)
                 time.sleep(10)
                 continue
             print(f'Divine Office feed rejected: malformed XML at line {line}, column {column}', file=sys.stderr)
             return 1
         except ValueError as exc:
+            if not local:
+                report_response_evidence(data, content_type, False)
             # Only log our own validation messages, never a feed body or enclosure URL.
             reason = str(exc)
             if reason not in {'not an RSS feed with a channel', 'no usable recordings in RSS feed'}:
