@@ -517,6 +517,45 @@ class RepeatedPsalmResponse(unittest.TestCase):
             row=dict(PRODUCTION_VERIFIED[date],psalm_response_reference=bad)
             self.assertFalse(U.expectation_for(day,cal,{date:row},require_verified=True).supported)
 
+    def test_june_first_memorial_exact_see_reference(self):
+        from test_dated_page_schedule import plan, Fetcher
+        date='2027-06-01';neighbor='2027-06-02';day=dt.date.fromisoformat(date)
+        url=U.page_url(day)
+        parts=[('Reading I','Tobit 2:9-14'),('Responsorial Psalm','Psalm 112:1-2, 7-8, 9'),
+               ('Alleluia','See Ephesians 1:17-18'),('Gospel','Mark 12:13-17')]
+        primary='R. Synthetic primary response.'
+        alternate='R. Synthetic alternate response.'
+        pair='<br>Or<br>'+alternate
+        body='R. (see 7c) Synthetic primary response.'+pair+('<br>Synthetic stanza.<br>'+primary+pair)*3
+        page=html(parts).replace(ISO,date).replace(URL,url).replace(TITLE,'Memorial of Saint Justin, Martyr').replace('Synthetic passage 1.',body)
+        saved={date:{'audio':'12345678','sections':[]},neighbor:{'audio':'23456789','sections':[]}}
+        now=date+'T12:00:00-04:00'
+        report,fetch=plan(now,arch=saved,fetch=Fetcher({url:page}),verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'],[date],report['dates'])
+        self.assertEqual(fetch.urls,[url])
+        record=report['candidate'][date]
+        self.assertEqual(record['audio'],saved[date]['audio'])
+        self.assertEqual([s['cite'] for s in record['sections']],[c for _,c in parts])
+        self.assertEqual(record['sections'][1]['text'].count('Or'),4)
+        self.assertEqual(report['candidate'][neighbor],saved[neighbor])
+        repeat,fetch=plan(now,arch=report['candidate'],fetch=Fetcher({}),verified=PRODUCTION_VERIFIED)
+        self.assertEqual(repeat['changed'],[])
+        self.assertEqual(fetch.urls,[])
+        for invalid in (page.replace(pair,'',1),page.replace(alternate,'R. Different response.',1),
+                        page.replace('(see 7c)','(see 7b)'),page.replace('(see 7c) ',''),
+                        page.replace('(see 7c)','(7c)'),
+                        page.replace('Psalm 112:1-2, 7-8, 9','Psalm 112:1-2, 7-8'),
+                        page.replace('Synthetic passage 3.','First gospel.<br>Or<br>Unverified alternative.')):
+            rejected,_=plan(now,arch=saved,fetch=Fetcher({url:invalid}),verified=PRODUCTION_VERIFIED)
+            self.assertEqual(rejected['candidate'],saved)
+        cal={'title':'Saint Justin, Martyr','rank':'Memorial','season':'Ordinary Time'}
+        spec=U.expectation_for(day,cal,PRODUCTION_VERIFIED,require_verified=True)
+        rss=copy.deepcopy(record);rss['sections'][1]['text']='Single legitimate synthetic psalm response.'
+        self.assertEqual(U.validate_record(rss,day,spec,{}),[])
+        for bad in ('see arbitrary wording','see 3a extra','see 3a or 4',True):
+            row=dict(PRODUCTION_VERIFIED[date],psalm_response_reference=bad)
+            self.assertFalse(U.expectation_for(day,cal,{date:row},require_verified=True).supported)
+
     def test_april_twenty_nine_memorial_dated_refrains(self):
         from test_dated_page_schedule import plan, Fetcher
         date='2027-04-29';neighbor='2027-04-30';day=dt.date.fromisoformat(date)

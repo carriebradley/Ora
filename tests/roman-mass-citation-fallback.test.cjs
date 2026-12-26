@@ -1401,3 +1401,12 @@ test('May 19, 21, 25, 27 and 29 Ordinary Time dated weekdays cite exact appointm
   assert.doesNotMatch(html,wrong);
  }
 });
+
+test('June 1 Saint Justin memorial cites dated weekday readings and both Psalm response options offline',async()=>{
+ const date='2027-06-01';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Tobit 2:9-14','Psalm 112:1-2, 7-8, 9','See Ephesians 1:17-18','Mark 12:13-17','U.S. Lectionary 354','/readings/060127.cfm','alternate Psalm refrains'])assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Sirach 51:12 cd-20|Mark 11:27-33/);
+});
