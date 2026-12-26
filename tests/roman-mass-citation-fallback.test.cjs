@@ -1348,3 +1348,13 @@ test('April 27 has independently verified weekday citations offline',async()=>{
   assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/John 15:1-8|Acts 9:26-31/);
 });
+
+test('April 29 Saint Catherine memorial has independently verified dated citations offline',async()=>{
+ const date='2027-04-29';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0,date);
+ const html=render(reading,date,false);
+ for(const ref of ['Acts 15:7-21','Psalm 96:1-2a, 2b-3, 10','John 10:27','John 15:9-11','U.S. Lectionary 288','/readings/042927.cfm'])
+  assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/John 14:27-31a|Acts 14:19-28/);
+});
