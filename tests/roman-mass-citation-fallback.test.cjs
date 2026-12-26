@@ -1247,3 +1247,13 @@ test('Easter octave Wednesday has independently verified citations and optional 
   assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Matthew 28:8-15|John 20:1-9/);
 });
+
+test('Easter octave Friday has independently verified citations and optional Sequence offline',async()=>{
+ const date='2027-04-02';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0,date);
+ const html=render(reading,date,false);
+ for(const ref of ['Acts 4:1-12','Psalm 118:1-2 and 4, 22-24, 25-27a','Psalm 118:24','John 21:1-14','U.S. Lectionary 265','/readings/040227.cfm','optional Sequence'])
+  assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Luke 24:13-35|John 20:1-9/);
+});

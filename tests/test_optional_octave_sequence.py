@@ -149,3 +149,27 @@ class WednesdayOctaveSequence(unittest.TestCase):
         incorrect=page.replace('R. Synthetic primary response.','R. Different response.')
         rejected,_=plan(now,arch=saved,fetch=Fetcher({url:incorrect}),verified=PRODUCTION_VERIFIED)
         self.assertEqual(rejected['candidate'],saved)
+
+class FridayOctaveSequence(unittest.TestCase):
+    def test_verified_friday_recovery_with_optional_sequence(self):
+        from test_dated_page_schedule import plan, Fetcher
+        date='2027-04-02';neighbor='2027-04-03';url=U.page_url(dt.date.fromisoformat(date))
+        parts=[('Reading 1','Acts 4:1-12'),('Responsorial Psalm','Psalm 118:1-2 and 4, 22-24, 25-27a'),
+               ('Sequence -- optional','Victimae paschali laudes'),('Alleluia','Psalm 118:24'),('Gospel','John 21:1-14')]
+        body='R. (22)Synthetic primary response.<br>Or<br>R. Alternate response.<br>Synthetic stanza.<br>R. Synthetic primary response.<br>Or<br>R. Alternate response.'
+        page=html(parts).replace(ISO,date).replace(URL,url).replace(TITLE,'Friday in the Octave of Easter').replace('Synthetic passage 1.',body)
+        saved={date:{'audio':'12345678','sections':[]},neighbor:{'audio':'23456789','sections':[]}}
+        now=date+'T12:00:00-04:00'
+        report,fetch=plan(now,arch=saved,fetch=Fetcher({url:page}),verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'],[date],report['dates'])
+        self.assertEqual(fetch.urls,[url])
+        record=report['candidate'][date]
+        self.assertEqual(record['audio'],saved[date]['audio'])
+        self.assertEqual([s['cite'] for s in record['sections']],[c for _,c in parts])
+        self.assertEqual(report['candidate'][neighbor],saved[neighbor])
+        repeat,fetch=plan(now,arch=report['candidate'],fetch=Fetcher({}),verified=PRODUCTION_VERIFIED)
+        self.assertEqual(repeat['changed'],[])
+        self.assertEqual(fetch.urls,[])
+        incorrect=page.replace('R. Synthetic primary response.','R. Different response.')
+        rejected,_=plan(now,arch=saved,fetch=Fetcher({url:incorrect}),verified=PRODUCTION_VERIFIED)
+        self.assertEqual(rejected['candidate'],saved)
