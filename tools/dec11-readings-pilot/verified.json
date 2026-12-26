@@ -532,5 +532,15 @@
     "gospel": "John 6:60-69",
     "source_title": "Saturday of the Third Week of Easter",
     "source": "https://bible.usccb.org/bible/readings/041727.cfm"
+  },
+  "2027-04-19": {
+    "first": "Acts 11:1-18",
+    "psalm": "Psalm 42:2-3; 43:3, 4",
+    "psalm_response_pairs": 4,
+    "psalm_response_reference": "see 3a",
+    "acclamation": "John 10:14",
+    "gospel": "John 10:1-10",
+    "source_title": "Monday of the Fourth Week of Easter",
+    "source": "https://bible.usccb.org/bible/readings/041927.cfm"
   }
 }

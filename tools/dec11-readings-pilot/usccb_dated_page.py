@@ -450,7 +450,7 @@ class FormSpec:
     source_title: str = ''       # optional exact dated-source heading
     optional_sequence: str = ''  # separately witnessed title, optional in RSS only
     psalm_response_pairs: int = 0  # independently witnessed recurring response pairs in the dated page
-    psalm_response_reference: str = ''  # exact named reference printed before first refrain
+    psalm_response_reference: str = ''  # exact named or see-verse reference before first refrain
 
 
 @dataclass
@@ -608,7 +608,7 @@ def _apply_verified(exp: Expectation, verified: dict) -> Expectation:
               or len(cite_alts(row['psalm'])) != 1)) or
             ('psalm_response_reference' in row and (not psalm_response_pairs or
               not isinstance(psalm_response_reference, str) or
-              not re.fullmatch(r'[1-3]? ?[A-Z][a-z]+(?: [A-Z][a-z]+)* \d+:\d+[a-z]?', psalm_response_reference))) or
+              not re.fullmatch(r'(?:[1-3]? ?[A-Z][a-z]+(?: [A-Z][a-z]+)* \d+:\d+[a-z]?|see \d+[a-z]?)', psalm_response_reference))) or
             (optional_sequence and (len(cite_alts(optional_sequence)) != 1 or SEQ in base.roles or not source_title))):
         return _unsupported(exp.date, exp.calendar, 'verified_option_pins_invalid')
     forms = {exp.default: FormSpec(base.key, base.label, base.variants, base.roles, verified_pins(row),

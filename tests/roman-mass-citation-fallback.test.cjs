@@ -1298,3 +1298,13 @@ test('April 17 has independently verified weekday citations offline',async()=>{
   assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/John 6:52-59|Acts 9:1-20/);
 });
+
+test('April 19 has independently verified weekday citations offline',async()=>{
+ const date='2027-04-19';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0,date);
+ const html=render(reading,date,false);
+ for(const ref of ['Acts 11:1-18','Psalm 42:2-3; 43:3, 4','John 10:14','John 10:1-10','U.S. Lectionary 279','/readings/041927.cfm'])
+  assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/John 6:60-69|Acts 9:31-42/);
+});
