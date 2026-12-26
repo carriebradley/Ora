@@ -1005,6 +1005,18 @@
       acclamation: 'See Luke 8:15', gospel: 'John 8:31-42',
       sourceNote: 'U.S. Lectionary 253 · dated readings.'
     }),
+    // https://bible.usccb.org/bible/readings/032027.cfm
+    '2027-03-20': Object.freeze({
+      first: 'Ezekiel 37:21-28', psalm: 'Jeremiah 31:10, 11-12abcd, 13',
+      acclamation: 'Ezekiel 18:31', gospel: 'John 11:45-56',
+      sourceNote: 'U.S. Lectionary 256 · dated readings.'
+    }),
+    // https://bible.usccb.org/bible/readings/032227.cfm — no citation printed for the verse.
+    '2027-03-22': Object.freeze({
+      first: 'Isaiah 42:1-7', psalm: 'Psalm 27:1, 2, 3, 13-14',
+      acclamation: 'No Scripture citation printed', gospel: 'John 12:1-11',
+      sourceNote: 'U.S. Lectionary 257 · dated readings.'
+    }),
     // USCCB 2027 calendar, printed p. 15, and U.S. Lectionary no. 305.
     '2027-01-11': Object.freeze({
       first: 'Hebrews 1:1-6',
@@ -4066,7 +4078,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v775';
+  const APP_BUILD = 'ora-v776';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

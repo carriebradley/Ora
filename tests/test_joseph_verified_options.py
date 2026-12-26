@@ -30,7 +30,16 @@ def expectation():
 
 class JosephOptions(unittest.TestCase):
     def test_complete_page_recovers_five_sections_separate_gospel_preserves_audio_and_neighbor(self):
-        arch={ISO:{'audio':'12345678','sections':[]},'2027-03-20':{'audio':'87654321','sections':[]}}
+        # March 20 now has independent coverage; seed its valid completed archive
+        # to prove Joseph's recovery never rewrites it or fetches it needlessly.
+        next_parts=[('Reading 1','Ezekiel 37:21-28'),
+                    ('Responsorial Psalm','Jeremiah 31:10, 11-12abcd, 13'),
+                    ('Verse Before the Gospel','Ezekiel 18:31'),('Gospel','John 11:45-56')]
+        next_record={'audio':'87654321','link':U.page_url(dt.date(2027,3,20)),
+                     'title':'Saturday of the Fifth Week of Lent',
+                     'sections':[dict(label=l,cite=c,text='Synthetic next-day reading '+str(i))
+                                 for i,(l,c) in enumerate(next_parts)]}
+        arch={ISO:{'audio':'12345678','sections':[]},'2027-03-20':next_record}
         rep,fetch=plan(ISO+'T12:00:00-04:00',arch=arch,fetch=Fetcher({URL:page()}),verified=PRODUCTION_VERIFIED)
         self.assertEqual(rep['changed'],[ISO],rep['dates'])
         self.assertEqual(fetch.urls,[URL])
