@@ -42,3 +42,22 @@ presented as a proper.
 Regression: all 2026–28 dates across eight transfer profiles retain the
 primary calendar and Office selection; only the verified optional dates
 gain entries. Rollback base: `f1d996f4c07faab6a23dc443fcba42b00a5beaf9` (v799).
+
+## June optional memorials
+
+The [2027 USCCB calendar, printed pp. 29–31](https://www.usccb.org/resources/2027cal.pdf#page=31)
+identifies five missing universal optional observances on four dates:
+Marcellinus and Peter (June 2), Romuald (June 19), Paulinus of Nola
+and John Fisher with Thomas More (June 22), and the First Martyrs of
+the Holy Roman Church (June 30). The [2026](https://www.usccb.org/resources/2026cal.pdf)
+and [2028](https://www.usccb.org/resources/2028cal.pdf) calendars corroborate
+these appointments. These are calendar choices, not additions to the appointed
+Mass readings or Office text. June 5, 2027 correctly offers the Immaculate
+Heart and Boniface as optional commemorations alongside the Saturday Marian
+option; this precedence is unchanged. Saint Ephrem and the solemnities
+already present are unchanged.
+
+Regression: all 2026–28 dates across eight transfer settings keep primary
+Mass and Office selection and other rites unchanged. The only differences are
+the five additional names on their appointed dates, with precedence retained.
+Rollback base: `7053a4aeeb29566f20fcb1d9710324fc94db8d5b` (v803).
