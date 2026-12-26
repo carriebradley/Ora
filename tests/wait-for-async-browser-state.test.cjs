@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {waitForAsyncBrowserState}=require('./wait-for-async-browser-state.cjs');
+const {waitForAsyncBrowserState,withBrowserDeadline}=require('./wait-for-async-browser-state.cjs');
 
 test('an unresolved async predicate cannot count as a passing state',async()=>{
  let attempts=0;
@@ -31,4 +31,17 @@ test('the helper forwards the selected slot and requires a true result',async()=
   timeoutMs:1000,intervalMs:1
  });
  assert.equal(attempts,2);
+});
+
+test('a browser evaluation that never resolves must reject at the overall timeout',{timeout:500},async()=>{
+ const page={evaluate:()=>new Promise(()=>{})};
+ await assert.rejects(waitForAsyncBrowserState(page,async()=>false,undefined,{
+  timeoutMs:40,intervalMs:5,description:'service worker activation'
+ }),/Timed out waiting for service worker activation/);
+});
+
+test('bounded operations preserve values and original failures',async()=>{
+ assert.equal(await withBrowserDeadline(()=>Promise.resolve(7),'cache body',100),7);
+ await assert.rejects(withBrowserDeadline(()=>Promise.reject(Error('cache failed')),'cache body',100),/cache failed/);
+ await assert.rejects(withBrowserDeadline(()=>new Promise(()=>{}),'offline JSON fetch',25),/Timed out waiting for offline JSON fetch/);
 });

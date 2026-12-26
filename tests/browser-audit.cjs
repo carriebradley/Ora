@@ -1,5 +1,6 @@
 const {chromium}=require('playwright');
 const fs=require('node:fs');const path=require('node:path');const os=require('node:os');const assert=require('node:assert/strict');
+const {waitForAsyncBrowserState,withBrowserDeadline}=require('./wait-for-async-browser-state.cjs');
 const artifacts=process.env.ORA_ARTIFACT_DIR || path.join(os.tmpdir(),'ora-browser-audit');fs.mkdirSync(artifacts,{recursive:true});
 
 async function triggerRecordingRefresh(page, context, trigger) {
@@ -211,6 +212,7 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  });
  await context.route('**/*',route=>route.request().url().startsWith(process.env.ORA_BASE_URL || 'http://127.0.0.1:8765/')?route.continue():route.abort());
  const base=process.env.ORA_BASE_URL || 'http://127.0.0.1:8765/';
+ await require('./browser-wait-deadline-browser.cjs')(browser,base);
  // Source coverage belongs in More, not among the spoken prayers. The
  // national April 12 cycle must not be presented as an active selection.
  await page.goto(`${base}index.html?tab=more&date=2026-04-05&rite=byz`);
@@ -723,6 +725,7 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  await require('./epub-reader-browser.cjs')(page,context,base,artifacts,violations);
  await require('./saved-book-search-browser.cjs')(browser,base);
  await require('./roman-missal-browser.cjs')(page,context,base,artifacts,violations);
+ console.log('Browser audit: checking navigation and source panels before offline tests.');
  await page.goto(`${base}index.html?tab=more`);await page.locator('[data-act="settings"]').click();
  await page.selectOption('#s_reading','large');await page.locator('[data-act="savesettings"]').click();
  await page.setViewportSize({width:320,height:740});
@@ -776,10 +779,20 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  assert.ok(await page.locator('a[href="https://www.usccb.org/prayer-and-worship/the-mass/order-of-mass"]').count());
  assert.equal(await page.locator('.simple-liturgy-readings').count(),0);
 
- await page.evaluate(async()=>{await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await new Promise(r=>navigator.serviceWorker.addEventListener('controllerchange',r,{once:true}));});
+ console.log('Browser audit: waiting for the main page to have an active service worker controller.');
+ // navigator.serviceWorker.ready can remain pending indefinitely when an
+ // installation did not finish. Poll the condition we actually need, under
+ // a Node-side deadline, instead of waiting for an unbounded browser Promise.
+ await waitForAsyncBrowserState(page,()=>!!navigator.serviceWorker.controller,undefined,
+  {timeoutMs:30000,description:'main audit service worker controller'});
+ console.log('Browser audit: warming the two offline text archives.');
  // Store the large texts once, then verify deep links and prayer data with the network disabled.
- await page.evaluate(async()=>{for(const file of ['matins.json','fathers.json']){const r=await fetch(file);if(!r.ok)throw new Error(file);await r.json();}});
- await context.setOffline(true);
+ for(const file of ['matins.json','fathers.json']){
+  await withBrowserDeadline(()=>page.evaluate(async file=>{const r=await fetch(file);if(!r.ok)throw new Error(file+' HTTP '+r.status);await r.json();},file),'warm '+file);
+  console.log('Browser audit: warmed '+file);
+ }
+ await withBrowserDeadline(()=>context.setOffline(true),'offline mode');
+ console.log('Browser audit: offline liturgical deep links.');
  await page.goto(`${base}index.html?tab=pray&kind=daytime&date=2027-01-11&rite=roman`);
  assert.equal(await page.locator('[data-act="kind"][data-v="morning"].on').count(),1);
  assert.equal(await page.locator('.office-readings-text, .roman-daytime-access').count(),0);
@@ -897,16 +910,21 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
   const settings=JSON.parse(localStorage.getItem('ora.settings')||'{}');
   localStorage.setItem('ora.settings',JSON.stringify({...settings,byzChurch}));
  },byzChurch);
- const offline=await page.evaluate(async()=>{const out={};for(const f of ['matins.json','fathers.json']){const r=await fetch(f);out[f]=[r.status,Object.keys(await r.json()).length]}return out});
+ console.log('Browser audit: verifying both offline cached archive bodies.');
+ const offline={};
+ for(const file of ['matins.json','fathers.json']){
+  offline[file]=await withBrowserDeadline(()=>page.evaluate(async f=>{const r=await fetch(f);return [r.status,Object.keys(await r.json()).length]},file),'offline '+file);
+ }
  assert.equal(offline['matins.json'][0],200);assert.equal(offline['fathers.json'][0],200);
  assert.deepEqual(errors,[]);
- await context.setOffline(false);
+ await withBrowserDeadline(()=>context.setOffline(false),'restore online mode');
+ console.log('Browser audit: final desktop accessibility checks.');
  for(const colorScheme of ['light','dark']) {
   await page.setViewportSize({width:1280,height:900});await page.emulateMedia({colorScheme});
   await page.goto(`${base}index.html?tab=calendar&rite=sarum&date=2026-11-15`);await page.waitForTimeout(200);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
-  const audit=await page.evaluate(()=>axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}}));
+  const audit=await withBrowserDeadline(()=>page.evaluate(()=>axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}})),'desktop accessibility audit '+colorScheme);
   violations.push(...audit.violations.map(v=>({viewport:'desktop',colorScheme,id:v.id,examples:v.nodes.slice(0,3).map(n=>({html:n.html,summary:n.failureSummary}))})));
  }
  fs.writeFileSync(path.join(artifacts,'browser-results.json'),JSON.stringify({pages:results,offline,errors,violations},null,2));
