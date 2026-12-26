@@ -2154,9 +2154,13 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
         self.check_weekday('2027-05-21','2027-05-22','Friday',
                            ['Sirach 6:5-17','Psalm 119:12, 16, 18, 27, 34, 35','John 17:17b, 17a','Mark 10:1-12'])
 
-    def check_weekday(self, date, neighbor, weekday, refs):
+    def test_may_25_recovers_ordinary_weekday_without_touching_neighbor(self):
+        self.check_weekday('2027-05-25','2027-05-26','Tuesday',
+                           ['Sirach 35:1-12','Psalm 50:5-6, 7-8, 14, 23','Matthew 11:25','Mark 10:28-31'], week='Eighth')
+
+    def check_weekday(self, date, neighbor, weekday, refs, week='Seventh'):
         url = U.page_url(dt.date.fromisoformat(date))
-        title = weekday + ' of the Seventh Week in Ordinary Time'
+        title = weekday + ' of the ' + week + ' Week in Ordinary Time'
         parts = list(zip(('Reading 1','Responsorial Psalm','Alleluia','Gospel'),refs))
         blocks = ''.join(f'<header class="content-header"><h3 class="name">{label}</h3>'
                          f'<p class="address"><a>{cite}</a></p></header><p>Synthetic part {i} text.</p>'
@@ -2175,7 +2179,7 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
         self.assertEqual(repeat['changed'], [])
         self.assertEqual(fetch.urls, [])
         for bad in (page.replace(refs[1],'Psalm 151:1-7'),
-                    page.replace(weekday+' of the Seventh','Thursday of the Seventh'),
+                    page.replace(weekday+' of the '+week,'Thursday of the '+week),
                     page.replace(refs[3],'Mark 9:41-50')):
             rejected, _ = plan(now, arch=saved, fetch=Fetcher({url:bad}), verified=PRODUCTION_VERIFIED)
             self.assertEqual(rejected['candidate'], saved)
