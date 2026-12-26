@@ -551,3 +551,43 @@ class RepeatedPsalmResponse(unittest.TestCase):
         spec=U.expectation_for(day,cal,PRODUCTION_VERIFIED,require_verified=True)
         rss=copy.deepcopy(record);rss['sections'][1]['text']='Single legitimate synthetic psalm response.'
         self.assertEqual(U.validate_record(rss,day,spec,{}),[])
+
+    def test_may_first_and_third_dated_refrains(self):
+        from test_dated_page_schedule import plan, Fetcher
+        cases=[
+            ('2027-05-01','2027-05-02','Saturday of the Fifth Week of Easter','Saturday of the 5th Week of Easter','Weekday',4,'2a',
+             ['Acts 16:1-10','Psalm 100:1b-2, 3, 5','Colossians 3:1','John 15:18-21']),
+            ('2027-05-03','2027-05-04','Feast of Saints Philip and James, Apostles','Saints Philip and James, Apostles','Feast',3,'5',
+             ['1 Corinthians 15:1-8','Psalm 19:2-3, 4-5','John 14:6b, 9c','John 14:6-14']),
+        ]
+        for date,neighbor,title,cal_title,rank,count,ref,cites in cases:
+            with self.subTest(date=date):
+                day=dt.date.fromisoformat(date);url=U.page_url(day)
+                parts=list(zip(['Reading 1','Responsorial Psalm','Alleluia','Gospel'],cites))
+                primary='R. Synthetic primary response.'
+                alternate='R. Synthetic alternate response.'
+                pair='<br>Or<br>'+alternate
+                body=f'R. ({ref}) Synthetic primary response.'+pair+('<br>Synthetic stanza.<br>'+primary+pair)*(count-1)
+                page=html(parts).replace(ISO,date).replace(URL,url).replace(TITLE,title).replace('Synthetic passage 1.',body)
+                saved={date:{'audio':'12345678','sections':[]},neighbor:{'audio':'23456789','sections':[]}}
+                now=date+'T12:00:00-04:00'
+                report,fetch=plan(now,arch=saved,fetch=Fetcher({url:page}),verified=PRODUCTION_VERIFIED)
+                self.assertEqual(report['changed'],[date],report['dates'])
+                self.assertEqual(fetch.urls,[url])
+                record=report['candidate'][date]
+                self.assertEqual(record['audio'],saved[date]['audio'])
+                self.assertEqual([s['cite'] for s in record['sections']],cites)
+                self.assertEqual(record['sections'][1]['text'].count('Or'),count)
+                self.assertEqual(report['candidate'][neighbor],saved[neighbor])
+                repeat,fetch=plan(now,arch=report['candidate'],fetch=Fetcher({}),verified=PRODUCTION_VERIFIED)
+                self.assertEqual(repeat['changed'],[])
+                self.assertEqual(fetch.urls,[])
+                for invalid in (page.replace(pair,'',1),page.replace(alternate,'R. Different response.',1),
+                                page.replace(cites[0],'Acts 14:19-28'),page.replace(title,'Unrelated feast'),
+                                page.replace('Synthetic passage 3.','First gospel.<br>Or<br>Unverified alternative.')):
+                    rejected,_=plan(now,arch=saved,fetch=Fetcher({url:invalid}),verified=PRODUCTION_VERIFIED)
+                    self.assertEqual(rejected['candidate'],saved)
+                cal={'title':cal_title,'rank':rank,'season':'Easter Time'}
+                spec=U.expectation_for(day,cal,PRODUCTION_VERIFIED,require_verified=True)
+                rss=copy.deepcopy(record);rss['sections'][1]['text']='Single legitimate synthetic psalm response.'
+                self.assertEqual(U.validate_record(rss,day,spec,{}),[])

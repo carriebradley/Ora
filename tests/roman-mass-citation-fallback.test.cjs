@@ -1358,3 +1358,16 @@ test('April 29 Saint Catherine memorial has independently verified dated citatio
   assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/John 14:27-31a|Acts 14:19-28/);
 });
+
+test('May 1 dated weekday and May 3 apostles feast have verified offline citations',async()=>{
+ for(const [date,refs,wrong] of [
+  ['2027-05-01',['Acts 16:1-10','Psalm 100:1b-2, 3, 5','Colossians 3:1','John 15:18-21','U.S. Lectionary 290','/readings/050127.cfm'],/Matthew 13:54-58|Colossians 3:14-15/],
+  ['2027-05-03',['1 Corinthians 15:1-8','Psalm 19:2-3, 4-5','John 14:6b, 9c','John 14:6-14','U.S. Lectionary 561','/readings/050327.cfm'],/John 15:18-21|Acts 16:1-10/]
+ ]){
+  const {reading,requests}=await exercise(null,{date,reject:true});
+  assert.equal(requests,0,date);
+  const html=render(reading,date,false);
+  for(const ref of refs)assert.ok(html.includes(ref),date+': '+ref);
+  assert.doesNotMatch(html,wrong);
+ }
+});
