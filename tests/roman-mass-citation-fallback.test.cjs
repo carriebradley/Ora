@@ -1386,12 +1386,13 @@ test('May 17 Mother of the Church has both first-reading choices and no invented
  assert.doesNotMatch(html,/Acts 1:15-17|John 15:9-17/);
 });
 
-test('May 19, 21, 25 and 27 Ordinary Time dated weekdays cite exact appointments offline',async()=>{
+test('May 19, 21, 25, 27 and 29 Ordinary Time dated weekdays cite exact appointments offline',async()=>{
  for(const [date,refs,wrong] of [
   ['2027-05-19',['Sirach 4:11-19','Psalm 119:165, 168, 171, 172, 174, 175','John 14:6','Mark 9:38-40','U.S. Lectionary 343','/readings/051927.cfm'],/Genesis 3:9-15|Mark 9:41-50/],
   ['2027-05-21',['Sirach 6:5-17','Psalm 119:12, 16, 18, 27, 34, 35','John 17:17b, 17a','Mark 10:1-12','U.S. Lectionary 345','/readings/052127.cfm'],/Sirach 4:11-19|Mark 9:38-40/],
   ['2027-05-25',['Sirach 35:1-12','Psalm 50:5-6, 7-8, 14, 23','Matthew 11:25','Mark 10:28-31','U.S. Lectionary 348','/readings/052527.cfm'],/Sirach 6:5-17|Mark 10:1-12/],
-  ['2027-05-27',['Sirach 42:15-25','Psalm 33:2-3, 4-5, 6-7, 8-9','John 8:12','Mark 10:46-52','U.S. Lectionary 350','/readings/052727.cfm'],/Sirach 35:1-12|Mark 10:28-31/]
+  ['2027-05-27',['Sirach 42:15-25','Psalm 33:2-3, 4-5, 6-7, 8-9','John 8:12','Mark 10:46-52','U.S. Lectionary 350','/readings/052727.cfm'],/Sirach 35:1-12|Mark 10:28-31/],
+  ['2027-05-29',['Sirach 51:12 cd-20','Psalm 19:8, 9, 10, 11','See Colossians 3:16a, 17c','Mark 11:27-33','U.S. Lectionary 352','/readings/052927.cfm'],/Sirach 42:15-25|Mark 10:46-52/]
  ]){
   const {reading,requests}=await exercise(null,{date,reject:true});
   assert.equal(requests,0,date);

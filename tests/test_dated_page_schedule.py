@@ -2162,6 +2162,10 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
         self.check_weekday('2027-05-27','2027-05-28','Thursday',
                            ['Sirach 42:15-25','Psalm 33:2-3, 4-5, 6-7, 8-9','John 8:12','Mark 10:46-52'], week='Eighth')
 
+    def test_may_29_recovers_ordinary_weekday_without_touching_neighbor(self):
+        self.check_weekday('2027-05-29','2027-05-30','Saturday',
+                           ['Sirach 51:12 cd-20','Psalm 19:8, 9, 10, 11','See Colossians 3:16a, 17c','Mark 11:27-33'], week='Eighth')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh'):
         url = U.page_url(dt.date.fromisoformat(date))
         title = weekday + ' of the ' + week + ' Week in Ordinary Time'
