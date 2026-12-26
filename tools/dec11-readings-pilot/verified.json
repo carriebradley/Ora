@@ -571,5 +571,15 @@
     "gospel": "John 15:1-8",
     "source_title": "Fifth Sunday of Easter",
     "source": "https://bible.usccb.org/bible/readings/042527.cfm"
+  },
+  "2027-04-27": {
+    "first": "Acts 14:19-28",
+    "psalm": "Psalm 145:10-11, 12-13ab, 21",
+    "psalm_response_pairs": 4,
+    "psalm_response_reference": "see 12",
+    "acclamation": "See Luke 24:46, 26",
+    "gospel": "John 14:27-31a",
+    "source_title": "Tuesday of Fifth Week of Easter",
+    "source": "https://bible.usccb.org/bible/readings/042727.cfm"
   }
 }
