@@ -283,10 +283,66 @@ class ReadingsReportTests(unittest.TestCase):
                 self.assertEqual([c.args[0] for c in pause.call_args_list], delays)
                 self.assertEqual(snapshot.call_count, len(replies))
                 self.assertEqual('Published and independently verified on live Pages' in summary, expected == 0)
+                diagnostic_lines = [line.removeprefix('Live publication diagnostic: ')
+                                    for line in log.splitlines() if line.startswith('Live publication diagnostic: ')]
                 if expected:
                     self.assertIn('Live readings verification did not pass', log)
                     self.assertNotIn('import or save steps failed', log)
+                    self.assertEqual(len(diagnostic_lines), 1)
+                    diagnostic = json.loads(diagnostic_lines[0])
+                    self.assertEqual(diagnostic['rechecks'], len(delays))
+                    self.assertEqual(diagnostic['pages_status'], replies[-1][1])
+                    self.assertEqual(diagnostic['pages_text_sha256'],
+                                     report.fingerprints((snapshots[-1] or {}).get(iso))[0])
+                else:
+                    self.assertEqual(diagnostic_lines, [])
 
+
+
+    def test_failed_live_verification_logs_final_states_without_text_or_extra_requests(self):
+        iso = self.date.isoformat()
+        link = 'https://bible.usccb.org/bible/readings/121326.cfm'
+        sections = [{'label': label, 'cite': cite, 'text': 'Sensitive synthetic passage '+str(i)}
+                    for i, (label, cite) in enumerate([
+                        ('Reading I', 'Isaiah 61:1-2a, 10-11'),
+                        ('Responsorial Psalm', 'Luke 1:46-48, 49-50, 53-54'),
+                        ('Reading II', '1 Thessalonians 5:16-24'),
+                        ('Alleluia', 'Isaiah 61:1'),
+                        ('Gospel', 'John 1:6-8, 19-28')])]
+        target = {iso: {'audio': '123', 'link': link, 'sections': sections}}
+        stale = {iso: {'audio': '123', 'link': link, 'sections': []}}
+        cases = [
+            (target, None, 'HTTP 200', 'HTTP 403', 'Fetch or publication failed'),
+            (None, target, 'Fetch failed (TimeoutError)', 'HTTP 200', 'Fetch or publication failed'),
+            (target, stale, 'HTTP 200', 'HTTP 200', report.PAGES_PENDING),
+            (stale, stale, 'HTTP 200', 'HTTP 200', report.REPO_PENDING),
+            (target, target, 'HTTP 200', 'HTTP 200', None),
+        ]
+        prefix = 'Live publication diagnostic: '
+        for repo, pages, repo_status, pages_status, reason in cases:
+            with (self.subTest(reason=reason, repo_status=repo_status, pages_status=pages_status),
+                  patch.object(report, 'archive_snapshot', side_effect=[
+                      (repo, repo_status, 'repo observation'),
+                      (pages, pages_status, 'pages observation')]) as snapshot,
+                  patch('time.sleep') as pause):
+                status, log, summary = self.run_report(sections, link=link, verify_live=True, DATED='success')
+                self.assertEqual(status, int(reason is not None))
+                self.assertEqual(snapshot.call_count, 2)
+                pause.assert_not_called()
+                diagnostics = [line[len(prefix):] for line in log.splitlines() if line.startswith(prefix)]
+                self.assertNotIn('Sensitive synthetic passage', log)
+                if reason is None:
+                    self.assertEqual(diagnostics, [])
+                    continue
+                self.assertEqual(len(diagnostics), 1)
+                self.assertEqual(json.loads(diagnostics[0]), {
+                    'date': iso, 'state': reason, 'repository_status': repo_status,
+                    'repository_observed': 'repo observation', 'pages_status': pages_status,
+                    'pages_observed': 'pages observation', 'rechecks': 0,
+                    'candidate_text_sha256': report.fingerprints(target[iso])[0],
+                    'repository_text_sha256': report.fingerprints((repo or {}).get(iso))[0],
+                    'pages_text_sha256': report.fingerprints((pages or {}).get(iso))[0]})
+                self.assertIn(reason, summary)
 
 if __name__ == '__main__':
     unittest.main()
