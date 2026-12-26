@@ -1014,5 +1014,39 @@
 "u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-ord-sun-np2.w2-w4.mp3?prayer=NightPrayer&date=20270103&episode=202701039",
 "t": "Night Prayer II"
 }
+},
+"2027-01-04": {
+"Invitatory": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/common-of-hw-and-hm-ip.psalm100.mp3?prayer=Invitatory&date=20270104&episode=202701042",
+"t": "Invitatory"
+},
+"OfficeOfReadings": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-0104-or.mp3?prayer=OfficeOfReadings&date=20270104&episode=202701043",
+"t": "Office of Readings – Memorial"
+},
+"MorningPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-0104-mp.2027.mp3?prayer=MorningPrayer&date=20270104&episode=202701044",
+"t": "Morning Prayer – Memorial"
+},
+"MidmorningPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-xmas-after-epiphany-mon-dp1.mp3?prayer=MidmorningPrayer&date=20270104&episode=202701045",
+"t": "Midmorning Prayer"
+},
+"MiddayPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-xmas-after-epiphany-mon-dp2.mp3?prayer=MiddayPrayer&date=20270104&episode=202701046",
+"t": "Midday Prayer"
+},
+"MidafternoonPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-xmas-after-epiphany-mon-dp3.mp3?prayer=MidafternoonPrayer&date=20270104&episode=202701047",
+"t": "Midafternoon Prayer"
+},
+"EveningPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-0104-ep2.2027.mp3?prayer=EveningPrayer&date=20270104&episode=202701048",
+"t": "Evening Prayer – Memorial"
+},
+"NightPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-ord-mon-np.w2-w4.mp3?prayer=NightPrayer&date=20270104&episode=202701049",
+"t": "Night Prayer"
+}
 }
 }
