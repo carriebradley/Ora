@@ -9,6 +9,9 @@
   else root.Sarum = factory(LC);
 })(typeof self !== 'undefined' ? self : this, function (LC) {
   'use strict';
+  // The calendar dependency can be unavailable if a startup request is interrupted.
+  // The entry page handles recovery without inventing a liturgical date.
+  if (!LC) return null;
   const { D, add, iso, westernEaster, advent, DN, ORD } = LC;
   const SRCTXT = { C: 'Christ Church, Dublin: martyrology and Dublin kalendars (Todd 1844)', G: 'Dublin provincial constitutions (Gwynn 1944)', W: 'English Sarum Missal (supplement where no Irish source)', K: 'Standard kalendar', B: 'Irish Sarum kalendars (Buckley 2022)', I: 'Not found in the Irish Sarum kalendars surveyed — your addition, unverified' };
   const DAY = 864e5, diff = (a, b) => Math.round((a - b) / DAY), dow = d => d.getUTCDay(), same = (a, b) => a.getTime() === b.getTime();

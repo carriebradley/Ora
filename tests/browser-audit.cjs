@@ -202,8 +202,12 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  const page=await context.newPage();const errors=[],results=[],violations=[];
  page.on('pageerror',e=>{errors.push(e.message);console.error('PAGE ERROR:',e.stack || e.message)});
  page.on('requestfailed',r=>{
-  if(new URL(r.url()).pathname.endsWith('/roman-office-texts-data.js'))
-   console.error('Roman Office data-script request failed:',r.failure()?.errorText);
+  if(r.resourceType()==='script' && r.url().startsWith(process.env.ORA_BASE_URL || 'http://127.0.0.1:8765/'))
+   console.error('Local script request failed:',new URL(r.url()).pathname,r.failure()?.errorText);
+ });
+ page.on('response',r=>{
+  if(r.request().resourceType()==='script' && r.status()>=400 && r.url().startsWith(process.env.ORA_BASE_URL || 'http://127.0.0.1:8765/'))
+   console.error('Local script HTTP failure:',new URL(r.url()).pathname,r.status());
  });
  await context.route('**/*',route=>route.request().url().startsWith(process.env.ORA_BASE_URL || 'http://127.0.0.1:8765/')?route.continue():route.abort());
  const base=process.env.ORA_BASE_URL || 'http://127.0.0.1:8765/';
@@ -339,6 +343,7 @@ async function checkLateDailyRecording(browser, base, trigger, arrival = 'text-f
  await require('./private-office-update-browser.cjs')(browser);
  await require('./interrupted-update-browser.cjs')(browser);
  await require('./roman-office-bundle-unavailable-browser.cjs')(browser,base);
+ await require('./core-startup-unavailable-browser.cjs')(browser,base);
  const feastContext = await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
  try {
   const feastPage = await feastContext.newPage();

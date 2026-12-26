@@ -31,6 +31,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ib{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:1.25rem;color:var(--accent)}
 .ib:active{background:var(--line)}
 main{max-width:720px;margin:0 auto;padding:12px}
+#app:has(.ora-startup-retry) ~ #nav{display:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 17px;margin:0 0 12px;box-shadow:var(--shadow)}
 .lab{display:flex;align-items:center;gap:8px;font-size:.79rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .lab .grow{flex:1}
@@ -450,7 +451,10 @@ nav button.on b{color:color-mix(in srgb,var(--lit) 50%,var(--ink))}
 <body>
 <a class="skip-link" href="#app">Skip to prayer content</a>
 <header id="hdr"></header>
-<main id="app" tabindex="-1" aria-label="Daily prayer content"></main>
+<main id="app" tabindex="-1" aria-label="Daily prayer content"><section class="card ora-startup-retry" role="status">
+  <h1>Opening Ora…</h1><p>If Ora does not open, reconnect and try again. Your saved books and bookmarks do not need to be deleted.</p>
+  <p><a class="btn" href="">Try again</a></p>
+</section></main>
 <div id="player"><div class="nm" id="pname"></div><button data-act="pp" id="ppbtn" title="Pause">❚❚</button><button data-act="stop" title="Stop">■</button></div>
 <nav id="nav" aria-label="Main navigation">
   <button data-tab="today"><b>✦︎</b>Today</button>
@@ -506,6 +510,12 @@ nav button.on b{color:color-mix(in srgb,var(--lit) 50%,var(--ink))}
 <script src="liturgy-reader-ui.js"></script>
 <script src="source-reader.js"></script>
 <script src="app.js"></script>
+<script>
+// If a required script did not load, this static card survives. Do not
+// clear storage or reload automatically; the retry keeps the selected URL.
+const retryHeading = document.querySelector('.ora-startup-retry h1');
+if (retryHeading) retryHeading.textContent = 'Ora could not open';
+</script>
 </body>
 </html>
 
