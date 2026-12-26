@@ -172,8 +172,13 @@ test('Roman sanctoral has no duplicate Anthony and 1962 classes and dates are va
  const grouped={};
  for(const line of modern)(grouped[line.split('|')[0]]??=[]).push(line);
  // Distinct optional choices on the same date are valid, not duplicates.
- assert.deepEqual(Object.keys(grouped).filter(x=>grouped[x].length>1),['10/9','11/23']);
- assert.deepEqual(grouped['11/23'].map(x=>x.split('|')[2]),['O','O','O']);
+ const allowedChoices={'5/10':2,'5/12':2,'5/25':3,'10/9':3,'11/23':3};
+ assert.deepEqual(Object.keys(grouped).filter(x=>grouped[x].length>1),Object.keys(allowedChoices));
+ for(const [date,count] of Object.entries(allowedChoices)){
+  assert.equal(grouped[date].length,count,date);
+  assert.ok(grouped[date].every(x=>x.split('|')[2]==='O'),date);
+  assert.equal(new Set(grouped[date].map(x=>x.split('|')[1])).size,count,date);
+ }
  // The Immaculate Heart displaces the June 13 memorial in 2026.
  const roman=L.roman(L.D(2028,6,13));
  assert.match(roman.title,/Anthony of Padua/);

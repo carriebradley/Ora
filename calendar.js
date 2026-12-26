@@ -82,7 +82,8 @@
   const advent = y => add(sunBefore(D(y, 12, 25)), -21);
 
   /* ---------- Roman Rite, Ordinary Form ---------- */
-  // m/d|name|kind|color   kind: S solemnity, FL feast of the Lord, F feast, M memorial, O optional memorial
+  // m/d|name|kind|color|since (optional)|region (optional; US)
+  // kind: S solemnity, FL feast of the Lord, F feast, M memorial, O optional memorial
   const OF_SEED = `1/1|Mary, the Holy Mother of God|S|w
 1/2|Saints Basil the Great and Gregory Nazianzen|M|w
 1/4|Saint Elizabeth Ann Seton|M|w
@@ -111,8 +112,22 @@
 5/1|Saint Joseph the Worker|O|w
 5/2|Saint Athanasius, Bishop and Doctor|M|w
 5/3|Saints Philip and James, Apostles|F|r
+5/10|Saint John De Avila, Priest and Doctor of the Church|O|w|2021
+5/10|Saint Damien de Veuster, Priest|O|w|2015|US
+5/12|Saints Nereus and Achilleus, Martyrs|O|r
+5/12|Saint Pancras, Martyr|O|r
+5/13|Our Lady of Fatima|O|w|2016
 5/14|Saint Matthias, Apostle|F|r
+5/15|Saint Isidore|O|w|2015|US
+5/18|Saint John I, Pope and Martyr|O|r
+5/20|Saint Bernardine of Siena, Priest|O|w
 5/21|Saint Christopher Magallanes and Companions, Martyrs|O|r
+5/22|Saint Rita of Cascia, Religious|O|w|2016
+5/25|Saint Bede the Venerable, Priest and Doctor of the Church|O|w
+5/25|Saint Gregory VII, Pope|O|w
+5/25|Saint Mary Magdalene de’ Pazzi, Virgin|O|w
+5/27|Saint Augustine of Canterbury, Bishop|O|w
+5/29|Saint Paul VI, Pope|O|w|2019
 5/31|Visitation of the Blessed Virgin Mary|F|w
 6/1|Saint Justin, Martyr|M|r
 6/3|Saint Charles Lwanga and Companions, Martyrs|M|r
@@ -201,7 +216,7 @@
   let ofCache = null;
   function ofTable() {
     if (ofCache) return ofCache;
-    const t = OF_SEED.split('\n').map(l => { const [md, name, kind, color, since] = l.split('|'); const [m, d] = md.split('/').map(Number); return { m, d, name, kind, color, since:Number(since)||0 }; });
+    const t = OF_SEED.split('\n').map(l => { const [md, name, kind, color, since, region] = l.split('|'); const [m, d] = md.split('/').map(Number); return { m, d, name, kind, color, since:Number(since)||0, region }; });
     const have = new Set(t.map(e => e.m + '/' + e.d));
     for (const [m, d, name, kind] of EXTRA) {
       if (have.has(m + '/' + d)) continue;
@@ -387,6 +402,7 @@
     const cands = heart ? [t,heart] : [t];
     for (const e of ofTable()) {
       if(e.since && y<e.since)continue;
+      if(e.region==='US' && !isUsRomanCalendar(o))continue;
       if (!same(ofTransfer(e, y, o), d)) continue;
       const kind=heartCollision&&e.kind==='M'?'O':e.kind;
       const title = e.m === 6 && e.d === 28 && y >= 2022 && e.name === 'Saint Irenaeus, Bishop and Martyr'
