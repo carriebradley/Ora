@@ -1237,3 +1237,13 @@ test('Easter octave Monday fallback identifies all four citations and the option
   assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/John 20:1-9|Isaiah 42:1-7/);
 });
+
+test('Easter octave Wednesday has independently verified citations and optional Sequence offline',async()=>{
+ const date='2027-03-31';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0,date);
+ const html=render(reading,date,false);
+ for(const ref of ['Acts 3:1-10','Psalm 105:1-2, 3-4, 6-7, 8-9','Psalm 118:24','Luke 24:13-35','U.S. Lectionary 263','/readings/033127.cfm','optional Sequence'])
+  assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Matthew 28:8-15|John 20:1-9/);
+});

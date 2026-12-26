@@ -79,6 +79,12 @@ class OptionalSequence(unittest.TestCase):
                         primary,'Or',alternative])
         item=rec();item['sections'][1]['text']=body
         self.assertEqual(U.validate_record(item,DAY,exp(),{}),[])
+        # March 31's first response has a tightly joined verse reference.
+        # The other responses are identical; recognize only that exact prefix.
+        for compact in ('R. (3b)Synthetic primary refrain.',
+                        'R.(3b) Synthetic primary refrain.'):
+            item=rec();item['sections'][1]['text']=body.replace(first,compact,1)
+            self.assertEqual(U.validate_record(item,DAY,exp(),{}),[])
         for broken in (body.replace('R. (5) Synthetic primary refrain.','R. A different response.'),
                        body.replace('Synthetic stanza one.','Or\nSynthetic stanza one.'),
                        body.replace('R. Synthetic alternate refrain.','A separate reading.',1),
@@ -119,3 +125,27 @@ class ProductionOptionalSequence(unittest.TestCase):
         self.assertTrue(spec.supported)
         self.assertEqual(U.validate_record(rec(),DAY,spec,{}),[])
         self.assertEqual(U.validate_record(rec(PARTS[:2]+PARTS[3:]),DAY,spec,{}),[])
+
+class WednesdayOctaveSequence(unittest.TestCase):
+    def test_verified_wednesday_recovery_with_compact_psalm_reference(self):
+        from test_dated_page_schedule import plan, Fetcher
+        date='2027-03-31';neighbor='2027-04-01';url=U.page_url(dt.date.fromisoformat(date))
+        parts=[('Reading 1','Acts 3:1-10'),('Responsorial Psalm','Psalm 105:1-2, 3-4, 6-7, 8-9'),
+               ('Sequence -- optional','Victimae paschali laudes'),('Alleluia','Psalm 118:24'),('Gospel','Luke 24:13-35')]
+        body='R. (3b)Synthetic primary response.<br>Or<br>R. Alternate response.<br>Synthetic stanza.<br>R. Synthetic primary response.<br>Or<br>R. Alternate response.'
+        page=html(parts).replace(ISO,date).replace(URL,url).replace(TITLE,'Wednesday in the Octave of Easter').replace('Synthetic passage 1.',body)
+        saved={date:{'audio':'12345678','sections':[]},neighbor:{'audio':'23456789','sections':[]}}
+        now=date+'T12:00:00-04:00'
+        report,fetch=plan(now,arch=saved,fetch=Fetcher({url:page}),verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'],[date],report['dates'])
+        self.assertEqual(fetch.urls,[url])
+        record=report['candidate'][date]
+        self.assertEqual(record['audio'],saved[date]['audio'])
+        self.assertEqual([s['cite'] for s in record['sections']],[c for _,c in parts])
+        self.assertEqual(report['candidate'][neighbor],saved[neighbor])
+        repeat,fetch=plan(now,arch=report['candidate'],fetch=Fetcher({}),verified=PRODUCTION_VERIFIED)
+        self.assertEqual(repeat['changed'],[])
+        self.assertEqual(fetch.urls,[])
+        incorrect=page.replace('R. Synthetic primary response.','R. Different response.')
+        rejected,_=plan(now,arch=saved,fetch=Fetcher({url:incorrect}),verified=PRODUCTION_VERIFIED)
+        self.assertEqual(rejected['candidate'],saved)

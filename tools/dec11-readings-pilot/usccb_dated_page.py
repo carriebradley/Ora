@@ -144,11 +144,13 @@ def repeated_response_options(text: str) -> bool:
             return False
         before = re.fullmatch(r'R\.\s+(.+)', lines[i-1], re.I)
         after = re.fullmatch(r'R\.\s+(.+)', lines[i+1], re.I)
-        if not before or not after:
+        # The first printed reference can touch the response or R. marker.
+        # Accept a numeric parenthetical only here, never arbitrary wording.
+        numbered = (re.fullmatch(r'R\.\s*\(\d+[a-z]?\)\s*(\S.*)', lines[i-1], re.I)
+                    if number == 0 else None)
+        if not (before or numbered) or not after:
             return False
-        first = before.group(1)
-        if number == 0:
-            first = re.sub(r'^\(\d+[a-z]?\)\s+', '', first)
+        first = numbered.group(1) if numbered else before.group(1)
         pair = (first, after.group(1))
         if pair[0] == pair[1]:
             return False
