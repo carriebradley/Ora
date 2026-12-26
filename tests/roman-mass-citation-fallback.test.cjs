@@ -1227,3 +1227,13 @@ test('February 7 Sunday fallback includes the verified second reading as well as
  for(const ref of ['Job 7:1-4, 6-7','Psalm 147:1-2, 3-4, 5-6','1 Corinthians 9:16-19, 22-23','Matthew 8:17','Mark 1:29-39','U.S. Lectionary 74','/readings/020727.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Hebrews 13:15-17|Genesis 1:1-19/);
 });
+
+test('Easter octave Monday fallback identifies all four citations and the optional Sequence',async()=>{
+ const date='2027-03-29';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0,date);
+ const html=render(reading,date,false);
+ for(const ref of ['Acts 2:14, 22-33','Psalm 16:1-2a and 5, 7-8, 9-10, 11','Psalm 118:24','Matthew 28:8-15','U.S. Lectionary 261','/readings/032927.cfm','optional Sequence'])
+  assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/John 20:1-9|Isaiah 42:1-7/);
+});

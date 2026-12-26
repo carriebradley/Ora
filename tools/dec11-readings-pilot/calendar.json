@@ -373,5 +373,10 @@
     "title": "Monday of Holy Week",
     "rank": "Weekday",
     "season": "Holy Week"
+  },
+  "2027-03-29": {
+    "title": "Monday within the Octave of Easter",
+    "rank": "Solemnity",
+    "season": "Easter Time"
   }
 }

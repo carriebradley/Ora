@@ -468,5 +468,14 @@
     "psalm": "Psalm 27:1, 2, 3, 13-14",
     "gospel": "John 12:1-11",
     "source": "https://bible.usccb.org/bible/readings/032227.cfm"
+  },
+  "2027-03-29": {
+    "first": "Acts 2:14, 22-33",
+    "psalm": "Psalm 16:1-2a and 5, 7-8, 9-10, 11",
+    "optional_sequence": "Victimae paschali laudes",
+    "acclamation": "Psalm 118:24",
+    "gospel": "Matthew 28:8-15",
+    "source_title": "Monday in the Octave of Easter",
+    "source": "https://bible.usccb.org/bible/readings/032927.cfm"
   }
 }

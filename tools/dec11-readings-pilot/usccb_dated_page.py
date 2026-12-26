@@ -117,7 +117,7 @@ _LABELS = [
     (R2, re.compile(r'^(reading (2|ii|two)|second reading)$')),
     # The dated February 1, 2027 page prints simply 'Responsorial'.
     (PS, re.compile(r'^(responsorial(?: psalm)?|psalm)$')),
-    (SEQ, re.compile(r'^sequence$')),
+    (SEQ, re.compile(r'^sequence(?:\s*(?:--|[–—-])\s*optional)?$')),
     (ACC, re.compile(r'^(alleluia|verse before the gospel|gospel acclamation|acclamation before the gospel|lenten gospel acclamation)$')),
     (GOS, re.compile(r'^gospel$')),
 ]
@@ -126,6 +126,34 @@ _LABELS = [
 def is_or_marker(text: str) -> bool:
     """'Or', 'OR' and 'OR:' (2027-01-10 prints 'OR:') introduce the next printed option."""
     return ' '.join((text or '').replace('\xa0', ' ').split()).lower().rstrip(':').strip() == 'or'
+
+
+def repeated_response_options(text: str) -> bool:
+    """Only accept standalone Or markers separating recurring psalm refrains.
+
+    A numeric parenthetical verse reference may prefix the first printed
+    response. Do not remove any wording or normalize away distinct readings.
+    """
+    lines = [' '.join(line.split()) for line in text.splitlines() if line.strip()]
+    markers = [i for i, line in enumerate(lines) if is_or_marker(line)]
+    if not markers:
+        return True
+    pairs = []
+    for number, i in enumerate(markers):
+        if i == 0 or i == len(lines) - 1:
+            return False
+        before = re.fullmatch(r'R\.\s+(.+)', lines[i-1], re.I)
+        after = re.fullmatch(r'R\.\s+(.+)', lines[i+1], re.I)
+        if not before or not after:
+            return False
+        first = before.group(1)
+        if number == 0:
+            first = re.sub(r'^\(\d+[a-z]?\)\s+', '', first)
+        pair = (first, after.group(1))
+        if pair[0] == pair[1]:
+            return False
+        pairs.append(pair)
+    return len(pairs) >= 2 and len(set(pairs)) == 1
 
 
 def classify_label(label: str) -> Optional[str]:
@@ -414,6 +442,7 @@ class FormSpec:
     provenance: str = 'repo'                   # where the pins came from
     gospel_options: tuple = ()    # separately witnessed, ordered dated-page options
     source_title: str = ''       # optional exact dated-source heading
+    optional_sequence: str = ''  # separately witnessed title, optional in RSS only
 
 
 @dataclass
@@ -500,6 +529,8 @@ def verified_pins(entry: dict) -> dict:
         pins[PS] = entry['psalm']
     if entry.get('acclamation'):
         pins[ACC] = entry['acclamation']
+    if entry.get('optional_sequence'):
+        pins[SEQ] = entry['optional_sequence']
     return pins
 
 
@@ -555,15 +586,17 @@ def _apply_verified(exp: Expectation, verified: dict) -> Expectation:
         return _unsupported(exp.date, exp.calendar, 'verified_table_conflicts_with_calendar')
     gospel_options = row.get('gospel_options', [])
     source_title = row.get('source_title', '')
+    optional_sequence = row.get('optional_sequence', '')
     if (not isinstance(gospel_options, list) or
             (gospel_options and (len(gospel_options) < 2 or
              any(not isinstance(c, str) or len(cite_alts(c)) != 1 for c in gospel_options) or
              len(cite_alts(' or '.join(gospel_options))) != len(gospel_options) or
              cite_alts(' or '.join(gospel_options)) != cite_alts(row['gospel']))) or
-            not isinstance(source_title, str)):
+            not isinstance(source_title, str) or not isinstance(optional_sequence, str) or
+            (optional_sequence and (len(cite_alts(optional_sequence)) != 1 or SEQ in base.roles or not source_title))):
         return _unsupported(exp.date, exp.calendar, 'verified_option_pins_invalid')
     forms = {exp.default: FormSpec(base.key, base.label, base.variants, base.roles, verified_pins(row),
-                                   base.words, 'caller-supplied verified table', tuple(gospel_options), source_title)}
+                                   base.words, 'caller-supplied verified table', tuple(gospel_options), source_title, optional_sequence)}
     mem = row.get('memorial')
     if isinstance(mem, dict) and mem.get('first') and mem.get('gospel'):
         forms['memorial'] = FormSpec('memorial', 'Memorial option (separate from the day\'s default readings)', ('',),
@@ -660,6 +693,16 @@ def check_sections(sections, spec: FormSpec, known: Optional[dict] = None, *, da
         seen[r] = s
         roles.append(r)
     allowed = set(spec.roles)
+    if spec.optional_sequence:
+        allowed.add(SEQ)
+        # The witnessed dated page prints the optional sequence; RSS is
+        # permitted to omit it. Never require it on unrelated dates.
+        if dated_page and SEQ not in seen:
+            bad.append('missing_printed_optional_sequence')
+        if dated_page and SEQ in seen and not re.fullmatch(
+                r'sequence\s*(?:--|[–—-])\s*optional',
+                ' '.join(seen[SEQ].get('label','').casefold().split())):
+            bad.append('optional_sequence_rubric_mismatch')
     for r in spec.roles:
         if r not in seen:
             bad.append(f'missing_section:{r}')
@@ -698,6 +741,8 @@ def check_sections(sections, spec: FormSpec, known: Optional[dict] = None, *, da
             if (not isinstance(ref, str) or not ref.strip() or not isinstance(body, str)
                     or len(re.sub(r'\s+', '', body)) < MIN_TEXT_CHARS):
                 bad.append(f'malformed_alternative:{r}')
+        if spec.optional_sequence and r == PS and not repeated_response_options(t):
+            bad.append('unseparated_psalm_option')
         # Explicitly witnessed option structures are date-scoped. A dated page
         # must contain all printed choices in order, not one flattened body.
         # The RSS feed may legitimately publish just either authorized Gospel.
