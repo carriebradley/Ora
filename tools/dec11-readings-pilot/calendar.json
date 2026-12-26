@@ -453,5 +453,10 @@
     "title": "Wednesday of the 6th Week of Easter",
     "rank": "Weekday",
     "season": "Easter Time"
+  },
+  "2027-05-07": {
+    "title": "Friday of the 6th Week of Easter",
+    "rank": "Weekday",
+    "season": "Easter Time"
   }
 }
