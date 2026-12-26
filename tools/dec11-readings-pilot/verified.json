@@ -551,5 +551,15 @@
     "gospel": "John 12:44-50",
     "source_title": "Wednesday of the Fourth Week of Easter",
     "source": "https://bible.usccb.org/bible/readings/042127.cfm"
+  },
+  "2027-04-23": {
+    "first": "Acts 13:26-33",
+    "psalm": "Psalm 2:6-7, 8-9, 10-11ab",
+    "psalm_response_pairs": 4,
+    "psalm_response_reference": "7bc",
+    "acclamation": "John 14:6",
+    "gospel": "John 14:1-6",
+    "source_title": "Friday of the Fourth Week of Easter",
+    "source": "https://bible.usccb.org/bible/readings/042327.cfm"
   }
 }

@@ -1318,3 +1318,13 @@ test('April 21 has independently verified weekday citations offline',async()=>{
   assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/John 10:1-10|Acts 11:1-18/);
 });
+
+test('April 23 has independently verified weekday citations offline',async()=>{
+ const date='2027-04-23';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0,date);
+ const html=render(reading,date,false);
+ for(const ref of ['Acts 13:26-33','Psalm 2:6-7, 8-9, 10-11ab','John 14:6','John 14:1-6','U.S. Lectionary 283','/readings/042327.cfm'])
+  assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/John 12:44-50|Acts 12:24—13:5a/);
+});
