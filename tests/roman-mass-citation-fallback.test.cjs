@@ -1328,3 +1328,13 @@ test('April 23 has independently verified weekday citations offline',async()=>{
   assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/John 12:44-50|Acts 12:24—13:5a/);
 });
+
+test('Fifth Sunday of Easter takes precedence on April 25 with all five citations offline',async()=>{
+ const date='2027-04-25';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0,date);
+ const html=render(reading,date,false);
+ for(const ref of ['Acts 9:26-31','Psalm 22:26-27, 28, 30, 31-32','1 John 3:18-24','John 15:4a, 5b','John 15:1-8','U.S. Lectionary 53','/readings/042527.cfm'])
+  assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Mark 16:15-20|1 Peter 5:5b-14|Acts 13:26-33/);
+});

@@ -423,5 +423,10 @@
     "title": "Friday of the 4th Week of Easter",
     "rank": "Weekday",
     "season": "Easter Time"
+  },
+  "2027-04-25": {
+    "title": "5th Sunday of Easter",
+    "rank": "Sunday",
+    "season": "Easter Time"
   }
 }

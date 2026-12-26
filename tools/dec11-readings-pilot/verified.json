@@ -561,5 +561,15 @@
     "gospel": "John 14:1-6",
     "source_title": "Friday of the Fourth Week of Easter",
     "source": "https://bible.usccb.org/bible/readings/042327.cfm"
+  },
+  "2027-04-25": {
+    "first": "Acts 9:26-31",
+    "psalm": "Psalm 22:26-27, 28, 30, 31-32",
+    "psalm_response_pairs": 5,
+    "second": "1 John 3:18-24",
+    "acclamation": "John 15:4a, 5b",
+    "gospel": "John 15:1-8",
+    "source_title": "Fifth Sunday of Easter",
+    "source": "https://bible.usccb.org/bible/readings/042527.cfm"
   }
 }
