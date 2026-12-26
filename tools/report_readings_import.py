@@ -195,6 +195,19 @@ def live_publication_report(today, candidate, calendar, verified, publication, *
                                    'Published and independently verified on live Pages',
                                    'Live text verified; save outcome unconfirmed',
                                    'Live text verified; change not attributed')
+            if failed:
+                # Job logs remain accessible when the rendered Actions summary
+                # is not. Emit only bounded status, observation times and
+                # content fingerprints, never provider bodies or raw errors.
+                print('Live publication diagnostic: ' + json.dumps({
+                    'date': iso, 'state': state,
+                    'repository_status': repo_status, 'repository_observed': repo_time,
+                    'pages_status': live_status, 'pages_observed': live_time,
+                    'rechecks': rechecks,
+                    'candidate_text_sha256': fingerprints(candidate.get(iso))[0],
+                    'repository_text_sha256': fingerprints((repo or {}).get(iso))[0],
+                    'pages_text_sha256': fingerprints((live or {}).get(iso))[0],
+                }, sort_keys=True))
     return lines, failed
 
 
