@@ -412,6 +412,8 @@ class FormSpec:
     pins: dict = field(default_factory=dict)   # role -> pinned citation string (may contain 'or')
     words: frozenset = frozenset()             # form words the page may mention
     provenance: str = 'repo'                   # where the pins came from
+    gospel_options: tuple = ()    # separately witnessed, ordered dated-page options
+    source_title: str = ''       # optional exact dated-source heading
 
 
 @dataclass
@@ -496,6 +498,8 @@ def verified_pins(entry: dict) -> dict:
         pins[R2] = entry['second']
     if entry.get('psalm'):
         pins[PS] = entry['psalm']
+    if entry.get('acclamation'):
+        pins[ACC] = entry['acclamation']
     return pins
 
 
@@ -549,8 +553,17 @@ def _apply_verified(exp: Expectation, verified: dict) -> Expectation:
     base = exp.forms[exp.default]
     if bool(row.get('second')) != (R2 in base.roles):
         return _unsupported(exp.date, exp.calendar, 'verified_table_conflicts_with_calendar')
+    gospel_options = row.get('gospel_options', [])
+    source_title = row.get('source_title', '')
+    if (not isinstance(gospel_options, list) or
+            (gospel_options and (len(gospel_options) < 2 or
+             any(not isinstance(c, str) or len(cite_alts(c)) != 1 for c in gospel_options) or
+             len(cite_alts(' or '.join(gospel_options))) != len(gospel_options) or
+             cite_alts(' or '.join(gospel_options)) != cite_alts(row['gospel']))) or
+            not isinstance(source_title, str)):
+        return _unsupported(exp.date, exp.calendar, 'verified_option_pins_invalid')
     forms = {exp.default: FormSpec(base.key, base.label, base.variants, base.roles, verified_pins(row),
-                                   base.words, 'caller-supplied verified table')}
+                                   base.words, 'caller-supplied verified table', tuple(gospel_options), source_title)}
     mem = row.get('memorial')
     if isinstance(mem, dict) and mem.get('first') and mem.get('gospel'):
         forms['memorial'] = FormSpec('memorial', 'Memorial option (separate from the day\'s default readings)', ('',),
@@ -628,7 +641,7 @@ def roles_of(sections) -> dict:
     return out
 
 
-def check_sections(sections, spec: FormSpec, known: Optional[dict] = None) -> list:
+def check_sections(sections, spec: FormSpec, known: Optional[dict] = None, *, dated_page: bool = False) -> list:
     """Structure + pins + wrong-service naming for one candidate section list."""
     bad = []
     if not isinstance(sections, list) or not sections:
@@ -685,7 +698,33 @@ def check_sections(sections, spec: FormSpec, known: Optional[dict] = None) -> li
             if (not isinstance(ref, str) or not ref.strip() or not isinstance(body, str)
                     or len(re.sub(r'\s+', '', body)) < MIN_TEXT_CHARS):
                 bad.append(f'malformed_alternative:{r}')
-    pin_bad = [r for r, c in spec.pins.items() if r in seen and not cite_matches(seen[r].get('cite', ''), c)]
+        # Explicitly witnessed option structures are date-scoped. A dated page
+        # must contain all printed choices in order, not one flattened body.
+        # The RSS feed may legitimately publish just either authorized Gospel.
+        if spec.gospel_options:
+            if r != GOS and alternatives:
+                bad.append(f'unexpected_printed_option:{r}')
+            if r == GOS:
+                expected = tuple(cite_alts(c) for c in spec.gospel_options)
+                refs = (cite_alts(s.get('cite', '')), *(
+                    cite_alts(a.get('cite', '')) for a in alternatives if isinstance(a, dict)
+                    and isinstance(a.get('cite'), str)))
+                if (dated_page or alternatives) and refs != expected:
+                    bad.append('gospel_options_mismatch')
+                elif not dated_page and not alternatives and refs[0] not in expected:
+                    bad.append('gospel_option_mismatch')
+                bodies = [t, *(a.get('text', '') for a in alternatives if isinstance(a, dict)
+                              and isinstance(a.get('text'), str))]
+                normalized = [' '.join(b.split()) for b in bodies]
+                if len(set(normalized)) != len(normalized):
+                    bad.append('duplicate_gospel_option_text')
+                if any(re.search(r'^\s*or:?\s*$', b, re.I | re.M) for b in bodies):
+                    bad.append('unseparated_gospel_option')
+    # RSS often omits the acclamation's citation. A text-bearing uncited
+    # acclamation remains valid there; a conflicting citation never does.
+    pin_bad = [r for r, c in spec.pins.items() if r in seen and
+               not (r == ACC and not dated_page and not (seen[r].get('cite') or '').strip()) and
+               not cite_matches(seen[r].get('cite', ''), c)]
     bad += [f"pin_mismatch:{r}:{seen[r].get('cite', '')!r}" for r in pin_bad]
     # Name a WRONG service: Reading 1 AND Gospel both match another pinned set.
     for name, other in {**KNOWN_SETS, **(known or {})}.items():
@@ -786,7 +825,9 @@ def validate_page(page: Page, final_url: str, target: dt.date, exp: Expectation,
             bad.append(('form_group_missing' if not idx else 'form_group_ambiguous') + f':{names}')
             return bad, []
         sections = [s for s in sections if s['group'] == idx[0]]
-    bad += check_sections(sections, spec, exp.known)
+    if spec.source_title and clean_title(page).casefold() != spec.source_title.casefold():
+        bad.append('verified_source_title_mismatch')
+    bad += check_sections(sections, spec, exp.known, dated_page=True)
     if spec is _CHRISTMAS_DAY and target.isoformat() in _CHRISTMAS_RECOVERY:
         gospel = roles_of(sections).get(GOS, {})
         if not cite_matches(gospel.get('cite', ''), 'John 1:1-18'):

@@ -442,5 +442,18 @@
     "psalm": "Daniel 3:52, 53, 54, 55, 56",
     "gospel": "John 8:31-42",
     "source": "https://bible.usccb.org/bible/readings/031727.cfm"
+  },
+  "2027-03-19": {
+    "first": "2 Samuel 7:4-5a, 12-14a, 16",
+    "psalm": "Psalm 89:2-3, 4-5, 27 and 29",
+    "second": "Romans 4:13, 16-18, 22",
+    "acclamation": "Psalm 84:5",
+    "gospel": "Matthew 1:16, 18-21, 24a or Luke 2:41-51a",
+    "gospel_options": [
+      "Matthew 1:16, 18-21, 24a",
+      "Luke 2:41-51a"
+    ],
+    "source_title": "Solemnity of Saint Joseph, Spouse of the Blessed Virgin Mary",
+    "source": "https://bible.usccb.org/bible/readings/031927.cfm"
   }
 }
