@@ -142,15 +142,27 @@
 6/28|Saint Irenaeus, Bishop and Martyr|M|r
 6/29|Saints Peter and Paul, Apostles|S|r
 6/30|The First Martyrs of the Holy Roman Church|O|r
+7/1|Saint Junípero Serra, Priest|O|w|2016|US
 7/3|Saint Thomas, Apostle|F|r
+7/5|Saint Anthony Zaccaria, Priest|O|w
+7/5|Saint Elizabeth of Portugal|O|w|2015|US
+7/6|Saint Maria Goretti, Virgin and Martyr|O|r
+7/9|Saint Augustine Zhao Rong, Priest, and Companions, Martyrs|O|r|2016
 7/11|Saint Benedict, Abbot|M|w
+7/13|Saint Henry|O|w
 7/14|Saint Kateri Tekakwitha, Virgin|M|w
 7/15|Saint Bonaventure, Bishop and Doctor|M|w
+7/16|Our Lady of Mount Carmel|O|w
+7/18|Saint Camillus de Lellis, Priest|O|w|2015|US
+7/20|Saint Apollinaris, Bishop and Martyr|O|r|2016
+7/21|Saint Lawrence of Brindisi, Priest and Doctor of the Church|O|w
 7/22|Saint Mary Magdalene|F|w
 7/23|Saint Bridget, Religious|O|w
+7/24|Saint Sharbel Makhlūf, Priest|O|w|2016
 7/25|Saint James, Apostle|F|r
 7/26|Saints Joachim and Anne, Parents of the Blessed Virgin Mary|M|w
 7/29|Saints Martha, Mary and Lazarus|M|w
+7/30|Saint Peter Chrysologus, Bishop and Doctor of the Church|O|w
 7/31|Saint Ignatius of Loyola, Priest|M|w
 8/1|Saint Alphonsus Liguori, Bishop and Doctor|M|w
 8/6|Transfiguration of the Lord|FL|w

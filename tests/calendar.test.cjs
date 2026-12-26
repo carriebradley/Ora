@@ -172,7 +172,7 @@ test('Roman sanctoral has no duplicate Anthony and 1962 classes and dates are va
  const grouped={};
  for(const line of modern)(grouped[line.split('|')[0]]??=[]).push(line);
  // Distinct optional choices on the same date are valid, not duplicates.
- const allowedChoices={'5/10':2,'5/12':2,'5/25':3,'6/22':2,'10/9':3,'11/23':3};
+ const allowedChoices={'5/10':2,'5/12':2,'5/25':3,'6/22':2,'7/5':2,'10/9':3,'11/23':3};
  assert.deepEqual(Object.keys(grouped).filter(x=>grouped[x].length>1),Object.keys(allowedChoices));
  for(const [date,count] of Object.entries(allowedChoices)){
   assert.equal(grouped[date].length,count,date);

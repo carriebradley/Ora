@@ -61,3 +61,24 @@ Regression: all 2026–28 dates across eight transfer settings keep primary
 Mass and Office selection and other rites unchanged. The only differences are
 the five additional names on their appointed dates, with precedence retained.
 Rollback base: `7053a4aeeb29566f20fcb1d9710324fc94db8d5b` (v803).
+
+## July optional memorials
+
+The [2027 U.S. liturgical calendar, printed pp. 31–33](https://www.usccb.org/resources/2027cal.pdf#page=33)
+and the [2026](https://www.usccb.org/resources/2026cal.pdf) and
+[2028](https://www.usccb.org/resources/2028cal.pdf) editions corroborate twelve
+optional observances on eleven July dates. Serra (July 1), Elizabeth of
+Portugal (July 5), and Camillus de Lellis (July 18) are scoped to the
+existing U.S. transfer profile, as specified by the
+[U.S. proper calendar, September 2015](https://www.usccb.org/prayer-and-worship/liturgical-year-and-calendar/proper-calendar).
+The conservative evidence floor is 2015 for Elizabeth and Camillus, 2016
+for Serra (first July following canonization). The [Vatican lectionary
+supplement](https://press.vatican.va/roman_curia/congregations/ccdds/notitiae/2015/olm-additiones.pdf#page=4)
+corroborates Augustine Zhao Rong and companions (July 9), Apollinaris
+(July 20) and Sharbel Makhlūf (July 24); 2016 is a conservative
+documented floor, not a claim about original inscription. Existing calendar
+options, Sunday priority, primary Roman readings and Office, and other
+rites remain unchanged. Camillus is outranked on July 18, 2027; he is an
+available choice in 2026 and 2028. No unverified proper prayer text is added.
+
+Rollback base: `0caeacef978456618a1b5b92474cf2a3f8314fc2` (v805).
