@@ -1288,3 +1288,13 @@ test('April 16 has independently verified weekday citations offline',async()=>{
   assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/John 6:35-40|Acts 8:1b-8/);
 });
+
+test('April 17 has independently verified weekday citations offline',async()=>{
+ const date='2027-04-17';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0,date);
+ const html=render(reading,date,false);
+ for(const ref of ['Acts 9:31-42','Psalm 116:12-13, 14-15, 16-17','See John 6:63c, 68c','John 6:60-69','U.S. Lectionary 278','/readings/041727.cfm'])
+  assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/John 6:52-59|Acts 9:1-20/);
+});
