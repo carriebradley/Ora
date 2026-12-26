@@ -130,13 +130,18 @@
 5/29|Saint Paul VI, Pope|O|w|2019
 5/31|Visitation of the Blessed Virgin Mary|F|w
 6/1|Saint Justin, Martyr|M|r
+6/2|Saints Marcellinus and Peter, Martyrs|O|r
 6/3|Saint Charles Lwanga and Companions, Martyrs|M|r
 6/9|Saint Ephrem, Deacon and Doctor|O|w
 6/11|Saint Barnabas, Apostle|M|r
 6/13|Saint Anthony of Padua, Priest and Doctor of the Church|M|w
+6/19|Saint Romuald, Abbot|O|w
+6/22|Saint Paulinus of Nola, Bishop|O|w
+6/22|Saints John Fisher, Bishop, and Thomas More, Martyrs|O|r
 6/24|Nativity of Saint John the Baptist|S|w
 6/28|Saint Irenaeus, Bishop and Martyr|M|r
 6/29|Saints Peter and Paul, Apostles|S|r
+6/30|The First Martyrs of the Holy Roman Church|O|r
 7/3|Saint Thomas, Apostle|F|r
 7/11|Saint Benedict, Abbot|M|w
 7/14|Saint Kateri Tekakwitha, Virgin|M|w
