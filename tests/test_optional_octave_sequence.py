@@ -202,3 +202,45 @@ class SaturdayOctaveSequence(unittest.TestCase):
         incorrect=page.replace('R. Synthetic primary response.','R. Different response.')
         rejected,_=plan(now,arch=saved,fetch=Fetcher({url:incorrect}),verified=PRODUCTION_VERIFIED)
         self.assertEqual(rejected['candidate'],saved)
+
+
+class RepeatedPsalmResponse(unittest.TestCase):
+    def test_verified_ordinary_weekday_repeated_response_options(self):
+        from test_dated_page_schedule import plan, Fetcher
+        date='2027-04-14';neighbor='2027-04-15';day=dt.date.fromisoformat(date)
+        url=U.page_url(day)
+        parts=[('Reading 1','Acts 8:1b-8'),('Responsorial Psalm','Psalm 66:1-3a, 4-5, 6-7a'),
+               ('Alleluia','See John 6:40'),('Gospel','John 6:35-40')]
+        primary='R. Synthetic primary response.'
+        alternate='R. Synthetic alternate response.'
+        pair=' <br>Or<br>'+alternate
+        body='R. (1)Synthetic primary response.'+pair+(' <br>Synthetic stanza.<br>'+primary+pair)*3
+        page=html(parts).replace(ISO,date).replace(URL,url).replace(TITLE,'Wednesday of the Third Week of Easter').replace('Synthetic passage 1.',body)
+        saved={date:{'audio':'12345678','sections':[]},neighbor:{'audio':'23456789','sections':[]}}
+        now=date+'T12:00:00-04:00'
+        report,fetch=plan(now,arch=saved,fetch=Fetcher({url:page}),verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'],[date],report['dates'])
+        self.assertEqual(fetch.urls,[url])
+        record=report['candidate'][date]
+        self.assertEqual(record['audio'],saved[date]['audio'])
+        self.assertEqual([s['cite'] for s in record['sections']],[c for _,c in parts])
+        self.assertEqual(report['candidate'][neighbor],saved[neighbor])
+        repeat,fetch=plan(now,arch=report['candidate'],fetch=Fetcher({}),verified=PRODUCTION_VERIFIED)
+        self.assertEqual(repeat['changed'],[])
+        self.assertEqual(fetch.urls,[])
+        for invalid in (page.replace(pair,'',1),
+                        page.replace(alternate,'R. Different response.',1),
+                        page.replace(body,'Synthetic substantial psalm.'),
+                        page.replace('Synthetic passage 3.','First gospel.<br>Or<br>Unverified alternative.')):
+            rejected,_=plan(now,arch=saved,fetch=Fetcher({url:invalid}),verified=PRODUCTION_VERIFIED)
+            self.assertEqual(rejected['candidate'],saved)
+        cal={'title':'Wednesday of the 3rd Week of Easter','rank':'Weekday','season':'Easter Time'}
+        spec=U.expectation_for(day,cal,PRODUCTION_VERIFIED,require_verified=True)
+        self.assertTrue(spec.supported)
+        rss=copy.deepcopy(record);rss['sections'][1]['text']='Single legitimate synthetic psalm response.'
+        self.assertEqual(U.validate_record(rss,day,spec,{}),[])
+        rss['sections'][1]['text']='Distinct text\nOr\nUnverified alternate psalm.'
+        self.assertIn('unseparated_psalm_option',U.validate_record(rss,day,spec,{}))
+        for bad in (True, 1, '4', -1, 21, None):
+            row=dict(PRODUCTION_VERIFIED[date],psalm_response_pairs=bad)
+            self.assertFalse(U.expectation_for(day,cal,{date:row},require_verified=True).supported)

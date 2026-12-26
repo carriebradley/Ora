@@ -1267,3 +1267,14 @@ test('Easter octave Saturday has independently verified citations and optional S
   assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/John 21:1-14|John 20:1-9/);
 });
+
+
+test('April 14 has independently verified weekday citations offline',async()=>{
+ const date='2027-04-14';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0,date);
+ const html=render(reading,date,false);
+ for(const ref of ['Acts 8:1b-8','Psalm 66:1-3a, 4-5, 6-7a','See John 6:40','John 6:35-40','U.S. Lectionary 275','/readings/041427.cfm'])
+  assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Mark 16:9-15|Acts 4:13-21/);
+});

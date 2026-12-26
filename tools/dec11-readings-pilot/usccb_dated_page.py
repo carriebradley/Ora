@@ -445,6 +445,7 @@ class FormSpec:
     gospel_options: tuple = ()    # separately witnessed, ordered dated-page options
     source_title: str = ''       # optional exact dated-source heading
     optional_sequence: str = ''  # separately witnessed title, optional in RSS only
+    psalm_response_pairs: int = 0  # independently witnessed recurring response pairs in the dated page
 
 
 @dataclass
@@ -589,16 +590,20 @@ def _apply_verified(exp: Expectation, verified: dict) -> Expectation:
     gospel_options = row.get('gospel_options', [])
     source_title = row.get('source_title', '')
     optional_sequence = row.get('optional_sequence', '')
+    psalm_response_pairs = row.get('psalm_response_pairs', 0)
     if (not isinstance(gospel_options, list) or
             (gospel_options and (len(gospel_options) < 2 or
              any(not isinstance(c, str) or len(cite_alts(c)) != 1 for c in gospel_options) or
              len(cite_alts(' or '.join(gospel_options))) != len(gospel_options) or
              cite_alts(' or '.join(gospel_options)) != cite_alts(row['gospel']))) or
             not isinstance(source_title, str) or not isinstance(optional_sequence, str) or
+            ('psalm_response_pairs' in row and (type(psalm_response_pairs) is not int or
+              not 2 <= psalm_response_pairs <= 20 or not source_title or not isinstance(row.get('psalm'), str)
+              or len(cite_alts(row['psalm'])) != 1)) or
             (optional_sequence and (len(cite_alts(optional_sequence)) != 1 or SEQ in base.roles or not source_title))):
         return _unsupported(exp.date, exp.calendar, 'verified_option_pins_invalid')
     forms = {exp.default: FormSpec(base.key, base.label, base.variants, base.roles, verified_pins(row),
-                                   base.words, 'caller-supplied verified table', tuple(gospel_options), source_title, optional_sequence)}
+                                   base.words, 'caller-supplied verified table', tuple(gospel_options), source_title, optional_sequence, psalm_response_pairs)}
     mem = row.get('memorial')
     if isinstance(mem, dict) and mem.get('first') and mem.get('gospel'):
         forms['memorial'] = FormSpec('memorial', 'Memorial option (separate from the day\'s default readings)', ('',),
@@ -743,8 +748,18 @@ def check_sections(sections, spec: FormSpec, known: Optional[dict] = None, *, da
             if (not isinstance(ref, str) or not ref.strip() or not isinstance(body, str)
                     or len(re.sub(r'\s+', '', body)) < MIN_TEXT_CHARS):
                 bad.append(f'malformed_alternative:{r}')
-        if spec.optional_sequence and r == PS and not repeated_response_options(t):
+        if (spec.optional_sequence or spec.psalm_response_pairs) and r == PS and not repeated_response_options(t):
             bad.append('unseparated_psalm_option')
+        if spec.psalm_response_pairs:
+            # This date's witnessed choices are recurring refrains within
+            # one psalm, not alternate readings. The RSS may use one refrain.
+            markers = sum(is_or_marker(line) for line in t.splitlines())
+            if alternatives:
+                bad.append(f'unexpected_printed_option:{r}')
+            if r == PS and dated_page and markers != spec.psalm_response_pairs:
+                bad.append('psalm_response_pair_count_mismatch')
+            if r != PS and markers:
+                bad.append(f'unseparated_option:{r}')
         # Explicitly witnessed option structures are date-scoped. A dated page
         # must contain all printed choices in order, not one flattened body.
         # The RSS feed may legitimately publish just either authorized Gospel.

@@ -393,5 +393,10 @@
     "title": "Saturday within the Octave of Easter",
     "rank": "Solemnity",
     "season": "Easter Time"
+  },
+  "2027-04-14": {
+    "title": "Wednesday of the 3rd Week of Easter",
+    "rank": "Weekday",
+    "season": "Easter Time"
   }
 }
