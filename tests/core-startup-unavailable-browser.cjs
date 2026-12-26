@@ -19,7 +19,8 @@ module.exports=async(browser,base)=>{
   await page.goto(url);
   await page.getByText('Synthetic dated reading.',{exact:true}).waitFor();
   await page.evaluate(()=>localStorage.setItem('ora.startup-test-sentinel','keep'));
-  for(const file of ['calendar.js','sarum.js','app.js']){
+  for(const [file,church] of [['calendar.js','ukrainian'],['sarum.js','ukrainian'],['app.js','ukrainian'],['edmonton.js','ukrainian'],['edmonton-2026.js','ukrainian'],['melkite.js','melkite'],['melkite-2026.js','melkite']]){
+   await page.evaluate(church=>{const settings=JSON.parse(localStorage.getItem('ora.settings')||'{}');settings.byzChurch=church;settings.byzLiturgyChurch=church;localStorage.setItem('ora.settings',JSON.stringify(settings));},church);
    unavailable=file;
    await page.goto(url);
    assert.ok(failed.includes(file),'actual script request interrupted: '+file);
@@ -29,6 +30,7 @@ module.exports=async(browser,base)=>{
    assert.equal(await page.locator('.reading-group .tx').count(),0,'never display an invented or wrong date');
    assert.equal(await page.evaluate(()=>localStorage.getItem('ora.startup-test-sentinel')),'keep');
    assert.deepEqual(errors,[],'missing dependency must not throw an uncaught exception');
+   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('ora.settings')).byzChurch),church,'do not silently change tradition');
   }
   unavailable=null;
   await page.getByRole('link',{name:'Try again'}).click();
@@ -36,6 +38,9 @@ module.exports=async(browser,base)=>{
   assert.equal(await page.locator('#dp').inputValue(),'2026-12-26');
   assert.equal(await page.locator('#nav').isVisible(),true);
   assert.equal(await page.locator('.ora-startup-retry').count(),0);
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('ora.settings')).byzChurch),'melkite');
+  await page.goto(base+'index.html?tab=today&date=2026-11-15&rite=byz');
+  assert.match(await page.locator('.gl[data-v="byz"]').innerText(),/Eighth Sunday after the Holy Cross/);
   assert.deepEqual(errors,[]);
   console.log('Missing core startup library: retry preserves selected date and saved data; no false prayer or dead navigation.');
  }finally{await context.close();}
