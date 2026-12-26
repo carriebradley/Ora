@@ -158,6 +158,35 @@ class FridayOctaveSequence(unittest.TestCase):
                ('Sequence -- optional','Victimae paschali laudes'),('Alleluia','Psalm 118:24'),('Gospel','John 21:1-14')]
         body='R. (22)Synthetic primary response.<br>Or<br>R. Alternate response.<br>Synthetic stanza.<br>R. Synthetic primary response.<br>Or<br>R. Alternate response.'
         page=html(parts).replace(ISO,date).replace(URL,url).replace(TITLE,'Friday in the Octave of Easter').replace('Synthetic passage 1.',body)
+        neighbor_record=rec([('Reading 1','Acts 4:13-21'),
+                             ('Responsorial Psalm','Psalm 118:1 and 14-15ab, 16-18, 19-21'),
+                             ('Alleluia','Psalm 118:24'),('Gospel','Mark 16:9-15')])
+        neighbor_record.update(title='Saturday in the Octave of Easter',
+                               link=U.page_url(dt.date.fromisoformat(neighbor)),audio='23456789')
+        saved={date:{'audio':'12345678','sections':[]},neighbor:neighbor_record}
+        now=date+'T12:00:00-04:00'
+        report,fetch=plan(now,arch=saved,fetch=Fetcher({url:page}),verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'],[date],report['dates'])
+        self.assertEqual(fetch.urls,[url])
+        record=report['candidate'][date]
+        self.assertEqual(record['audio'],saved[date]['audio'])
+        self.assertEqual([s['cite'] for s in record['sections']],[c for _,c in parts])
+        self.assertEqual(report['candidate'][neighbor],saved[neighbor])
+        repeat,fetch=plan(now,arch=report['candidate'],fetch=Fetcher({}),verified=PRODUCTION_VERIFIED)
+        self.assertEqual(repeat['changed'],[])
+        self.assertEqual(fetch.urls,[])
+        incorrect=page.replace('R. Synthetic primary response.','R. Different response.')
+        rejected,_=plan(now,arch=saved,fetch=Fetcher({url:incorrect}),verified=PRODUCTION_VERIFIED)
+        self.assertEqual(rejected['candidate'],saved)
+
+class SaturdayOctaveSequence(unittest.TestCase):
+    def test_verified_saturday_recovery_with_optional_sequence(self):
+        from test_dated_page_schedule import plan, Fetcher
+        date='2027-04-03';neighbor='2027-04-04';url=U.page_url(dt.date.fromisoformat(date))
+        parts=[('Reading 1','Acts 4:13-21'),('Responsorial Psalm','Psalm 118:1 and 14-15ab, 16-18, 19-21'),
+               ('Sequence -- optional','Victimae paschali laudes'),('Alleluia','Psalm 118:24'),('Gospel','Mark 16:9-15')]
+        body='R. (21a)Synthetic primary response.<br>Or<br>R. Alternate response.<br>Synthetic stanza.<br>R. Synthetic primary response.<br>Or<br>R. Alternate response.'
+        page=html(parts).replace(ISO,date).replace(URL,url).replace(TITLE,'Saturday in the Octave of Easter').replace('Synthetic passage 1.',body)
         saved={date:{'audio':'12345678','sections':[]},neighbor:{'audio':'23456789','sections':[]}}
         now=date+'T12:00:00-04:00'
         report,fetch=plan(now,arch=saved,fetch=Fetcher({url:page}),verified=PRODUCTION_VERIFIED)
