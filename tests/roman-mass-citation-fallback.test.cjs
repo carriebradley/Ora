@@ -1386,12 +1386,15 @@ test('May 17 Mother of the Church has both first-reading choices and no invented
  assert.doesNotMatch(html,/Acts 1:15-17|John 15:9-17/);
 });
 
-test('May 19 Seventh Week in Ordinary Time dated weekday cites exact appointments offline',async()=>{
- const date='2027-05-19';
- const {reading,requests}=await exercise(null,{date,reject:true});
- assert.equal(requests,0);
- const html=render(reading,date,false);
- for(const ref of ['Sirach 4:11-19','Psalm 119:165, 168, 171, 172, 174, 175','John 14:6','Mark 9:38-40','U.S. Lectionary 343','/readings/051927.cfm'])
-  assert.ok(html.includes(ref),ref);
- assert.doesNotMatch(html,/Genesis 3:9-15|Mark 9:41-50/);
+test('May 19 and May 21 Seventh Week in Ordinary Time dated weekdays cite exact appointments offline',async()=>{
+ for(const [date,refs,wrong] of [
+  ['2027-05-19',['Sirach 4:11-19','Psalm 119:165, 168, 171, 172, 174, 175','John 14:6','Mark 9:38-40','U.S. Lectionary 343','/readings/051927.cfm'],/Genesis 3:9-15|Mark 9:41-50/],
+  ['2027-05-21',['Sirach 6:5-17','Psalm 119:12, 16, 18, 27, 34, 35','John 17:17b, 17a','Mark 10:1-12','U.S. Lectionary 345','/readings/052127.cfm'],/Sirach 4:11-19|Mark 9:38-40/]
+ ]){
+  const {reading,requests}=await exercise(null,{date,reject:true});
+  assert.equal(requests,0,date);
+  const html=render(reading,date,false);
+  for(const ref of refs)assert.ok(html.includes(ref),date+': '+ref);
+  assert.doesNotMatch(html,wrong);
+ }
 });

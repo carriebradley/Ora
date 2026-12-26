@@ -2145,14 +2145,19 @@ class FirstReadingOptions(unittest.TestCase):
         self.assertFalse(U.expectation_for(FIRST_OPTION_DAY, FIRST_OPTION_CAL, unverified, require_verified=True).supported)
 
 
-class MayNineteenCoverage(unittest.TestCase):
+class MayOrdinaryWeekdayCoverage(unittest.TestCase):
     def test_may_19_recovers_ordinary_weekday_without_touching_neighbor(self):
-        date = '2027-05-19'
-        neighbor = '2027-05-20'
+        self.check_weekday('2027-05-19','2027-05-20','Wednesday',
+                           ['Sirach 4:11-19','Psalm 119:165, 168, 171, 172, 174, 175','John 14:6','Mark 9:38-40'])
+
+    def test_may_21_recovers_ordinary_weekday_without_touching_neighbor(self):
+        self.check_weekday('2027-05-21','2027-05-22','Friday',
+                           ['Sirach 6:5-17','Psalm 119:12, 16, 18, 27, 34, 35','John 17:17b, 17a','Mark 10:1-12'])
+
+    def check_weekday(self, date, neighbor, weekday, refs):
         url = U.page_url(dt.date.fromisoformat(date))
-        title = 'Wednesday of the Seventh Week in Ordinary Time'
-        parts = [('Reading 1','Sirach 4:11-19'), ('Responsorial Psalm','Psalm 119:165, 168, 171, 172, 174, 175'),
-                 ('Alleluia','John 14:6'), ('Gospel','Mark 9:38-40')]
+        title = weekday + ' of the Seventh Week in Ordinary Time'
+        parts = list(zip(('Reading 1','Responsorial Psalm','Alleluia','Gospel'),refs))
         blocks = ''.join(f'<header class="content-header"><h3 class="name">{label}</h3>'
                          f'<p class="address"><a>{cite}</a></p></header><p>Synthetic part {i} text.</p>'
                          for i,(label,cite) in enumerate(parts))
@@ -2169,9 +2174,9 @@ class MayNineteenCoverage(unittest.TestCase):
         repeat, fetch = plan(now, arch=report['candidate'], fetch=Fetcher({}), verified=PRODUCTION_VERIFIED)
         self.assertEqual(repeat['changed'], [])
         self.assertEqual(fetch.urls, [])
-        for bad in (page.replace('Psalm 119:165','Psalm 119:166'),
-                    page.replace('Wednesday of the Seventh','Thursday of the Seventh'),
-                    page.replace('Mark 9:38-40','Mark 9:41-50')):
+        for bad in (page.replace(refs[1],'Psalm 151:1-7'),
+                    page.replace(weekday+' of the Seventh','Thursday of the Seventh'),
+                    page.replace(refs[3],'Mark 9:41-50')):
             rejected, _ = plan(now, arch=saved, fetch=Fetcher({url:bad}), verified=PRODUCTION_VERIFIED)
             self.assertEqual(rejected['candidate'], saved)
 
