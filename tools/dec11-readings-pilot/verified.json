@@ -513,5 +513,15 @@
     "gospel": "John 6:35-40",
     "source_title": "Wednesday of the Third Week of Easter",
     "source": "https://bible.usccb.org/bible/readings/041427.cfm"
+  },
+  "2027-04-16": {
+    "first": "Acts 9:1-20",
+    "psalm": "Psalm 117:1bc, 2",
+    "psalm_response_pairs": 3,
+    "psalm_response_reference": "Mark 16:15",
+    "acclamation": "John 6:56",
+    "gospel": "John 6:52-59",
+    "source_title": "Friday of the Third Week of Easter",
+    "source": "https://bible.usccb.org/bible/readings/041627.cfm"
   }
 }

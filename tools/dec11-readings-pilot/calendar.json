@@ -398,5 +398,10 @@
     "title": "Wednesday of the 3rd Week of Easter",
     "rank": "Weekday",
     "season": "Easter Time"
+  },
+  "2027-04-16": {
+    "title": "Friday of the 3rd Week of Easter",
+    "rank": "Weekday",
+    "season": "Easter Time"
   }
 }
