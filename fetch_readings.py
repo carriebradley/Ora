@@ -141,6 +141,29 @@ def separate_pinned_reading_option(date, sections):
     return True
 
 
+def separate_joseph_gospel_option(date, sections):
+    """Only the independently witnessed Saint Joseph Gospel pair, if RSS
+    uses the same explicit Or heading as the dated source. Other layouts
+    remain subject to the strict verified appointment check."""
+    if date != '2027-03-19':
+        return True
+    markers = [i for i, part in enumerate(sections)
+               if part['label'].casefold().rstrip(':') == 'or']
+    if not markers:
+        return True
+    if len(sections) != 6 or markers != [5]:
+        return False
+    primary, option = sections[-2:]
+    if (reading_role(primary['label']) != 'Gospel' or
+            (typography(primary['cite']), typography(option['cite'])) !=
+            ('Matthew 1:16, 18-21, 24a', 'Luke 2:41-51a') or
+            not primary['text'].strip() or not option['text'].strip()):
+        return False
+    primary['alternatives'] = [{'cite': option['cite'], 'text': option['text']}]
+    sections.pop()
+    return True
+
+
 def without_memorial_footer(description, date):
     """Remove the site's exact, same-date optional memorial navigation list.
 
@@ -185,6 +208,8 @@ def parse(xml_bytes):
             if not m.group(4) and '-day.cfm' in out.get(date, {}).get('link', '').lower():
                 continue
         if not separate_pinned_reading_option(date, p.sections):
+            continue
+        if not separate_joseph_gospel_option(date, p.sections):
             continue
         if date == PENTECOST_DAY_2027:
             if not is_pentecost_day_2027(p.sections):
