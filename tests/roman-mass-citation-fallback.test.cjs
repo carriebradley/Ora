@@ -1590,3 +1590,12 @@ test('July 14 Saint Kateri memorial keeps exact weekday appointments offline',as
  for(const ref of ['Exodus 3:1-6, 9-12','Psalm 103:1b-2, 3-4, 6-7','See Matthew 11:25','Matthew 11:25-27','U.S. Lectionary 391','/readings/071427.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Exodus 1:8-14|Matthew 10:34—11:1|Matthew 10:16-23/);
 });
+
+test('July 16 Ordinary Time weekday keeps exact cross-chapter first reading offline',async()=>{
+ const date='2027-07-16';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Exodus 11:10—12:14','Psalm 116:12-13, 15 and 16bc, 17-18','John 10:27','Matthew 12:1-8','U.S. Lectionary 393','/readings/071627.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Exodus 3:1-6|Matthew 11:25-27|Matthew 10:34—11:1/);
+});

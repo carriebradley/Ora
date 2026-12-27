@@ -2231,6 +2231,11 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            title='Memorial of Saint Kateri Tekakwitha, Virgin [In the Dioceses of the United States]',
                            week='Fifteenth',truncated_first='Exodus 3:1-6')
 
+    def test_july_16_weekday_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-07-16','2027-07-17','Friday',
+                           ['Exodus 11:10—12:14','Psalm 116:12-13, 15 and 16bc, 17-18','John 10:27','Matthew 12:1-8'],
+                           week='Fifteenth',truncated_first='Exodus 11:10')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
