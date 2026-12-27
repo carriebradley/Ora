@@ -1563,3 +1563,12 @@ test('July 8 Ordinary Time weekday keeps exact cross-chapter citations offline',
  for(const ref of ['Genesis 44:18-21, 23b-29; 45:1-5','Psalm 105:16-17, 18-19, 20-21','Mark 1:15','Matthew 10:7-15','U.S. Lectionary 386','/readings/070827.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Genesis 32:23-33|Matthew 9:32-38|Matthew 9:9-13/);
 });
+
+test('July 9 Ordinary Time weekday keeps exact cross-chapter citations offline',async()=>{
+ const date='2027-07-09';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Genesis 46:1-7, 28-30','Psalm 37:3-4, 18-19, 27-28, 39-40','John 16:13a, 14:26d','Matthew 10:16-23','U.S. Lectionary 387','/readings/070927.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Genesis 44:18-21|Matthew 10:7-15|Matthew 9:32-38/);
+});
