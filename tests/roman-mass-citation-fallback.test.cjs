@@ -1581,3 +1581,12 @@ test('July 12 Ordinary Time weekday keeps exact cross-chapter Gospel offline',as
  for(const ref of ['Exodus 1:8-14, 22','Psalm 124:1b-3, 4-6, 7-8','Matthew 5:10','Matthew 10:34—11:1','U.S. Lectionary 389','/readings/071227.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Genesis 46:1-7|Matthew 10:16-23|Mark 6:7-13/);
 });
+
+test('July 14 Saint Kateri memorial keeps exact weekday appointments offline',async()=>{
+ const date='2027-07-14';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Exodus 3:1-6, 9-12','Psalm 103:1b-2, 3-4, 6-7','See Matthew 11:25','Matthew 11:25-27','U.S. Lectionary 391','/readings/071427.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Exodus 1:8-14|Matthew 10:34—11:1|Matthew 10:16-23/);
+});
