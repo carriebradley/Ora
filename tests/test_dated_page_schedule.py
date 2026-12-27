@@ -2220,6 +2220,11 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            ['Genesis 46:1-7, 28-30','Psalm 37:3-4, 18-19, 27-28, 39-40','John 16:13a, 14:26d','Matthew 10:16-23'],
                            week='Fourteenth',truncated_first='Genesis 46:1-7')
 
+    def test_july_12_weekday_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-07-12','2027-07-13','Monday',
+                           ['Exodus 1:8-14, 22','Psalm 124:1b-3, 4-6, 7-8','Matthew 5:10','Matthew 10:34—11:1'],
+                           week='Fifteenth',truncated_first='Exodus 1:8-14')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
