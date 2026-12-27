@@ -2276,6 +2276,11 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            ['Deuteronomy 10:12-22', 'Psalm 147:12-13, 14-15, 19-20', 'See 2 Thessalonians 2:14', 'Matthew 17:22-27'],
                            week='Nineteenth',truncated_first='Deuteronomy 10:12-19')
 
+    def test_august_11_clare_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-08-11','2027-08-12','Wednesday',
+                           ['Deuteronomy 34:1-12', 'Psalm 66:1-3a, 5 and 8, 16-17', '2 Corinthians 5:19', 'Matthew 18:15-20'],
+                           title='Memorial of Saint Clare, Virgin',week='Nineteenth',truncated_first='Deuteronomy 34:1-10')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
