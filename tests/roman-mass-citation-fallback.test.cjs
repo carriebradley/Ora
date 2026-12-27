@@ -1644,3 +1644,12 @@ test('July 27 Ordinary Time preserves both Exodus ranges and uncited Alleluia of
  for(const ref of ['Exodus 33:7-11; 34:5b-9, 28','Psalm 103:6-7, 8-9, 10-11, 12-13','Matthew 13:36-43','U.S. Lectionary 402','/readings/072727.cfm','no separate Alleluia citation is printed']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Exodus 20:1-17|Matthew 13:18-23|Luke 7:16/);
 });
+
+test('July 30 Ordinary Time preserves the full Leviticus appointment offline',async()=>{
+ const date='2027-07-30';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ["Leviticus 23:1, 4-11, 15-16, 27, 34b-37", "Psalm 81:3-4, 5-6, 10-11ab", "1 Peter 1:25", "Matthew 13:54-58", "U.S. Lectionary 405", "/readings/073027.cfm"]) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Exodus 33:7-11|Matthew 13:36-43|Matthew 13:18-23/);
+});
