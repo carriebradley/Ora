@@ -1798,3 +1798,12 @@ test('September 1 Ordinary Time preserves the weekday appointments offline',asyn
  for(const ref of ["Colossians 1:1-8", "Psalm 52:10, 11", "Luke 4:18", "Luke 4:38-44", "U.S. Lectionary 433", "/readings/090127.cfm"]) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/1 Thessalonians 4:13-18|Luke 4:16-30|John 6:24-35/);
 });
+
+test('September 3 Saint Gregory the Great preserves the memorial appointments offline',async()=>{
+ const date='2027-09-03';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ["Colossians 1:15-20", "Psalm 100:1b-2, 3, 4, 5", "John 8:12", "Luke 5:33-39", "U.S. Lectionary 435", "/readings/090327.cfm"]) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Colossians 1:1-8|Luke 4:38-44|John 6:24-35/);
+});
