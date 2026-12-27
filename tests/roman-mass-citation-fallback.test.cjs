@@ -1518,3 +1518,12 @@ test('June 23 Ordinary Time weekday keeps exact citations offline',async()=>{
  for(const ref of ['Genesis 15:1-12, 17-18','Psalm 105:1-2, 3-4, 6-7, 8-9','John 15:4a, 5b','Matthew 7:15-20','U.S. Lectionary 373','/readings/062327.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Genesis 12:1-9|Matthew 7:1-5|Mark 4:35-41/);
 });
+
+test('June 25 Ordinary Time weekday keeps exact citations offline',async()=>{
+ const date='2027-06-25';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Genesis 17:1, 9-10, 15-22','Psalm 128:1-2, 3, 4-5','Matthew 8:17','Matthew 8:1-4','U.S. Lectionary 375','/readings/062527.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Genesis 15:1-12|Matthew 7:15-20|Matthew 7:1-5/);
+});
