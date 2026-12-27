@@ -2187,6 +2187,10 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
         self.check_weekday('2027-06-14','2027-06-15','Monday',
                            ['2 Corinthians 6:1-10','Psalm 98:1, 2b, 3ab, 3cd-4','Psalm 119:105','Matthew 5:38-42'],week='Eleventh')
 
+    def test_june_18_recovers_discontinuous_weekday_without_touching_neighbor(self):
+        self.check_weekday('2027-06-18','2027-06-19','Friday',
+                           ['2 Corinthians 11:18, 21-30','Psalm 34:2-3, 4-5, 6-7','Matthew 5:3','Matthew 6:19-23'],week='Eleventh',truncated_first='2 Corinthians 11:18')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
@@ -2199,20 +2203,22 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                 f'<body><time datetime="{date}">{date}</time><h2>{title}</h2><div class="b-verse">{blocks}</div></body></html>')
         saved = {date:{'sections':[], 'audio':'12345678'}, neighbor:{'sections':[], 'audio':'23456789'}}
         now = date+'T12:00:00-04:00'
-        report, fetch = plan(now, arch=saved, fetch=Fetcher({url:page}), verified=PRODUCTION_VERIFIED)
+        # Scope the regression to an unverified neighbor even after later pins.
+        verified = {key: row for key,row in PRODUCTION_VERIFIED.items() if key != neighbor}
+        report, fetch = plan(now, arch=saved, fetch=Fetcher({url:page}), verified=verified)
         self.assertEqual(report['changed'], [date], report['dates'])
         self.assertEqual(fetch.urls, [url])
         self.assertEqual(report['candidate'][neighbor], saved[neighbor])
         self.assertEqual(report['candidate'][date]['audio'], saved[date]['audio'])
         self.assertEqual([s['cite'] for s in report['candidate'][date]['sections']], [c for _,c in parts])
-        repeat, fetch = plan(now, arch=report['candidate'], fetch=Fetcher({}), verified=PRODUCTION_VERIFIED)
+        repeat, fetch = plan(now, arch=report['candidate'], fetch=Fetcher({}), verified=verified)
         self.assertEqual(repeat['changed'], [])
         self.assertEqual(fetch.urls, [])
         for bad in (page.replace(refs[1],'Psalm 151:1-7'),
                     page.replace(title,wrong_title),
                     page.replace(refs[0],truncated_first or (refs[0].split(';')[0] if ';' in refs[0] else 'Genesis 1:1')),
                     page.replace(refs[3],'Mark 9:41-50')):
-            rejected, _ = plan(now, arch=saved, fetch=Fetcher({url:bad}), verified=PRODUCTION_VERIFIED)
+            rejected, _ = plan(now, arch=saved, fetch=Fetcher({url:bad}), verified=verified)
             self.assertEqual(rejected['candidate'], saved)
 
 
