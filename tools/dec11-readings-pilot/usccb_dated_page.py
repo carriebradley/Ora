@@ -621,7 +621,7 @@ def _apply_verified(exp: Expectation, verified: dict) -> Expectation:
               or len(cite_alts(row['psalm'])) != 1)) or
             ('psalm_response_reference' in row and (not psalm_response_pairs or
               not isinstance(psalm_response_reference, str) or
-              not re.fullmatch(r'(?:[1-3]? ?[A-Z][a-z]+(?: [A-Z][a-z]+)* \d+:\d+[a-z]?|see \d+[a-z]?|\d+(?:[a-d]|ab|bc|cd))', psalm_response_reference))) or
+              not re.fullmatch(r'(?:[1-3]? ?[A-Z][a-z]+(?: [A-Z][a-z]+)* \d+:\d+[a-z]?|see \d+[a-z]?|\d+(?:[a-d]|ab|bc|cd)?)', psalm_response_reference))) or
             (optional_sequence and (len(cite_alts(optional_sequence)) != 1 or SEQ in base.roles or not source_title))):
         return _unsupported(exp.date, exp.calendar, 'verified_option_pins_invalid')
     forms = {exp.default: FormSpec(base.key, base.label, base.variants, base.roles, verified_pins(row),
