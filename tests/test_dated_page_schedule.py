@@ -2200,6 +2200,11 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
         self.check_weekday('2027-06-25','2027-06-26','Friday',
                            ['Genesis 17:1, 9-10, 15-22','Psalm 128:1-2, 3, 4-5','Matthew 8:17','Matthew 8:1-4'],week='Twelfth',truncated_first='Genesis 17:1')
 
+    def test_june_28_irenaeus_recovers_without_touching_peter_paul(self):
+        self.check_weekday('2027-06-28','2027-06-29','Monday',
+                           ['Genesis 18:16-33','Psalm 103:1b-2, 3-4, 8-9, 10-11','Psalm 95:8','Matthew 8:18-22'],
+                           title='Memorial of Saint Irenaeus, Bishop, Martyr, and Doctor of the Church',week='Thirteenth',truncated_first='Genesis 18:16')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
