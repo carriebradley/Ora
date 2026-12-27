@@ -2313,6 +2313,12 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            ['1 Thessalonians 3:7-13', 'Psalm 90:3-5a, 12-13, 14 and 17', 'Matthew 24:42a, 44', 'Matthew 24:42-51'],
                            week='Twenty-first',truncated_first='1 Thessalonians 3:7-10')
 
+    def test_august_28_memorial_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-08-28','2027-08-29','Saturday',
+                           ['1 Thessalonians 4:9-11', 'Psalm 98:1, 7-8, 9', 'John 13:34', 'Matthew 25:14-30'],
+                           title='Memorial of Saint Augustine, Bishop and Doctor of the Church',
+                           week='Twenty-first',truncated_first='1 Thessalonians 4:9-10')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'

@@ -1771,3 +1771,12 @@ test('August 26 Ordinary Time preserves the weekday appointments offline',async(
  for(const ref of ["1 Thessalonians 3:7-13", "Psalm 90:3-5a, 12-13, 14 and 17", "Matthew 24:42a, 44", "Matthew 24:42-51", "U.S. Lectionary 428", "/readings/082627.cfm"]) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Revelation 21:9b-14|John 1:45-51|John 6:24-35/);
 });
+
+test('August 28 Saint Augustine preserves the memorial appointments offline',async()=>{
+ const date='2027-08-28';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ["1 Thessalonians 4:9-11", "Psalm 98:1, 7-8, 9", "John 13:34", "Matthew 25:14-30", "U.S. Lectionary 430", "/readings/082827.cfm"]) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/1 Thessalonians 3:7-13|Matthew 24:42-51|John 6:24-35/);
+});
