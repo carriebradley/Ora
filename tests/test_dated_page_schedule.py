@@ -2191,6 +2191,11 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
         self.check_weekday('2027-06-18','2027-06-19','Friday',
                            ['2 Corinthians 11:18, 21-30','Psalm 34:2-3, 4-5, 6-7','Matthew 5:3','Matthew 6:19-23'],week='Eleventh',truncated_first='2 Corinthians 11:18')
 
+    def test_june_21_memorial_recovers_appointed_readings_without_touching_neighbor(self):
+        self.check_weekday('2027-06-21','2027-06-22','Monday',
+                           ['Genesis 12:1-9','Psalm 33:12-13, 18-19, 20 and 22','Hebrews 4:12','Matthew 7:1-5'],
+                           title='Memorial of Saint Aloysius Gonzaga, Religious',week='Twelfth',truncated_first='Genesis 12:1')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
