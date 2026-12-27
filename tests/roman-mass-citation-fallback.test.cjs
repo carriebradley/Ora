@@ -1635,3 +1635,12 @@ test('July 25 Ordinary Time Sunday keeps all five citations offline',async()=>{
  for(const ref of ['2 Kings 4:42-44','Psalm 145:10-11, 15-16, 17-18','Ephesians 4:1-6','Luke 7:16','John 6:1-15','U.S. Lectionary 110','/readings/072527.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Exodus 20:1-17|Matthew 13:18-23|Mark 6:30-34/);
 });
+
+test('July 27 Ordinary Time preserves both Exodus ranges and uncited Alleluia offline',async()=>{
+ const date='2027-07-27';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Exodus 33:7-11; 34:5b-9, 28','Psalm 103:6-7, 8-9, 10-11, 12-13','Matthew 13:36-43','U.S. Lectionary 402','/readings/072727.cfm','no separate Alleluia citation is printed']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Exodus 20:1-17|Matthew 13:18-23|Luke 7:16/);
+});
