@@ -2271,6 +2271,11 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            ['Deuteronomy 6:4-13', 'Psalm 18:2-3a, 3bc-4, 47 and 51', 'See 2 Timothy 1:10', 'Matthew 17:14-20'],
                            week='Eighteenth',truncated_first='Deuteronomy 6:4-10')
 
+    def test_august_9_weekday_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-08-09','2027-08-10','Monday',
+                           ['Deuteronomy 10:12-22', 'Psalm 147:12-13, 14-15, 19-20', 'See 2 Thessalonians 2:14', 'Matthew 17:22-27'],
+                           week='Nineteenth',truncated_first='Deuteronomy 10:12-19')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
