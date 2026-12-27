@@ -1734,3 +1734,12 @@ test('August 18 Ordinary Time preserves the weekday appointments offline',async(
  for(const ref of ["Judges 9:6-15", "Psalm 21:2-3, 4-5, 6-7", "Hebrews 4:12", "Matthew 20:1-16", "U.S. Lectionary 421", "/readings/081827.cfm"]) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Judges 2:11-19|Matthew 19:16-22|John 6:24-35/);
 });
+
+test('August 20 Saint Bernard preserves the memorial appointments offline',async()=>{
+ const date='2027-08-20';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ["Ruth 1:1, 3-6, 14b-16, 22", "Psalm 146:5-6ab, 6c-7, 8-9a, 9bc-10", "Psalm 25:4b, 5a", "Matthew 22:34-40", "U.S. Lectionary 423", "/readings/082027.cfm"]) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Judges 9:6-15|Matthew 20:1-16|John 6:24-35/);
+});
