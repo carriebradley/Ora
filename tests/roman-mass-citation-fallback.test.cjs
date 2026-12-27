@@ -1617,3 +1617,12 @@ test('July 20 Ordinary Time weekday keeps its Exodus canticle citations offline'
  for(const ref of ['Exodus 14:21—15:1','Exodus 15:8-9, 10 and 12, 17','John 14:23','Matthew 12:46-50','U.S. Lectionary 396','/readings/072027.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Jeremiah 23:1-6|Mark 6:30-34|Matthew 12:1-8/);
 });
+
+test('July 23 Ordinary Time keeps the appointed weekday citations offline',async()=>{
+ const date='2027-07-23';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Exodus 20:1-17','Psalm 19:8, 9, 10, 11','See Luke 8:15','Matthew 13:18-23','U.S. Lectionary 399','/readings/072327.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Exodus 14:21|Matthew 12:46-50|Mark 6:30-34/);
+});
