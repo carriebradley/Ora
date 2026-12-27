@@ -967,14 +967,24 @@ test('Offline Mass citations agree with every verified dated-page row from Decem
   const r=await exercise(null,{date,reject:true});
   assert.equal(r.requests,0,date+' has offline citations');
   const html=dash(render(r.reading,date,false));
-  for(const key of ['first','psalm','second','gospel']){
-   const ref=rows[date][key];
+  const row=rows[date];
+  for(const key of ['first','psalm','second','acclamation','gospel']){
+   const ref=row[key];
    if(!ref)continue;
-   // The printed psalm can join the same verses with “and” instead of commas.
-   // Keep the exact verse numbers, suffixes and ranges in the comparison.
+   // Match the exact verse range in the selected field as well as the
+   // rendered view. A substring elsewhere or a longer wrong verse range
+   // is not a match. Existing authorized alternatives can accompany a
+   // default-only backend pin; explicit option lists must match in order.
    const normalize=key==='psalm'?s=>s.replace(/(\d[abcde]*)\s+and\s+(?=\d)/g,'$1, '):s=>s;
+   const canonical=s=>normalize(dash(s)).replace(/\s+/g,' ').trim();
+   const options=s=>String(s||'').split(/\bor\b/i).map(canonical);
+   const got=options(r.reading[key]);
+   const want=options(ref);
+   for(const expected of want)assert.ok(got.includes(expected),`${date} ${key} ${expected}; got ${got.join(' or ')}`);
+   if(row[key+'_options'])assert.deepEqual(got,row[key+'_options'].map(canonical),`${date} ${key} option order`);
    assert.ok(normalize(html).includes(normalize(dash(ref))),`${date} ${key} ${ref}`);
   }
+  if(row.acclamation_uncited)assert.ok(!r.reading.acclamation,`${date} uncited acclamation must not invent a citation`);
  }
 });
 
