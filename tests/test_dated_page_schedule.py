@@ -2183,6 +2183,10 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
         self.check_weekday('2027-06-12','2027-06-13','Saturday',
                            ['2 Corinthians 5:14-21','Psalm 103:1-2, 3-4, 9-10, 11-12','Psalm 119:36a, 29b','Matthew 5:33-37'],week='Tenth')
 
+    def test_june_14_recovers_ordinary_weekday_without_touching_neighbor(self):
+        self.check_weekday('2027-06-14','2027-06-15','Monday',
+                           ['2 Corinthians 6:1-10','Psalm 98:1, 2b, 3ab, 3cd-4','Psalm 119:105','Matthew 5:38-42'],week='Eleventh')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
