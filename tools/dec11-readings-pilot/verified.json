@@ -811,5 +811,15 @@
     "gospel": "Matthew 7:1-5",
     "source_title": "Memorial of Saint Aloysius Gonzaga, Religious",
     "source": "https://bible.usccb.org/bible/readings/062127.cfm"
+  },
+  "2027-06-23": {
+    "first": "Genesis 15:1-12, 17-18",
+    "psalm": "Psalm 105:1-2, 3-4, 6-7, 8-9",
+    "psalm_response_pairs": 5,
+    "psalm_response_reference": "8a",
+    "acclamation": "John 15:4a, 5b",
+    "gospel": "Matthew 7:15-20",
+    "source_title": "Wednesday of the Twelfth Week in Ordinary Time",
+    "source": "https://bible.usccb.org/bible/readings/062327.cfm"
   }
 }

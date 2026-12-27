@@ -1509,3 +1509,12 @@ test('June 21 St Aloysius Gonzaga memorial keeps exact citations offline',async(
  for(const ref of ['Genesis 12:1-9','Psalm 33:12-13, 18-19, 20 and 22','Hebrews 4:12','Matthew 7:1-5','U.S. Lectionary 371','/readings/062127.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Job 38:1, 8-11|Mark 4:35-41|Matthew 6:19-23/);
 });
+
+test('June 23 Ordinary Time weekday keeps exact citations offline',async()=>{
+ const date='2027-06-23';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Genesis 15:1-12, 17-18','Psalm 105:1-2, 3-4, 6-7, 8-9','John 15:4a, 5b','Matthew 7:15-20','U.S. Lectionary 373','/readings/062327.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Genesis 12:1-9|Matthew 7:1-5|Mark 4:35-41/);
+});
