@@ -1762,3 +1762,12 @@ test('August 24 Saint Bartholomew preserves the feast appointments offline',asyn
  for(const ref of ["Revelation 21:9b-14", "Psalm 145:10-11, 12-13, 17-18", "John 1:49b", "John 1:45-51", "U.S. Lectionary 629", "/readings/082427.cfm"]) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Ruth 1:1|Matthew 22:34-40|John 6:24-35/);
 });
+
+test('August 26 Ordinary Time preserves the weekday appointments offline',async()=>{
+ const date='2027-08-26';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ["1 Thessalonians 3:7-13", "Psalm 90:3-5a, 12-13, 14 and 17", "Matthew 24:42a, 44", "Matthew 24:42-51", "U.S. Lectionary 428", "/readings/082627.cfm"]) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Revelation 21:9b-14|John 1:45-51|John 6:24-35/);
+});
