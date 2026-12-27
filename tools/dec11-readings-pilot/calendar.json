@@ -623,5 +623,10 @@
     "title": "16th Sunday in Ordinary Time",
     "rank": "Sunday",
     "season": "Ordinary Time"
+  },
+  "2027-07-20": {
+    "title": "Tuesday of the 16th Week in Ordinary Time",
+    "rank": "Weekday",
+    "season": "Ordinary Time"
   }
 }
