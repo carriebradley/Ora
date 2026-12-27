@@ -2319,6 +2319,11 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            title='Memorial of Saint Augustine, Bishop and Doctor of the Church',
                            week='Twenty-first',truncated_first='1 Thessalonians 4:9-10')
 
+    def test_august_30_weekday_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-08-30','2027-08-31','Monday',
+                           ['1 Thessalonians 4:13-18', 'Psalm 96:1 and 3, 4-5, 11-12, 13', 'See Luke 4:18', 'Luke 4:16-30'],
+                           week='Twenty-second',truncated_first='1 Thessalonians 4:13-17')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
