@@ -1789,3 +1789,12 @@ test('August 30 Ordinary Time preserves the weekday appointments offline',async(
  for(const ref of ["1 Thessalonians 4:13-18", "Psalm 96:1 and 3, 4-5, 11-12, 13", "See Luke 4:18", "Luke 4:16-30", "U.S. Lectionary 431", "/readings/083027.cfm"]) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/1 Thessalonians 4:9-11|Matthew 25:14-30|John 6:24-35/);
 });
+
+test('September 1 Ordinary Time preserves the weekday appointments offline',async()=>{
+ const date='2027-09-01';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ["Colossians 1:1-8", "Psalm 52:10, 11", "Luke 4:18", "Luke 4:38-44", "U.S. Lectionary 433", "/readings/090127.cfm"]) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/1 Thessalonians 4:13-18|Luke 4:16-30|John 6:24-35/);
+});
