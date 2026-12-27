@@ -2302,6 +2302,12 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            title='Memorial of Saint Bernard, Abbot and Doctor of the Church',
                            week='Twentieth',truncated_first='Ruth 1:1, 3-6')
 
+    def test_august_24_feast_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-08-24','2027-08-25','Tuesday',
+                           ['Revelation 21:9b-14', 'Psalm 145:10-11, 12-13, 17-18', 'John 1:49b', 'John 1:45-51'],
+                           title='Feast of Saint Bartholomew, Apostle',
+                           week='Twenty-first',truncated_first='Revelation 21:9b-12')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'

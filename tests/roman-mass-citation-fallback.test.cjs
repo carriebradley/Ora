@@ -1753,3 +1753,12 @@ test('August 20 Saint Bernard preserves the memorial appointments offline',async
  for(const ref of ["Ruth 1:1, 3-6, 14b-16, 22", "Psalm 146:5-6ab, 6c-7, 8-9a, 9bc-10", "Psalm 25:4b, 5a", "Matthew 22:34-40", "U.S. Lectionary 423", "/readings/082027.cfm"]) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Judges 9:6-15|Matthew 20:1-16|John 6:24-35/);
 });
+
+test('August 24 Saint Bartholomew preserves the feast appointments offline',async()=>{
+ const date='2027-08-24';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ["Revelation 21:9b-14", "Psalm 145:10-11, 12-13, 17-18", "John 1:49b", "John 1:45-51", "U.S. Lectionary 629", "/readings/082427.cfm"]) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Ruth 1:1|Matthew 22:34-40|John 6:24-35/);
+});
