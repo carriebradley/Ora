@@ -1707,3 +1707,12 @@ test('August 11 Saint Clare preserves the weekday appointments offline',async()=
  for(const ref of ["Deuteronomy 34:1-12", "Psalm 66:1-3a, 5 and 8, 16-17", "2 Corinthians 5:19", "Matthew 18:15-20", "U.S. Lectionary 415", "/readings/081127.cfm"]) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Deuteronomy 10:12-22|Matthew 17:22-27|John 6:24-35/);
 });
+
+test('August 13 Ordinary Time preserves the weekday appointments offline',async()=>{
+ const date='2027-08-13';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ["Joshua 24:1-13", "Psalm 136:1-3, 16-18, 21-22 and 24", "See 1 Thessalonians 2:13", "Matthew 19:3-12", "U.S. Lectionary 417", "/readings/081327.cfm"]) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Deuteronomy 34:1-12|Matthew 18:15-20|John 6:24-35/);
+});
