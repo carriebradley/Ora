@@ -2246,6 +2246,11 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            ['Exodus 20:1-17','Psalm 19:8, 9, 10, 11','See Luke 8:15','Matthew 13:18-23'],
                            week='Sixteenth',truncated_first='Exodus 20:1-10')
 
+    def test_july_27_weekday_uncited_acclamation_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-07-27','2027-07-28','Tuesday',
+                           ['Exodus 33:7-11; 34:5b-9, 28','Psalm 103:6-7, 8-9, 10-11, 12-13','','Matthew 13:36-43'],
+                           week='Seventeenth',truncated_first='Exodus 33:7-11')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
@@ -2269,6 +2274,11 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
         repeat, fetch = plan(now, arch=report['candidate'], fetch=Fetcher({}), verified=verified)
         self.assertEqual(repeat['changed'], [])
         self.assertEqual(fetch.urls, [])
+        if not refs[2]:
+            for bad in (page.replace('<p class="address"><a></a></p>','<p class="address"><a>John 1:1</a></p>'),
+                        page.replace('Synthetic part 2 text.','R. Alleluia, alleluia.')):
+                rejected, _ = plan(now, arch=saved, fetch=Fetcher({url:bad}), verified=verified)
+                self.assertEqual(rejected['candidate'], saved)
         for bad in (page.replace(refs[1],'Psalm 151:1-7'),
                     page.replace(title,wrong_title),
                     page.replace(refs[0],truncated_first or (refs[0].split(';')[0] if ';' in refs[0] else 'Genesis 1:1')),
