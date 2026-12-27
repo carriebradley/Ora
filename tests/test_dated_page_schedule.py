@@ -2308,6 +2308,11 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            title='Feast of Saint Bartholomew, Apostle',
                            week='Twenty-first',truncated_first='Revelation 21:9b-12')
 
+    def test_august_26_weekday_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-08-26','2027-08-27','Thursday',
+                           ['1 Thessalonians 3:7-13', 'Psalm 90:3-5a, 12-13, 14 and 17', 'Matthew 24:42a, 44', 'Matthew 24:42-51'],
+                           week='Twenty-first',truncated_first='1 Thessalonians 3:7-10')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
