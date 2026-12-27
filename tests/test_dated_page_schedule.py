@@ -2225,6 +2225,12 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            ['Exodus 1:8-14, 22','Psalm 124:1b-3, 4-6, 7-8','Matthew 5:10','Matthew 10:34—11:1'],
                            week='Fifteenth',truncated_first='Exodus 1:8-14')
 
+    def test_july_14_kateri_recovers_without_touching_bonaventure(self):
+        self.check_weekday('2027-07-14','2027-07-15','Wednesday',
+                           ['Exodus 3:1-6, 9-12','Psalm 103:1b-2, 3-4, 6-7','See Matthew 11:25','Matthew 11:25-27'],
+                           title='Memorial of Saint Kateri Tekakwitha, Virgin [In the Dioceses of the United States]',
+                           week='Fifteenth',truncated_first='Exodus 3:1-6')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
