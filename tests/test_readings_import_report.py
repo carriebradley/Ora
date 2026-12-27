@@ -344,5 +344,84 @@ class ReadingsReportTests(unittest.TestCase):
                     'pages_text_sha256': report.fingerprints((pages or {}).get(iso))[0]})
                 self.assertIn(reason, summary)
 
+
+class TransientPublicationFetchTests(unittest.TestCase):
+    def setUp(self):
+        self.today = datetime.date(2026, 12, 13)
+        self.record = {self.today.isoformat(): {'audio': '123', 'sections': [
+            {'label': 'Gospel', 'cite': 'John 1:1', 'text': 'Synthetic passage.'}]}}
+        self.good = (self.record, 'HTTP 200', 'later')
+        self.unavailable = (None, 'HTTP 503', 'first')
+
+    def check(self, snapshots, publication='unchanged'):
+        with (patch.object(report.VALIDATOR, 'expectation_for') as expected,
+              patch.object(report.VALIDATOR, 'validate_record', return_value=[]),
+              patch.object(report, 'available_content', return_value=('Text available', 'Available')),
+              patch.object(report, 'archive_snapshot', side_effect=snapshots) as fetch,
+              patch.object(report.time, 'sleep') as sleep,
+              contextlib.redirect_stdout(io.StringIO()) as output):
+            expected.return_value.supported = True
+            lines, failed = report.live_publication_report(
+                self.today, self.record, {}, {}, publication, baseline=self.record)
+        return '\n'.join(lines), failed, fetch, sleep, output.getvalue()
+
+    def test_repository_503_recovers_with_independent_evidence(self):
+        summary, failed, fetch, sleep, output = self.check(
+            [self.unavailable, self.good, self.good])
+        self.assertFalse(failed)
+        self.assertEqual([c.args[0] for c in fetch.call_args_list],
+                         [report.REPO_ARCHIVE, report.REPO_ARCHIVE, report.LIVE_ARCHIVE])
+        self.assertEqual(sleep.call_count, 1)
+        self.assertIn('HTTP 503', summary)
+        self.assertIn('HTTP 200', summary)
+        self.assertIn('::warning::', output)
+        self.assertIn('Already live and unchanged', summary)
+
+    def test_pages_503_recovers_with_independent_evidence(self):
+        summary, failed, fetch, sleep, output = self.check(
+            [self.good, self.unavailable, self.good])
+        self.assertFalse(failed)
+        self.assertEqual([c.args[0] for c in fetch.call_args_list],
+                         [report.REPO_ARCHIVE, report.LIVE_ARCHIVE, report.LIVE_ARCHIVE])
+        self.assertEqual(sleep.call_count, 1)
+        self.assertIn('HTTP 503', summary)
+        self.assertIn('::warning::', output)
+
+    def test_persistent_503_is_red_and_bounded(self):
+        summary, failed, fetch, sleep, output = self.check(
+            [self.unavailable, self.unavailable, self.good])
+        self.assertTrue(failed)
+        self.assertEqual(fetch.call_count, 3)
+        self.assertEqual(sleep.call_count, 1)
+        self.assertIn('Fetch or publication failed', summary)
+        self.assertIn('HTTP 503', output)
+
+    def test_403_is_not_retried(self):
+        summary, failed, fetch, sleep, _ = self.check(
+            [(None, 'HTTP 403', 'first'), self.good])
+        self.assertTrue(failed)
+        self.assertEqual(fetch.call_count, 2)
+        sleep.assert_not_called()
+        self.assertIn('HTTP 403', summary)
+
+    def test_recovered_fetch_does_not_hide_stale_pages(self):
+        stale = ({}, 'HTTP 200', 'later')
+        summary, failed, fetch, sleep, _ = self.check(
+            [self.unavailable, self.good, stale])
+        self.assertTrue(failed)
+        self.assertEqual(fetch.call_count, 3)
+        self.assertIn(report.PAGES_PENDING, summary)
+
+    def test_retry_budget_survives_post_merge_rechecks(self):
+        stale = ({}, 'HTTP 200', 'later')
+        summary, failed, fetch, sleep, output = self.check(
+            [self.good, self.unavailable, stale, self.unavailable], 'merged')
+        self.assertTrue(failed)
+        self.assertEqual(fetch.call_count, 4)
+        self.assertEqual(sleep.call_count, 2)
+        self.assertEqual(output.count('::warning::Publication archive'), 1)
+        self.assertIn('Fetch or publication failed', summary)
+
+
 if __name__ == '__main__':
     unittest.main()

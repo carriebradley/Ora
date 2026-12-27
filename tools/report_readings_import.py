@@ -66,6 +66,7 @@ LIVE_ARCHIVE = 'https://carriebradley.github.io/Ora/readings.json'
 REPO_PENDING = 'Repository update pending or candidate superseded'
 PAGES_PENDING = 'Repository updated but deployment pending'
 DEPLOYMENT_RECHECK_DELAYS = (10, 20, 25)
+PUBLICATION_503_RETRY_DELAY = 10
 
 
 def archive_snapshot(url):
@@ -159,8 +160,23 @@ def publication_state(date, candidate, repository, live, calendar, verified, pub
 
 
 def live_publication_report(today, candidate, calendar, verified, publication, *, baseline=None):
-    repo, repo_status, repo_time = archive_snapshot(REPO_ARCHIVE)
-    live, live_status, live_time = archive_snapshot(LIVE_ARCHIVE)
+    transient_fetches = {}
+    def fetch_archive(url):
+        snapshot = archive_snapshot(url)
+        # A temporary archive-host outage is not evidence of missing readings.
+        # Allow one delayed retry per host for this entire report, not a new
+        # import, and preserve both observations. Never retry denials.
+        if snapshot[1] == 'HTTP 503' and url not in transient_fetches:
+            initial = snapshot
+            time.sleep(PUBLICATION_503_RETRY_DELAY)
+            snapshot = archive_snapshot(url)
+            transient_fetches[url] = (initial, snapshot)
+            print(f'::warning::Publication archive {url}: {initial[1]} at {initial[2]}; '
+                  f'one retry returned {snapshot[1]} at {snapshot[2]}.')
+        return snapshot
+
+    repo, repo_status, repo_time = fetch_archive(REPO_ARCHIVE)
+    live, live_status, live_time = fetch_archive(LIVE_ARCHIVE)
     rechecks = 0
     # The import PR can merge before its Pages build has even started.
     # Recheck only a complete, newly merged candidate that is not yet visible.
@@ -172,11 +188,14 @@ def live_publication_report(today, candidate, calendar, verified, publication, *
             time.sleep(delay)
             rechecks += 1
             if state == REPO_PENDING:
-                repo, repo_status, repo_time = archive_snapshot(REPO_ARCHIVE)
-            live, live_status, live_time = archive_snapshot(LIVE_ARCHIVE)
+                repo, repo_status, repo_time = fetch_archive(REPO_ARCHIVE)
+            live, live_status, live_time = fetch_archive(LIVE_ARCHIVE)
     lines = ['', '## Independent publication verification',
              f'- Repository: {REPO_ARCHIVE} — {repo_status} at {repo_time}',
              f'- Pages: {LIVE_ARCHIVE} — {live_status} at {live_time}; post-merge rechecks: {rechecks}',
+             *[f'- Temporary archive fetch failure: {url} — {initial[1]} at {initial[2]}; '
+               f'one retry: {retried[1]} at {retried[2]}.'
+               for url, (initial, retried) in transient_fetches.items()],
              '- Fingerprints are SHA-256 of canonical record fields; text and audio are independent.',
              '- This verifies deployed archive bytes and appointments, not source-text identity or audio playback.',
              '', '| Boston date (default Mass) | Text publication state | Live audio | Candidate text / audio | Repository text / audio | Pages text / audio |',
