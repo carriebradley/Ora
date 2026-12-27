@@ -1500,3 +1500,12 @@ test('June 20 Ordinary Time Sunday keeps all five citations offline',async()=>{
  for(const ref of ['Job 38:1, 8-11','Psalm 107:23-24, 25-26, 28-29, 30-31','2 Corinthians 5:14-17','Luke 7:16','Mark 4:35-41','U.S. Lectionary 95','/readings/062027.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/2 Corinthians 11:18|Matthew 6:19-23|Matthew 6:7-15/);
 });
+
+test('June 21 St Aloysius Gonzaga memorial keeps exact citations offline',async()=>{
+ const date='2027-06-21';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Genesis 12:1-9','Psalm 33:12-13, 18-19, 20 and 22','Hebrews 4:12','Matthew 7:1-5','U.S. Lectionary 371','/readings/062127.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Job 38:1, 8-11|Mark 4:35-41|Matthew 6:19-23/);
+});
