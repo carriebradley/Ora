@@ -715,6 +715,53 @@ class RepeatedPsalmResponse(unittest.TestCase):
         rss=copy.deepcopy(record);rss['sections'][1]['text']='Single legitimate synthetic psalm response.'
         self.assertEqual(U.validate_record(rss,day,spec,{}),[])
 
+    def test_july_one_weekday_exact_numeric_reference(self):
+        from test_dated_page_schedule import plan, Fetcher
+        date='2027-07-01';neighbor='2027-07-02';day=dt.date.fromisoformat(date)
+        url=U.page_url(day)
+        title='Thursday of the Thirteenth Week in Ordinary Time'
+        parts=[('Reading I','Genesis 22:1b-19'),('Responsorial Psalm','Psalm 115:1-2, 3-4, 5-6, 8-9'),
+               ('Alleluia','2 Corinthians 5:19'),('Gospel','Matthew 9:1-8')]
+        primary='R. Synthetic primary response.'
+        alternate='R. Synthetic alternate response.'
+        pair='<br>Or<br>'+alternate
+        body='R. (9) Synthetic primary response.'+pair+('<br>Synthetic stanza.<br>'+primary+pair)*4
+        page=html(parts).replace(ISO,date).replace(URL,url).replace(TITLE,title).replace('Synthetic passage 1.',body)
+        saved={date:{'audio':'12345678','sections':[]},neighbor:{'audio':'23456789','sections':[]}}
+        now=date+'T12:00:00-04:00'
+        # Scope this regression to the target pin and an unverified neighbor.
+        verified={key:row for key,row in PRODUCTION_VERIFIED.items() if key != neighbor}
+        report,fetch=plan(now,arch=saved,fetch=Fetcher({url:page}),verified=verified)
+        self.assertEqual(report['changed'],[date],report['dates'])
+        self.assertEqual(fetch.urls,[url])
+        record=report['candidate'][date]
+        self.assertEqual(record['audio'],saved[date]['audio'])
+        self.assertEqual([s['cite'] for s in record['sections']],[c for _,c in parts])
+        self.assertEqual(record['sections'][1]['text'].count('Or'),5)
+        self.assertEqual(report['candidate'][neighbor],saved[neighbor])
+        repeat,fetch=plan(now,arch=report['candidate'],fetch=Fetcher({}),verified=verified)
+        self.assertEqual(repeat['changed'],[])
+        self.assertEqual(fetch.urls,[])
+        for invalid in (page.replace(pair,'',1),page.replace(alternate,'R. Different response.',1),
+                        page.replace('(9)','(10)'),page.replace('(9)','(9a)'),page.replace('(9) ',''),
+                        page.replace('Psalm 115:1-2, 3-4, 5-6, 8-9','Psalm 115:1-2, 3-4'),
+                        page.replace(title,'Friday of the Thirteenth Week in Ordinary Time'),
+                        page.replace('Genesis 22:1b-19','Genesis 22:1b'),
+                        page.replace('Synthetic passage 3.','First gospel.<br>Or<br>Unverified alternative.')):
+            rejected,_=plan(now,arch=saved,fetch=Fetcher({url:invalid}),verified=verified)
+            self.assertEqual(rejected['candidate'],saved)
+        cal={'title':'Thursday of the 13th Week in Ordinary Time','rank':'Weekday','season':'Ordinary Time'}
+        spec=U.expectation_for(day,cal,PRODUCTION_VERIFIED,require_verified=True)
+        rss=copy.deepcopy(record);rss['sections'][1]['text']='Single legitimate synthetic psalm response.'
+        self.assertEqual(U.validate_record(rss,day,spec,{}),[])
+        for bad in ('9xy','9 extra','9 or 10',True,''):
+            row=dict(PRODUCTION_VERIFIED[date],psalm_response_reference=bad)
+            self.assertFalse(U.expectation_for(day,cal,{date:row},require_verified=True).supported)
+        # A different valid bare verse must still fail the exact date pin.
+        wrong=dict(PRODUCTION_VERIFIED[date],psalm_response_reference='10')
+        rejected,_=plan(now,arch=saved,fetch=Fetcher({url:page}),verified={**verified,date:wrong})
+        self.assertEqual(rejected['candidate'],saved)
+
     def test_april_twenty_nine_memorial_dated_refrains(self):
         from test_dated_page_schedule import plan, Fetcher
         date='2027-04-29';neighbor='2027-04-30';day=dt.date.fromisoformat(date)
