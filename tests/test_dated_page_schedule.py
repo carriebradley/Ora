@@ -2296,6 +2296,12 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            ['Judges 9:6-15', 'Psalm 21:2-3, 4-5, 6-7', 'Hebrews 4:12', 'Matthew 20:1-16'],
                            week='Twentieth',truncated_first='Judges 9:6-12')
 
+    def test_august_20_memorial_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-08-20','2027-08-21','Friday',
+                           ['Ruth 1:1, 3-6, 14b-16, 22', 'Psalm 146:5-6ab, 6c-7, 8-9a, 9bc-10', 'Psalm 25:4b, 5a', 'Matthew 22:34-40'],
+                           title='Memorial of Saint Bernard, Abbot and Doctor of the Church',
+                           week='Twentieth',truncated_first='Ruth 1:1, 3-6')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
