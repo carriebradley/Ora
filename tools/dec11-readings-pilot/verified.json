@@ -1084,5 +1084,16 @@
     "gospel": "Luke 5:33-39",
     "source_title": "Memorial of Saint Gregory the Great, Pope and Doctor of the Church",
     "source": "https://bible.usccb.org/bible/readings/090327.cfm"
+  },
+  "2027-09-05": {
+    "first": "Isaiah 35:4-7a",
+    "psalm": "Psalm 146:6-7, 8-9, 9-10",
+    "psalm_response_pairs": 4,
+    "psalm_response_reference": "1b",
+    "second": "James 2:1-5",
+    "acclamation": "Cf. Matthew 4:23",
+    "gospel": "Mark 7:31-37",
+    "source_title": "Twenty-third Sunday in Ordinary Time",
+    "source": "https://bible.usccb.org/bible/readings/090527.cfm"
   }
 }

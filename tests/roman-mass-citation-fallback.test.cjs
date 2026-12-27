@@ -1807,3 +1807,12 @@ test('September 3 Saint Gregory the Great preserves the memorial appointments of
  for(const ref of ["Colossians 1:15-20", "Psalm 100:1b-2, 3, 4, 5", "John 8:12", "Luke 5:33-39", "U.S. Lectionary 435", "/readings/090327.cfm"]) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Colossians 1:1-8|Luke 4:38-44|John 6:24-35/);
 });
+
+test('September 5 Ordinary Time Sunday keeps all five citations offline',async()=>{
+ const date='2027-09-05';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Isaiah 35:4-7a','Psalm 146:6-7, 8-9, 9-10','James 2:1-5','Cf. Matthew 4:23','Mark 7:31-37','U.S. Lectionary 128','/readings/090527.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Colossians 1:15-20|Luke 5:33-39|John 6:24-35/);
+});
