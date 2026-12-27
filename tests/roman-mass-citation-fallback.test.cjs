@@ -1446,3 +1446,12 @@ test('June 10 Ordinary Time weekday keeps exact cross-chapter citations offline'
  for(const ref of ['2 Corinthians 3:15 - 4:1, 3-6','Psalm 85:9ab and 10, 11-12, 13-14','John 13:34','Matthew 5:20-26','U.S. Lectionary 362','/readings/061027.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/2 Corinthians 1:18-22|Matthew 5:13-16|Mark 3:20-35/);
 });
+
+test('June 12 Ordinary Time weekday keeps exact citations offline',async()=>{
+ const date='2027-06-12';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['2 Corinthians 5:14-21','Psalm 103:1-2, 3-4, 9-10, 11-12','Psalm 119:36a, 29b','Matthew 5:33-37','U.S. Lectionary 364','/readings/061227.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/2 Corinthians 3:15|Matthew 5:20-26|Matthew 5:13-16/);
+});
