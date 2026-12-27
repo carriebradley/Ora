@@ -1716,3 +1716,12 @@ test('August 13 Ordinary Time preserves the weekday appointments offline',async(
  for(const ref of ["Joshua 24:1-13", "Psalm 136:1-3, 16-18, 21-22 and 24", "See 1 Thessalonians 2:13", "Matthew 19:3-12", "U.S. Lectionary 417", "/readings/081327.cfm"]) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Deuteronomy 34:1-12|Matthew 18:15-20|John 6:24-35/);
 });
+
+test('August 16 Ordinary Time preserves the weekday appointments offline',async()=>{
+ const date='2027-08-16';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ["Judges 2:11-19", "Psalm 106:34-35, 36-37, 39-40, 43ab and 44", "Matthew 5:3", "Matthew 19:16-22", "U.S. Lectionary 419", "/readings/081627.cfm"]) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Joshua 24:1-13|Matthew 19:3-12|John 6:24-35/);
+});
