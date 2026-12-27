@@ -1653,3 +1653,12 @@ test('July 30 Ordinary Time preserves the full Leviticus appointment offline',as
  for(const ref of ["Leviticus 23:1, 4-11, 15-16, 27, 34b-37", "Psalm 81:3-4, 5-6, 10-11ab", "1 Peter 1:25", "Matthew 13:54-58", "U.S. Lectionary 405", "/readings/073027.cfm"]) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Exodus 33:7-11|Matthew 13:36-43|Matthew 13:18-23/);
 });
+
+test('August 1 Ordinary Time Sunday keeps all five citations offline',async()=>{
+ const date='2027-08-01';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ["Exodus 16:2-4, 12-15", "Psalm 78:3-4, 23-24, 25, 54", "Ephesians 4:17, 20-24", "Matthew 4:4b", "John 6:24-35", "U.S. Lectionary 113", "/readings/080127.cfm"]) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Leviticus 23:1|Matthew 13:54-58|John 6:1-15/);
+});
