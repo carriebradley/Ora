@@ -1455,3 +1455,12 @@ test('June 12 Ordinary Time weekday keeps exact citations offline',async()=>{
  for(const ref of ['2 Corinthians 5:14-21','Psalm 103:1-2, 3-4, 9-10, 11-12','Psalm 119:36a, 29b','Matthew 5:33-37','U.S. Lectionary 364','/readings/061227.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/2 Corinthians 3:15|Matthew 5:20-26|Matthew 5:13-16/);
 });
+
+test('June 14 Ordinary Time weekday keeps exact citations offline',async()=>{
+ const date='2027-06-14';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['2 Corinthians 6:1-10','Psalm 98:1, 2b, 3ab, 3cd-4','Psalm 119:105','Matthew 5:38-42','U.S. Lectionary 365','/readings/061427.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/2 Corinthians 5:14-21|Matthew 5:33-37|Matthew 5:20-26/);
+});
