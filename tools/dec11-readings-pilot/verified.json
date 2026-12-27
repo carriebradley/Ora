@@ -764,5 +764,15 @@
     "gospel": "Matthew 5:38-42",
     "source_title": "Monday of the Eleventh Week in Ordinary Time",
     "source": "https://bible.usccb.org/bible/readings/061427.cfm"
+  },
+  "2027-06-16": {
+    "first": "2 Corinthians 9:6-11",
+    "psalm": "Psalm 112:1bc-2, 3-4, 9",
+    "psalm_response_pairs": 4,
+    "psalm_response_reference": "1b",
+    "acclamation": "John 14:23",
+    "gospel": "Matthew 6:1-6, 16-18",
+    "source_title": "Wednesday of the Eleventh Week in Ordinary Time",
+    "source": "https://bible.usccb.org/bible/readings/061627.cfm"
   }
 }

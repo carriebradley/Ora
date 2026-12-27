@@ -556,6 +556,43 @@ class RepeatedPsalmResponse(unittest.TestCase):
             row=dict(PRODUCTION_VERIFIED[date],psalm_response_reference=bad)
             self.assertFalse(U.expectation_for(day,cal,{date:row},require_verified=True).supported)
 
+    def test_june_sixteen_weekday_exact_numeric_reference(self):
+        from test_dated_page_schedule import plan, Fetcher
+        date='2027-06-16';neighbor='2027-06-17';day=dt.date.fromisoformat(date)
+        url=U.page_url(day)
+        title='Wednesday of the Eleventh Week in Ordinary Time'
+        parts=[('Reading I','2 Corinthians 9:6-11'),('Responsorial Psalm','Psalm 112:1bc-2, 3-4, 9'),
+               ('Alleluia','John 14:23'),('Gospel','Matthew 6:1-6, 16-18')]
+        primary='R. Synthetic primary response.'
+        alternate='R. Synthetic alternate response.'
+        pair='<br>Or<br>'+alternate
+        body='R. (1b) Synthetic primary response.'+pair+('<br>Synthetic stanza.<br>'+primary+pair)*3
+        page=html(parts).replace(ISO,date).replace(URL,url).replace(TITLE,title).replace('Synthetic passage 1.',body)
+        saved={date:{'audio':'12345678','sections':[]},neighbor:{'audio':'23456789','sections':[]}}
+        now=date+'T12:00:00-04:00'
+        report,fetch=plan(now,arch=saved,fetch=Fetcher({url:page}),verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'],[date],report['dates'])
+        self.assertEqual(fetch.urls,[url])
+        record=report['candidate'][date]
+        self.assertEqual(record['audio'],saved[date]['audio'])
+        self.assertEqual([s['cite'] for s in record['sections']],[c for _,c in parts])
+        self.assertEqual(record['sections'][1]['text'].count('Or'),4)
+        self.assertEqual(report['candidate'][neighbor],saved[neighbor])
+        repeat,fetch=plan(now,arch=report['candidate'],fetch=Fetcher({}),verified=PRODUCTION_VERIFIED)
+        self.assertEqual(repeat['changed'],[])
+        self.assertEqual(fetch.urls,[])
+        for invalid in (page.replace(pair,'',1),page.replace(alternate,'R. Different response.',1),
+                        page.replace('(1b)','(1a)'),page.replace('(1b) ',''),
+                        page.replace('Psalm 112:1bc-2, 3-4, 9','Psalm 112:1bc-2, 3-4'),
+                        page.replace(title,'Thursday of the Eleventh Week in Ordinary Time'),
+                        page.replace('Synthetic passage 3.','First gospel.<br>Or<br>Unverified alternative.')):
+            rejected,_=plan(now,arch=saved,fetch=Fetcher({url:invalid}),verified=PRODUCTION_VERIFIED)
+            self.assertEqual(rejected['candidate'],saved)
+        cal={'title':'Wednesday of the 11th Week in Ordinary Time','rank':'Weekday','season':'Ordinary Time'}
+        spec=U.expectation_for(day,cal,PRODUCTION_VERIFIED,require_verified=True)
+        rss=copy.deepcopy(record);rss['sections'][1]['text']='Single legitimate synthetic psalm response.'
+        self.assertEqual(U.validate_record(rss,day,spec,{}),[])
+
     def test_april_twenty_nine_memorial_dated_refrains(self):
         from test_dated_page_schedule import plan, Fetcher
         date='2027-04-29';neighbor='2027-04-30';day=dt.date.fromisoformat(date)
