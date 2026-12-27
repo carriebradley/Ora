@@ -773,6 +773,21 @@ def check_sections(sections, spec: FormSpec, known: Optional[dict] = None, *, da
             if (not isinstance(ref, str) or not ref.strip() or not isinstance(body, str)
                     or len(re.sub(r'\s+', '', body)) < MIN_TEXT_CHARS):
                 bad.append(f'malformed_alternative:{r}')
+        # The July 11, 2027 dated page joins long/short second-reading
+        # forms in one paragraph sequence with a combined citation. A
+        # citation pin alone is not evidence that the parser separated them.
+        # Fail closed for regular verified dated pages; keep RSS and the
+        # separately supported Christmas paths unchanged. Recurring psalm
+        # refrain choices are handled by their own structural validators.
+        if (dated_page and spec.provenance == 'caller-supplied verified table'
+                and r in (R1, R2, ACC, GOS)):
+            bodies = [t, *(a.get('text', '') for a in alternatives if isinstance(a, dict)
+                          and isinstance(a.get('text'), str))]
+            refs = [s.get('cite', ''), *(a.get('cite', '') for a in alternatives
+                    if isinstance(a, dict) and isinstance(a.get('cite'), str))]
+            if (any(len(cite_alts(ref)) > 1 for ref in refs)
+                    or any(is_or_marker(line) for body in bodies for line in body.splitlines())):
+                bad.append(f'unseparated_dated_option:{r}')
         if (spec.optional_sequence or spec.psalm_response_pairs) and r == PS and not repeated_response_options(t, spec.psalm_response_reference, dated_page):
             bad.append('unseparated_psalm_option')
         if spec.psalm_response_pairs:

@@ -884,3 +884,55 @@ class RepeatedPsalmResponse(unittest.TestCase):
                 spec=U.expectation_for(day,cal,PRODUCTION_VERIFIED,require_verified=True)
                 rss=copy.deepcopy(record);rss['sections'][1]['text']='Single legitimate synthetic psalm response.'
                 self.assertEqual(U.validate_record(rss,day,spec,{}),[])
+
+class DatedUnseparatedOptions(unittest.TestCase):
+    """July 11 source joins two second-reading forms into one body."""
+    def test_unseparated_non_psalm_choices_fail_closed_for_verified_dated_pages(self):
+        date=dt.date(2027,7,11)
+        url=U.page_url(date)
+        title='Fifteenth Sunday in Ordinary Time'
+        cal={'title':'15th Sunday in Ordinary Time','rank':'Sunday','season':'Ordinary Time'}
+        row=dict(first='Amos 7:12-15',psalm='Psalm 85:9-10, 11-12, 13-14',
+                 second='Ephesians 1:3-14 or 1:3-10',
+                 acclamation='Cf. Ephesians 1:17-18',gospel='Mark 6:7-13',
+                 source=url,source_title=title)
+        def page(row, marker=False):
+            refs=[row[k] for k in ('first','psalm','second','acclamation','gospel')]
+            parts=[('Reading I',refs[0]),('Responsorial Psalm',refs[1]),
+                   ('Reading II',refs[2]),('Alleluia',refs[3]),('Gospel',refs[4])]
+            body=''.join(f'<header class="content-header"><h3 class="name">{label}</h3>'
+                         f'<p class="address"><a>{cite}</a></p></header><p>Synthetic passage {i}.</p>'
+                         + ('<p>Or</p><p>Synthetic shorter passage.</p>' if marker and i==2 else '')
+                         for i,(label,cite) in enumerate(parts))
+            return (f'<html><head><title>{title} | USCCB</title>'
+                    f'<link rel="canonical" href="{url}"></head><body>'
+                    f'<time datetime="{date}">{date}</time><h2>{title}</h2>'
+                    f'<div class="b-verse">{body}</div></body></html>')
+        def verify(row, marker=False):
+            expectation=U.expectation_for(date,cal,{date.isoformat():row},require_verified=True)
+            self.assertTrue(expectation.supported)
+            return U.validate_page(U.parse_page(page(row,marker)),url,date,expectation,{})[0]
+        self.assertIn('unseparated_dated_option:reading2',verify(row,True))
+        self.assertIn('unseparated_dated_option:reading2',verify(row,False))
+        single=dict(row,second='Ephesians 1:3-14')
+        self.assertIn('unseparated_dated_option:reading2',verify(single,True))
+        self.assertEqual(verify(single,False),[])
+        # Do not change RSS validation or ordinary single-form readings.
+        rss=dict(link=url,title=title,sections=U.parse_page(page(single)).sections)
+        expectation=U.expectation_for(date,cal,{date.isoformat():single},require_verified=True)
+        self.assertEqual(U.validate_record(rss,date,expectation,{}),[])
+        from test_dated_page_schedule import plan, Fetcher
+        iso=date.isoformat()
+        saved={iso:dict(audio='12345678',sections=[]),
+               '2027-07-12':dict(audio='23456789',sections=[])}
+        report, fetch=plan(iso+'T12:00:00-04:00',arch=saved,
+                          fetch=Fetcher({url:page(row,True)}),
+                          verified={iso:row},calendar=lambda day: cal if day==date else None)
+        self.assertEqual(fetch.urls,[url])
+        self.assertEqual(report['changed'],[])
+        self.assertEqual(report['candidate'],saved)
+
+    def test_recurring_psalm_refrains_still_valid_for_dated_pages(self):
+        mark='<p>R. (5) Synthetic primary refrain.<br>Or<br>R. Synthetic alternate refrain.<br>Synthetic stanza.<br>R. Synthetic primary refrain.<br>Or<br>R. Synthetic alternate refrain.</p>'
+        source=html().replace('<p>Synthetic passage 1.</p>',mark)
+        self.assertEqual(U.validate_page(U.parse_page(source),URL,DAY,exp(),{})[0],[])
