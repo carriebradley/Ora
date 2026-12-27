@@ -2175,7 +2175,11 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
         self.check_weekday('2027-06-08','2027-06-09','Tuesday',
                            ['2 Corinthians 1:18-22','Psalm 119:129, 130, 131, 132, 133, 135','Matthew 5:16','Matthew 5:13-16'],week='Tenth')
 
-    def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None):
+    def test_june_10_recovers_cross_chapter_weekday_without_touching_neighbor(self):
+        self.check_weekday('2027-06-10','2027-06-11','Thursday',
+                           ['2 Corinthians 3:15 - 4:1, 3-6','Psalm 85:9ab and 10, 11-12, 13-14','John 13:34','Matthew 5:20-26'],week='Tenth',truncated_first='2 Corinthians 3:15')
+
+    def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
         title = title or weekday + ' of the ' + week + ' Week in Ordinary Time'
@@ -2198,7 +2202,7 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
         self.assertEqual(fetch.urls, [])
         for bad in (page.replace(refs[1],'Psalm 151:1-7'),
                     page.replace(title,wrong_title),
-                    page.replace(refs[0],refs[0].split(';')[0] if ';' in refs[0] else 'Genesis 1:1'),
+                    page.replace(refs[0],truncated_first or (refs[0].split(';')[0] if ';' in refs[0] else 'Genesis 1:1')),
                     page.replace(refs[3],'Mark 9:41-50')):
             rejected, _ = plan(now, arch=saved, fetch=Fetcher({url:bad}), verified=PRODUCTION_VERIFIED)
             self.assertEqual(rejected['candidate'], saved)
