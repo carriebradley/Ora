@@ -848,5 +848,10 @@
     "title": "31st Sunday in Ordinary Time",
     "rank": "Sunday",
     "season": "Ordinary Time"
+  },
+  "2027-11-05": {
+    "title": "Friday of the 31st Week in Ordinary Time",
+    "rank": "Weekday",
+    "season": "Ordinary Time"
   }
 }
