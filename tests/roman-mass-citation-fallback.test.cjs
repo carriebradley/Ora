@@ -2067,3 +2067,12 @@ test('November 13 Saint Frances Cabrini retains memorial appointments offline',a
  for(const ref of ['Wisdom 18:14-16; 19:6-9','Psalm 105:2-3, 36-37, 42-43','See 2 Thessalonians 2:14','Luke 18:1-8','U.S. Lectionary 496','/readings/111327.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Wisdom 7:22b|Luke 17:20-25|John 2:13-22/);
 });
+
+test('November 15 Ordinary Time preserves weekday appointments offline',async()=>{
+ const date='2027-11-15';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['1 Maccabees 1:10-15, 41-43, 54-57, 62-63','Psalm 119:53, 61, 134, 150, 155, 158','John 8:12','Luke 18:35-43','U.S. Lectionary 497','/readings/111527.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Wisdom 18:14-16|Luke 18:1-8|Luke 17:20-25/);
+});
