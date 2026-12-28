@@ -2076,3 +2076,12 @@ test('November 15 Ordinary Time preserves weekday appointments offline',async()=
  for(const ref of ['1 Maccabees 1:10-15, 41-43, 54-57, 62-63','Psalm 119:53, 61, 134, 150, 155, 158','John 8:12','Luke 18:35-43','U.S. Lectionary 497','/readings/111527.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Wisdom 18:14-16|Luke 18:1-8|Luke 17:20-25/);
 });
+
+test('November 17 Saint Elizabeth retains memorial appointments offline',async()=>{
+ const date='2027-11-17';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['2 Maccabees 7:1, 20-31','Psalm 17:1bcd, 5-6, 8b and 15','See John 15:16','Luke 19:11-28','U.S. Lectionary 499','/readings/111727.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/1 Maccabees 1:10-15|Luke 18:35-43|Luke 17:20-25/);
+});

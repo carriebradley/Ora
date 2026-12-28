@@ -2477,6 +2477,12 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            title='Monday of the Thirty-third Week in Ordinary Time',
                            week='Thirty-third',truncated_first='1 Maccabees 1:10-15')
 
+    def test_november_17_elizabeth_memorial_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-11-17','2027-11-18','Wednesday',
+                           ['2 Maccabees 7:1, 20-31','Psalm 17:1bcd, 5-6, 8b and 15','See John 15:16','Luke 19:11-28'],
+                           title='Memorial of Saint Elizabeth of Hungary, Religious',
+                           week='Thirty-third',truncated_first='2 Maccabees 7:1, 20-30')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
