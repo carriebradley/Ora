@@ -2399,6 +2399,12 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            title='Tuesday of the Twenty-seventh Week in Ordinary Time',
                            week='Twenty-seventh',truncated_first='Jonah 3:1-9')
 
+    def test_october_7_rosary_memorial_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-10-07','2027-10-08','Thursday',
+                           ['Malachi 3:13-20b','Psalm 1:1-2, 3, 4 and 6','See Acts 16:14b','Luke 11:5-13'],
+                           title='Memorial of Our Lady of the Rosary',
+                           week='Twenty-seventh',truncated_first='Malachi 3:13-20a')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'

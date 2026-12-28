@@ -1924,3 +1924,12 @@ test('October 5 Ordinary Time preserves weekday appointments offline',async()=>{
  for(const ref of ['Jonah 3:1-10','Psalm 130:1b-2, 3-4ab, 7-8','Luke 11:28','Luke 10:38-42','U.S. Lectionary 462','/readings/100527.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Baruch 1:15-22|Luke 10:13-16|Mark 10:2-16/);
 });
+
+test('October 7 Our Lady of the Rosary preserves memorial appointments offline',async()=>{
+ const date='2027-10-07';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Malachi 3:13-20b','Psalm 1:1-2, 3, 4 and 6','See Acts 16:14b','Luke 11:5-13','U.S. Lectionary 464','/readings/100727.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Jonah 3:1-10|Luke 10:38-42|Mark 10:2-16/);
+});
