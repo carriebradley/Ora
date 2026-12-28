@@ -2352,6 +2352,12 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            title='Saturday of the Twenty-Third Week in Ordinary Time',
                            week='Twenty-third',truncated_first='1 Timothy 1:15-16')
 
+    def test_september_13_memorial_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-09-13','2027-09-14','Monday',
+                           ['1 Timothy 2:1-8', 'Psalm 28:2, 7, 8-9', 'John 3:16', 'Luke 7:1-10'],
+                           title='Memorial of Saint John Chrysostom, Bishop and Doctor of the Church',
+                           week='Twenty-fourth',truncated_first='1 Timothy 2:1-7')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
