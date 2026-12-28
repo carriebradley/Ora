@@ -19,7 +19,7 @@ module.exports=async(browser,base)=>{
   await page.goto(url);
   await page.getByText('Synthetic dated reading.',{exact:true}).waitFor();
   await page.evaluate(()=>localStorage.setItem('ora.startup-test-sentinel','keep'));
-  for(const [file,church] of [['calendar.js','ukrainian'],['sarum.js','ukrainian'],['app.js','ukrainian'],['edmonton.js','ukrainian'],['edmonton-2026.js','ukrainian'],['melkite.js','melkite'],['melkite-2026.js','melkite']]){
+  for(const [file,church] of [['liturgical-colors.js','ukrainian'],['liturgical-format.js','ukrainian'],['calendar.js','ukrainian'],['sarum.js','ukrainian'],['app.js','ukrainian'],['edmonton.js','ukrainian'],['edmonton-2026.js','ukrainian'],['melkite.js','melkite'],['melkite-2026.js','melkite']]){
    await page.evaluate(church=>{const settings=JSON.parse(localStorage.getItem('ora.settings')||'{}');settings.byzChurch=church;settings.byzLiturgyChurch=church;localStorage.setItem('ora.settings',JSON.stringify(settings));},church);
    unavailable=file;
    await page.goto(url);

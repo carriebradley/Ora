@@ -1,9 +1,11 @@
 /* Ora — app logic. Three calendars (Roman, Byzantine, Sarum), daily readings, prayer flows, art, saints, audio. */
 (() => {
   'use strict';
-  // Do not initialize an incomplete calendar. Keep the entry page's recovery card.
+  // Do not initialize with missing startup dependencies. Keep the entry page's recovery card.
   if (typeof LitCal === 'undefined' || typeof Sarum === 'undefined' || !Sarum ||
       typeof CONTENT === 'undefined' || typeof LITDATA === 'undefined' ||
+      typeof LiturgicalFormat === 'undefined' || !LiturgicalFormat ||
+      typeof LiturgicalColors === 'undefined' || !LiturgicalColors ||
       typeof LitCal.byzantineSourcesReady !== 'function' || !LitCal.byzantineSourcesReady()) return;
   const L = LitCal, SA = Sarum, C = CONTENT;
   L.setData(LITDATA); SA.setData(LITDATA);
@@ -4518,7 +4520,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v852';
+  const APP_BUILD = 'ora-v853';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

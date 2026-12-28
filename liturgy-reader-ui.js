@@ -1,6 +1,8 @@
 /* Documents stay in IndexedDB on this device. No upload or remote PDF viewer. */
 (function(){
   'use strict';
+  // An interrupted formatting script must leave the startup recovery card usable.
+  if (typeof LiturgicalFormat === 'undefined' || !LiturgicalFormat) return;
   const labels={roman:'Roman Mass','roman-office':'Liturgy of the Hours',chrysostom:'St. John Chrysostom · Edmonton', 'melkite-chrysostom':'St. John Chrysostom · Melkite',basil:'St. Basil the Great',presanctified:'Presanctified Gifts · Ukrainian','melkite-basil':'St. Basil the Great · Melkite','melkite-presanctified':'Presanctified Gifts · Melkite'};
   const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const previewBooks=new Map(),prayerPreviews=new Map();let hydrateVersion=0;
