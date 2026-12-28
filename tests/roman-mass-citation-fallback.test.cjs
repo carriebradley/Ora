@@ -2130,3 +2130,12 @@ test('December 1 Advent weekday preserves the appointments and uncited Alleluia 
  for(const ref of ['Isaiah 25:6-10a','Psalm 23:1-3a, 3b-4, 5, 6','Matthew 15:29-37','U.S. Lectionary 177','/readings/120127.cfm','no separate Alleluia citation is printed']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Isaiah 2:1-5|Matthew 8:5-11|Luke 21:34-36/);
 });
+
+test('December 3 Saint Francis Xavier preserves Advent appointments and uncited Alleluia offline',async()=>{
+ const date='2027-12-03';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Isaiah 29:17-24','Psalm 27:1, 4, 13-14','Matthew 9:27-31','U.S. Lectionary 179','/readings/120327.cfm','no separate Alleluia citation is printed']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Isaiah 25:6-10a|Matthew 15:29-37|Matthew 8:5-11/);
+});
