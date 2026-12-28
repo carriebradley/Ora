@@ -2085,3 +2085,12 @@ test('November 17 Saint Elizabeth retains memorial appointments offline',async()
  for(const ref of ['2 Maccabees 7:1, 20-31','Psalm 17:1bcd, 5-6, 8b and 15','See John 15:16','Luke 19:11-28','U.S. Lectionary 499','/readings/111727.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/1 Maccabees 1:10-15|Luke 18:35-43|Luke 17:20-25/);
 });
+
+test('November 19 Ordinary Time retains Chronicles psalmody offline',async()=>{
+ const date='2027-11-19';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['1 Maccabees 4:36-37, 52-59','1 Chronicles 29:10bcd, 11abc, 11d-12a, 12bcd','John 10:27','Luke 19:45-48','U.S. Lectionary 501','/readings/111927.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/2 Maccabees 7:1|Luke 19:11-28|Luke 18:35-43/);
+});
