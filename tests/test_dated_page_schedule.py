@@ -2507,6 +2507,12 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            title='Wednesday of the First Week of Advent',
                            week='First',truncated_first='Isaiah 25:6-9')
 
+    def test_december_3_advent_memorial_uncited_acclamation_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-12-03','2027-12-04','Friday',
+                           ['Isaiah 29:17-24','Psalm 27:1, 4, 13-14','','Matthew 9:27-31'],
+                           title='Memorial of Saint Francis Xavier, Priest',
+                           week='First',truncated_first='Isaiah 29:17-23')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
