@@ -692,6 +692,22 @@ def drops_saved_passages(previous, incoming):
 VERIFIED_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools', 'dec11-readings-pilot')
 
 
+
+# Source disagreement does not make a date eligible for the dated-page
+# fallback. The 2027 U.S. printed calendar (p. 46) and 2021 Year C archive
+# appoint Isaiah 2:1-5; the future dated page returned Isaiah 4:2-6 on
+# 2026-12-28. Keep the independently confirmed Year C appointment gate
+# for RSS, without adding this date to the dated-page verified table.
+RSS_ONLY_APPOINTMENTS = {
+    '2027-11-29': (
+        {'title': 'Monday of the 1st Week of Advent', 'rank': 'Weekday', 'season': 'Advent'},
+        {'first': 'Isaiah 2:1-5', 'psalm': 'Psalm 122:1-2, 3-4b, 4cd-5, 6-7, 8-9',
+         'acclamation': 'See Psalm 80:4', 'gospel': 'Matthew 8:5-11',
+         'source_title': 'Monday of the First Week of Advent',
+         'source': 'https://bible.usccb.org/bible/readings/112927.cfm'},
+    ),
+}
+
 def verified_feed_check():
     """For dates in the independently verified rows, a complete saved record may be replaced only
     by a feed item that has the required sections and the verified citations. Returns
@@ -715,12 +731,21 @@ def verified_feed_check():
         calendar = json.load(f)
 
     def check(iso, incoming, archive):
-        if not isinstance(verified.get(iso), dict):
-            return []                                   # no independent pins; correction guard still applies
+        rss_only = RSS_ONLY_APPOINTMENTS.get(iso)
+        if rss_only:
+            # This independently confirmed constraint takes precedence until
+            # the source disagreement is resolved explicitly. It is not
+            # passed to the separately scheduled dated-page importer.
+            day_calendar, row = rss_only
+            pins = {**verified, iso: row}
+        else:
+            if not isinstance(verified.get(iso), dict):
+                return []                               # no independent pins; correction guard still applies
+            day_calendar, pins = calendar.get(iso), verified
         day = datetime.date.fromisoformat(iso)
-        expected = pages.expectation_for(day, calendar.get(iso), verified, require_verified=True)
+        expected = pages.expectation_for(day, day_calendar, pins, require_verified=True)
         if not expected.supported:
-            return []
+            return ['rss_only_appointment_constraint_invalid'] if rss_only else []
         # A first fill needs the same proof as a replacement. If the feed
         # is incomplete, leave the archive alone for dated-page recovery.
         return pages.validate_record(incoming, day, expected, archive)
