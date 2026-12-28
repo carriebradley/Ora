@@ -2411,6 +2411,12 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            title='Saturday of the Twenty-seventh Week in Ordinary Time',
                            week='Twenty-seventh',truncated_first='Joel 4:12-20')
 
+    def test_october_11_weekday_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-10-11','2027-10-12','Monday',
+                           ['Romans 1:1-7','Psalm 98:1bcde, 2-3ab, 3cd-4','Psalm 95:8','Luke 11:29-32'],
+                           title='Monday of the Twenty-eighth Week in Ordinary Time',
+                           week='Twenty-eighth',truncated_first='Romans 1:1-6')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
