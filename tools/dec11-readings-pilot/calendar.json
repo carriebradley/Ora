@@ -908,5 +908,10 @@
     "title": "Saint Francis Xavier, Priest",
     "rank": "Memorial",
     "season": "Advent"
+  },
+  "2027-12-05": {
+    "title": "2nd Sunday of Advent",
+    "rank": "Sunday",
+    "season": "Advent"
   }
 }
