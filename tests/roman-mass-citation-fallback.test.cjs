@@ -2040,3 +2040,12 @@ test('November 5 Ordinary Time preserves weekday appointments offline',async()=>
  for(const ref of ['Romans 15:14-21','Psalm 98:1, 2-3ab, 3cd-4','1 John 2:5','Luke 16:1-8','U.S. Lectionary 489','/readings/110527.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Romans 9:1-5|Luke 14:1-6|Luke 12:28b-34/);
 });
+
+test('November 9 Lateran dedication keeps all five citations offline',async()=>{
+ const date='2027-11-09';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Ezekiel 47:1-2, 8-9, 12','Psalm 46:2-3, 5-6, 8-9','1 Corinthians 3:9c-11, 16-17','2 Chronicles 7:16','John 2:13-22','U.S. Lectionary 671','/readings/110927.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Romans 15:14-21|Luke 16:1-8|Mark 12:28b-34/);
+});
