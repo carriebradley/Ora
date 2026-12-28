@@ -2381,6 +2381,12 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            title='Saturday of the Twenty-Fifth Week in Ordinary Time',
                            week='Twenty-fifth',truncated_first='Zechariah 2:5-9')
 
+    def test_september_27_vincent_memorial_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-09-27','2027-09-28','Monday',
+                           ['Zechariah 8:1-8','Psalm 102:16-18, 19-21, 29 and 22-23','Mark 10:45','Luke 9:46-50'],
+                           title='Memorial of Saint Vincent de Paul, Priest',
+                           week='Twenty-sixth',truncated_first='Zechariah 8:1-7')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
