@@ -2826,5 +2826,36 @@ class TrinityCoverage(unittest.TestCase):
             self.assertEqual(rejected['candidate'], saved)
 
 
+    def test_december_5_advent_sunday_five_parts_recover_without_touching_neighbor(self):
+        date, neighbor = '2027-12-05', '2027-12-06'
+        url = U.page_url(dt.date.fromisoformat(date))
+        title = 'Second Sunday of Advent'
+        refs = ['Baruch 5:1-9', 'Psalm 126:1-2, 2-3, 4-5, 6.',
+                'Philippians 1:4-6, 8-11', 'Luke 3:4, 6', 'Luke 3:1-6']
+        parts = list(zip(('Reading 1','Responsorial Psalm','Reading 2','Alleluia','Gospel'), refs))
+        blocks = ''.join(f'<header class="content-header"><h3 class="name">{label}</h3>'
+                         f'<p class="address"><a>{cite}</a></p></header><p>Synthetic part {i} text.</p>'
+                         for i,(label,cite) in enumerate(parts))
+        page = (f'<html><head><title>{title} | USCCB</title><link rel="canonical" href="{url}"></head>'
+                f'<body><time datetime="{date}">{date}</time><h2>{title}</h2><div class="b-verse">{blocks}</div></body></html>')
+        saved = {date:{'sections':[], 'audio':'12345678'}, neighbor:{'sections':[], 'audio':'23456789'}}
+        now = date+'T12:00:00-04:00'
+        verified = {key:row for key,row in PRODUCTION_VERIFIED.items() if key != neighbor}
+        report, fetch = plan(now, arch=saved, fetch=Fetcher({url:page}), verified=verified)
+        self.assertEqual(report['changed'], [date], report['dates'])
+        self.assertEqual(fetch.urls, [url])
+        self.assertEqual(report['candidate'][neighbor], saved[neighbor])
+        self.assertEqual(report['candidate'][date]['audio'], saved[date]['audio'])
+        self.assertEqual([s['cite'] for s in report['candidate'][date]['sections']], refs)
+        repeat, fetch = plan(now, arch=report['candidate'], fetch=Fetcher({}), verified=verified)
+        self.assertEqual(repeat['changed'], [])
+        self.assertEqual(fetch.urls, [])
+        for bad in (page.replace(refs[2],'Philippians 1:4-6'),
+                    page.replace(refs[1],'Psalm 126:1-2, 2-3, 4-5'),
+                    page.replace(refs[4],'Mark 14:12-16, 22-26'),
+                    page.replace(title,'Third Sunday of Advent')):
+            rejected, _ = plan(now, arch=saved, fetch=Fetcher({url:bad}), verified=verified)
+            self.assertEqual(rejected['candidate'], saved)
+
 if __name__ == '__main__':
     unittest.main()
