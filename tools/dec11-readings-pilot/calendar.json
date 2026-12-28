@@ -898,5 +898,10 @@
     "title": "Saturday of the 34th Week in Ordinary Time",
     "rank": "Weekday",
     "season": "Ordinary Time"
+  },
+  "2027-12-01": {
+    "title": "Wednesday of the 1st Week of Advent",
+    "rank": "Weekday",
+    "season": "Advent"
   }
 }

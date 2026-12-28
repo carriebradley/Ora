@@ -2121,3 +2121,12 @@ test('November 27 Ordinary Time retains Daniel appointments offline',async()=>{
  for(const ref of ['Daniel 7:15-27','Daniel 3:82, 83, 84, 85, 86, 87','Luke 21:36','Luke 21:34-36','U.S. Lectionary 508','/readings/112727.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Daniel 2:31-45|John 18:33b-37|Luke 21:5-11/);
 });
+
+test('December 1 Advent weekday preserves the appointments and uncited Alleluia offline',async()=>{
+ const date='2027-12-01';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Isaiah 25:6-10a','Psalm 23:1-3a, 3b-4, 5, 6','Matthew 15:29-37','U.S. Lectionary 177','/readings/120127.cfm','no separate Alleluia citation is printed']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Isaiah 2:1-5|Matthew 8:5-11|Luke 21:34-36/);
+});
