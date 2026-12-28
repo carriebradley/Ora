@@ -1951,3 +1951,12 @@ test('October 11 Ordinary Time preserves weekday appointments offline',async()=>
  for(const ref of ['Romans 1:1-7','Psalm 98:1bcde, 2-3ab, 3cd-4','Psalm 95:8','Luke 11:29-32','U.S. Lectionary 467','/readings/101127.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Joel 4:12-21|Luke 11:27-28|Mark 10:2-16/);
 });
+
+test('October 13 Ordinary Time preserves weekday appointments offline',async()=>{
+ const date='2027-10-13';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Romans 2:1-11','Psalm 62:2-3, 6-7, 9','John 10:27','Luke 11:42-46','U.S. Lectionary 469','/readings/101327.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Romans 1:1-7|Luke 11:29-32|Mark 10:2-16/);
+});
