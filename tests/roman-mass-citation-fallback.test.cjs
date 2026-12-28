@@ -1960,3 +1960,12 @@ test('October 13 Ordinary Time preserves weekday appointments offline',async()=>
  for(const ref of ['Romans 2:1-11','Psalm 62:2-3, 6-7, 9','John 10:27','Luke 11:42-46','U.S. Lectionary 469','/readings/101327.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Romans 1:1-7|Luke 11:29-32|Mark 10:2-16/);
 });
+
+test('October 15 Saint Teresa preserves memorial appointments offline',async()=>{
+ const date='2027-10-15';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Romans 4:1-8','Psalm 32:1b-2, 5, 11','Psalm 33:22','Luke 12:1-7','U.S. Lectionary 471','/readings/101527.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Romans 2:1-11|Luke 11:42-46|Mark 10:2-16/);
+});
