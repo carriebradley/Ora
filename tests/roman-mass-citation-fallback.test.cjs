@@ -1897,3 +1897,12 @@ test('September 25 Ordinary Time preserves weekday appointments offline',async()
  for(const ref of ['Zechariah 2:5-9, 14-15a','Jeremiah 31:10, 11-12ab, 13','See 2 Timothy 1:10','Luke 9:43b-45','U.S. Lectionary 454','/readings/092527.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Haggai 1:1-8|Luke 9:7-9|Mark 9:30-37/);
 });
+
+test('September 27 Saint Vincent de Paul preserves memorial appointments offline',async()=>{
+ const date='2027-09-27';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Zechariah 8:1-8','Psalm 102:16-18, 19-21, 29 and 22-23','Mark 10:45','Luke 9:46-50','U.S. Lectionary 455','/readings/092727.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Zechariah 2:5-9|Luke 9:43b-45|Mark 9:30-37/);
+});
