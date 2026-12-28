@@ -2103,3 +2103,12 @@ test('November 21 Christ the King retains all five appointments offline',async()
  for(const ref of ['Daniel 7:13-14','Psalm 93:1, 1-2, 5','Revelation 1:5-8','Mark 11:9, 10','John 18:33b-37','U.S. Lectionary 161','/readings/112127.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/1 Maccabees 4:36-37|Luke 19:45-48|Mark 12:28b-34/);
 });
+
+test('November 23 Ordinary Time retains Daniel psalmody offline',async()=>{
+ const date='2027-11-23';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Daniel 2:31-45','Daniel 3:57, 58, 59, 60, 61','Revelation 2:10c','Luke 21:5-11','U.S. Lectionary 504','/readings/112327.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/1 Maccabees 4:36-37|John 18:33b-37|Luke 19:45-48/);
+});
