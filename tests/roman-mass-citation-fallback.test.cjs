@@ -2013,3 +2013,12 @@ test('October 27 Ordinary Time preserves weekday appointments offline',async()=>
  assert.equal(loaded.reading.full,full);
  assert.match(render(loaded.reading,date),/tracks%2F111111/);
 });
+
+test('October 29 Ordinary Time preserves weekday appointments offline',async()=>{
+ const date='2027-10-29';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Romans 9:1-5','Psalm 147:12-13, 14-15, 19-20','John 10:27','Luke 14:1-6','U.S. Lectionary 483','/readings/102927.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Romans 8:26-30|Luke 13:22-30|Luke 6:12-16/);
+});
