@@ -2335,6 +2335,11 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            title='Memorial of Saint Gregory the Great, Pope and Doctor of the Church',
                            week='Twenty-second',truncated_first='Colossians 1:15-19')
 
+    def test_september_7_weekday_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-09-07','2027-09-08','Tuesday',
+                           ['Colossians 2:6-15', 'Psalm 145:1b-2, 8-9, 10-11', 'See John 15:16', 'Luke 6:12-19'],
+                           week='Twenty-third',truncated_first='Colossians 2:6-14')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'

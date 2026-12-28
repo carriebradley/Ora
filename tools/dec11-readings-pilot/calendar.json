@@ -733,5 +733,10 @@
     "title": "23rd Sunday in Ordinary Time",
     "rank": "Sunday",
     "season": "Ordinary Time"
+  },
+  "2027-09-07": {
+    "title": "Tuesday of the 23rd Week in Ordinary Time",
+    "rank": "Weekday",
+    "season": "Ordinary Time"
   }
 }
