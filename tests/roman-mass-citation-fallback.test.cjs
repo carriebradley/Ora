@@ -2031,3 +2031,12 @@ test('October 31 Ordinary Time Sunday keeps all five citations offline',async()=
  for(const ref of ['Deuteronomy 6:2-6','Psalm 18:2-3, 3-4, 47, 51','Hebrews 7:23-28','John 14:23','Mark 12:28b-34','U.S. Lectionary 152','/readings/103127.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Romans 9:1-5|Luke 14:1-6|Mark 9:30-37/);
 });
+
+test('November 5 Ordinary Time preserves weekday appointments offline',async()=>{
+ const date='2027-11-05';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Romans 15:14-21','Psalm 98:1, 2-3ab, 3cd-4','1 John 2:5','Luke 16:1-8','U.S. Lectionary 489','/readings/110527.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Romans 9:1-5|Luke 14:1-6|Luke 12:28b-34/);
+});
