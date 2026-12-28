@@ -2148,3 +2148,12 @@ test('December 5 Second Sunday of Advent keeps all five Year C citations offline
  for(const ref of ['Baruch 5:1-9','Psalm 126:1-2, 2-3, 4-5, 6.','Philippians 1:4-6, 8-11','Luke 3:4, 6','Luke 3:1-6','U.S. Lectionary 6','/readings/120527.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Isaiah 29:17-24|Matthew 9:27-31|Jeremiah 33:14-16/);
 });
+
+test('December 7 Saint Ambrose preserves Advent appointments and uncited Alleluia offline',async()=>{
+ const date='2027-12-07';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Isaiah 40:1-11','Psalm 96:1-2, 3 and 10ac, 11-12, 13','Matthew 18:12-14','U.S. Lectionary 182','/readings/120727.cfm','no separate Alleluia citation is printed']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Isaiah 25:6-10a|Matthew 15:29-37|Matthew 8:5-11/);
+});
