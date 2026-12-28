@@ -2340,6 +2340,12 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            ['Colossians 2:6-15', 'Psalm 145:1b-2, 8-9, 10-11', 'See John 15:16', 'Luke 6:12-19'],
                            week='Twenty-third',truncated_first='Colossians 2:6-14')
 
+    def test_september_9_memorial_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-09-09','2027-09-10','Thursday',
+                           ['Colossians 3:12-17', 'Psalm 150:1b-2, 3-4, 5-6', '1 John 4:12', 'Luke 6:27-38'],
+                           title='Memorial of Saint Peter Claver, Priest [In the Dioceses of the United States]',
+                           week='Twenty-third',truncated_first='Colossians 3:12-16')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'

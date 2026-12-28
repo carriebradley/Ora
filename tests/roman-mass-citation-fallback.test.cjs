@@ -1825,3 +1825,12 @@ test('September 7 Ordinary Time preserves the weekday appointments offline',asyn
  for(const ref of ["Colossians 2:6-15", "Psalm 145:1b-2, 8-9, 10-11", "See John 15:16", "Luke 6:12-19", "U.S. Lectionary 438", "/readings/090727.cfm"]) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Isaiah 35:4-7a|Mark 7:31-37|John 6:24-35/);
 });
+
+test('September 9 Saint Peter Claver preserves the memorial appointments offline',async()=>{
+ const date='2027-09-09';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Colossians 3:12-17','Psalm 150:1b-2, 3-4, 5-6','1 John 4:12','Luke 6:27-38','U.S. Lectionary 440','/readings/090927.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Colossians 2:6-15|Luke 6:12-19|John 6:24-35/);
+});
