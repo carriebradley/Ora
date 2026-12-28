@@ -1861,3 +1861,12 @@ test('September 17 Ordinary Time preserves the weekday appointments offline',asy
  for(const ref of ['1 Timothy 6:2c-12','Psalm 49:6-7, 8-10, 17-18, 19-20','See Matthew 11:25','Luke 8:1-3','U.S. Lectionary 447','/readings/091727.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/1 Timothy 2:1-8|Luke 7:1-10|John 6:24-35/);
 });
+
+test('September 19 Ordinary Time Sunday keeps all five citations offline',async()=>{
+ const date='2027-09-19';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Wisdom 2:12, 17-20','Psalm 54:3-4, 5, 6 and 8','James 3:16—4:3','Cf. 2 Thessalonians 2:14','Mark 9:30-37','U.S. Lectionary 134','/readings/091927.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/1 Timothy 6:2c-12|Luke 8:1-3|John 6:24-35/);
+});
