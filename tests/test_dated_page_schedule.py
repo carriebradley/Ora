@@ -2495,6 +2495,12 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            title='Tuesday of the Thirty-fourth Week in Ordinary Time',
                            week='Thirty-fourth',truncated_first='Daniel 2:31-44')
 
+    def test_november_27_weekday_recovers_without_touching_advent_neighbor(self):
+        self.check_weekday('2027-11-27','2027-11-28','Saturday',
+                           ['Daniel 7:15-27','Daniel 3:82, 83, 84, 85, 86, 87','Luke 21:36','Luke 21:34-36'],
+                           title='Saturday of the Thirty-fourth Week in Ordinary Time',
+                           week='Thirty-fourth',truncated_first='Daniel 7:15-26')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'

@@ -2112,3 +2112,12 @@ test('November 23 Ordinary Time retains Daniel psalmody offline',async()=>{
  for(const ref of ['Daniel 2:31-45','Daniel 3:57, 58, 59, 60, 61','Revelation 2:10c','Luke 21:5-11','U.S. Lectionary 504','/readings/112327.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/1 Maccabees 4:36-37|John 18:33b-37|Luke 19:45-48/);
 });
+
+test('November 27 Ordinary Time retains Daniel appointments offline',async()=>{
+ const date='2027-11-27';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Daniel 7:15-27','Daniel 3:82, 83, 84, 85, 86, 87','Luke 21:36','Luke 21:34-36','U.S. Lectionary 508','/readings/112727.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Daniel 2:31-45|John 18:33b-37|Luke 21:5-11/);
+});
