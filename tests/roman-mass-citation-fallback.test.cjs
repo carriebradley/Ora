@@ -683,7 +683,7 @@ test('October 2027 apostolic feasts retain their appointed citations and reject 
   assert.match(render(audioOnly.reading,date),/tracks%2F234567/);
  }
  // Adjacent dates still use the normal provider and retain ordinary feeds.
- for(const date of ['2027-10-19','2027-10-27']){
+ for(const date of ['2027-10-19','2027-10-26']){
   const ordinary={sections:[{label:'Gospel',cite:'Luke 12:35-38',text:'Local fixture.'}],audio:'111111'};
   const loaded=await exercise(null,{date,feed:{[date]:ordinary}});
   assert.equal(loaded.reading.full,ordinary);
@@ -1995,4 +1995,21 @@ test('October 25 Ordinary Time preserves weekday appointments offline',async()=>
  const html=render(reading,date,false);
  for(const ref of ['Romans 8:12-17','Psalm 68:2 and 4, 6-7ab, 20-21','John 17:17b, 17a','Luke 13:10-17','U.S. Lectionary 479','/readings/102527.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Romans 8:1-11|Luke 13:1-9|Mark 10:2-16/);
+});
+
+test('October 27 Ordinary Time preserves weekday appointments offline',async()=>{
+ const date='2027-10-27';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Romans 8:26-30','Psalm 13:4-5, 6','See 2 Thessalonians 2:14','Luke 13:22-30','U.S. Lectionary 481','/readings/102727.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Romans 8:12-17|Luke 13:10-17|Mark 10:2-16/);
+ // This formerly unpinned neighbor now has offline citations; complete official feed still wins.
+ const full={audio:'111111',sections:[
+  ['Reading I','Romans 8:26-30'],['Responsorial Psalm','Psalm 13:4-5, 6'],
+  ['Alleluia','See 2 Thessalonians 2:14'],['Gospel','Luke 13:22-30']
+ ].map(([label,cite])=>({label,cite,text:'Local fixture.'}))};
+ const loaded=await exercise(null,{date,feed:{[date]:full}});
+ assert.equal(loaded.reading.full,full);
+ assert.match(render(loaded.reading,date),/tracks%2F111111/);
 });
