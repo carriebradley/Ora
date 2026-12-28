@@ -1969,3 +1969,12 @@ test('October 15 Saint Teresa preserves memorial appointments offline',async()=>
  for(const ref of ['Romans 4:1-8','Psalm 32:1b-2, 5, 11','Psalm 33:22','Luke 12:1-7','U.S. Lectionary 471','/readings/101527.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Romans 2:1-11|Luke 11:42-46|Mark 10:2-16/);
 });
+
+test('October 20 Ordinary Time preserves weekday appointments offline',async()=>{
+ const date='2027-10-20';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Romans 6:12-18','Psalm 124:1b-3, 4-6, 7-8','Matthew 24:42a, 44','Luke 12:39-48','U.S. Lectionary 475','/readings/102027.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Romans 4:1-8|Luke 12:1-7|Mark 10:2-16/);
+});
