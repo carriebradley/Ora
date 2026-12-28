@@ -1651,6 +1651,12 @@
       second: 'Philippians 1:4-6, 8-11', acclamation: 'Luke 3:4, 6', gospel: 'Luke 3:1-6',
       sourceNote: 'Second Sunday of Advent, Year C · U.S. Lectionary 6.'
     }),
+    // USCCB dated readings, December 7, 2027, U.S. Lectionary no. 182.
+    '2027-12-07': Object.freeze({
+      first: 'Isaiah 40:1-11', psalm: 'Psalm 96:1-2, 3 and 10ac, 11-12, 13',
+      gospel: 'Matthew 18:12-14',
+      sourceNote: 'U.S. Lectionary 182 · no separate Alleluia citation is printed.'
+    }),
     // USCCB 2027 calendar, printed p. 15, and U.S. Lectionary no. 305.
     '2027-01-11': Object.freeze({
       first: 'Hebrews 1:1-6',
@@ -4712,7 +4718,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v885';
+  const APP_BUILD = 'ora-v886';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
