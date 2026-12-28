@@ -1852,3 +1852,12 @@ test('September 13 Saint John Chrysostom preserves the memorial appointments off
  for(const ref of ['1 Timothy 2:1-8','Psalm 28:2, 7, 8-9','John 3:16','Luke 7:1-10','U.S. Lectionary 443','/readings/091327.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/1 Timothy 1:15-17|Luke 6:43-49|John 6:24-35/);
 });
+
+test('September 17 Ordinary Time preserves the weekday appointments offline',async()=>{
+ const date='2027-09-17';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['1 Timothy 6:2c-12','Psalm 49:6-7, 8-10, 17-18, 19-20','See Matthew 11:25','Luke 8:1-3','U.S. Lectionary 447','/readings/091727.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/1 Timothy 2:1-8|Luke 7:1-10|John 6:24-35/);
+});

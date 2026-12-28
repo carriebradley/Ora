@@ -2358,6 +2358,11 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            title='Memorial of Saint John Chrysostom, Bishop and Doctor of the Church',
                            week='Twenty-fourth',truncated_first='1 Timothy 2:1-7')
 
+    def test_september_17_weekday_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-09-17','2027-09-18','Friday',
+                           ['1 Timothy 6:2c-12', 'Psalm 49:6-7, 8-10, 17-18, 19-20', 'See Matthew 11:25', 'Luke 8:1-3'],
+                           week='Twenty-fourth',truncated_first='1 Timothy 6:2c-11')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
