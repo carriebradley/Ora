@@ -2058,3 +2058,12 @@ test('November 11 Saint Martin preserves memorial appointments offline',async()=
  for(const ref of ['Wisdom 7:22b–8:1','Psalm 119:89, 90, 91, 130, 135, 175','John 15:5','Luke 17:20-25','U.S. Lectionary 494','/readings/111127.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Ezekiel 47:1-2|John 2:13-22|Luke 16:1-8/);
 });
+
+test('November 13 Saint Frances Cabrini retains memorial appointments offline',async()=>{
+ const date='2027-11-13';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Wisdom 18:14-16; 19:6-9','Psalm 105:2-3, 36-37, 42-43','See 2 Thessalonians 2:14','Luke 18:1-8','U.S. Lectionary 496','/readings/111327.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Wisdom 7:22b|Luke 17:20-25|John 2:13-22/);
+});
