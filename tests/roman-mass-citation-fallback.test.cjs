@@ -1843,3 +1843,12 @@ test('September 11 Ordinary Time preserves the weekday appointments offline',asy
  for(const ref of ['1 Timothy 1:15-17','Psalm 113:1b-2, 3-4, 5 and 6-7','John 14:23','Luke 6:43-49','U.S. Lectionary 442','/readings/091127.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Colossians 3:12-17|Luke 6:27-38|John 6:24-35/);
 });
+
+test('September 13 Saint John Chrysostom preserves the memorial appointments offline',async()=>{
+ const date='2027-09-13';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['1 Timothy 2:1-8','Psalm 28:2, 7, 8-9','John 3:16','Luke 7:1-10','U.S. Lectionary 443','/readings/091327.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/1 Timothy 1:15-17|Luke 6:43-49|John 6:24-35/);
+});
