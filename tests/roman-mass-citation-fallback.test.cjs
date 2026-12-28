@@ -2049,3 +2049,12 @@ test('November 9 Lateran dedication keeps all five citations offline',async()=>{
  for(const ref of ['Ezekiel 47:1-2, 8-9, 12','Psalm 46:2-3, 5-6, 8-9','1 Corinthians 3:9c-11, 16-17','2 Chronicles 7:16','John 2:13-22','U.S. Lectionary 671','/readings/110927.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Romans 15:14-21|Luke 16:1-8|Mark 12:28b-34/);
 });
+
+test('November 11 Saint Martin preserves memorial appointments offline',async()=>{
+ const date='2027-11-11';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Wisdom 7:22b–8:1','Psalm 119:89, 90, 91, 130, 135, 175','John 15:5','Luke 17:20-25','U.S. Lectionary 494','/readings/111127.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Ezekiel 47:1-2|John 2:13-22|Luke 16:1-8/);
+});

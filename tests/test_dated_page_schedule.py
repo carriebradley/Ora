@@ -2465,6 +2465,12 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            title='Friday of the Thirty-first Week in Ordinary Time',
                            week='Thirty-first',truncated_first='Romans 15:14-20')
 
+    def test_november_11_martin_memorial_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-11-11','2027-11-12','Thursday',
+                           ['Wisdom 7:22b–8:1','Psalm 119:89, 90, 91, 130, 135, 175','John 15:5','Luke 17:20-25'],
+                           title='Memorial of Saint Martin of Tours, Bishop',
+                           week='Thirty-second',truncated_first='Wisdom 7:22b-30')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
