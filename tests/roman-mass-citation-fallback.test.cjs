@@ -1879,3 +1879,12 @@ test('September 21 Saint Matthew preserves the feast appointments and uncited Al
  for(const ref of ['Ephesians 4:1-7, 11-13','Psalm 19:2-3, 4-5','Matthew 9:9-13','U.S. Lectionary 643','/readings/092127.cfm','no separate Alleluia citation is printed']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Wisdom 2:12|Mark 9:30-37|2 Thessalonians 2:14/);
 });
+
+test('September 23 Saint Pius preserves memorial appointments offline',async()=>{
+ const date='2027-09-23';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Haggai 1:1-8','Psalm 149:1b-2, 3-4, 5-6a and 9b','John 14:6','Luke 9:7-9','U.S. Lectionary 452','/readings/092327.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Ephesians 4:1-7, 11-13|Matthew 9:9-13|Mark 9:30-37/);
+});
