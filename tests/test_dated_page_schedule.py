@@ -2423,6 +2423,12 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            title='Wednesday of the Twenty-eighth Week in Ordinary Time',
                            week='Twenty-eighth',truncated_first='Romans 2:1-10')
 
+    def test_october_15_teresa_memorial_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-10-15','2027-10-16','Friday',
+                           ['Romans 4:1-8','Psalm 32:1b-2, 5, 11','Psalm 33:22','Luke 12:1-7'],
+                           title='Memorial of Saint Teresa of Jesus, Virgin and Doctor of the Church',
+                           week='Twenty-eighth',truncated_first='Romans 4:1-7')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
