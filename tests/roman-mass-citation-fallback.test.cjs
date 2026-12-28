@@ -1870,3 +1870,12 @@ test('September 19 Ordinary Time Sunday keeps all five citations offline',async(
  for(const ref of ['Wisdom 2:12, 17-20','Psalm 54:3-4, 5, 6 and 8','James 3:16—4:3','Cf. 2 Thessalonians 2:14','Mark 9:30-37','U.S. Lectionary 134','/readings/091927.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/1 Timothy 6:2c-12|Luke 8:1-3|John 6:24-35/);
 });
+
+test('September 21 Saint Matthew preserves the feast appointments and uncited Alleluia offline',async()=>{
+ const date='2027-09-21';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Ephesians 4:1-7, 11-13','Psalm 19:2-3, 4-5','Matthew 9:9-13','U.S. Lectionary 643','/readings/092127.cfm','no separate Alleluia citation is printed']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Wisdom 2:12|Mark 9:30-37|2 Thessalonians 2:14/);
+});

@@ -2363,6 +2363,12 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            ['1 Timothy 6:2c-12', 'Psalm 49:6-7, 8-10, 17-18, 19-20', 'See Matthew 11:25', 'Luke 8:1-3'],
                            week='Twenty-fourth',truncated_first='1 Timothy 6:2c-11')
 
+    def test_september_21_matthew_uncited_acclamation_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-09-21','2027-09-22','Tuesday',
+                           ['Ephesians 4:1-7, 11-13','Psalm 19:2-3, 4-5','','Matthew 9:9-13'],
+                           title='Feast of Saint Matthew, Apostle and Evangelist',
+                           week='Twenty-fifth',truncated_first='Ephesians 4:1-7')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
