@@ -1888,3 +1888,12 @@ test('September 23 Saint Pius preserves memorial appointments offline',async()=>
  for(const ref of ['Haggai 1:1-8','Psalm 149:1b-2, 3-4, 5-6a and 9b','John 14:6','Luke 9:7-9','U.S. Lectionary 452','/readings/092327.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Ephesians 4:1-7, 11-13|Matthew 9:9-13|Mark 9:30-37/);
 });
+
+test('September 25 Ordinary Time preserves weekday appointments offline',async()=>{
+ const date='2027-09-25';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Zechariah 2:5-9, 14-15a','Jeremiah 31:10, 11-12ab, 13','See 2 Timothy 1:10','Luke 9:43b-45','U.S. Lectionary 454','/readings/092527.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Haggai 1:1-8|Luke 9:7-9|Mark 9:30-37/);
+});
