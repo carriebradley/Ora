@@ -1549,6 +1549,12 @@
       acclamation: 'Matthew 24:42a, 44', gospel: 'Luke 12:39-48',
       sourceNote: 'U.S. Lectionary 475 · dated readings.'
     }),
+    // USCCB dated readings, October 23, 2027, U.S. Lectionary no. 478.
+    '2027-10-23': Object.freeze({
+      first: 'Romans 8:1-11', psalm: 'Psalm 24:1b-2, 3-4ab, 5-6',
+      acclamation: 'Ezekiel 33:11', gospel: 'Luke 13:1-9',
+      sourceNote: 'U.S. Lectionary 478 · dated readings.'
+    }),
     // USCCB 2027 calendar, printed p. 15, and U.S. Lectionary no. 305.
     '2027-01-11': Object.freeze({
       first: 'Hebrews 1:1-6',
@@ -4610,7 +4616,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v868';
+  const APP_BUILD = 'ora-v869';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
