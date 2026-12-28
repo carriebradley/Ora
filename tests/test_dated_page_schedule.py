@@ -2393,6 +2393,12 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            title='Memorial of Saint Thérèse of the Child Jesus, Virgin and Doctor of the Church',
                            week='Twenty-sixth',truncated_first='Baruch 1:15-21')
 
+    def test_october_5_weekday_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-10-05','2027-10-06','Tuesday',
+                           ['Jonah 3:1-10','Psalm 130:1b-2, 3-4ab, 7-8','Luke 11:28','Luke 10:38-42'],
+                           title='Tuesday of the Twenty-seventh Week in Ordinary Time',
+                           week='Twenty-seventh',truncated_first='Jonah 3:1-9')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'

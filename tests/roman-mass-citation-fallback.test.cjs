@@ -1915,3 +1915,12 @@ test('October 1 Saint Therese preserves memorial appointments offline',async()=>
  for(const ref of ['Baruch 1:15-22','Psalm 79:1b-2, 3-5, 8, 9','Psalm 95:8','Luke 10:13-16','U.S. Lectionary 459','/readings/100127.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Zechariah 8:1-8|Luke 9:46-50|John 1:47-51/);
 });
+
+test('October 5 Ordinary Time preserves weekday appointments offline',async()=>{
+ const date='2027-10-05';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Jonah 3:1-10','Psalm 130:1b-2, 3-4ab, 7-8','Luke 11:28','Luke 10:38-42','U.S. Lectionary 462','/readings/100527.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Baruch 1:15-22|Luke 10:13-16|Mark 10:2-16/);
+});
