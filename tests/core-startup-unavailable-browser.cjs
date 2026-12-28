@@ -10,7 +10,7 @@ module.exports=async(browser,base)=>{
   await context.route('**/*',r=>{
    if(!r.request().url().startsWith(base))return r.abort();
    const file=new URL(r.request().url()).pathname.split('/').pop();
-   if(unavailable===file)return r.abort();
+   if(unavailable===file || (Array.isArray(unavailable) && unavailable.includes(file)))return r.abort();
    if(file==='readings.json')return r.fulfill({json:{
     '2026-12-26':{sections:[{label:'Gospel',cite:'Matthew 10:17-22',text:'Synthetic dated reading.'}],audio:'123456789'}
    }});
@@ -39,6 +39,32 @@ module.exports=async(browser,base)=>{
   assert.equal(await page.locator('#nav').isVisible(),true);
   assert.equal(await page.locator('.ora-startup-retry').count(),0);
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('ora.settings')).byzChurch),'melkite');
+  // Reproduce the exact interrupted More navigation seen in CI.
+  // A missing data/content pair must expose recovery, not a partially
+  // initialized settings page, and Retry must preserve the church choice.
+  const more=base+'index.html?tab=more';
+  await page.goto(more);
+  await page.locator('[data-act="byzchoice"][data-v="melkite"]').waitFor();
+  failed.length=0;
+  unavailable=['data.js','content.js'];
+  await page.goto(more);
+  for(const file of unavailable)assert.ok(failed.includes(file),'actual More script request interrupted: '+file);
+  assert.match(await page.locator('#app').innerText(),/Ora could not open/);
+  assert.equal(await page.locator('#nav').isVisible(),false);
+  assert.equal(await page.locator('[data-act="byzchoice"]').count(),0);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('ora.startup-test-sentinel')),'keep');
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('ora.settings')).byzChurch),'melkite');
+  assert.deepEqual(errors,[]);
+  unavailable=null;
+  await page.getByRole('link',{name:'Try again'}).click();
+  await page.locator('[data-act="byzchoice"][data-v="melkite"].on').waitFor();
+  assert.equal(await page.locator('#nav').isVisible(),true);
+  assert.equal(await page.locator('.ora-startup-retry').count(),0);
+  await page.locator('[data-act="byzchoice"][data-v="ukrainian"]').click();
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('ora.settings')).byzChurch),'ukrainian');
+  await page.locator('[data-act="byzchoice"][data-v="melkite"]').click();
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('ora.settings')).byzChurch),'melkite');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('ora.startup-test-sentinel')),'keep');
   await page.goto(base+'index.html?tab=today&date=2026-11-15&rite=byz');
   assert.match(await page.locator('.gl[data-v="byz"]').innerText(),/Eighth Sunday after the Holy Cross/);
   assert.deepEqual(errors,[]);
