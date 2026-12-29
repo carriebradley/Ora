@@ -3122,6 +3122,62 @@ class LateAdventRecurringFirstOptions(unittest.TestCase):
             rejected,_ = plan(now,arch=saved,fetch=Fetcher({url:invalid}),verified=PRODUCTION_VERIFIED)
             self.assertEqual(rejected['candidate'],saved)
 
+class MaryMagdaleneFirstOptions(unittest.TestCase):
+    def test_july22_separate_options_preserve_neighbor_and_single_option_rss(self):
+        iso = '2027-07-22'
+        day = dt.date.fromisoformat(iso)
+        url = U.page_url(day)
+        title = 'Feast of Saint Mary Magdalene'
+        opts = ['Song of Songs 3:1-4b','2 Corinthians 5:14-17']
+        row = dict(first=' or '.join(opts),first_options=opts,psalm='Psalm 63:2, 3-4, 5-6, 8-9',
+                   gospel='John 20:1-2, 11-18',acclamation_uncited=True,source_title=title,source=url)
+        self.assertEqual(PRODUCTION_VERIFIED[iso],row)
+        self.assertEqual(CALENDAR(day)['rank'],'Feast')
+        def block(label,cite,body):
+            return (f'<header class="content-header"><h3 class="name">{label}</h3>'
+                    + (f'<p class="address"><a>{cite}</a></p>' if cite else '')
+                    + f'</header><p>{body}</p>')
+        page = (f'<html><head><title>{title} | USCCB</title><link rel="canonical" href="{url}"></head>'
+                f'<body><time datetime="{iso}">{iso}</time><h2>{title}</h2><div class="b-verse">'
+                + block('Reading 1',opts[0],'Synthetic primary reading.')
+                + block('Or',opts[1],'Synthetic distinct alternate.')
+                + block('Responsorial Psalm',row['psalm'],'Synthetic substantial psalm.')
+                + block('Alleluia','','Synthetic substantial acclamation.')
+                + block('Gospel',row['gospel'],'Synthetic substantial gospel.')
+                + '</div></body></html>')
+        neighbor = '2027-07-23'
+        nrow = PRODUCTION_VERIFIED[neighbor]
+        nrecord = dict(audio='87654321',title=nrow['source_title'],link=nrow['source'],sections=[
+            dict(label=label,cite=nrow[key],text='Synthetic neighboring passage.')
+            for label,key in [('Reading 1','first'),('Responsorial Psalm','psalm'),('Alleluia','acclamation'),('Gospel','gospel')]])
+        saved = {iso:{'audio':'12345678','sections':[]},neighbor:nrecord}
+        now = iso+'T12:00:00-04:00'
+        report, fetch = plan(now,arch=saved,fetch=Fetcher({url:page}),verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'],[iso],report['dates'])
+        self.assertEqual(fetch.urls,[url])
+        result = report['candidate']
+        self.assertEqual(result[neighbor],nrecord)
+        self.assertEqual(result[iso]['audio'],'12345678')
+        self.assertEqual(result[iso]['sections'][0]['alternatives'][0]['cite'],opts[1])
+        repeat, fetch = plan(now,arch=result,fetch=Fetcher({}),verified=PRODUCTION_VERIFIED)
+        self.assertEqual(repeat['candidate'],result)
+        self.assertEqual(fetch.urls,[])
+        exp = U.expectation_for(day,CALENDAR(day),PRODUCTION_VERIFIED,require_verified=True)
+        for idx in (0,1):
+            rss = copy.deepcopy(result[iso])
+            section = rss['sections'][0]
+            if idx:
+                section.update(section['alternatives'][0])
+            section.pop('alternatives')
+            self.assertEqual(U.validate_record(rss,day,exp,{}),[])
+        for invalid in (page.replace(opts[1],'Acts 1:1-2'),
+                        page.replace('Synthetic distinct alternate.','Synthetic primary reading.'),
+                        page.replace(title,'Wrong feast'),
+                        page.replace(iso,neighbor),
+                        page.replace('Synthetic substantial acclamation.','R. Alleluia, alleluia.')):
+            rejected,_ = plan(now,arch=saved,fetch=Fetcher({url:invalid}),verified=PRODUCTION_VERIFIED)
+            self.assertEqual(rejected['candidate'],saved)
+
 
 if __name__ == '__main__':
     unittest.main()

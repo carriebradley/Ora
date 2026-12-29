@@ -1321,6 +1321,12 @@
       acclamation: 'John 14:23', gospel: 'Matthew 12:46-50',
       sourceNote: 'U.S. Lectionary 396 · dated readings.'
     }),
+    // USCCB dated readings, July 22, 2027, U.S. Lectionary no. 603.
+    '2027-07-22': Object.freeze({
+      first: 'Song of Songs 3:1-4b or 2 Corinthians 5:14-17', psalm: 'Psalm 63:2, 3-4, 5-6, 8-9',
+      gospel: 'John 20:1-2, 11-18',
+      sourceNote: 'Feast of Saint Mary Magdalene · U.S. Lectionary 603 · no separate Alleluia citation is printed.'
+    }),
     // USCCB dated readings, July 23, 2027, U.S. Lectionary no. 399.
     '2027-07-23': Object.freeze({
       first: 'Exodus 20:1-17', psalm: 'Psalm 19:8, 9, 10, 11',
@@ -1694,7 +1700,7 @@
       sourceNote: 'Fourth Sunday of Advent, Year C · U.S. Lectionary 12.'
     }),
     // USCCB dated readings and annual calendar, December 21, 2027, U.S. Lectionary no. 197.
-    // Citations only until the separate first-reading alternatives pass full import replay.
+    // Separate first-reading alternatives independently verified by full import replay.
     '2027-12-21': Object.freeze({
       first: 'Song of Songs 2:8-14 or Zephaniah 3:14-18a', psalm: 'Psalm 33:2-3, 11-12, 20-21',
       gospel: 'Luke 1:39-45',
@@ -4788,7 +4794,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v897';
+  const APP_BUILD = 'ora-v898';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
