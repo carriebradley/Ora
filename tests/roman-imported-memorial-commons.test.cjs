@@ -33,9 +33,48 @@ test('imported calendar memorials use the verified Common Gospel antiphon, not a
   assert.doesNotMatch(html,/<li>(?:Benedictus|Magnificat) antiphon<\/li>/);
   assert.match(html,/<li>Concluding prayer<\/li>/);
  }
- for(const [m,d,h] of [[7,29,'L'],[7,29,'V'],[8,20,'L'],[8,20,'V'],[8,21,'V']]){
+ for(const [m,d,h] of [[8,20,'L'],[8,20,'V'],[8,21,'V']]){
   const date=L.D(2027,m,d),p=H.modernPsalmody(L,date,h,options),r=RT.select(L,p.d,h,options,p);
   assert.equal(r?.gospelAntiphon,undefined);
   assert.match(H.modern(L,date,h,options),/<li>(?:Benedictus|Magnificat) antiphon<\/li>/);
+ }
+});
+
+test('July 29 uses the confirmed 2024 Martha, Mary and Lazarus proper at the two retained Hours',()=>{
+ const hash=value=>require('node:crypto').createHash('sha256').update(value).digest('hex');
+ const source='https://www.usccb.org/prayer-worship/liturgical-year/saints-martha-mary-and-lazarus';
+ // Fingerprints of the three exact source blocks, with only layout whitespace
+ // normalized. The concluding Amen response is supplied by Ora's ordinary.
+ const antiphons={L:'032b7a58c173186b99477b702406666712e56cc19ef98dbe10ba82588c69d16d',V:'267cd7259e29e8eaf45084c20e4121fc191d7934bc43f9cfe2c97f965ea38fee'};
+ const collect='5df0d3c9bcfe48fc050b4cefe1189221e6685596ddfe228df369c944d7523a19';
+ for(const epiphany of ['sunday','jan6'])for(const ascension of ['sunday','thursday'])for(const corpus of ['sunday','thursday']){
+  const opt={epiphany,ascension,corpus};
+  for(const year of [2026,2027,2028,2029,2030])for(const hour of ['L','V']){
+   const date=L.D(year,7,29),plan=H.modernPsalmody(L,date,hour,opt),day=L.roman(plan.d,opt),r=RT.select(L,plan.d,hour,opt,plan);
+   const html=H.modern(L,date,hour,opt);
+   if(day.title!=='Saints Martha, Mary and Lazarus'){
+    assert.equal(r?.properSource,undefined,'Sunday precedence must win');
+    assert.notEqual(hash(r?.gospelAntiphon||''),antiphons[hour]);
+    assert.notEqual(hash((r?.collect||'').replace(/\n— Amen\.$/,'')),collect);
+    continue;
+   }
+   assert.equal(day.rank,'Memorial');
+   assert.equal(r.gospelAntiphonSource,source);
+   assert.equal(r.collectSource,source);
+   assert.equal(hash(r.gospelAntiphon),antiphons[hour]);
+   assert.equal(hash(r.collect.replace(/\n— Amen\.$/,'')),collect);
+   assert.match(r.collect,/\n— Amen\.$/);
+   const base=RT.psalter(plan.pw,plan.dow,hour,plan.first);
+   for(const k of ['antiphons','psalmodyRefs','psalmPrayers','readingRef','responsory','intercessions'])assert.deepEqual(r[k],base[k],k);
+   assert.doesNotMatch(html,/roman-office-coverage/);
+   assert.equal(html.split(r.gospelAntiphon).length-1,2,'both Gospel canticle boundaries');
+   assert.match(html,/Liturgical Texts for Saints Martha, Mary, and Lazarus © 2023/);
+   assert.doesNotMatch(html,/With grateful hymns|Martha, we bring you earnest prayers/);
+  }
+  for(const date of [L.D(2027,7,28),L.D(2027,7,30)])for(const hour of ['L','V']){
+   const p=H.modernPsalmody(L,date,hour,opt),r=RT.select(L,p.d,hour,opt,p);
+   assert.notEqual(r?.properSource,source);
+   assert.notEqual(hash(r?.gospelAntiphon||''),antiphons[hour]);
+  }
  }
 });
