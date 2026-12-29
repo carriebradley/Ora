@@ -2268,3 +2268,26 @@ test('February 15 2027 first Monday of Lent has exact offline citations',async()
  for(const ref of ['Leviticus 19:1-2, 11-18','Psalm 19:8, 9, 10, 15','2 Corinthians 6:2b','Matthew 25:31-46','U.S. Lectionary 224','/readings/021527.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Matthew 6:7-15|Luke 5:27-32/);
 });
+
+test('Mary Magdalene 2027 offline citations preserve both first readings and official audio/text',async()=>{
+ const date='2027-07-22',first='Song of Songs 3:1-4b',alternate='2 Corinthians 5:14-17';
+ const psalm='Psalm 63:2, 3-4, 5-6, 8-9',gospel='John 20:1-2, 11-18';
+ const offline=await exercise(null,{date,reject:true});
+ assert.equal(offline.requests,0);
+ assert.equal(offline.reading.first,first+' or '+alternate);
+ assert.equal(offline.reading.psalm,psalm);
+ assert.equal(offline.reading.gospel,gospel);
+ assert.ok(!offline.reading.acclamation);
+ const html=render(offline.reading,date,false);
+ for(const ref of [first,alternate,psalm,gospel,'U.S. Lectionary 603','072227.cfm']) assert.ok(html.includes(ref),ref);
+ const full={audio:'12345678',sections:[
+  {label:'Reading 1',cite:first,text:'Synthetic main passage',alternatives:[{cite:alternate,text:'Synthetic distinct alternative'}]},
+  {label:'Responsorial Psalm',cite:psalm,text:'Synthetic psalm'},
+  {label:'Alleluia',cite:'',text:'Synthetic acclamation'},
+  {label:'Gospel',cite:gospel,text:'Synthetic gospel'}
+ ]};
+ const online=await exercise(null,{date,feed:{[date]:full},reject:true});
+ assert.equal(online.reading.full,full);
+ assert.equal(online.requests,0);
+ assert.match(render(online.reading,date,true),/12345678/);
+});

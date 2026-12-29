@@ -1508,5 +1508,17 @@
     "acclamation_uncited": true,
     "source_title": "Tuesday of the Fourth Week of Advent",
     "source": "https://bible.usccb.org/bible/readings/122127.cfm"
+  },
+  "2027-07-22": {
+    "first": "Song of Songs 3:1-4b or 2 Corinthians 5:14-17",
+    "first_options": [
+      "Song of Songs 3:1-4b",
+      "2 Corinthians 5:14-17"
+    ],
+    "psalm": "Psalm 63:2, 3-4, 5-6, 8-9",
+    "gospel": "John 20:1-2, 11-18",
+    "acclamation_uncited": true,
+    "source_title": "Feast of Saint Mary Magdalene",
+    "source": "https://bible.usccb.org/bible/readings/072227.cfm"
   }
 }
