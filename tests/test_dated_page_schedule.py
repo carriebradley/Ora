@@ -3267,6 +3267,17 @@ class CombinedGospelWitnessTests(unittest.TestCase):
             invalid=dict(verified,**{self.day:dict(verified[self.day],**broken)})
             self.assertFalse(U.expectation_for(day,CALENDAR(day),invalid,require_verified=True).supported)
 
+    def test_october_3_production_combined_pin_matches_official_witness(self):
+        row = PRODUCTION_VERIFIED['2027-10-03']
+        self.assertEqual(row['gospel_options'], ['Mark 10:2-16','Mark 10:2-12'])
+        self.assertEqual(row['combined_gospel_heading'], 'Mark 10:2-16 or 10:2-12')
+        self.assertEqual(row['combined_gospel_hashes'], [
+            'da6892c335f1df2e88abc86271cef04c75eae75ac60c81133dd7c99c50f6225c',
+            '5342368a55a6a38fb5da6b54ea8112e891a0600c68879c2c93e5b8c2f0ec4fd2'])
+        day = dt.date(2027,10,3)
+        exp = U.expectation_for(day,CALENDAR(day),PRODUCTION_VERIFIED,require_verified=True)
+        self.assertTrue(exp.supported,exp.reason)
+
     def test_november_7_production_dual_pin_matches_official_witness(self):
         row = PRODUCTION_VERIFIED['2027-11-07']
         self.assertEqual(row['gospel_options'], ['Mark 12:38-44','Mark 12:41-44'])

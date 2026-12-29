@@ -2345,3 +2345,20 @@ test('November 7 Sunday preserves both Gospel options and four recurring Psalm r
  assert.equal((rendered.match(/Synthetic alternate\./g)||[]).length,4);
  assert.match(rendered,/12345678/);
 });
+
+test('October 3 Sunday preserves distinct long and short Gospel choices',async()=>{
+ const date='2027-10-03';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const refs=['Genesis 2:18-24','Psalm 128:1-2, 3, 4-5, 6','Hebrews 2:9-11','1 John 4:12','Mark 10:2-16'];
+ const html=render(reading,date,false);
+ for(const ref of [...refs,'Mark 10:2-12','U.S. Lectionary 140','100327.cfm'])assert.ok(html.includes(ref),ref);
+ const full={audio:'12345678',sections:refs.map((cite,i)=>({label:['Reading 1','Responsorial Psalm','Reading 2','Alleluia','Gospel'][i],cite,text:i===4?'Synthetic longer Gospel.':'Synthetic text'}))};
+ full.sections[4].alternatives=[{cite:'Mark 10:2-12',text:'Synthetic shorter Gospel.'}];
+ const online=await exercise(null,{date,feed:{[date]:full},reject:true});
+ assert.equal(online.reading.full,full);
+ assert.equal(online.requests,0);
+ const rendered=render(online.reading,date,true);
+ assert.match(rendered,/Synthetic longer Gospel\.[\s\S]*Mark 10:2-12[\s\S]*Synthetic shorter Gospel\./);
+ assert.match(rendered,/12345678/);
+});
