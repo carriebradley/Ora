@@ -46,6 +46,46 @@
     "laudsSource": "https://www.ebreviary.com/ebreviary/usa2/ebusafortnight4d.nsf/576f0c20d0d4344d852573f2000b9ba2/b72e3bdf219f9fde85257a150003f1e6/%24FILE/0703__Morn_Tue.pdf",
     "vespersSource": "https://www.ebreviary.com/ebreviary/usa2/ebusafortnight4d.nsf/576f0c20d0d4344d852573f2000b9ba2/b72e3bdf219f9fde85257a150003f1e6/%24FILE/0703_Eve_Tue.pdf"
   });
+  // Assumption, Vol. IV Proper 1323 and 1326. August 15 2012 Lauds
+  // and 2026 Lauds/EP II witnesses agree on original prayer body. The
+  // First Edition ending follows the historical 2012 witness, not a
+  // modern Missal substitute. EP I is deliberately left unresolved.
+  const assumptionProper=Object.freeze({
+    "mp": {
+      "antiphons": [
+        "Blessed are you, O Mary, for the world’s salvation came forth through you; now in glory, you rejoice for ever with the Lord.",
+        "The Virgin Mary is exalted above the choirs of angels; let all believers rejoice and bless the Lord.",
+        "The Lord has made you so glorious that your praise will never cease to resound among men."
+      ],
+      "responsory": "Today the Virgin Mary was taken up to heaven.\n— Today the Virgin Mary was taken up to heaven.\nFor all eternity she shares the victory of Christ.\n— The Virgin Mary was taken up to heaven.\nGlory to the Father, and to the Son, and to the Holy Spirit,\n— Today the Virgin Mary was taken up to heaven.",
+      "gospelAntiphon": "This daughter of Jerusalem is lovely and beautiful as she ascends to heaven like the rising sun at daybreak.",
+      "intercessions": "Let us glorify our Savior, who chose the Virgin Mary for his mother. Let us ask him:\n— May your mother intercede for us, Lord.\nEternal Word, you chose Mary as the uncorrupted ark of your dwelling place, free us from the corruption of sin.\n— May your mother intercede for us, Lord.\nYou are our redeemer, who made the immaculate Virgin Mary your purest home and the sanctuary of the Holy Spirit, make us temples of your Spirit for ever.\n— May your mother intercede for us, Lord.\nKing of kings, you lifted up your mother, body and soul, into heaven, help us to fix our thoughts on things above.\n— May your mother intercede for us, Lord.\nLord of heaven and earth, you crowned Mary and set her at your right hand as queen, make us worthy to share this glory.\n— May your mother intercede for us, Lord.",
+      "collect": "All-powerful and ever-living God,\nyou raised the sinless Virgin Mary,\nmother of your Son,\nbody and soul to the glory of heaven.\nMay we see heaven as our final goal\nand come to share her glory.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+      "psalmodyRefs": [
+        "Psalm 63",
+        "Canticle – Daniel 3:57-88, 56",
+        "Psalm 149"
+      ],
+      "source": "https://www.ebreviary.com/ebreviary/usa2/ebusasamplenydisplay1d.nsf/64377f76868cc6e8852573f2000b9ba2/4a60fd99566d45498525781100039dde/$FILE/0815__Morn_Wed.pdf"
+    },
+    "ep2": {
+      "antiphons": [
+        "Mary has been taken up to heaven; the angels rejoice. They bless the Lord and sing his praises.",
+        "The Virgin Mary was taken up to the heavenly bridal chamber where the King of kings is seated on a starry throne.",
+        "We share the fruit of life through you, O daughter blessed by the Lord."
+      ],
+      "responsory": "The Virgin Mary is exalted above the choirs of angels.\n— The Virgin Mary is exalted above the choirs of angels.\nBlessed is the Lord who has raised her up.\n— Above the choirs of angels.\nGlory to the Father, and to the Son, and to the Holy Spirit,\n— The Virgin Mary is exalted above the choirs of angels.",
+      "gospelAntiphon": "Today the Virgin Mary was taken up to heaven; rejoice, for she reigns with Christ for ever.",
+      "intercessions": "Let us praise God our almighty Father, who wished that Mary, his Son’s mother, be celebrated by each generation. Now in need we ask:\n— Mary, full of grace, intercede for us.\nO God, worker of miracles, you made the immaculate Virgin Mary share, body and soul, in your Son’s glory in heaven, direct the hearts of your children to that same glory.\n— Mary, full of grace, intercede for us.\nYou made Mary our mother. Through her intercession grant strength to the weak, comfort to the sorrowing, pardon to sinners, salvation and peace to all.\n— Mary, full of grace, intercede for us.\nYou made Mary full of grace, grant all men the joyful abundance of your grace.\n— Mary, full of grace, intercede for us.\nMake your Church of one mind and one heart in love, and help all those who believe to be one in prayer with Mary, the mother of Jesus.\n— Mary, full of grace, intercede for us.\nYou crowned Mary queen of heaven, may all the dead rejoice in your kingdom with the saints for ever.\n— Mary, full of grace, intercede for us.",
+      "collect": "All-powerful and ever-living God,\nyou raised the sinless Virgin Mary,\nmother of your Son,\nbody and soul to the glory of heaven.\nMay we see heaven as our final goal\nand come to share her glory.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+      "psalmodyRefs": [
+        "Psalm 122",
+        "Psalm 127",
+        "Canticle – Ephesians 1:3-10"
+      ],
+      "source": "https://www.ebreviary.com/ebreviary/usa2/ebusabvmprayer4c.nsf/576f0c20d0d4344d852573f2000b9ba2/8f9f8701d6b3688b85258c4c00495088/$FILE/0815_Eve_Sat.pdf"
+    }
+  });
   const days=['sun','mon','tue','wed','thu','fri','sat'];
   const record=id=>data.records[id]||null;
   function psalter(week,day,which,first=false){
@@ -192,6 +232,13 @@
             gospelAntiphonSource:'https://divineoffice.org/0921-ep2/'
           }:{})};
       }
+    }
+    // The solemnity's own appointed Morning Prayer and Second Vespers.
+    // No First Vespers reuse, and no weekday psalmody substitution.
+    if(day.title==='Assumption of the Blessed Virgin Mary'&&!plan.first&&
+      ((id==='0815-mp'&&which==='L')||(id==='0815-ep2'&&which==='V'))){
+      const r=assumptionProper[which==='L'?'mp':'ep2'];
+      if(matchesPsalmody(r.psalmodyRefs,plan.items))return {...r,id,proper:true,collectSource:assumptionProper.mp.source};
     }
     // Aug 10: Vol IV Proper 1307/1309, Common of One Martyr 1731/1739.
     // The dated witnesses both select the same common responsory and
