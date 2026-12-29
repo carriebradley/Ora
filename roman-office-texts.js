@@ -32,6 +32,20 @@
     "collect": "O God, whose Son\ncalled Lazarus back to life from the grave\nand was pleased to be a guest in the home of Martha,\ngrant us, we pray,\nthat, faithfully serving him in our brothers and sisters,\nwe, with Mary, may be found worthy to be nourished\nby the contemplation of his word.\nWho lives and reigns with you in the unity of the Holy Spirit,\nGod, for ever and ever.\n— Amen.",
     "credit": "The English translation of Liturgical Texts for Saints Martha, Mary, and Lazarus © 2023 International Commission on English in the Liturgy Corporation. All rights reserved."
   });
+  // Vol. III, Proper of Saints 1518–1519. July 3, 2012 eBreviary
+  // Morning and Evening Prayer each print the same three antiphons twice
+  // in appointed psalmody order, and the identical original collect.
+  // Only the independently witnessed ICEL prayer sections are retained.
+  const thomasProper=Object.freeze({
+    "antiphons": [
+      "Lord, we do not know where you are going; how can we know the way? Jesus replied: I am the way, the truth and the life.",
+      "Thomas, who was called the Twin, was not present when Jesus appeared to the apostles; so they told him: We have seen the Lord, alleluia.",
+      "With your hand, touch the mark of the nails; doubt no longer, but believe, alleluia."
+    ],
+    "collect": "Almighty Father,\nas we honor Thomas the apostle,\nlet us always experience the help of his prayers.\nMay we have eternal life by believing in Jesus,\nwhom Thomas acknowledged as Lord,\nfor he lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "laudsSource": "https://www.ebreviary.com/ebreviary/usa2/ebusafortnight4d.nsf/576f0c20d0d4344d852573f2000b9ba2/b72e3bdf219f9fde85257a150003f1e6/%24FILE/0703__Morn_Tue.pdf",
+    "vespersSource": "https://www.ebreviary.com/ebreviary/usa2/ebusafortnight4d.nsf/576f0c20d0d4344d852573f2000b9ba2/b72e3bdf219f9fde85257a150003f1e6/%24FILE/0703_Eve_Tue.pdf"
+  });
   const days=['sun','mon','tue','wed','thu','fri','sat'];
   const record=id=>data.records[id]||null;
   function psalter(week,day,which,first=false){
@@ -195,9 +209,11 @@
     // https://www.liturgies.net/saints/thomas/morningprayer.htm and the
     // already bundled Chair of Peter Common. No saint-specific substitutions.
     if(id==='0703-mp'&&day.title==='Saint Thomas, Apostle'&&which==='L'){
-      const common=record('0222-mp');
+      const common=record('0222-mp'),refs=['Psalm 63','Canticle – Daniel 3:57-88, 56','Psalm 149'];
       return {id,proper:true,
         source:'https://www.liturgies.net/saints/thomas/morningprayer.htm',
+        ...(matchesPsalmody(refs,plan.items)?{antiphons:thomasProper.antiphons,psalmodyRefs:refs,psalmodySource:thomasProper.laudsSource}:{}),
+        collect:thomasProper.collect,collectSource:thomasProper.laudsSource,
         responsory:common.responsory,intercessions:common.intercessions,
         // Vol III p.1519, Divine Office proper and eBreviary July 3 2012
         // Morning Prayer pp.8–9 match the bundled Easter II EP II text
@@ -208,11 +224,13 @@
     // Thomas Evening Prayer: eBreviary July 3 2012 pp.6–8 and
     // Divine Office proper corroborate the bundled Apostle Common
     // responsory/intercessions and Easter II Lauds Gospel-antiphon donor.
-    // Preserve the proper's alleluia and leave unique psalm antiphons and
-    // older concluding prayer unresolved. Never select for First Vespers.
+    // The dated 2012 witness also supplies the identical three proper
+    // antiphons and original collect. Never select for First Vespers.
     if(id==='0703-ep2'&&day.title==='Saint Thomas, Apostle'&&which==='V'&&!plan.first){
-      const common=record('1130-ep2');
+      const common=record('1130-ep2'),refs=['Psalm 116','Psalm 126','Canticle – Ephesians 1:3-10'];
       return {id,proper:true,source:'https://divineoffice.org/0703-ep2-thomas/',
+        ...(matchesPsalmody(refs,plan.items)?{antiphons:thomasProper.antiphons,psalmodyRefs:refs,psalmodySource:thomasProper.vespersSource}:{}),
+        collect:thomasProper.collect,collectSource:thomasProper.vespersSource,
         responsory:common.responsory,intercessions:common.intercessions,
         gospelAntiphon:record('easter-w02-sun-mp').gospelAntiphon,
         gospelAntiphonSource:'https://divineoffice.org/0703-ep2-thomas/'};
@@ -653,6 +671,6 @@
     }).join('');
   }
   function html(text){return String(text||'').split(/\n\s*\n/).map(p=>'<p>'+p.split('\n').map(line=>/^—/.test(line)?'<span class="roman-response">'+esc(line)+'</span>':esc(line)).join('<br>')+'</p>').join('');}
-  function acknowledgment(){return '<p class="muted roman-office-credit" style="font-size:.7rem;line-height:1.45;margin-top:1.5rem">The English translation of The Liturgy of the Hours (Four Volumes) © 1974, International Commission on English in the Liturgy Corporation. All rights reserved.<br>Excerpts from the English translation of The Roman Missal © 2010, International Commission on English in the Liturgy Corporation. All rights reserved.<br>Liturgical Texts for the Memorial of the Blessed Virgin Mary, Mother of the Church © 2020, International Commission on English in the Liturgy Corporation. All rights reserved.<br>'+esc(marthaMaryLazarus.credit)+'<br>English translations of the Benedictus, Magnificat, Nunc Dimittis and Gloria Patri © 1998, International Consultation on English Texts (ICET), and used by permission. www.englishtexts.org</p>';}
+  function acknowledgment(){return '<p class="muted roman-office-credit" style="font-size:.7rem;line-height:1.45;margin-top:1.5rem">The English translation of The Liturgy of the Hours (Four Volumes) © 1974, International Commission on English in the Liturgy Corporation. All rights reserved.<br>Excerpts from the English translation of The Roman Missal © 1973, International Commission on English in the Liturgy Corporation. All rights reserved.<br>Excerpts from the English translation of The Roman Missal © 2010, International Commission on English in the Liturgy Corporation. All rights reserved.<br>Liturgical Texts for the Memorial of the Blessed Virgin Mary, Mother of the Church © 2020, International Commission on English in the Liturgy Corporation. All rights reserved.<br>'+esc(marthaMaryLazarus.credit)+'<br>English translations of the Benedictus, Magnificat, Nunc Dimittis and Gloria Patri © 1998, International Consultation on English Texts (ICET), and used by permission. www.englishtexts.org</p>';}
   return {ordinary,record,psalter,select,properId,night,html,vr,acknowledgment,metadata:data.metadata};
 });
