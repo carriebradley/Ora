@@ -420,6 +420,16 @@
     second: 'Ephesians 1:3-6, 11-12', acclamation: 'See Luke 1:28', gospel: 'Luke 1:26-38',
     sourceNote: 'Immaculate Conception of the Blessed Virgin Mary · U.S. Lectionary 689.'
   });
+  // USCCB 032627.cfm, U.S. Lectionary 40, Celebration of the Lord’s Passion.
+  const GOOD_FRIDAY_2027 = '2027-03-26';
+  const GOOD_FRIDAY_READINGS_2027 = Object.freeze({
+    first: 'Isaiah 52:13-53:12',
+    psalm: 'Psalm 31:2, 6, 12-13, 15-16, 17, 25',
+    second: 'Hebrews 4:14-16; 5:7-9',
+    acclamation: 'Philippians 2:8-9',
+    gospel: 'John 18:1-19:42',
+    sourceNote: 'Celebration of the Lord’s Passion · U.S. Lectionary 40 · verified references only.'
+  });
   // USCCB 021427.cfm, U.S. Lectionary 23 (Year B).
   const FIRST_LENT_SUNDAY_2027 = '2027-02-14';
   const FIRST_LENT_MASS_2027 = Object.freeze({
@@ -468,6 +478,7 @@
     (iso === SORROWS_2027 ? SORROWS_2027_MASS : null) ||
     (iso === NOVEMBER_18_2027 ? NOVEMBER_18_2027_MASS : null) || OCTOBER_FEAST_READINGS_2027[iso] ||
     (iso === IMMACULATE_CONCEPTION_2027 ? IMMACULATE_CONCEPTION_MASS_2027 : null) ||
+    (iso === GOOD_FRIDAY_2027 ? GOOD_FRIDAY_READINGS_2027 : null) ||
     (iso === FIRST_LENT_SUNDAY_2027 ? FIRST_LENT_MASS_2027 : null) ||
     (iso === FOURTH_ADVENT_2026 ? FOURTH_ADVENT_MASS_2026 : null) || LATE_MAY_SOLEMNITY_MASSES_2027[iso] ||
     ADVENT_DEC22_23_MASSES_2026[iso] || ascensionMass(iso) || EPIPHANY_READINGS_2027[iso]?.[usesFixedEpiphany(iso) ? 'jan6' : 'sunday'];
@@ -501,6 +512,8 @@
       return hasReadingSections(record, iso) ||
         (iso === PETER_PAUL_DAY_2027 && suffix === 'day' && !record.sections?.length) ? track : '';
     }
+    if (iso === GOOD_FRIDAY_2027)
+      return !record.audio_suffix && (!record.sections?.length || hasReadingSections(record, iso)) ? track : '';
     if (iso === TRANSFIGURATION_2027 || iso === VISITATION_2027 || iso === SORROWS_2027 || iso === NOVEMBER_18_2027 || iso === IMMACULATE_CONCEPTION_2027 || iso === FIRST_LENT_SUNDAY_2027 || LATE_MAY_SOLEMNITY_MASSES_2027[iso] || OCTOBER_FEAST_READINGS_2027[iso])
       return !record.audio_suffix && (!record.sections?.length || hasReadingSections(record, iso)) ? track : '';
     if (iso === CHRISTMAS_EVE_2026) return track === CHRISTMAS_EVE_MORNING.track ? track : '';
@@ -549,6 +562,23 @@
     if (!Array.isArray(sections) || !sections.length) return false;
     const mass = selectedMass(iso);
     if (!mass && !christmasMass(iso)) return true;
+    if (iso === GOOD_FRIDAY_2027) {
+      // This is the Celebration of the Lord's Passion, not an ordinary Mass.
+      // A partial Passion or mislabelled acclamation must not displace all
+      // five independently verified citations, or settle the text refresh.
+      const appointed = [
+        [/^(?:Reading (?:1|I)|First Reading)$/i, mass.first],
+        [/^(?:Responsorial Psalm|Psalm)$/i, mass.psalm],
+        [/^(?:Reading (?:2|II)|Second Reading)$/i, mass.second],
+        [/^(?:Verse Before the Gospel|Gospel Acclamation|Lenten Gospel Acclamation)$/i, mass.acclamation],
+        [/^Gospel$/i, mass.gospel]
+      ];
+      return sections.length === appointed.length && appointed.every(([label, cite], i) =>
+        label.test(String(sections[i]?.label || '').trim()) &&
+        normalizeMassCitation(sections[i]?.cite) === normalizeMassCitation(cite) &&
+        typeof sections[i]?.text === 'string' && Boolean(sections[i].text.trim()) &&
+        (!sections[i].alternatives || Array.isArray(sections[i].alternatives) && !sections[i].alternatives.length));
+    }
     const gospels = sections.filter(s => /^Gospel\s*$/i.test(s?.label || ''));
     if (iso === PENTECOST_DAY_DATE) {
       const pentecostCite = cite => normalizeMassCitation(cite).replace(/^jn(?=\d)/, 'john');
@@ -762,15 +792,6 @@
       first: 'Ephesians 2:19-22', psalm: 'Psalm 117:1bc, 2',
       acclamation: 'John 20:29', gospel: 'John 20:24-29',
       sourceNote: 'Feast of Saint Thomas, Apostle · U.S. Lectionary 593.'
-    }),
-    // Good Friday Celebration of the Lord’s Passion · USCCB, March 26, 2027.
-    '2027-03-26': Object.freeze({
-      first: 'Isaiah 52:13-53:12',
-      psalm: 'Psalm 31:2, 6, 12-13, 15-16, 17, 25',
-      second: 'Hebrews 4:14-16; 5:7-9',
-      acclamation: 'Philippians 2:8-9',
-      gospel: 'John 18:1-19:42',
-      sourceNote: 'Celebration of the Lord’s Passion · U.S. Lectionary 40 · verified references only.'
     }),
     // The dated USCCB page is a menu. Lectionary 506 is the ordinary weekday form.
     '2026-11-26': Object.freeze({
@@ -4827,7 +4848,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v903';
+  const APP_BUILD = 'ora-v904';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
