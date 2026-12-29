@@ -1694,6 +1694,15 @@
       gospel: 'Luke 1:57-66',
       sourceNote: 'U.S. Lectionary 199 · no separate Alleluia citation is printed.'
     }),
+    // USCCB dated readings and annual calendar, December 26, 2027, U.S. Lectionary no. 17.
+    // Citation-only; full option-boundary replay is still required before dated-page recovery.
+    '2027-12-26': Object.freeze({
+      first: 'Sirach 3:2-6, 12-14 or 1 Samuel 1:20-22, 24-28',
+      psalm: 'Psalm 128:1-2, 3, 4-5. or Psalm 84:2-3, 5-6, 9-10.',
+      second: 'Colossians 3:12-21 or Colossians 3:12-17 or 1 John 3:1-2, 21-24',
+      acclamation: 'Colossians 3:15a, 16a or Cf. Acts 16:14b', gospel: 'Luke 2:41-52',
+      sourceNote: 'The Holy Family of Jesus, Mary and Joseph, Year C · U.S. Lectionary 17.'
+    }),
     // USCCB 2027 calendar, printed p. 15, and U.S. Lectionary no. 305.
     '2027-01-11': Object.freeze({
       first: 'Hebrews 1:1-6',
@@ -4755,7 +4764,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v892';
+  const APP_BUILD = 'ora-v893';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;
