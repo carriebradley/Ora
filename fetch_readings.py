@@ -399,21 +399,54 @@ def build_justice(fetch=None):
     fetch = fetch or (lambda u: urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'ora-personal-prayer-app/1.0 (personal use)'}), timeout=30).read().decode('utf-8', 'replace'))
     items = []
     for author, work, url in JUSTICE_SOURCES:
-        try: parts = chunk(page_paragraphs(fetch(url), url))
-        except Exception as e: print('justice: skipped', url, e); continue
+        try:
+            parts = chunk(page_paragraphs(fetch(url), url))
+        except Exception as e:
+            raise ValueError(f'{url}: {e}') from e
+        if not parts:
+            raise ValueError(f'{url}: no reading paragraphs found')
         for i, c in enumerate(parts, 1):
             items.append({'author': author, 'work': work, 'part': f'{i} of {len(parts)}', 'url': url, 'words': sum(len(p.split()) for p in c), 'paras': c})
     return items
 
 
-def update_justice(old, fetch=None):
-    """Refresh the reading list at most weekly; on any failure keep what is already there."""
+def justice_word_counts(items):
+    """Count actual paragraph words per source, independently of chunk boundaries."""
+    counts = {}
+    for item in items:
+        url = item['url']
+        counts[url] = counts.get(url, 0) + sum(len(p.split()) for p in item['paras'])
+    return counts
+
+
+def update_justice(old, fetch=None, *, today=None):
+    """Refresh at most weekly; retain all saved readings on failed or shortened refreshes."""
+    today = today or datetime.date.today()
+    cutoff = (today - datetime.timedelta(days=7)).isoformat()
     cur = old.get('_justice') or {}
-    same = cur.get('urls') == [u for _, _, u in JUSTICE_SOURCES]
-    if same and cur.get('items') and cur.get('fetched', '') > (datetime.date.today() - datetime.timedelta(days=7)).isoformat(): return
-    try: items = build_justice(fetch)
-    except Exception as e: print('justice: failed', e); return
-    if items: old['_justice'] = {'fetched': datetime.date.today().isoformat(), 'urls': [u for _, _, u in JUSTICE_SOURCES], 'items': items}; print(f'justice: {len(items)} readings')
+    urls = [u for _, _, u in JUSTICE_SOURCES]
+    if cur.get('urls') == urls and cur.get('items') and cur.get('fetched', '') > cutoff:
+        return
+    # Failed attempts are not successful fetches. Avoid hammering a temporarily
+    # unavailable source every time the unrelated Mass importer runs.
+    if cur.get('attempted_urls') == urls and cur.get('last_attempt', '') > cutoff:
+        return
+    try:
+        items = build_justice(fetch)
+        counts = justice_word_counts(items)
+        if not items or set(counts) != set(urls):
+            raise ValueError('not every configured source produced readings')
+        # Retain the known corpus when an existing source returns a shorter body.
+        # A legitimate shorter edition needs review rather than automatic deletion.
+        for url, count in justice_word_counts(cur.get('items', [])).items():
+            if url in counts and counts[url] < count:
+                raise ValueError(f'{url}: shorter than saved source ({counts[url]} < {count} words)')
+    except Exception as e:
+        print(f'::warning::Justice refresh failed; retaining saved readings: {e}')
+        old['_justice'] = {**cur, 'last_attempt': today.isoformat(), 'attempted_urls': urls}
+        return
+    old['_justice'] = {'fetched': today.isoformat(), 'urls': urls, 'items': items}
+    print(f'justice: {len(items)} readings')
 
 
 def write_archive(out_path, data):
