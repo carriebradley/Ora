@@ -7,9 +7,9 @@ test('Peter Claver uses matching Common Gospel antiphons without changing weekda
   assert.equal(L.roman(d,S).title,'Saint Peter Claver, Priest');
   assert.equal(o.gospelAntiphon,R.record(hour==='L'?'1117-mp':'1117-ep2').gospelAntiphon);
   assert.deepEqual(o.antiphons,base.antiphons);assert.equal(o.readingRef,base.readingRef);
-  assert.equal(o.responsory,base.responsory);assert.equal(o.intercessions,base.intercessions);assert.ok(!o.collect);
-  const html=H.modern(L,d,hour,S),warn=html.match(/<details class="roman-office-coverage">([\s\S]*?)<\/details>/)[1];
-  assert.doesNotMatch(html,/data-ref=/);assert.deepEqual([...warn.matchAll(/<li>(.*?)<\/li>/g)].map(x=>x[1]),['Concluding prayer']);
+  assert.equal(o.responsory,base.responsory);assert.equal(o.intercessions,base.intercessions);assert.match(o.collect,/Saint Peter Claver/);
+  const html=H.modern(L,d,hour,S);
+  assert.doesNotMatch(html,/data-ref=/);assert.doesNotMatch(html,/roman-office-coverage/);
  }
 });
 test('Peter Claver antiphon applies only to observed memorial, not anticipated Sunday or neighboring date',()=>{

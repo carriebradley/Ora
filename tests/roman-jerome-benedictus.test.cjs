@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const H=require('../hours'),L=require('../calendar'),R=require('../roman-office-texts'),O=require('../roman-office');
 const S={epiphany:'sunday',ascension:'thursday',corpus:'sunday'},D=s=>new Date(s+'T00:00:00Z');
-test('Jerome Lauds selects verified Common of Doctors Benedictus antiphon without importing another collect',()=>{
+test('Jerome Lauds selects verified Common of Doctors Benedictus antiphon with the verified proper collect',()=>{
   for(const iso of ['2026-09-30','2027-09-30','2028-09-30','2030-09-30']){
     const d=D(iso),p=H.modernPsalmody(L,d,'L',S),o=R.select(L,p.d,'L',S,p),base=R.psalter(p.pw,p.dow,'L',p.first);
     assert.equal(L.roman(p.d,S).title,'Saint Jerome, Priest and Doctor');
@@ -9,10 +9,9 @@ test('Jerome Lauds selects verified Common of Doctors Benedictus antiphon withou
     assert.deepEqual(o.antiphons,base.antiphons);
     assert.equal(o.responsory,base.responsory);
     assert.equal(o.intercessions,base.intercessions);
-    assert.ok(!o.collect);
+    assert.match(o.collect,/Saint Jerome delight/);
     assert.doesNotMatch(H.modern(L,d,'L',S),/data-ref=/);
-    const warn=H.modern(L,d,'L',S).match(/<details class="roman-office-coverage">([\s\S]*?)<\/details>/)[1];
-    assert.deepEqual([...warn.matchAll(/<li>(.*?)<\/li>/g)].map(x=>x[1]),['Concluding prayer']);
+    assert.doesNotMatch(H.modern(L,d,'L',S),/roman-office-coverage/);
   }
 });
 test('Jerome Gospel antiphon cannot overwrite Sunday or evening prayer',()=>{
