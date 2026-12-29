@@ -2290,6 +2290,11 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            ['Genesis 23:1-4, 19; 24:1-8, 62-67','Psalm 106:1b-2, 3-4a, 4b-5','Matthew 11:28','Matthew 9:9-13'],
                            week='Thirteenth',truncated_first='Genesis 23:1-4, 19')
 
+    def test_july_3_thomas_feast_recovers_without_touching_sunday(self):
+        self.check_weekday('2027-07-03','2027-07-04','Saturday',
+                           ['Ephesians 2:19-22','Psalm 117:1bc, 2','John 20:29','John 20:24-29'],
+                           title='Feast of Saint Thomas, Apostle',truncated_first='Ephesians 2:19-21')
+
     def test_july_6_weekday_recovers_without_touching_neighbor(self):
         self.check_weekday('2027-07-06','2027-07-07','Tuesday',
                            ['Genesis 32:23-33','Psalm 17:1b, 2-3, 6-7ab, 8b and 15','John 10:14','Matthew 9:32-38'],
