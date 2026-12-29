@@ -2195,3 +2195,12 @@ test('December 19 Fourth Sunday of Advent keeps all five Year C citations offlin
  for(const ref of ['Micah 5:1-4a','Psalm 80:2-3, 15-16, 18-19','Hebrews 10:5-10','Luke 1:38','Luke 1:39-45','U.S. Lectionary 12','/readings/121927.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Genesis 49:2, 8-10|Matthew 1:1-17|Luke 1:26-38/);
 });
+
+test('December 21 late Advent lists both verified first-reading options without fetching',async()=>{
+ const date='2027-12-21';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Song of Songs 2:8-14 or Zephaniah 3:14-18a','Psalm 33:2-3, 11-12, 20-21','Luke 1:39-45','U.S. Lectionary 197','/readings/122127.cfm','no separate Alleluia citation is printed']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Isaiah 7:10-14|Luke 1:26-38|Luke 1:46-56/);
+});
