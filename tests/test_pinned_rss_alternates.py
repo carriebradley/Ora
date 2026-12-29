@@ -60,3 +60,22 @@ class Alternate(unittest.TestCase):
                        '</div><ul class="nested"><li>Readings for the <a href="https://bible.usccb.org/bible/readings/1222-memorial-other.cfm">Different date link.</a></li></ul>'):
             parts=parse(feed(BASE,suffix=footer))[0][DAY]['sections']
             self.assertNotEqual(parts[-1]['text'],BASE[-1][2])
+
+    def test_leading_hyphen_same_date_memorial_navigation_is_not_gospel(self):
+        rows=[('Reading 1','1 John 2:3-11','Synthetic first reading.'),
+              ('Responsorial Psalm','Psalm 96:1-2a, 2b-3, 5b-6','Synthetic psalm.'),
+              ('Alleluia','Luke 2:32','Synthetic acclamation.'),
+              ('Gospel','Luke 2:22-35','Synthetic Gospel.')]
+        footer='</div><ul class="nested"><li>Readings for the <a href="https://bible.usccb.org/bible/readings/-1229-memorial-thomas-becket.cfm" class="item" hreflang="en">Optional Memorial</a></li></ul><br><p>Lectionary for Mass</p>'
+        old=parse(feed(rows,'122926'))[0]['2026-12-29']
+        new=parse(feed(rows,'122926',footer))[0]['2026-12-29']
+        self.assertEqual(new['sections'],old['sections'])
+        self.assertEqual(hold_unordered_corrections('2026-12-29',old,new),[])
+        for bad in (footer.replace('-1229','-1230'),
+                    footer.replace('-1229','--1229'),
+                    footer.replace('bible.usccb.org','example.org'),
+                    footer.replace('</li></ul>','</li><li>Other content</li></ul>'),
+                    footer.replace('Readings for the ','Other material ')):
+            with self.subTest(footer=bad):
+                incoming=parse(feed(rows,'122926',bad))[0]['2026-12-29']
+                self.assertNotEqual(incoming['sections'][-1]['text'],old['sections'][-1]['text'])

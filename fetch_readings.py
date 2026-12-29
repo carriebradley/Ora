@@ -168,13 +168,14 @@ def without_memorial_footer(description, date):
     """Remove the site's exact, same-date optional memorial navigation list.
 
     Only the observed closing-body, nested-list shape with a single
-    explicit memorial-page link and navigation prefix is removed. An
+    explicit memorial-page link and navigation prefix is removed. USCCB also
+    prints the observed -MMDD-memorial- URL shape. An
     arbitrary paragraph, scripture list or differently dated link stays.
     """
     mmdd = date[5:7] + date[8:10]
     pattern = (r'(</p>\s*</div>\s*)<ul\s+class="nested"\s*>\s*<li>\s*Readings for the\s+'
                r'<a\s+href="https://bible\.usccb\.org/bible/readings/'
-               + mmdd + r'-memorial-[a-z0-9-]+\.cfm"[^>]*>[^<]+</a>\s*</li>\s*</ul>')
+               + r'-?' + mmdd + r'-memorial-[a-z0-9-]+\.cfm"[^>]*>[^<]+</a>\s*</li>\s*</ul>')
     return re.sub(pattern, r'\1', description, flags=re.I)
 
 
