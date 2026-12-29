@@ -9,17 +9,17 @@ test('Eighteenth Sunday in Ordinary Time uses the existing Benedictus antiphon w
   const p=selected(s,'L');
   assert.equal(p.gospelAntiphon,expected,s);
   assert.equal(p.gospelAntiphonSource,'https://divineoffice.org/ord-w18-sun-mp/');
-  assert.equal(p.collect,undefined);
+  assert.ok(p.collect);
   const html=H.modern(L,new Date(s+'T00:00:00Z'),'L',S);
   assert.equal(html.split(expected).length-1,2,s);
-  assert.doesNotMatch(html.match(/<details class="roman-office-coverage">[\s\S]*?<\/details>/)[0],/Benedictus antiphon/);
+  assert.doesNotMatch(html,/roman-office-coverage/);
   assert.match(html,/Concluding prayer/);
  }
 });
-test('Neighboring Sundays and Vespers are unaffected, and Easter retains its Alleluia',()=>{
+test('Neighboring Sundays and Vespers remain distinct, and Easter retains its Alleluia',()=>{
  // The now-verified Seventeenth Sunday has its own distinct proper.
  assert.notEqual(selected('2027-07-25','L').gospelAntiphon,R.record('easter-w03-mon-mp').gospelAntiphon.replace(/, alleluia\.$/,'.'));
- for(const [s,w] of [['2027-07-31','V'],['2027-08-01','V']])assert.equal(selected(s,w).gospelAntiphon,undefined);
+ for(const [s,w] of [['2027-07-31','V'],['2027-08-01','V']])assert.notEqual(selected(s,w).gospelAntiphon,selected('2027-08-01','L').gospelAntiphon);
  assert.notEqual(selected('2027-08-08','L').gospelAntiphon,R.record('easter-w03-mon-mp').gospelAntiphon.replace(/, alleluia\.$/,'.'));
  assert.match(selected('2027-04-12','L').gospelAntiphon,/, alleluia\.$/);
  assert.notEqual(selected('2028-08-06','L')?.gospelAntiphon,R.record('easter-w03-mon-mp').gospelAntiphon.replace(/, alleluia\.$/,'.'));
