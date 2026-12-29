@@ -29,14 +29,13 @@ test('Assumption has three appointed sets across the 2027 Saturday-Sunday bounda
   }
   const html=H.modern(L,date,which,opts);
   assert.ok(html.includes('Short reading · '+ref));
-  if(first)assert.match(html,/roman-office-coverage/);
-  else assert.doesNotMatch(html,/roman-office-coverage/);
+  assert.doesNotMatch(html,/roman-office-coverage/);
  }
  assert.equal(R.properReading(L,L.D(2027,8,16),'L',opts),null);
 });
 
 // Exact normalized First Edition prayer hashes, from the dated eBreviary
-// witnesses for August 15, 2012 and 2026. EP I remains independently unverified.
+// witnesses for August 15, 2012 and 2026. EP I is independently corroborated by the 2022 parish booklet and CarmelPrays.
 const expected={
   "mp": {
     "antiphons": [
@@ -71,8 +70,31 @@ test('Assumption Lauds and EP II retain distinct witnessed propers across years'
   for(const field of ['responsory','gospelAntiphon','intercessions','collect'])assert.equal(hash(r[field]),e[field]);
   assert.doesNotMatch(H.modern(L,day,hour,opts),/roman-office-coverage/);
  }
- const eve=L.D(2027,8,14),plan=H.modernPsalmody(L,eve,'V',opts);
- assert.equal(plan.first,true);
- assert.equal(RT.select(L,plan.d,'V',opts,plan),null);
- assert.match(H.modern(L,eve,'V',opts),/roman-office-coverage/);
+
+});
+
+const firstExpected={
+  "antiphons": [
+    "36e548ee365ff57cfa7247aefd54d8dd6b3382b052059b15f09bfc4d245a380f",
+    "cc83dc87217f90de6bb21a4378865d810c4764e2e01258734302e5df71d53356",
+    "a80f4118406457d4fecaa8dca08ce8e7906cbeae5a8ff5278788dab16945f564"
+  ],
+  "responsory": "1c25c00e5430dd2e65ae0184aae71f4bd5d3f63b87459d19fb5806bb32f4f716",
+  "gospelAntiphon": "0d54f41398bcbb533e44149a5bcfaf988dec70065741e3a90cf3313932f69d18",
+  "intercessions": "bbe0431d546aa7dd5cb8bf0f69926d9b2d41343fcd18884d093e9221f463210a",
+  "collect": "7f2bcff26428549b3a51266ea71bfc0d4ed142d1b9150d1e7c79faae35e3fbfd"
+};
+test('Assumption EP I uses its distinct corroborated First Edition proper across years',()=>{
+ for(const year of [2026,2027,2028,2029,2030]){
+  const eve=L.D(year,8,14),plan=H.modernPsalmody(L,eve,'V',opts);
+  assert.equal(plan.first,true);
+  assert.equal(L.iso(plan.d),year+'-08-15');
+  const r=RT.select(L,plan.d,'V',opts,plan);
+  assert.equal(r.id,'0815-ep1');
+  assert.deepEqual(r.antiphons.map(hash),firstExpected.antiphons);
+  for(const f of ['responsory','gospelAntiphon','intercessions','collect'])assert.equal(hash(r[f]),firstExpected[f]);
+  assert.notEqual(hash(r.collect),expected.ep2.collect);
+  assert.equal(hash(r.intercessions),expected.ep2.intercessions);
+  assert.doesNotMatch(H.modern(L,eve,'V',opts),/roman-office-coverage/);
+ }
 });

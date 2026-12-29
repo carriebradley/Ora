@@ -49,7 +49,11 @@
   // Assumption, Vol. IV Proper 1323 and 1326. August 15 2012 Lauds
   // and 2026 Lauds/EP II witnesses agree on original prayer body. The
   // First Edition ending follows the historical 2012 witness, not a
-  // modern Missal substitute. EP I is deliberately left unresolved.
+  // modern Missal substitute. EP I has its own older proper prayer,
+  // as printed by iBreviary with the corrected doxology. Its three
+  // psalm antiphons and Magnificat antiphon match the dated August 14
+  // 2022 parish Vigil/Vespers booklet; the responsory and prayer body
+  // match CarmelPrays; petitions match the dated EP II witness.
   const assumptionProper=Object.freeze({
     "mp": {
       "antiphons": [
@@ -84,6 +88,23 @@
         "Canticle – Ephesians 1:3-10"
       ],
       "source": "https://www.ebreviary.com/ebreviary/usa2/ebusabvmprayer4c.nsf/576f0c20d0d4344d852573f2000b9ba2/8f9f8701d6b3688b85258c4c00495088/$FILE/0815_Eve_Sat.pdf"
+    },
+    "ep1": {
+      "antiphons": [
+        "Christ ascended into heaven and prepared an everlasting place for his immaculate Mother, alleluia.",
+        "Through Eve the gates of heaven were closed to all mankind; through the Virgin Mother they were opened wide again, alleluia.",
+        "The Virgin Mary has been exalted above all the heavens; come, let all men glorify Christ the King, whose kingdom will endure for ever, alleluia."
+      ],
+      "responsory": "As Mary is taken up to heaven, the angels of God rejoice.\n— As Mary is taken up to heaven, the angels of God rejoice.\nThey worship the Lord and sing his praises.\n— The angels of God rejoice.\nGlory to the Father, and to the Son, and to the Holy Spirit.\n— As Mary is taken up to heaven, the angels of God rejoice.",
+      "gospelAntiphon": "All generations will call me blessed; the Almighty has done great things for me, alleluia.",
+      "intercessions": "Let us praise God our almighty Father, who wished that Mary, his Son’s mother, be celebrated by each generation. Now in need we ask:\n— Mary, full of grace, intercede for us.\nO God, worker of miracles, you made the immaculate Virgin Mary share, body and soul, in your Son’s glory in heaven, direct the hearts of your children to that same glory.\n— Mary, full of grace, intercede for us.\nYou made Mary our mother. Through her intercession grant strength to the weak, comfort to the sorrowing, pardon to sinners, salvation and peace to all.\n— Mary, full of grace, intercede for us.\nYou made Mary full of grace, grant all men the joyful abundance of your grace.\n— Mary, full of grace, intercede for us.\nMake your Church of one mind and one heart in love, and help all those who believe to be one in prayer with Mary, the mother of Jesus.\n— Mary, full of grace, intercede for us.\nYou crowned Mary queen of heaven, may all the dead rejoice in your kingdom with the saints for ever.\n— Mary, full of grace, intercede for us.",
+      "collect": "Almighty God,\nyou gave a humble virgin\nthe privilege of being the mother of your Son\nand crowned her with the glory of heaven.\nMay the prayers of the Virgin Mary\nbring us to the salvation of Christ\nand raise us up to eternal life.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\nGod, for ever and ever.\n— Amen.",
+      "psalmodyRefs": [
+        "Psalm 113",
+        "Psalm 147",
+        "Canticle – Ephesians 1:3-10"
+      ],
+      "source": "https://www.ibreviary.com/m2/preghiere.php?id=767&tipo=Preghiera"
     }
   });
   const days=['sun','mon','tue','wed','thu','fri','sat'];
@@ -233,12 +254,14 @@
           }:{})};
       }
     }
-    // The solemnity's own appointed Morning Prayer and Second Vespers.
-    // No First Vespers reuse, and no weekday psalmody substitution.
-    if(day.title==='Assumption of the Blessed Virgin Mary'&&!plan.first&&
-      ((id==='0815-mp'&&which==='L')||(id==='0815-ep2'&&which==='V'))){
-      const r=assumptionProper[which==='L'?'mp':'ep2'];
-      if(matchesPsalmody(r.psalmodyRefs,plan.items))return {...r,id,proper:true,collectSource:assumptionProper.mp.source};
+    // The solemnity's three distinct appointed offices.
+    // No First/Second Vespers interchange or weekday psalmody substitution.
+    if(day.title==='Assumption of the Blessed Virgin Mary'&&
+      ((id==='0815-mp'&&which==='L'&&!plan.first)||(id==='0815-ep2'&&which==='V'&&!plan.first)||
+       (id==='0815-ep1'&&which==='V'&&plan.first))){
+      const r=assumptionProper[which==='L'?'mp':plan.first?'ep1':'ep2'];
+      if(matchesPsalmody(r.psalmodyRefs,plan.items))return {...r,id,proper:true,
+        collectSource:plan.first?r.source:assumptionProper.mp.source};
     }
     // Aug 10: Vol IV Proper 1307/1309, Common of One Martyr 1731/1739.
     // The dated witnesses both select the same common responsory and
