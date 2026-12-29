@@ -465,6 +465,45 @@
   // Sunday I Lauds and Common of Mary Vespers (Ephesians, not the
   // mirror's Revelation canticle). Earlier collect directly witnessed
   // in Servite prayer book p.46 and Carmel Prays Morning Prayer.
+  // September 15, Proper of Saints Vol IV 1403–1404. Dated Office
+  // witnesses corroborate the distinct psalmody and Gospel antiphons,
+  // responsories and Common petitions. The older concluding prayer is
+  // witnessed in USCCB's Rite of May Crowning §61 and the historical
+  // September 15 collect; the 2026 Office transcript confirms its use.
+  const ladySorrowsProper=Object.freeze({
+  "collect": "Father,\nas your Son was raised on the cross,\nhis mother Mary stood by him, sharing his sufferings.\nMay your Church be united with Christ\nin his suffering and death\nand so come to share in his rising to new life,\nwhere he lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+  "collectSource": "https://www.guerincatholic.org/wp-content/uploads/2020/05/Rite-of-May-Crowning-USCCB.pdf#page=4",
+  "mp": {
+    "antiphons": [
+      "My soul clings to you, Lord Jesus Christ.",
+      "Let us rejoice that we have been made sharers in Christ’s passion.",
+      "It has pleased the Father to reconcile all creation in himself through the blood of Christ."
+    ],
+    "psalmodyRefs": [
+      "Psalm 63",
+      "Canticle – Daniel 3:57-88, 56",
+      "Psalm 149"
+    ],
+    "gospelAntiphon": "Rejoice, O sorrowful Mother; after your great sufferings, you shine forth as Queen, enthroned beside your Son.",
+    "responsory": "Through you we drink from the wellsprings of salvation, O Blessed Virgin Mary.\n— Through you we drink from the wellsprings of salvation, O Blessed Virgin Mary.\nFrom the sacred wounds of Christ,\n— O Blessed Virgin Mary.\nGlory to the Father, and to the Son, and to the Holy Spirit,\n— Through you we drink from the wellsprings of salvation, O Blessed Virgin Mary.",
+    "source": "https://divineoffice.org/0915-mp/?accessible=true&date=20250915"
+  },
+  "ep2": {
+    "antiphons": [
+      "Through his cross, Christ our peace has reconciled us to God.",
+      "We have come to the city of the living God, and to Jesus, the mediator of the New Covenant.",
+      "In Christ, we have redemption through his blood."
+    ],
+    "psalmodyRefs": [
+      "Psalm 122",
+      "Psalm 127",
+      "Canticle – Ephesians 1:3-10"
+    ],
+    "gospelAntiphon": "When Jesus saw his mother standing beside the cross with the disciple whom he loved, he said to her: Woman, behold your son. Then he said to the disciple: Behold your mother.",
+    "responsory": "Holy Mary, heaven’s Queen and our Lady, you stood by the cross of the Lord.\n— Holy Mary, heaven’s Queen and our Lady, you stood by the cross of the Lord.\nHappy is she, who without dying has won the martyr’s crown.\n— You stood by the cross of the Lord.\nGlory to the Father, and to the Son, and to the Holy Spirit,\n— Holy Mary, heaven’s Queen and our Lady, you stood by the cross of the Lord.",
+    "source": "https://divineoffice.org/0915-ep2/"
+  }
+});
   const nativityMaryProper=Object.freeze({
   "collect": "Father of mercy,\ngive your people help and strength from heaven.\nThe birth of the Virgin Mary’s Son\nwas the dawn of our salvation.\nMay this celebration of her birthday bring us closer to lasting peace.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
   "collectSource": "https://secularservites.org/wp-content/uploads/2020/12/prayerbookossm.pdf#page=46",
@@ -756,9 +795,20 @@
     }
     // Guardian Angels has its own proper texts at both Hours; never silently reuse weekday text.
     if(day.title==='Guardian Angels')return null;
-    // Proper antiphons/responsories exist for Our Lady of Sorrows as well.
-    // Until verified First Edition text is bundled, never reuse weekday propers.
-    if(day.title==='Our Lady of Sorrows')return null;
+    // Observed Our Lady of Sorrows memorial: distinct proper psalmody,
+    // never weekday substitution. The Common intercessions are verified
+    // by the actual Office plus independent full mirror; retain the
+    // bundled Common's “Sun of Justice” spelling and punctuation.
+    if(day.title==='Our Lady of Sorrows'){
+      const morning=which==='L',form=ladySorrowsProper[morning?'mp':'ep2'];
+      if(day.rank==='Memorial'&&!plan.first&&id==='0915-'+(morning?'mp':'ep2')&&
+        matchesPsalmody(form.psalmodyRefs,plan.items)){
+        return {...form,id,proper:true,
+          collect:ladySorrowsProper.collect,collectSource:ladySorrowsProper.collectSource,
+          intercessions:record(morning?'immaculate-heart-mp':'1208-ep2').intercessions};
+      }
+      return null;
+    }
     // Dated witnesses for Bartholomew (Aug 24), Matthew (Sept 21), and
     // Simon and Jude (Oct 28): Vol IV Common of Apostles 1680/1673 or 1684.
     // Only verified already bundled sections; never substitute another saint's
