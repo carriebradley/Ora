@@ -32,6 +32,7 @@ from __future__ import annotations
 import argparse
 import copy
 import datetime as dt
+import hashlib
 import json
 import re
 import sys
@@ -459,6 +460,8 @@ class FormSpec:
     psalm_response_reference: str = ''  # exact named, see-verse or compound verse reference before first refrain
     first_options: tuple = ()   # separately witnessed, ordered first-reading alternatives
     acclamation_uncited: bool = False  # explicit witness prints text without a Scripture citation
+    combined_gospel_heading: str = ''  # exact independently witnessed combined citation
+    combined_gospel_hashes: tuple = ()  # ordered normalized bodies, independently compared
 
 
 @dataclass
@@ -575,6 +578,28 @@ def _verified_christmas_default(exp: Expectation, row: dict) -> Expectation:
     return exp
 
 
+def valid_combined_gospel_witness(heading, hashes, options, source_title):
+    """A combined header is not a generic license to split any reading.
+    Require two fully cited ordered Gospel options, a witnessed exact header
+    (allow only the second book abbreviation when both books are identical),
+    and the independently observed hashes of the two distinct bodies.
+    """
+    if (not source_title or not isinstance(heading, str)
+            or not isinstance(options, list) or len(options) != 2
+            or not all(isinstance(c, str) for c in options)
+            or not isinstance(hashes, list) or len(hashes) != 2
+            or not all(isinstance(h, str) and re.fullmatch(r'[0-9a-f]{64}', h) for h in hashes)
+            or hashes[0] == hashes[1]):
+        return False
+    refs = [re.fullmatch(r'(.+?) (\d+:[0-9a-z, –—-]+)', c) for c in options]
+    if not all(refs):
+        return False
+    allowed = [options[0] + ' or ' + options[1]]
+    if refs[0].group(1) == refs[1].group(1):
+        allowed.append(options[0] + ' or ' + refs[1].group(2))
+    return heading in allowed
+
+
 def _apply_verified(exp: Expectation, verified: dict) -> Expectation:
     """Pin the default form from Ora's own table, keep any memorial option as a SEPARATE
     non-default form, and name sibling days so a neighbour's set is reported as `wrong_day`."""
@@ -602,11 +627,17 @@ def _apply_verified(exp: Expectation, verified: dict) -> Expectation:
         return _unsupported(exp.date, exp.calendar, 'verified_table_conflicts_with_calendar')
     gospel_options = row.get('gospel_options', [])
     first_options = row.get('first_options', [])
+    combined_gospel_heading = row.get('combined_gospel_heading', '')
+    combined_gospel_hashes = row.get('combined_gospel_hashes', [])
     acclamation_uncited = row.get('acclamation_uncited', False)
     source_title = row.get('source_title', '')
     optional_sequence = row.get('optional_sequence', '')
     psalm_response_pairs = row.get('psalm_response_pairs', 0)
     psalm_response_reference = row.get('psalm_response_reference', '')
+    if (('combined_gospel_heading' in row or 'combined_gospel_hashes' in row) and
+            (first_options or optional_sequence or psalm_response_pairs or
+             not valid_combined_gospel_witness(combined_gospel_heading, combined_gospel_hashes, gospel_options, source_title))):
+        return _unsupported(exp.date, exp.calendar, 'verified_combined_gospel_witness_invalid')
     if (not isinstance(gospel_options, list) or
             (gospel_options and (len(gospel_options) < 2 or
              any(not isinstance(c, str) or len(cite_alts(c)) != 1 for c in gospel_options) or
@@ -632,7 +663,8 @@ def _apply_verified(exp: Expectation, verified: dict) -> Expectation:
         return _unsupported(exp.date, exp.calendar, 'verified_option_pins_invalid')
     forms = {exp.default: FormSpec(base.key, base.label, base.variants, base.roles, verified_pins(row),
                                    base.words, 'caller-supplied verified table', tuple(gospel_options), source_title, optional_sequence, psalm_response_pairs, psalm_response_reference,
-                                   first_options=tuple(first_options), acclamation_uncited=acclamation_uncited)}
+                                   first_options=tuple(first_options), acclamation_uncited=acclamation_uncited,
+                                   combined_gospel_heading=combined_gospel_heading, combined_gospel_hashes=tuple(combined_gospel_hashes))}
     mem = row.get('memorial')
     if isinstance(mem, dict) and mem.get('first') and mem.get('gospel'):
         forms['memorial'] = FormSpec('memorial', 'Memorial option (separate from the day\'s default readings)', ('',),
@@ -963,6 +995,38 @@ def dated_known_sets(spec: FormSpec, target: dt.date, sections: list, known: dic
     return result
 
 
+def separate_witnessed_combined_gospel(sections, spec):
+    """Return a separated copy only for an exact witnessed pair of bodies.
+    The hash gate is deliberately stronger than a citation/Or-marker check:
+    any changed, swapped, merged or missing prose requires fresh evidence.
+    RSS and previous archive records do not pass through this function.
+    """
+    matches = [i for i, section in enumerate(sections)
+               if classify_label(section.get('label')) == GOS]
+    if len(matches) != 1:
+        return None
+    idx = matches[0]
+    section = sections[idx]
+    if section.get('cite') != spec.combined_gospel_heading or section.get('alternatives'):
+        return None
+    lines = section.get('text', '').splitlines()
+    markers = [i for i, line in enumerate(lines) if is_or_marker(line)]
+    if len(markers) != 1:
+        return None
+    i = markers[0]
+    bodies = ['\n'.join(lines[:i]).strip(), '\n'.join(lines[i+1:]).strip()]
+    if not all(bodies):
+        return None
+    hashes = tuple(hashlib.sha256(' '.join(body.split()).encode('utf-8')).hexdigest()
+                   for body in bodies)
+    if hashes != spec.combined_gospel_hashes:
+        return None
+    out = copy.deepcopy(sections)
+    out[idx].update(cite=spec.gospel_options[0], text=bodies[0],
+                    alternatives=[{'cite': spec.gospel_options[1], 'text': bodies[1]}])
+    return out
+
+
 def validate_page(page: Page, final_url: str, target: dt.date, exp: Expectation, archive: dict,
                   *, form: Optional[str] = None):
     """-> (reasons, chosen_sections). Empty reasons means accept."""
@@ -1003,6 +1067,12 @@ def validate_page(page: Page, final_url: str, target: dt.date, exp: Expectation,
         sections = [s for s in sections if s['group'] == idx[0]]
     if spec.source_title and clean_title(page).casefold() != spec.source_title.casefold():
         bad.append('verified_source_title_mismatch')
+    if spec.combined_gospel_heading:
+        separated = separate_witnessed_combined_gospel(sections, spec)
+        if separated is None:
+            bad.append('combined_gospel_witness_mismatch')
+        else:
+            sections = separated
     known = dated_known_sets(spec, target, sections, exp.known) if not bad else exp.known
     bad += check_sections(sections, spec, known, dated_page=True)
     if spec is _CHRISTMAS_DAY and target.isoformat() in _CHRISTMAS_RECOVERY:

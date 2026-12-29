@@ -1530,5 +1530,23 @@
     "source": "https://bible.usccb.org/bible/readings/110327.cfm",
     "psalm_response_pairs": 4,
     "psalm_response_reference": "5a"
+  },
+  "2027-10-17": {
+    "first": "Isaiah 53:10-11",
+    "psalm": "Psalm 33:4-5, 18-19, 20, 22",
+    "gospel": "Mark 10:35-45 or Mark 10:42-45",
+    "gospel_options": [
+      "Mark 10:35-45",
+      "Mark 10:42-45"
+    ],
+    "combined_gospel_heading": "Mark 10:35-45 or 10:42-45",
+    "combined_gospel_hashes": [
+      "6371cda7e284192dac5c8e4e027e47179c4c90bd640544b04043f8f40f468185",
+      "ba5733d65be87ef2c0d0474554548796e4e6c3093dbbfea693cc3f690aae4574"
+    ],
+    "source_title": "Twenty-ninth Sunday in Ordinary Time",
+    "source": "https://bible.usccb.org/bible/readings/101727.cfm",
+    "second": "Hebrews 4:14-16",
+    "acclamation": "Mark 10:45"
   }
 }
