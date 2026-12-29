@@ -1703,6 +1703,12 @@
       acclamation: 'Colossians 3:15a, 16a or Cf. Acts 16:14b', gospel: 'Luke 2:41-52',
       sourceNote: 'The Holy Family of Jesus, Mary and Joseph, Year C · U.S. Lectionary 17.'
     }),
+    // USCCB dated readings, December 28, 2027, U.S. Lectionary no. 698.
+    '2027-12-28': Object.freeze({
+      first: '1 John 1:5—2:2', psalm: 'Psalm 124:2-3, 4-5, 7cd-8',
+      gospel: 'Matthew 2:13-18',
+      sourceNote: 'Feast of the Holy Innocents, Martyrs · U.S. Lectionary 698 · no separate Alleluia citation is printed.'
+    }),
     // USCCB 2027 calendar, printed p. 15, and U.S. Lectionary no. 305.
     '2027-01-11': Object.freeze({
       first: 'Hebrews 1:1-6',
@@ -4764,7 +4770,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v893';
+  const APP_BUILD = 'ora-v894';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

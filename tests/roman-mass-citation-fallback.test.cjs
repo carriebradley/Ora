@@ -2226,3 +2226,12 @@ test('December 26 Holy Family Year C preserves all witnessed citations without b
  assert.ok(oldHtml.includes('Genesis 15:1-6'));
  assert.doesNotMatch(oldHtml,/Luke 2:41-52|1 Samuel 1:20-22/);
 });
+
+test('December 28 Holy Innocents 2027 keeps exact feast citations offline without borrowing audio',async()=>{
+ const date='2027-12-28';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['1 John 1:5—2:2','Psalm 124:2-3, 4-5, 7cd-8','Matthew 2:13-18','U.S. Lectionary 698','/readings/122827.cfm','no separate Alleluia citation is printed']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Luke 2:22-35|2439186576/);
+});
