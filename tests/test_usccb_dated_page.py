@@ -236,5 +236,73 @@ class PrintedAlternativesTests(unittest.TestCase):
         sections = U.parse_page(html).sections
         self.assertIn('malformed_alternative:gospel', U.check_sections(sections, U._plain('d', 't', (U.GOS,))))
 
+
+class RepeatedAnnualAppointmentTests(unittest.TestCase):
+    """A fully pinned dated page is not a wrong day merely because an older
+    year's legacy pin omits the Alleluia citation for the same appointment."""
+    target = dt.date(2027, 12, 13)
+    historical = '2026-12-14'
+    title = 'Memorial of Saint Lucy, Virgin and Martyr'
+    cal = {'title': 'Saint Lucy, Virgin and Martyr', 'rank': 'Memorial', 'season': 'Advent'}
+    row = {'first': 'Numbers 24:2-7, 15-17a', 'psalm': 'Psalm 25:4-5ab, 6 and 7bc, 8-9',
+           'acclamation': 'Psalm 85:8', 'gospel': 'Matthew 21:23-27',
+           'source_title': title, 'source': U.page_url(target)}
+
+    def setUp(self):
+        self.older = {k: v for k, v in self.row.items() if k not in ('acclamation', 'source_title')}
+        self.older['source'] = U.page_url(dt.date.fromisoformat(self.historical))
+        self.verified = {self.target.isoformat(): dict(self.row), self.historical: self.older}
+        blocks = ''.join(f'<header class="content-header"><h3 class="name">{label}</h3>'
+                         f'<p class="address"><a>{self.row[key]}</a></p></header><p>Synthetic passage, sufficiently long for validation.</p>'
+                         for label, key in [('Reading 1','first'),('Responsorial Psalm','psalm'),('Alleluia','acclamation'),('Gospel','gospel')])
+        self.html = (f'<html><head><title>{self.title} | USCCB</title><link rel="canonical" href="{self.row["source"]}"></head>'
+                     f'<body><time datetime="{self.target.isoformat()}">date</time><h2>{self.title}</h2><div class="b-verse">{blocks}</div></body></html>')
+
+    def validate(self, html=None, verified=None, archive=None, final_url=None):
+        expectation = U.expectation_for(self.target, self.cal, self.verified if verified is None else verified, require_verified=True)
+        return U.validate_page(U.parse_page(self.html if html is None else html), final_url or self.row['source'], self.target, expectation, archive or {})[0]
+
+    def test_cross_year_legacy_pin_missing_acclamation_does_not_reject_exact_dated_page(self):
+        self.assertEqual(self.validate(), [])
+
+    def test_wrong_acclamation_is_still_rejected(self):
+        bad = self.validate(self.html.replace('Psalm 85:8', 'John 1:1'))
+        self.assertTrue(any(x.startswith('pin_mismatch:') for x in bad), bad)
+
+    def test_identical_first_and_gospel_but_conflicting_psalm_still_held(self):
+        self.older['psalm'] = 'Psalm 151:1-7'
+        self.assertIn('wrong_day:'+self.historical, self.validate())
+
+    def test_validated_heading_is_required(self):
+        self.verified[self.target.isoformat()].pop('source_title')
+        self.assertIn('wrong_day:'+self.historical, self.validate())
+        self.verified[self.target.isoformat()]['source_title'] = self.title
+        self.assertIn('verified_source_title_mismatch', self.validate(self.html.replace(self.title, 'Another memorial')))
+
+    def test_wrong_final_or_page_date_still_rejected(self):
+        self.assertTrue(any(x.startswith('url_date_mismatch:') for x in self.validate(final_url=self.older['source'])))
+        html = self.html.replace(self.row['source'], self.older['source']).replace(self.target.isoformat(), self.historical)
+        self.assertTrue(any(x.startswith('page_date_conflict:') for x in self.validate(html)))
+
+    def test_same_year_collision_and_neighbor_duplicate_still_rejected(self):
+        self.verified['2027-12-14'] = self.verified.pop(self.historical)
+        self.assertIn('wrong_day:2027-12-14', self.validate())
+        self.verified[self.historical] = self.verified.pop('2027-12-14')
+        sections = U.parse_page(self.html).sections
+        self.assertIn('duplicates_neighbour_day:2027-12-14', self.validate(archive={'2027-12-14':{'sections':sections}}))
+
+    def test_rss_validation_not_relaxed(self):
+        exp = U.expectation_for(self.target, self.cal, self.verified, require_verified=True)
+        self.assertIn('wrong_day:'+self.historical, U.validate_record({'link':self.row['source'], 'sections':U.parse_page(self.html).sections}, self.target, exp, {}))
+
+    def test_older_pin_missing_more_than_acclamation_is_not_exempt(self):
+        self.older.pop('psalm')
+        self.assertIn('wrong_day:'+self.historical, self.validate())
+
+    def test_older_memorial_option_is_not_exempt(self):
+        self.verified[self.historical] = {'first':'Genesis 1:1','gospel':'John 1:1', 'memorial':self.older}
+        self.assertIn('wrong_day:'+self.historical+'#memorial', self.validate())
+
+
 if __name__ == '__main__':
     unittest.main()
