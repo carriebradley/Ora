@@ -1613,5 +1613,23 @@
     "gospel": "Mark 1:12-15",
     "source_title": "First Sunday of Lent",
     "source": "https://bible.usccb.org/bible/readings/021427.cfm"
+  },
+  "2027-03-26": {
+    "first": "Isaiah 52:13-53:12",
+    "psalm": "Psalm 31:2, 6, 12-13, 15-16, 17, 25",
+    "second": "Hebrews 4:14-16; 5:7-9",
+    "acclamation": "Philippians 2:8-9",
+    "gospel": "John 18:1-19:42",
+    "source_title": "Good Friday of the Lord’s Passion",
+    "source": "https://bible.usccb.org/bible/readings/032627.cfm",
+    "mass_form": "passion",
+    "passion_note_hash": "2bdb8d75ec7dc551e8efc13c41c89d852394d7a321ad95bc3a9d3fc1f1dd1083",
+    "passion_body_hashes": [
+      "6083c5e6807e1baac5acff53e22463807e6f06fc92174d6900d6eb12893d8836",
+      "2943095006d9b19e6e8e22f58b329b1122a8f0b858bebadeefc7919b626ff86a",
+      "d8d7a9c218a57637841f1951a3fe43023ce903d7ad0ecfea0ad0bd5241e516c5",
+      "94a1fe76683c0cee1da894d68916e01ef181e134df67f3279c2c724c2f3946ec",
+      "f45aff6a3b377434a6625612913fa54553bb011a6e92de33eeba5bb5ebda3dc7"
+    ]
   }
 }
