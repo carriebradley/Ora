@@ -2543,6 +2543,12 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            title='Thursday of the Fourth Week of Advent',
                            week='Fourth',truncated_first='Malachi 3:1-4')
 
+    def test_december_28_holy_innocents_feast_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-12-28','2027-12-29','Tuesday',
+                           ['1 John 1:5—2:2','Psalm 124:2-3, 4-5, 7cd-8','','Matthew 2:13-18'],
+                           title='Feast of the Holy Innocents, Martyrs',
+                           truncated_first='1 John 1:5-10')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
