@@ -17,6 +17,9 @@ const exact={
   "0811": {
     "collect": "786c14b934c0ca772464debdd793d7b21e21a9c32017e039a3655dd7920a9e90"
   },
+  "0821": {
+    "collect": "6441cb8de5f72ba2442837569395729fdad3781c8c0b7d20820c757ed2b214cc"
+  },
   "0820": {
     "collect": "4e74e788f1742e0d761ea2c5e2accaae493fdb39b84f7d225ff46dce6d787bc7",
     "mp": {

@@ -1,5 +1,6 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const H=require('../hours'),L=require('../calendar'),R=require('../roman-office-texts'),O=require('../roman-office'),SR=require('../roman-short-readings');
+const hash=v=>require('node:crypto').createHash('sha256').update(JSON.stringify(v)).digest('hex');
 const S={epiphany:'sunday',ascension:'sunday',corpus:'sunday'},D=s=>new Date(s+'T00:00:00Z');
 test('Saint Martin of Tours celebrates the proper psalmody and short readings, and verified Common prayers',()=>{
  for(const iso of ['2026-11-11','2027-11-11','2030-11-11']){
@@ -14,10 +15,11 @@ test('Saint Martin of Tours celebrates the proper psalmody and short readings, a
    assert.equal(o.id,m?'1111-mp':'1111-ep2');
    assert.equal(o.responsory,common.responsory);
    assert.equal(o.intercessions,common.intercessions);
-   assert.ok(!o.antiphons&&!o.gospelAntiphon&&!o.collect);
-   const html=H.modern(L,d,w,S),warn=html.match(/<details class="roman-office-coverage">([\s\S]*?)<\/details>/)[1];
-   assert.doesNotMatch(html,/data-ref=/);
-   assert.deepEqual([...warn.matchAll(/<li>(.*?)<\/li>/g)].map(x=>x[1]),['Psalm and canticle antiphons',m?'Benedictus antiphon':'Magnificat antiphon','Concluding prayer']);
+   assert.equal(hash(o.antiphons),m?'1887c112ef49503793f09a3593fd8e351c979e4e141649ead503d30823129f66':'f9bf588d0142b9fe133a71a6d14f683d9c883b9754edd8a26de4a10b7c509293');
+   assert.equal(hash(o.gospelAntiphon),m?'6cf889351014dc40dd819c243abc02f6756e6f0b524c09ddc68ffed1584db7eb':'0a15260c9d3047c83088589934691dc01901b55bf832ef5165797b0342570465');
+   assert.equal(hash(o.collect),'1bcac5363968fa2facdcf8054c3ce6e4989f15daa5f888b3f42d26c61d8c8bca');
+   const html=H.modern(L,d,w,S);
+   assert.doesNotMatch(html,/data-ref=|roman-office-coverage/);
    assert.match(html,m?/Sunday Psalter · Week I/:/Proper psalmody/);
   }
  }

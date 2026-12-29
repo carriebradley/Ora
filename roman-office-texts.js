@@ -493,6 +493,11 @@
     "collect": "God of mercy,\nyou inspired Saint Clare with the love of poverty.\nBy the help of her prayers\nmay we follow Christ in poverty of spirit\nand come to the joyful vision of your glory\nin the kingdom of heaven.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\nGod, for ever and ever.\n— Amen.",
     "source": "https://www.stcharlesbklyn.org/wp-content/uploads/2023/08/Evening-Prayer_20230811.pdf#page=10"
   },
+  "0821": {
+  "title": "Saint Pius X, Pope",
+  "collect": "Father,\nto defend the Catholic faith and to make all things new in Christ,\nyou filled Saint Pius X with heavenly wisdom and apostolic courage.\nMay his example and teaching lead us to the reward of eternal life.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+  "source": "https://thescentofmyrrh.wordpress.com/2021/08/20/21-august-2021-office-of-readings/"
+},
   "0820": {
     "title": "Saint Bernard, Abbot and Doctor",
     "collect": "Heavenly Father,\nSaint Bernard was filled with zeal for your house\nand was a radiant light in your Church.\nBy his prayers\nmay we be filled with this spirit of zeal\nand walk always as children of light.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
@@ -500,6 +505,43 @@
     "mp": "Blessed Bernard, your life, flooded by the splendor of the divine Word, illumines the Church with the light of true faith and doctrine.",
     "ep2": "Bernard, eloquent doctor of the Church, friend of Christ the Bridegroom, eminent preacher of the Virgin Mother’s glory, at Clairvaux you became the illustrious shepherd of your followers.",
     "antiphonSource": "https://www.liturgies.net/saints/bernard/readings.htm"
+  }
+});
+  // Vol IV 1554–1556: both proper psalm sets and Gospel antiphons,
+  // with the First Edition collect (NAAL Proceedings 2025 p.109 n.42).
+  // The two full Office mirrors and the indexed Divine Office records
+  // independently corroborate the appointed antiphon boundaries.
+  const martinProper=Object.freeze({
+  "collect": "Father,\nby his life and death Martin of Tours offered you worship and praise.\nRenew in our hearts the power of your love,\nso that neither death nor life may separate us from you.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+  "collectSource": "https://lirias.kuleuven.be/retrieve/5dce3c97-f779-444d-bc70-a1ac14b25a6e#page=13",
+  "mp": {
+    "antiphons": [
+      "Martin, priest of God, the kingdom of my heavenly Father lies open before you.",
+      "With hands and eyes raised up to heaven, Martin never ceased praying, alleluia.",
+      "Filled with joy, Martin was welcomed by Abraham. Martin left this life a poor and lowly man and entered heaven rich in God’s favor, alleluia."
+    ],
+    "psalmodyRefs": [
+      "Psalm 63",
+      "Canticle – Daniel 3:57-88, 56",
+      "Psalm 149"
+    ],
+    "gospelAntiphon": "How happy is that man whose soul gains paradise! Angels rejoice, archangels sing praise, the company of virgins welcomes him, choirs of saints call out to him: Stay with us for ever.",
+    "source": "https://www.liturgies.net/saints/martin/morningprayer.htm"
+  },
+  "ep2": {
+    "antiphons": [
+      "Here is a man that words cannot describe. Death could not defeat him nor toil dismay him. He did not fear death, nor did he refuse to live.",
+      "Lord, if your people still need me, I am ready for the task; your will be done.",
+      "Bishop Martin has left this world; a shining light among priests, now he lives with Christ for ever."
+    ],
+    "psalmodyRefs": [
+      "Psalm 15",
+      "Psalm 112",
+      "Canticle – Revelation 15:3-4"
+    ],
+    "gospelAntiphon": "This blessed bishop loved Christ with all his strength and had no fear of earthly rulers; though he did not die a martyr’s death, this holy confessor won the martyr’s palm.",
+    "source": "https://www.liturgies.net/saints/martin/eveningprayer.htm",
+    "gospelAntiphonSource": "https://lirias.kuleuven.be/retrieve/5dce3c97-f779-444d-bc70-a1ac14b25a6e#page=13"
   }
 });
   const days=['sun','mon','tue','wed','thu','fri','sat'];
@@ -749,11 +791,16 @@
         responsory:record('0325-mp-annunciation').responsory,
         intercessions:record(morning?'immaculate-heart-mp':'1208-ep2').intercessions};
     }
-    // Nov 11: the complete Common of Pastors responses and petitions are
-    // verified against the dated witnesses. The saint-specific fields remain open.
-    if(day.title==='Saint Martin of Tours, Bishop'&&(id==='1111-mp'||id==='1111-ep2')){
-      const morning=id==='1111-mp',common=record(morning?'1203-mp':'1203-ep2');
-      return {id,proper:true,source:morning?'https://www.liturgies.net/saints/martin/morningprayer.htm':'https://divineoffice.org/1111-ep2/',
+    // Nov 11: preserve the Common of Pastors response and petitions.
+    // Apply the proper antiphons only to the matching appointed psalmody.
+    if(day.title==='Saint Martin of Tours, Bishop'&&day.rank==='Memorial'&&!plan.first&&
+      id==='1111-'+(which==='L'?'mp':'ep2')){
+      const morning=which==='L',common=record(morning?'1203-mp':'1203-ep2');
+      const form=martinProper[morning?'mp':'ep2'];
+      return {id,proper:true,source:form.source,
+        ...(matchesPsalmody(form.psalmodyRefs,plan.items)?{antiphons:form.antiphons,psalmodyRefs:form.psalmodyRefs,psalmodySource:form.source}:{}),
+        gospelAntiphon:form.gospelAntiphon,gospelAntiphonSource:form.gospelAntiphonSource||form.source,
+        collect:martinProper.collect,collectSource:martinProper.collectSource,
         responsory:common.responsory,intercessions:common.intercessions};
     }
     // December 13: the observed 2025 Saint Lucy Lauds witness directs
@@ -1005,6 +1052,7 @@
         '0804-mp':['Saint John Vianney, Priest','1203-mp'],
         '0804-ep2':['Saint John Vianney, Priest','1203-ep2'],
         '0821-mp':['Saint Pius X, Pope','1203-mp'],
+        '0821-ep2':['Saint Pius X, Pope','1203-ep2'],
         '0913-mp':['Saint John Chrysostom, Bishop and Doctor','1207-mp'],
         '0920-mp':['Saints Andrew Kim Tae-gon, Paul Chong Ha-sang and Companions, Martyrs','0206-mp'],
         // Pius: 2002 decree (Notitiae 38, 549–554) directs the
@@ -1063,7 +1111,7 @@
           }
         }
       }
-      const augustMatch=/^(0811|0820)-(mp|ep2)$/.exec(id);
+      const augustMatch=/^(0811|0820|0821)-(mp|ep2)$/.exec(id);
       if(day.rank==='Memorial'&&!plan.first&&augustMatch&&
         augustMatch[2]===(which==='L'?'mp':'ep2')){
         const r=augustSaintPropers[augustMatch[1]];

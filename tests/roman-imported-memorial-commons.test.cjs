@@ -28,7 +28,7 @@ test('imported calendar memorials use the verified Common Gospel antiphon, not a
   assert.deepEqual(selected.antiphons,base.antiphons);
   assert.deepEqual(selected.responsory,base.responsory);
   assert.deepEqual(selected.intercessions,base.intercessions);
-  if(['0715-mp','0804-mp','0804-ep2'].includes(id))assert.ok(selected.collect);
+  if(['0715-mp','0804-mp','0804-ep2','0821-mp'].includes(id))assert.ok(selected.collect);
   else assert.equal(selected.collect,undefined,'Do not substitute a different memorial collect');
   const html=H.modern(L,date,h,options);
   assert.doesNotMatch(html,/<li>(?:Benedictus|Magnificat) antiphon<\/li>/);
