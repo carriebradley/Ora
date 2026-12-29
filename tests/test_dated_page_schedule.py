@@ -2525,6 +2525,12 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            title='Thursday of the Second Week of Advent',
                            week='Second',truncated_first='Isaiah 41:13-19')
 
+    def test_december_11_advent_weekday_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-12-11','2027-12-12','Saturday',
+                           ['Sirach 48:1-4, 9-11','Psalm 80:2ac and 3b, 15-16, 18-19','Luke 3:4, 6','Matthew 17:9a, 10-13'],
+                           title='Saturday of the Second Week of Advent',
+                           week='Second',truncated_first='Sirach 48:1-4')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
