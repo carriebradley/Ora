@@ -1,5 +1,5 @@
 # Ora Version 1 completion roadmap
-Updated: 28 December 2026
+Updated: 29 December 2026
 
 ## Objective
 Complete an accurate Roman-first Catholic prayer companion: **Roman Mass, daily Readings, Morning Prayer, Evening Prayer and Compline**. Preserve the other rites and the existing device-local prayer-book reader.
@@ -16,7 +16,39 @@ The Roman, Ukrainian Greek Catholic (Edmonton-first), Melkite Greek Catholic (Ne
 
 **Owner decision, December 7, 2026:** Roman Office of Readings and Daytime Prayer are removed from Ora's app interface, not relegated to another menu. The independent daily Readings tab and Roman Mass readings and audio stay. Ora treats Morning Prayer as the first Hour and starts it with the Invitatory verse. Under GILH 35 the Invitatory psalm and its antiphon may be omitted before Lauds. Historical source audits and unpublished prototypes remain available in Git history and documentation, but are not V1 requirements. Other rites are unchanged. The revised [Roman release gate](ORA-V1-ROMAN-FIDELITY-GATE.md) governs fidelity and source permission; installed-device acceptance is deferred pending a later owner decision, not recorded as passed.
 
-## Current coverage checkpoint — December 28, 2026, 15:30 Boston
+## Current coverage checkpoint — December 29, 2026, 01:30 Boston
+
+- Production **v895** ([PR #777](https://github.com/carriebradley/Ora/pull/777), main `f118aa5728a0a359b842b3d9351a037e71845be1`) is verified live. The app, service worker, and eight unchanged runtime/data files match the tested checkout. **939 Node tests, 389 Python tests (1,328 total)** and the PWA version check passed. Verify Ora and WebKit passed on the exact PR head and resulting main; the subsequent import also succeeded.
+- The calendar and verified-reference files agree on **191 date keys**, including 21 in 2026 and 170 of 365 dates in 2027. The first chronological source sweep through December 2027 is finished; 195 dates remain outside the dated-page fallback. This is appointment and validated fallback coverage, not a count of published future reading texts or a release-completeness percentage.
+
+| 2027 month | Verified fallback dates | Calendar dates |
+| --- | ---: | ---: |
+| January | 31 | 31 |
+| February | 13 | 28 |
+| March | 12 | 31 |
+| April | 11 | 30 |
+| May | 13 | 31 |
+| June | 15 | 30 |
+| July | 14 | 31 |
+| August | 14 | 31 |
+| September | 13 | 30 |
+| October | 13 | 31 |
+| November | 10 | 30 |
+| December | 11 | 31 |
+| **Total** | **170** | **365** |
+
+- Source holds remain distinct: HTTP 403, incomplete independent replay of option boundaries, special Mass forms, and genuine citation conflicts. For example, November 29, 2027 is constrained by the verified RSS-only appointments because the dated page conflicts with the official annual calendar; December 21 and December 26 have verified citations but not an enabled full-text fallback. Do not reopen denied requests simply to increase the count. Work on reproducible validator defects with synthetic fixtures and require a complete independent source replay before adding a pin. Christmas alternate forms are not a V1 expansion priority.
+- At 01:30 Boston, December 29 has all four complete sections with the correct dated recording in main and live Pages. The RSS text fingerprint matches exactly after [PR #774](https://github.com/carriebradley/Ora/pull/774) removed a date-matched navigation footer without changing Scripture. December 30 and 31 have their dated recordings but no text in RSS/main/Pages yet; no duplicate dispatch is justified. The seven-night trial (four automatic, three manual) is historical evidence of scheduling risk, not a current guarantee. Continue independently verifying today's actual live full text.
+- A fresh retained-Hours availability sweep, December 17, 2026 through December 31, 2027, checked 760 Lauds/Vespers views for each of eight transfer settings. Every setting has **169 incomplete views and 396 named fields across 79 observance groups** (169 concluding prayers, 66 Magnificat antiphons, 54 Benedictus antiphons, 43 intercessions, 37 psalm/canticle antiphon groups, 27 responsories). These are known rendering/source gaps, not newly inferred errors. No count improvement from Mass-only releases is implied.
+
+### Next work, in priority order
+
+1. **Daily delivery:** distinguish source readiness, actual run status, open import PRs, archive completeness and live Pages; recover only through the existing protected workflow. If an existing live or saved text is complete, preserve it unless a reliable newer correction is established.
+2. **Retained Hours:** use the existing precise source queue rather than repeating broad web audits. Start with Saint Thomas Lauds (July 3, First Edition volume III pp. 1518–1519, two remaining field groups) and Fourteenth Sunday Lauds/Vespers (July 3–4, volume III pp. 447, 452, six groups). Next: Fifteenth Sunday, Kateri, Bonaventure, Sixteenth Sunday, Mary Magdalene and Seventeenth Sunday. Preserve an approved applicable proper and distinguish exact-edition witnesses from legitimate Common choices and later Missal variants. Do not remove missing-field flags until a usable source and the actual rendered field have been checked.
+3. **Source coverage holds:** prioritize upcoming dates and new evidence. Correct a demonstrated parser deficiency without weakening date/option isolation, and preserve prior text/audio. Do not infer an entire year's fallback eligibility from a similar date in another year.
+4. **Final acceptance:** run the full retained-service, calendar precedence, offline, date-switching, update recovery and saved-book regression audits. Device acceptance is deferred, not passed. V1 remains unfinished; green CI and a complete calendar metadata sweep do not certify all prayer text.
+
+## December 28, 2026, 15:30 Boston checkpoint (historical)
 
 - Production **v882** ([PR #754](https://github.com/carriebradley/Ora/pull/754), main `f148bcb401dc496580b1c7a7c5559943d27bafea`) is verified live. The app, service worker and eight unchanged data/runtime files matched the tested checkout. 925 Node tests, 350 Python tests and the PWA release check passed. Both protected checks passed on the exact PR head and resulting main; the subsequent readings import and Pages deployment succeeded.
 - The calendar and verified-reference files contain the same **179 date keys**: 21 in December 2026 and 158 in 2027 (out of 365). January 2027 is fully pinned; other months still have gaps. These are independently verified appointments and fallback eligibility, **not** future full-text availability. A date with an unsupported option structure or denied source fetch stays unpinned. November 25 and 26, 2027 both returned HTTP 403 at this checkpoint; neither was retried or filled by inference.
