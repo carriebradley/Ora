@@ -348,6 +348,28 @@
         }
       }
   });
+  // 2021 Christian Prayer Lauds (p. 1172), 2012 eBreviary OOR,
+  // and the publisher’s 1992 First Edition supplement (printed p. 14).
+  // GILH 235: keep the verified weekday psalter and remaining Common choices.
+  const summerMemorialPropers=Object.freeze({
+  "0715": {
+    "title": "Saint Bonaventure, Bishop and Doctor",
+    "collect": "All-powerful Father,\nmay we who celebrate the feast of Saint Bonaventure\nalways benefit from his wisdom\nand follow the example of his love.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\nGod, for ever and ever.\n— Amen.",
+    "source": "https://thescentofmyrrh.wordpress.com/2021/07/14/15-july-2021-lauds/"
+  },
+  "0804": {
+    "title": "Saint John Vianney, Priest",
+    "collect": "Father of mercy,\nyou made Saint John Vianney outstanding\nin his priestly zeal and concern for your people.\nBy his example and prayers,\nenable us to win our brothers and sisters\nto the love of Christ\nand come with them to eternal glory.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "source": "https://test.ebreviary.com/ebreviary/working/ebusaprayer4dviews180.nsf/0994bec781bc81e985257a49007d3a1a/71331080b8f04fb48525775800774301/%24FILE/0804_Office_Sat.pdf#page=9"
+  },
+  "0814": {
+    "title": "Saint Maximilian Kolbe, Priest and Martyr",
+    "collect": "Gracious God,\nyou filled your priest and martyr,\nSaint Maximilian Kolbe,\nwith zeal for your house\nand love for his neighbor.\nThrough the prayers of this devoted servant of Mary Immaculate,\ngrant that in our efforts to serve others for your glory\nwe too may become like Christ your Son,\nwho loved his own in the world even to the end,\nand now lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "source": "https://b2c-cbp-assets.s3.amazonaws.com/pdfs/9780899424057.pdf#page=4",
+    "mp": "Christ will be exalted in me whether I live or die. For to me to live is Christ and to die is gain.",
+    "ep2": "By this we have come to know the meaning of God’s love: Christ laid down his life for us, and we should lay down our lives for others."
+  }
+});
   const days=['sun','mon','tue','wed','thu','fri','sat'];
   const record=id=>data.records[id]||null;
   function psalter(week,day,which,first=false){
@@ -885,6 +907,21 @@
         selected.gospelAntiphonOption='weekday';
         selected.gospelAntiphonSource=weekdayOption[1];
       }
+      const summerMatch=/^(0715|0804|0814)-(mp|ep2)$/.exec(id);
+      if(day.rank==='Memorial'&&!plan.first&&summerMatch&&
+        summerMatch[2]===(which==='L'?'mp':'ep2')){
+        const r=summerMemorialPropers[summerMatch[1]];
+        if(day.title===r.title){
+          selected.collect=r.collect;
+          selected.collectSource=r.source;
+          if(r[summerMatch[2]]){
+            selected.gospelAntiphon=r[summerMatch[2]];
+            selected.gospelAntiphonSource=r.source;
+            selected.properEdition='1992 approved supplement';
+            selected.supplementCopyright='English translation from The Liturgy of the Hours (Supplement, 1992), International Commission on English in the Liturgy Corporation. All rights reserved.';
+          }
+        }
+      }
       return selected;
     }
     // Before December 17 and on Lenten weekdays the psalmody is from the
@@ -1052,6 +1089,6 @@
     }).join('');
   }
   function html(text){return String(text||'').split(/\n\s*\n/).map(p=>'<p>'+p.split('\n').map(line=>/^—/.test(line)?'<span class="roman-response">'+esc(line)+'</span>':esc(line)).join('<br>')+'</p>').join('');}
-  function acknowledgment(){return '<p class="muted roman-office-credit" style="font-size:.7rem;line-height:1.45;margin-top:1.5rem">The English translation of The Liturgy of the Hours (Four Volumes) © 1974, International Commission on English in the Liturgy Corporation. All rights reserved.<br>Excerpts from the English translation of The Roman Missal © 1973, International Commission on English in the Liturgy Corporation. All rights reserved.<br>Excerpts from the English translation of The Roman Missal © 2010, International Commission on English in the Liturgy Corporation. All rights reserved.<br>Liturgical Texts for the Memorial of the Blessed Virgin Mary, Mother of the Church © 2020, International Commission on English in the Liturgy Corporation. All rights reserved.<br>'+esc(marthaMaryLazarus.credit)+'<br>English translations of the Benedictus, Magnificat, Nunc Dimittis and Gloria Patri © 1998, International Consultation on English Texts (ICET), and used by permission. www.englishtexts.org</p>';}
+  function acknowledgment(){return '<p class="muted roman-office-credit" style="font-size:.7rem;line-height:1.45;margin-top:1.5rem">The English translation of The Liturgy of the Hours (Four Volumes) © 1974, International Commission on English in the Liturgy Corporation. All rights reserved.<br>Excerpts from the English translation of The Roman Missal © 1973, International Commission on English in the Liturgy Corporation. All rights reserved.<br>Excerpts from the English translation of The Roman Missal © 2010, International Commission on English in the Liturgy Corporation. All rights reserved.<br>Liturgical Texts for the Memorial of the Blessed Virgin Mary, Mother of the Church © 2020, International Commission on English in the Liturgy Corporation. All rights reserved.<br>'+esc(marthaMaryLazarus.credit)+'<br>English translation from The Liturgy of the Hours (Supplement, 1992), International Commission on English in the Liturgy Corporation. All rights reserved.'+'<br>English translations of the Benedictus, Magnificat, Nunc Dimittis and Gloria Patri © 1998, International Consultation on English Texts (ICET), and used by permission. www.englishtexts.org</p>';}
   return {ordinary,record,psalter,select,properId,night,html,vr,acknowledgment,metadata:data.metadata};
 });
