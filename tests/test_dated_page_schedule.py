@@ -1456,7 +1456,15 @@ class FebruaryCoverageBoundaryTests(unittest.TestCase):
                 '<p>Lectionary: 222</p></div>'
                 f'<div class="b-verse">{blocks}</div></body></html>')
         saved = {iso: {'audio': '1234567', 'sections': []},
-                 neighbor: {'audio': '7654321', 'sections': []}}
+                 neighbor: {'audio': '7654321', 'link': U.page_url(dt.date.fromisoformat(neighbor)),
+                            'title': 'First Sunday of Lent',
+                            'sections': [dict(label=label,cite=cite,text=f'Synthetic adjacent {i} passage.')
+                                         for i,(label,cite) in enumerate([
+                                             ('Reading 1','Genesis 9:8-15'),
+                                             ('Responsorial Psalm','Psalm 25:4-5, 6-7, 8-9.'),
+                                             ('Reading 2','1 Peter 3:18-22'),
+                                             ('Verse Before the Gospel','Matthew 4:4b'),
+                                             ('Gospel','Mark 1:12-15')])]}}
         now = iso + 'T12:00:00-05:00'
         report, fetch = plan(now, arch=saved, fetch=Fetcher({url: page}), verified=PRODUCTION_VERIFIED)
         self.assertEqual(report['changed'], [iso], report['dates'])
@@ -3419,3 +3427,45 @@ class CombinedSecondWitnessTests(unittest.TestCase):
                        dict(psalm_response_pairs=4)):
             invalid=dict(verified,**{self.day:dict(verified[self.day],**broken)})
             self.assertFalse(U.expectation_for(day,CALENDAR(day),invalid,require_verified=True).supported)
+
+class FirstLentSundayCoverageTests(unittest.TestCase):
+    def test_first_lent_sunday_complete_strict_dated_recovery(self):
+        iso = '2027-02-14'
+        neighbor = '2027-02-15'
+        url = U.page_url(dt.date.fromisoformat(iso))
+        appointments = [
+            ('Reading 1', 'Genesis 9:8-15'), ('Responsorial Psalm', 'Psalm 25:4-5, 6-7, 8-9.'),
+            ('Reading 2', '1 Peter 3:18-22'), ('Verse Before the Gospel', 'Matthew 4:4b'),
+            ('Gospel', 'Mark 1:12-15'),
+        ]
+        blocks = ''.join(f'<header class="content-header"><h3 class="name">{label}</h3>'
+                         f'<p class="address">{cite}</p></header><p>Synthetic section {i}.</p>'
+                         for i,(label,cite) in enumerate(appointments))
+        page = (f'<html><head><title>First Sunday of Lent | USCCB</title><link rel="canonical" href="{url}"></head><body>'
+                f'<time datetime="{iso}">{iso}</time><div class="b-lectionary"><h2>First Sunday of Lent</h2>'
+                f'<p>Lectionary: 23</p></div><div class="b-verse">{blocks}</div></body></html>')
+        # The following weekday is independently complete; it must not be fetched or overwritten.
+        adjacent = PRODUCTION_VERIFIED[neighbor]
+        saved = {iso:{'audio':'12345678','sections':[]},
+                 neighbor:{'audio':'23456789','title':adjacent['source_title'],'link':adjacent['source'],
+                           'sections':[dict(label=label,cite=adjacent[key],text=f'Synthetic neighbor {key} passage.')
+                                       for label,key in [('Reading 1','first'),('Responsorial Psalm','psalm'),
+                                                         ('Verse Before the Gospel','acclamation'),('Gospel','gospel')]]}}
+        now=iso+'T12:00:00-05:00'
+        report,fetch=plan(now,arch=saved,fetch=Fetcher({url:page}),verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'],[iso],report['dates'])
+        self.assertEqual(fetch.urls,[url])
+        record=report['candidate'][iso]
+        self.assertEqual(record['audio'],saved[iso]['audio'])
+        self.assertEqual(record['sections'][3]['label'],'Verse Before the Gospel')
+        self.assertEqual([s['cite'] for s in record['sections']],[c for _,c in appointments])
+        self.assertEqual(report['candidate'][neighbor],saved[neighbor])
+        repeat,fetch=plan(now,arch=report['candidate'],fetch=Fetcher({}),verified=PRODUCTION_VERIFIED)
+        self.assertEqual(repeat['candidate'],report['candidate'])
+        self.assertEqual(fetch.urls,[])
+        for bad in (page.replace('First Sunday of Lent','Second Sunday of Lent'),
+                    page.replace('Mark 1:12-15','Mark 9:2-10'),
+                    page.replace('1 Peter 3:18-22','Romans 8:31b-34'),
+                    page.replace('Matthew 4:4b','Matthew 17:5')):
+            rejected,_=plan(now,arch=saved,fetch=Fetcher({url:bad}),verified=PRODUCTION_VERIFIED)
+            self.assertEqual(rejected['candidate'],saved)
