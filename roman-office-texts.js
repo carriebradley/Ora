@@ -455,6 +455,27 @@
   // 2023 parish Vespers p.10; Bernard: August 2011 Office transcription
   // and a second independent historical Office witness.
   const augustSaintPropers=Object.freeze({
+  // Monica: historical collect corroborated by Carthusian Diurnal pp325–326
+  // and Deacon Kandra 2015. Augustine: 2012 eBreviary collect; the
+  // Servite proper and dated Divine Office agree on the Lauds wording,
+  // dated 2010 Vespers witness confirms “deafness,” not “darkness.”
+  "0827": {
+  "title": "Saint Monica",
+  "collect": "God of mercy,\ncomfort of those in sorrow,\nthe tears of Saint Monica moved you\nto convert her son Saint Augustine to the faith of Christ.\nBy their prayers, help us to turn from our sins\nand to find your loving forgiveness.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+  "source": "https://newtheologicalmovement.blogspot.com/2010/08/how-monica-moved-her-maker.html?m=1",
+  "mp": "You answered her prayer, O Lord, you did not disregard her tears which fell upon the earth wherever she prayed.",
+  "ep2": "While in this world, Monica lived in Christ; the goodness of her life was so evident that the name of the Lord was praised in her faith and in her works.",
+  "antiphonSource": "https://www.liturgies.net/saints/monica/readings.htm"
+},
+  "0828": {
+  "title": "Saint Augustine, Bishop and Doctor",
+  "collect": "Lord,\nrenew in your Church\nthe spirit you gave Saint Augustine.\nFilled with this spirit,\nmay we thirst for you alone as the fountain of wisdom\nand seek you as the source of eternal love.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+  "source": "https://test.ebreviary.com/ebreviary/usa2/ebusaprayer4dnav180.nsf/576f0c20d0d4344d852573f2000b9ba2/548bd3c548fb678c8525775800774319/%24FILE/0828_Office_Tue.pdf#page=9",
+  "mp": "You inspire us, O Lord, to delight in praising you, because you made us for yourself; our hearts are restless until they rest in you.",
+  "ep2": "Late have I loved you, O Beauty ever ancient, ever new, late have I loved you. You called, you shouted and you shattered my deafness.",
+  "antiphonSource": "https://divineoffice.org/0828-mp/",
+  "ep2AntiphonSource": "https://anotherespressoplease.net/2010/08/28/its-never-too-late-augustine/"
+},
   "0810": {
     "title": "Saint Lawrence, Deacon and Martyr",
     "collect": "Father,\nyou called Saint Lawrence to serve you by love\nand crowned his life with glorious martyrdom.\nHelp us to be like him\nin loving you and doing your work.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
@@ -506,6 +527,15 @@
     "ep2": "Bernard, eloquent doctor of the Church, friend of Christ the Bridegroom, eminent preacher of the Virgin Mother’s glory, at Clairvaux you became the illustrious shepherd of your followers.",
     "antiphonSource": "https://www.liturgies.net/saints/bernard/readings.htm"
   }
+});
+  // Bartholomew: historical 2021 Office of Readings collect,
+  // full Lauds and Vespers witnesses corroborated by dated Divine Office.
+  const bartholomewProper=Object.freeze({
+  "collect": "Lord,\nsustain within us the faith\nwhich made Saint Bartholomew ever loyal to Christ.\nLet your Church be the sign of salvation\nfor all the nations of the world.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\nGod, for ever and ever.\n— Amen.",
+  "collectSource": "https://thescentofmyrrh.wordpress.com/2021/08/24/24-august-2021-feast-of-st-bartholomew-apostle/",
+  "mp": "On the foundation stones of the heavenly Jerusalem, the names of the twelve apostles of the Lamb are written; the Lamb of God is the light of that holy city.",
+  "ep2": "When all things are made new, and the Son of Man is enthroned in majesty, you will sit in judgment over the twelve tribes of Israel.",
+  "ep2AntiphonSource": "https://www.liturgies.net/saints/bartholomew/eveningprayer.htm"
 });
   // Vol IV 1554–1556: both proper psalm sets and Gospel antiphons,
   // with the First Edition collect (NAAL Proceedings 2025 p.109 n.42).
@@ -680,6 +710,12 @@
           psalmodyRefs:antiphonSource.psalmodyRefs,
           antiphons:morning?antiphonSource.antiphons.map(a=>a.replace(/, alleluia\.$/,'.')):antiphonSource.antiphons,
           responsory:responseSource.responsory,intercessions:intercessionSource.intercessions,
+          ...(day.title==='Saint Bartholomew, Apostle'&&day.rank==='Feast'&&!plan.first&&
+            id==='0824-'+(which==='L'?'mp':'ep2')?{
+              collect:bartholomewProper.collect,collectSource:bartholomewProper.collectSource,
+              gospelAntiphon:bartholomewProper[morning?'mp':'ep2'],
+              gospelAntiphonSource:morning?bartholomewProper.collectSource:bartholomewProper.ep2AntiphonSource
+            }:{}),
           // Matthew EP: Vol IV Proper 1344; the dated 2026 witness
           // repeats the same antiphon as the bundled Tenth Sunday EP I,
           // apart from comma punctuation. Spanish Proper p.1106 confirms
@@ -1111,7 +1147,7 @@
           }
         }
       }
-      const augustMatch=/^(0811|0820|0821)-(mp|ep2)$/.exec(id);
+      const augustMatch=/^(0811|0820|0821|0827|0828)-(mp|ep2)$/.exec(id);
       if(day.rank==='Memorial'&&!plan.first&&augustMatch&&
         augustMatch[2]===(which==='L'?'mp':'ep2')){
         const r=augustSaintPropers[augustMatch[1]];
@@ -1120,7 +1156,7 @@
           selected.collectSource=r.source;
           if(r[augustMatch[2]]){
             selected.gospelAntiphon=r[augustMatch[2]];
-            selected.gospelAntiphonSource=r.antiphonSource;
+            selected.gospelAntiphonSource=augustMatch[2]==='ep2'?(r.ep2AntiphonSource||r.antiphonSource):r.antiphonSource;
           }
         }
       }
