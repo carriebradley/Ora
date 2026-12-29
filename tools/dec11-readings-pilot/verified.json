@@ -1496,5 +1496,17 @@
     "gospel": "Matthew 21:23-27",
     "source_title": "Memorial of Saint Lucy, Virgin and Martyr",
     "source": "https://bible.usccb.org/bible/readings/121327.cfm"
+  },
+  "2027-12-21": {
+    "first": "Song of Songs 2:8-14 or Zephaniah 3:14-18a",
+    "first_options": [
+      "Song of Songs 2:8-14",
+      "Zephaniah 3:14-18a"
+    ],
+    "psalm": "Psalm 33:2-3, 11-12, 20-21",
+    "gospel": "Luke 1:39-45",
+    "acclamation_uncited": true,
+    "source_title": "Tuesday of the Fourth Week of Advent",
+    "source": "https://bible.usccb.org/bible/readings/122127.cfm"
   }
 }
