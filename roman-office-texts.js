@@ -198,6 +198,51 @@
       }
     }
   });
+  // Ordinary Sundays 22–24: mirror antiphons independently checked
+  // against indexed Office witnesses; correct 23's mirror errors from
+  // the full dated Franciscan chapter booklet and 24's Lauds from the
+  // published dated Office episode text. Historical Sunday collects:
+  // 22 Weber pre-revision Vespers prayer and CarmelPrays, 23 dated
+  // parish booklet (older body confirmed by historical sources and
+  // dated Office midday), 24 eBreviary September 13 Vespers.
+  // The older alternative opening prayer is not the 22nd Sunday proper.
+  const septemberSundayPropers=Object.freeze({
+    "22": {
+      "antiphons": {
+        "ep1": "Of what use is it to a man to gain the whole world, if he pays for it by losing his soul?",
+        "mp": "Listen and understand the instructions the Lord has given to you.",
+        "ep2": "When you are invited to a wedding, go to the lowest place, so that the one who invited you can say: Friend, go up higher. Then you will be honored in the eyes of all who are at table with you."
+      },
+      "collect": "Almighty God,\nevery good thing comes from you.\nFill our hearts with love for you,\nincrease our faith,\nand by your constant care protect the good you have given us.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+      "collectSource": "https://media.musicasacra.com/weber/office/22nd%20SUN%20I%20Vesp.pdf#page=3",
+      "antiphonSources": {}
+    },
+    "23": {
+      "antiphons": {
+        "ep1": "Where two or three are gathered together in my name, I am there among them, says the Lord.",
+        "mp": "He has done all things well: he has made the deaf hear and the mute speak, alleluia.",
+        "ep2": "Whoever refuses to take up his cross and follow me cannot be my disciple, says the Lord."
+      },
+      "collect": "God our Father,\nyou redeem us and make us your children in Christ.\nLook upon us, give us true freedom\nand bring us to the inheritance you promised.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+      "collectSource": "https://holyfamily.org/wp-content/uploads/23rd-sunday-ot.pdf#page=2",
+      "antiphonSources": {
+        "ep1": "https://saintmargaretofcortona.org/wp-content/uploads/2024/09/Chapter-of-Mats-Booklet-Final.pdf#page=49",
+        "mp": "https://saintmargaretofcortona.org/wp-content/uploads/2024/09/Chapter-of-Mats-Booklet-Final.pdf#page=58"
+      }
+    },
+    "24": {
+      "antiphons": {
+        "mp": "He who loses his life because of me and for the sake of the Gospel shall save it, says the Lord.",
+        "ep2": "I say to you: there is great rejoicing among the angels of God over one repentant sinner."
+      },
+      "collect": "Almighty God,\nour creator and guide,\nmay we serve you with all our heart\nand know your forgiveness in our lives.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+      "collectSource": "https://irp-cdn.multiscreensite.com/a14b0919/files/uploaded/Vespers%200913_Eve_Sun.pdf#page=8",
+      "antiphonSources": {
+        "mp": "https://podfollow.com/divine-office-liturgy-of-the-hours-of-the-roman-catholic-church-breviary/episode/ee57fcab70a0d9f61298fd2b52756414bfb5df6e/view",
+        "ep2": "https://irp-cdn.multiscreensite.com/a14b0919/files/uploaded/Vespers%200913_Eve_Sun.pdf"
+      }
+    }
+  });
   const days=['sun','mon','tue','wed','thu','fri','sat'];
   const record=id=>data.records[id]||null;
   function psalter(week,day,which,first=false){
@@ -581,6 +626,21 @@
         selected.gospelAntiphon=record('lent-w03-tue-mp').gospelAntiphon
           .replace('The Lord said: Peter,','Jesus said to Peter:');
         selected.gospelAntiphonSource='https://divineoffice.org/ord-w24-sun-ep1/';
+      }
+      // Fill only unresolved fields, preserving Sunday 24's verified EP I.
+      if(day.rank==='Sunday'&&day.temporal&&plan.dow===0){
+        const match=/^ord-w(22|23|24)-sun-(mp|ep1|ep2)$/.exec(id);
+        const hour=which==='L'?'mp':plan.first?'ep1':'ep2';
+        if(match&&match[2]===hour&&plan.pw===(Number(match[1])-1)%4+1){
+          const r=septemberSundayPropers[match[1]];
+          selected.collect=r.collect;
+          selected.collectSource=r.collectSource;
+          if(r.antiphons[hour]){
+            selected.gospelAntiphon=r.antiphons[hour];
+            selected.gospelAntiphonSource=r.antiphonSources[hour]||
+              'https://www.liturgies.net/Liturgies/Catholic/loh/week'+match[1]+'sunday'+hour+'.htm';
+          }
+        }
       }
       if(day.rank==='Sunday'&&id==='ord-w26-sun-ep2'&&which==='V'&&!plan.first){
         selected.gospelAntiphon=record('lent-w02-thu-mp').gospelAntiphon.trim();
