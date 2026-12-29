@@ -318,6 +318,34 @@
           "mp": "https://divineoffice.org/ord-w30-sun-mp/?accessible=true&date=20251026",
           "ep2": "https://www.liturgies.net/Liturgies/Catholic/loh/week30sundayep2.htm"
         }
+      },
+      "31": {
+        "antiphons": {
+          "ep1": "You have one teacher, and he is in heaven: Christ your Lord.",
+          "mp": "Love the Lord your God with all your heart and love your neighbor as yourself. There is no greater commandment than these.",
+          "ep2": "The Son of Man came to seek out and to save those who were lost."
+        },
+        "collect": "God of power and mercy,\nonly with your help\ncan we offer you fitting service and praise.\nMay we live the faith we profess\nand trust your promise of eternal life.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\nGod, for ever and ever.\n— Amen.",
+        "collectSource": "https://www.scs.edu/wp-content/uploads/2023/11/1105_Eve_Sun.pdf#page=8",
+        "antiphonSources": {
+          "ep1": "https://divineoffice.org/ord-w31-sun-ep1/",
+          "mp": "https://divineoffice.org/ord-w31-sun-mp/",
+          "ep2": "https://www.scs.edu/wp-content/uploads/2023/11/1105_Eve_Sun.pdf"
+        }
+      },
+      "32": {
+        "antiphons": {
+          "ep1": "At midnight a cry was heard: Behold, the Bridegroom comes, go out to meet him.",
+          "mp": "That poor widow gave more than everyone, because in her poverty she gave all she had.",
+          "ep2": "He is not a God of the dead, but of the living: for to him all things are alive, alleluia."
+        },
+        "collect": "God of power and mercy,\nprotect us from all harm.\nGive us freedom of spirit\nand health in mind and body\nto do your work on earth.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\nGod, for ever and ever.\n— Amen.",
+        "collectSource": "https://www.catholicculture.org/culture/liturgicalyear/calendar/day.cfm?date=2004-11-07",
+        "antiphonSources": {
+          "ep1": "https://carmelprays.com/evening-prayer-i-for-the-thirty-second-sunday-of-ordinary-time-year-a",
+          "mp": "https://divineoffice.org/ord-w32-sun-mp/",
+          "ep2": "https://divineoffice.org/ord-w32-sun-ep2/"
+        }
       }
   });
   const days=['sun','mon','tue','wed','thu','fri','sat'];
@@ -729,7 +757,7 @@
       }
       // Retain the already verified 26 EP II and 27 EP I antiphons.
       if(day.rank==='Sunday'&&day.temporal&&plan.dow===0){
-        const match=/^ord-w(25|26|27|28|29|30)-sun-(mp|ep1|ep2)$/.exec(id);
+        const match=/^ord-w(25|26|27|28|29|30|31|32)-sun-(mp|ep1|ep2)$/.exec(id);
         const hour=which==='L'?'mp':plan.first?'ep1':'ep2';
         if(match&&match[2]===hour&&plan.pw===(Number(match[1])-1)%4+1){
           const r=autumnSundayPropers[match[1]];
