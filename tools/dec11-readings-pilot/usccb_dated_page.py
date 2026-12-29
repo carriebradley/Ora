@@ -914,6 +914,36 @@ def validate_record(record, target: dt.date, exp: Expectation, archive: dict, *,
     return bad
 
 
+def dated_known_sets(spec: FormSpec, target: dt.date, sections: list, known: dict) -> dict:
+    """Ignore only a cross-year legacy default pin lacking the Alleluia cite.
+
+    The caller has already checked the target URL, in-page date and exact
+    source title. A fully pinned plain one-reading appointment can legitimately
+    recur in another year. Retain every conflicting, same-year, memorial or
+    special-form comparison, and do not change RSS or neighbour validation.
+    """
+    if (spec.provenance != 'caller-supplied verified table' or not spec.source_title
+            or spec.roles != ONE_READING or set(spec.pins) != set(ONE_READING)
+            or spec.words or spec.first_options or spec.gospel_options
+            or spec.optional_sequence or spec.psalm_response_pairs or spec.acclamation_uncited):
+        return known
+    seen = roles_of(sections)
+    if (set(seen) != set(ONE_READING) or len(sections) != len(ONE_READING)
+            or any(cite_alts(seen[role].get('cite', '')) != cite_alts(pin)
+                   for role, pin in spec.pins.items())):
+        return known
+    result = {}
+    for name, other in known.items():
+        match = re.fullmatch(r'verified-(\d{4})-\d{2}-\d{2}', name)
+        if (match and int(match[1]) != target.year
+                and set(other.pins) == set(ONE_READING) - {ACC}
+                and all(cite_alts(pin) == cite_alts(spec.pins[role])
+                        for role, pin in other.pins.items())):
+            continue
+        result[name] = other
+    return result
+
+
 def validate_page(page: Page, final_url: str, target: dt.date, exp: Expectation, archive: dict,
                   *, form: Optional[str] = None):
     """-> (reasons, chosen_sections). Empty reasons means accept."""
@@ -954,7 +984,8 @@ def validate_page(page: Page, final_url: str, target: dt.date, exp: Expectation,
         sections = [s for s in sections if s['group'] == idx[0]]
     if spec.source_title and clean_title(page).casefold() != spec.source_title.casefold():
         bad.append('verified_source_title_mismatch')
-    bad += check_sections(sections, spec, exp.known, dated_page=True)
+    known = dated_known_sets(spec, target, sections, exp.known) if not bad else exp.known
+    bad += check_sections(sections, spec, known, dated_page=True)
     if spec is _CHRISTMAS_DAY and target.isoformat() in _CHRISTMAS_RECOVERY:
         gospel = roles_of(sections).get(GOS, {})
         if not cite_matches(gospel.get('cite', ''), 'John 1:1-18'):
