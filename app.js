@@ -1657,6 +1657,12 @@
       gospel: 'Matthew 18:12-14',
       sourceNote: 'U.S. Lectionary 182 · no separate Alleluia citation is printed.'
     }),
+    // USCCB dated readings, December 9, 2027, U.S. Lectionary no. 184.
+    '2027-12-09': Object.freeze({
+      first: 'Isaiah 41:13-20', psalm: 'Psalm 145:1 and 9, 10-11, 12-13ab',
+      acclamation: 'See Isaiah 45:8', gospel: 'Matthew 11:11-15',
+      sourceNote: 'U.S. Lectionary 184 · dated readings.'
+    }),
     // USCCB 2027 calendar, printed p. 15, and U.S. Lectionary no. 305.
     '2027-01-11': Object.freeze({
       first: 'Hebrews 1:1-6',
@@ -4718,7 +4724,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v886';
+  const APP_BUILD = 'ora-v887';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

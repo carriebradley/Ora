@@ -918,5 +918,10 @@
     "title": "Saint Ambrose, Bishop and Doctor",
     "rank": "Memorial",
     "season": "Advent"
+  },
+  "2027-12-09": {
+    "title": "Thursday of the 2nd Week of Advent",
+    "rank": "Weekday",
+    "season": "Advent"
   }
 }
