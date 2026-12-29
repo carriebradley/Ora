@@ -973,5 +973,10 @@
     "title": "Saint Lucy, Virgin and Martyr",
     "rank": "Memorial",
     "season": "Advent"
+  },
+  "2027-12-21": {
+    "title": "Tuesday, December 21 — weekday of Advent",
+    "rank": "Weekday",
+    "season": "Advent"
   }
 }

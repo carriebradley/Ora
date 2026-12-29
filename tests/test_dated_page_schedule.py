@@ -3057,9 +3057,8 @@ class LateAdventRecurringFirstOptions(unittest.TestCase):
                 + '</div></body></html>')
         return day,url,html
 
-    def test_historical_and_candidate_pins_can_coexist_without_false_wrong_day(self):
-        # Candidate only: no production pin for 2027 until the direct source
-        # passes a complete real-response replay against the corrected table.
+    def test_historical_and_verified_pins_can_coexist_without_false_wrong_day(self):
+        # The direct 2027 dated response passed full-table lossless replay.
         historical = '2026-12-21'
         future = '2027-12-21'
         future_title = 'Tuesday of the Fourth Week of Advent'
@@ -3067,11 +3066,14 @@ class LateAdventRecurringFirstOptions(unittest.TestCase):
                          psalm=self.parts[1][1], gospel=self.parts[3][1],
                          acclamation_uncited=True, source_title=future_title,
                          source=U.page_url(dt.date.fromisoformat(future)))
-        rows = {**PRODUCTION_VERIFIED, future:candidate}
+        self.assertEqual(PRODUCTION_VERIFIED[future], candidate)
+        rows = PRODUCTION_VERIFIED
         for iso,title in ((historical,'Monday of the Fourth Week of Advent'),(future,future_title)):
             with self.subTest(iso=iso):
                 day,url,html = self.make(iso,title)
-                cal = {'title':title,'rank':'Weekday','season':'Advent'}
+                cal = CALENDAR(day)
+                self.assertEqual(cal['rank'], 'Weekday')
+                self.assertEqual(cal['season'], 'Advent')
                 exp = U.expectation_for(day,cal,rows,require_verified=True)
                 initial = {iso:{'audio':'12345678','sections':[]},
                            (day+dt.timedelta(days=1)).isoformat():{'audio':'87654321'}}
@@ -3097,6 +3099,28 @@ class LateAdventRecurringFirstOptions(unittest.TestCase):
                 rss = copy.deepcopy(result.record)
                 rss['sections'][0].update(rss['sections'][0].pop('alternatives')[0])
                 self.assertEqual(U.validate_record(rss,day,exp,{}),[])
+
+    def test_verified_2027_date_scheduled_recovery_preserves_neighbor(self):
+        iso = '2027-12-21'
+        day,url,page = self.make(iso,'Tuesday of the Fourth Week of Advent')
+        neighbor = '2027-12-22'
+        saved = {iso:{'audio':'12345678','sections':[]},
+                 neighbor:{'audio':'87654321','sections':[]}}
+        now = iso+'T12:00:00-05:00'
+        report, fetch = plan(now,arch=saved,fetch=Fetcher({url:page}),verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'],[iso],report['dates'])
+        self.assertEqual(fetch.urls,[url])
+        result = report['candidate']
+        self.assertEqual(result[neighbor],saved[neighbor])
+        self.assertEqual(result[iso]['audio'],saved[iso]['audio'])
+        self.assertEqual(result[iso]['sections'][0]['alternatives'][0]['cite'],self.options[1])
+        repeat, fetch = plan(now,arch=result,fetch=Fetcher({}),verified=PRODUCTION_VERIFIED)
+        self.assertEqual(repeat['candidate'],result)
+        self.assertEqual(fetch.urls,[])
+        for invalid in (page.replace(self.options[1],'Acts 1:1-2'),
+                        page.replace('Tuesday of the Fourth Week of Advent','Tuesday of the Third Week of Advent')):
+            rejected,_ = plan(now,arch=saved,fetch=Fetcher({url:invalid}),verified=PRODUCTION_VERIFIED)
+            self.assertEqual(rejected['candidate'],saved)
 
 
 if __name__ == '__main__':
