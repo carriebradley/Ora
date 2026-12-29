@@ -2166,3 +2166,13 @@ test('December 9 Advent weekday keeps all four citations offline',async()=>{
  for(const ref of ['Isaiah 41:13-20','Psalm 145:1 and 9, 10-11, 12-13ab','See Isaiah 45:8','Matthew 11:11-15','U.S. Lectionary 184','/readings/120927.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Isaiah 40:1-11|Matthew 18:12-14|Luke 1:26-38/);
 });
+
+
+test('December 11 Advent weekday keeps all four citations offline',async()=>{
+ const date='2027-12-11';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Sirach 48:1-4, 9-11','Psalm 80:2ac and 3b, 15-16, 18-19','Luke 3:4, 6','Matthew 17:9a, 10-13','U.S. Lectionary 186','/readings/121127.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Isaiah 41:13-20|Matthew 11:11-15|Luke 3:10-18/);
+});
