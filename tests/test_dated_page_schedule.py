@@ -2519,6 +2519,12 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            title='Memorial of Saint Ambrose, Bishop and Doctor of the Church',
                            week='Second',truncated_first='Isaiah 40:1-10')
 
+    def test_december_9_advent_weekday_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-12-09','2027-12-10','Thursday',
+                           ['Isaiah 41:13-20','Psalm 145:1 and 9, 10-11, 12-13ab','See Isaiah 45:8','Matthew 11:11-15'],
+                           title='Thursday of the Second Week of Advent',
+                           week='Second',truncated_first='Isaiah 41:13-19')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'

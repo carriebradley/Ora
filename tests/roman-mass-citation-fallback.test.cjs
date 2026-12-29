@@ -2157,3 +2157,12 @@ test('December 7 Saint Ambrose preserves Advent appointments and uncited Allelui
  for(const ref of ['Isaiah 40:1-11','Psalm 96:1-2, 3 and 10ac, 11-12, 13','Matthew 18:12-14','U.S. Lectionary 182','/readings/120727.cfm','no separate Alleluia citation is printed']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Isaiah 25:6-10a|Matthew 15:29-37|Matthew 8:5-11/);
 });
+
+test('December 9 Advent weekday keeps all four citations offline',async()=>{
+ const date='2027-12-09';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Isaiah 41:13-20','Psalm 145:1 and 9, 10-11, 12-13ab','See Isaiah 45:8','Matthew 11:11-15','U.S. Lectionary 184','/readings/120927.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Isaiah 40:1-11|Matthew 18:12-14|Luke 1:26-38/);
+});
