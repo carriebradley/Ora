@@ -2307,3 +2307,21 @@ test('November 3, 2027 has verified offline citations and preserves four respons
  assert.equal(online.requests,0);
  assert.match(render(online.reading,date,true),/12345678/);
 });
+
+test('October 17 Ordinary Time Sunday keeps all five citations offline',async()=>{
+ const date='2027-10-17';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Isaiah 53:10-11','Psalm 33:4-5, 18-19, 20, 22','Hebrews 4:14-16','Mark 10:45','Mark 10:35-45 or Mark 10:42-45','U.S. Lectionary 146','/readings/101727.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Romans 4:1-8|Luke 12:1-7|Mark 10:2-16/);
+ const refs=['Isaiah 53:10-11','Psalm 33:4-5, 18-19, 20, 22','Hebrews 4:14-16','Mark 10:45','Mark 10:35-45'];
+ const full={audio:'12345678',sections:refs.map((cite,i)=>({label:['Reading 1','Responsorial Psalm','Reading 2','Alleluia','Gospel'][i],cite,text:i===4?'Synthetic longer Gospel.':'Synthetic text'}))};
+ full.sections[4].alternatives=[{cite:'Mark 10:42-45',text:'Synthetic shorter Gospel.'}];
+ const online=await exercise(null,{date,feed:{[date]:full},reject:true});
+ assert.equal(online.reading.full,full);
+ assert.equal(online.requests,0);
+ const rendered=render(online.reading,date,true);
+ assert.match(rendered,/Synthetic longer Gospel\.[\s\S]*Mark 10:42-45[\s\S]*Synthetic shorter Gospel\./);
+ assert.match(rendered,/12345678/);
+});

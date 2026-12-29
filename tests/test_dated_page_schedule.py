@@ -3179,5 +3179,95 @@ class MaryMagdaleneFirstOptions(unittest.TestCase):
             self.assertEqual(rejected['candidate'],saved)
 
 
+
+class CombinedGospelWitnessTests(unittest.TestCase):
+    """Only explicit ordered, hash-witnessed long/short bodies may be separated."""
+    day = '2027-10-17'
+    neighbor = '2027-10-18'
+    title = 'Twenty-ninth Sunday in Ordinary Time'
+    refs = ('Isaiah 53:10-11', 'Psalm 33:4-5, 18-19, 20, 22', 'Hebrews 4:14-16', 'Mark 10:45')
+    options = ['Mark 10:35-45', 'Mark 10:42-45']
+    heading = 'Mark 10:35-45 or 10:42-45'
+    long = 'Synthetic longer Gospel body.\nIts second distinct line.'
+    short = 'Synthetic shorter Gospel option.\nIts own second line.'
+
+    def setup_case(self):
+        import hashlib
+        url = U.page_url(dt.date.fromisoformat(self.day))
+        # Test the production metadata separately from synthetic passage text.
+        row = PRODUCTION_VERIFIED[self.day]
+        self.assertEqual(row['gospel_options'], self.options)
+        self.assertEqual(row['combined_gospel_heading'], self.heading)
+        self.assertEqual(row['combined_gospel_hashes'], [
+            '6371cda7e284192dac5c8e4e027e47179c4c90bd640544b04043f8f40f468185',
+            'ba5733d65be87ef2c0d0474554548796e4e6c3093dbbfea693cc3f690aae4574'])
+        test_row = dict(row, combined_gospel_hashes=[
+            hashlib.sha256(' '.join(body.split()).encode()).hexdigest()
+            for body in (self.long,self.short)])
+        verified = {k:v for k,v in PRODUCTION_VERIFIED.items() if k != self.neighbor}
+        verified[self.day] = test_row
+        blocks = ''.join(f'<header class="content-header"><h3 class="name">{l}</h3>'
+                         f'<p class="address"><a>{c}</a></p></header><p>Synthetic substantial section {i}.</p>'
+                         for i,(l,c) in enumerate(zip(('Reading I','Responsorial Psalm','Reading II','Alleluia'), self.refs)))
+        gospel = f'<header class="content-header"><h3 class="name">Gospel</h3><p class="address"><a>{self.heading}</a></p></header>'
+        gbody = '<p>'+self.long.replace('\n','<br>')+'</p><p>Or</p><p>'+self.short.replace('\n','<br>')+'</p>'
+        page = (f'<html><head><title>{self.title} | USCCB</title><link rel="canonical" href="{url}"></head>'
+                f'<body><time datetime="{self.day}">{self.day}</time><h2>{self.title}</h2><div class="b-verse"><div class="innerblock">{blocks}{gospel}{gbody}</div></div></body></html>')
+        saved = {self.day:dict(sections=[],audio='12345678'), self.neighbor:dict(sections=[],audio='23456789')}
+        return url, verified, page, saved
+
+    def test_combined_gospel_witness_recovers_only_exact_distinct_options(self):
+        url, verified, page, saved = self.setup_case()
+        now = self.day+'T12:00:00-04:00'
+        rep, fetch = plan(now, arch=saved, fetch=Fetcher({url:page}), verified=verified)
+        self.assertEqual(rep['changed'], [self.day], rep['dates'])
+        self.assertEqual(fetch.urls, [url])
+        rec = rep['candidate'][self.day]
+        self.assertEqual(rec['audio'],saved[self.day]['audio'])
+        self.assertEqual(rep['candidate'][self.neighbor],saved[self.neighbor])
+        self.assertEqual([s['cite'] for s in rec['sections']],list(self.refs)+[self.options[0]])
+        self.assertEqual(rec['sections'][-1]['text'],self.long)
+        self.assertEqual(rec['sections'][-1]['alternatives'],[dict(cite=self.options[1],text=self.short)])
+        repeat, fetch = plan(now, arch=rep['candidate'], fetch=Fetcher({}), verified=verified)
+        self.assertEqual(repeat['changed'],[])
+        self.assertEqual(fetch.urls,[])
+        # Each rejected input preserves the exact archive, including its audio.
+        mutations = (page.replace('<p>Or</p>','<p>And</p>'),
+                     page.replace('<p>Or</p>','<p>Or</p><p>Or</p>'),
+                     page.replace('Synthetic shorter Gospel option.','Altered shorter Gospel option.'),
+                     page.replace('Synthetic longer Gospel body.','Altered longer Gospel body.'),
+                     page.replace(self.heading,'Mark 10:42-45 or 10:35-45'),
+                     page.replace(self.title,'Thirtieth Sunday in Ordinary Time'),
+                     page.replace(self.refs[2],'Hebrews 4:14-15'),
+                     page.replace(self.day,self.neighbor),
+                     page.replace('<p>Or</p>','<p>Or </p>').replace('Its own second line.','Its second distinct line.'))
+        for i,bad in enumerate(mutations):
+            with self.subTest(mutation=i):
+                rep,_=plan(now,arch=saved,fetch=Fetcher({url:bad}),verified=verified)
+                self.assertEqual(rep['candidate'],saved)
+        # No synthetic fixture can pass the production source-hash gate.
+        actual = dict(verified, **{self.day:PRODUCTION_VERIFIED[self.day]})
+        rep,_=plan(now,arch=saved,fetch=Fetcher({url:page}),verified=actual)
+        self.assertEqual(rep['candidate'],saved)
+
+    def test_combined_gospel_witness_never_normalizes_rss(self):
+        url, verified, page, saved = self.setup_case()
+        day = dt.date.fromisoformat(self.day)
+        exp = U.expectation_for(day,CALENDAR(day),verified,require_verified=True)
+        record = dict(link=url,sections=U.parse_page(page).sections)
+        self.assertTrue(U.validate_record(record,day,exp,saved))
+        for cite in self.options:
+            one = copy.deepcopy(record)
+            one['sections'][-1] = dict(label='Gospel',cite=cite,text='Synthetic valid RSS passage.')
+            self.assertEqual(U.validate_record(one,day,exp,saved),[])
+        for broken in (dict(combined_gospel_hashes=[]),
+                       dict(combined_gospel_hashes=['a'*64,'a'*64]),
+                       dict(combined_gospel_heading='Mark 10:35-45 or 10:40-45'),
+                       dict(gospel_options=list(reversed(self.options)))):
+            invalid=dict(verified,**{self.day:dict(verified[self.day],**broken)})
+            self.assertFalse(U.expectation_for(day,CALENDAR(day),invalid,require_verified=True).supported)
+
+
+
 if __name__ == '__main__':
     unittest.main()
