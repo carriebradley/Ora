@@ -2291,3 +2291,19 @@ test('Mary Magdalene 2027 offline citations preserve both first readings and off
  assert.equal(online.requests,0);
  assert.match(render(online.reading,date,true),/12345678/);
 });
+
+test('November 3, 2027 has verified offline citations and preserves four response pairs',async()=>{
+ const date='2027-11-03';
+ const refs=['Romans 13:8-10','Psalm 112:1b-2, 4-5, 9','1 Peter 4:14','Luke 14:25-33'];
+ const offline=await exercise(null,{date,reject:true});
+ assert.equal(offline.requests,0);
+ const html=render(offline.reading,date,false);
+ for(const ref of [...refs,'U.S. Lectionary 487','110327.cfm'])assert.ok(html.includes(ref),ref);
+ const pair='\nOr\nR. Synthetic alternate.';
+ const psalm='R. ( 5a) Synthetic primary.'+pair+('\nSynthetic verse.\nR. Synthetic primary.'+pair).repeat(3);
+ const full={audio:'12345678',sections:refs.map((cite,i)=>({label:['Reading 1','Responsorial Psalm','Alleluia','Gospel'][i],cite,text:i===1?psalm:'Synthetic text'}))};
+ const online=await exercise(null,{date,feed:{[date]:full},reject:true});
+ assert.equal(online.reading.full,full);
+ assert.equal(online.requests,0);
+ assert.match(render(online.reading,date,true),/12345678/);
+});
