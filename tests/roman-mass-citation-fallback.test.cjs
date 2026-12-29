@@ -2235,3 +2235,12 @@ test('December 28 Holy Innocents 2027 keeps exact feast citations offline withou
  for(const ref of ['1 John 1:5—2:2','Psalm 124:2-3, 4-5, 7cd-8','Matthew 2:13-18','U.S. Lectionary 698','/readings/122827.cfm','no separate Alleluia citation is printed']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Luke 2:22-35|2439186576/);
 });
+
+test('December 30 2027 Christmas octave keeps exact weekday citations without borrowing audio',async()=>{
+ const date='2027-12-30';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['1 John 2:12-17','Psalm 96:7-8a, 8b-9, 10','Luke 2:36-40','U.S. Lectionary 203','/readings/123027.cfm','no separate Alleluia citation is printed']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Luke 2:22-35|2439187818/);
+});

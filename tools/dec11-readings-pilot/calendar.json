@@ -948,5 +948,10 @@
     "title": "Holy Innocents, Martyrs",
     "rank": "Feast",
     "season": "Christmas Time"
+  },
+  "2027-12-30": {
+    "title": "Thursday within the Octave of Christmas",
+    "rank": "Weekday",
+    "season": "Christmas Time"
   }
 }

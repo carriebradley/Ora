@@ -1709,6 +1709,12 @@
       gospel: 'Matthew 2:13-18',
       sourceNote: 'Feast of the Holy Innocents, Martyrs · U.S. Lectionary 698 · no separate Alleluia citation is printed.'
     }),
+    // USCCB dated readings, December 30, 2027, U.S. Lectionary no. 203.
+    '2027-12-30': Object.freeze({
+      first: '1 John 2:12-17', psalm: 'Psalm 96:7-8a, 8b-9, 10',
+      gospel: 'Luke 2:36-40',
+      sourceNote: 'Sixth Day in the Octave of Christmas · U.S. Lectionary 203 · no separate Alleluia citation is printed.'
+    }),
     // USCCB 2027 calendar, printed p. 15, and U.S. Lectionary no. 305.
     '2027-01-11': Object.freeze({
       first: 'Hebrews 1:1-6',
@@ -4770,7 +4776,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v894';
+  const APP_BUILD = 'ora-v895';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

@@ -2549,6 +2549,12 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            title='Feast of the Holy Innocents, Martyrs',
                            truncated_first='1 John 1:5-10')
 
+    def test_december_30_christmas_octave_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-12-30','2027-12-31','Thursday',
+                           ['1 John 2:12-17','Psalm 96:7-8a, 8b-9, 10','','Luke 2:36-40'],
+                           title='The Sixth Day in the Octave of Christmas',
+                           truncated_first='1 John 2:12-14')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
