@@ -2325,3 +2325,23 @@ test('October 17 Ordinary Time Sunday keeps all five citations offline',async()=
  assert.match(rendered,/Synthetic longer Gospel\.[\s\S]*Mark 10:42-45[\s\S]*Synthetic shorter Gospel\./);
  assert.match(rendered,/12345678/);
 });
+
+test('November 7 Sunday preserves both Gospel options and four recurring Psalm response pairs',async()=>{
+ const date='2027-11-07';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const refs=['1 Kings 17:10-16','Psalm 146:7, 8-9, 9-10','Hebrews 9:24-28','Matthew 5:3','Mark 12:38-44'];
+ const html=render(reading,date,false);
+ for(const ref of [...refs,'Mark 12:41-44','U.S. Lectionary 155','110727.cfm'])assert.ok(html.includes(ref),ref);
+ const pair='\nOr\nR. Synthetic alternate.';
+ const psalm='R. (1b) Synthetic primary.'+pair+('\nSynthetic stanza.\nR. Synthetic primary.'+pair).repeat(3);
+ const full={audio:'12345678',sections:refs.map((cite,i)=>({label:['Reading 1','Responsorial Psalm','Reading 2','Alleluia','Gospel'][i],cite,text:i===1?psalm:i===4?'Synthetic longer Gospel.':'Synthetic text'}))};
+ full.sections[4].alternatives=[{cite:'Mark 12:41-44',text:'Synthetic shorter Gospel.'}];
+ const online=await exercise(null,{date,feed:{[date]:full},reject:true});
+ assert.equal(online.reading.full,full);
+ assert.equal(online.requests,0);
+ const rendered=render(online.reading,date,true);
+ assert.match(rendered,/Synthetic longer Gospel\.[\s\S]*Mark 12:41-44[\s\S]*Synthetic shorter Gospel\./);
+ assert.equal((rendered.match(/Synthetic alternate\./g)||[]).length,4);
+ assert.match(rendered,/12345678/);
+});

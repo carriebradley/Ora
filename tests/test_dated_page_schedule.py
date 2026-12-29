@@ -3267,6 +3267,58 @@ class CombinedGospelWitnessTests(unittest.TestCase):
             invalid=dict(verified,**{self.day:dict(verified[self.day],**broken)})
             self.assertFalse(U.expectation_for(day,CALENDAR(day),invalid,require_verified=True).supported)
 
+    def test_november_7_production_dual_pin_matches_official_witness(self):
+        row = PRODUCTION_VERIFIED['2027-11-07']
+        self.assertEqual(row['gospel_options'], ['Mark 12:38-44','Mark 12:41-44'])
+        self.assertEqual(row['combined_gospel_heading'], 'Mark 12:38-44 or 12:41-44')
+        self.assertEqual(row['combined_gospel_hashes'], [
+            '0b8877b33cb147ddd77bb6c2e71d9dc83f2982cf9c6d2066eee2c7eae708a418',
+            'c609af0cde9babef4ed7ffdc1b88bd2c2e021c73cedbb575e109336a2b213dfa'])
+        self.assertEqual((row['psalm_response_pairs'],row['psalm_response_reference']),(4,'1b'))
+        day = dt.date(2027,11,7)
+        exp = U.expectation_for(day,CALENDAR(day),PRODUCTION_VERIFIED,require_verified=True)
+        self.assertTrue(exp.supported,exp.reason)
+
+    def test_dual_witness_only_allows_independently_pinned_gospel_and_recurring_psalm(self):
+        url, verified, page, saved = self.setup_case()
+        pair = '<br>Or<br>R. Synthetic alternate.'
+        psalm = 'R. (1b) Synthetic primary.' + pair + ('<br>Synthetic stanza.<br>R. Synthetic primary.' + pair)*3
+        page = page.replace('Synthetic substantial section 1.', psalm)
+        row = dict(verified[self.day], psalm_response_pairs=4, psalm_response_reference='1b')
+        verified[self.day] = row
+        day = dt.date.fromisoformat(self.day)
+        exp = U.expectation_for(day, CALENDAR(day), verified, require_verified=True)
+        self.assertTrue(exp.supported, exp.reason)
+        now = self.day+'T12:00:00-04:00'
+        rep, fetch = plan(now, arch=saved,fetch=Fetcher({url:page}),verified=verified)
+        self.assertEqual(rep['changed'],[self.day],rep['dates'])
+        rec = rep['candidate'][self.day]
+        self.assertEqual(rec['audio'],saved[self.day]['audio'])
+        self.assertEqual(rep['candidate'][self.neighbor],saved[self.neighbor])
+        self.assertEqual(rec['sections'][1]['text'].splitlines().count('Or'),4)
+        self.assertEqual(rec['sections'][-1]['alternatives'],[dict(cite=self.options[1],text=self.short)])
+        repeat,fetch=plan(now,arch=rep['candidate'],fetch=Fetcher({}),verified=verified)
+        self.assertEqual(repeat['changed'],[])
+        self.assertEqual(fetch.urls,[])
+        for bad in (page.replace('(1b)','(2b)'),page.replace('Synthetic primary.','Changed primary.',1),
+                    page.replace(pair,'',1),page.replace('Synthetic shorter Gospel option.','Changed Gospel option.'),
+                    page.replace('Synthetic substantial section 2.','Synthetic section.<br>Or<br>Synthetic alternative.')):
+            rejected,_=plan(now,arch=saved,fetch=Fetcher({url:bad}),verified=verified)
+            self.assertEqual(rejected['candidate'],saved)
+        for badrow in (dict(row,psalm_response_reference=''),dict(row,psalm_response_pairs=0),
+                       dict(row,first_options=['Isaiah 1:1','Isaiah 1:2']),
+                       dict(row,optional_sequence='Sequence 1:1')):
+            self.assertFalse(U.expectation_for(day,CALENDAR(day),{**verified,self.day:badrow},require_verified=True).supported)
+        # RSS is not passed through the combined-Gospel body split. One
+        # appointed Gospel and a single Psalm response are valid in the feed.
+        for cite in self.options:
+            rss=copy.deepcopy(rec)
+            rss['sections'][1]['text']='R. Synthetic response.\nSynthetic substantial stanza.'
+            rss['sections'][-1]=dict(label='Gospel',cite=cite,text='Synthetic authorized Gospel.')
+            self.assertEqual(U.validate_record(rss,day,exp,saved),[])
+            rss['sections'][2]['alternatives']=[dict(cite='Hebrews 4:14-16',text='Synthetic other option.')]
+            self.assertTrue(U.validate_record(rss,day,exp,saved))
+
 
 
 if __name__ == '__main__':

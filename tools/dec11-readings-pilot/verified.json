@@ -1548,5 +1548,25 @@
     "source": "https://bible.usccb.org/bible/readings/101727.cfm",
     "second": "Hebrews 4:14-16",
     "acclamation": "Mark 10:45"
+  },
+  "2027-11-07": {
+    "first": "1 Kings 17:10-16",
+    "psalm": "Psalm 146:7, 8-9, 9-10",
+    "gospel": "Mark 12:38-44 or Mark 12:41-44",
+    "gospel_options": [
+      "Mark 12:38-44",
+      "Mark 12:41-44"
+    ],
+    "combined_gospel_heading": "Mark 12:38-44 or 12:41-44",
+    "combined_gospel_hashes": [
+      "0b8877b33cb147ddd77bb6c2e71d9dc83f2982cf9c6d2066eee2c7eae708a418",
+      "c609af0cde9babef4ed7ffdc1b88bd2c2e021c73cedbb575e109336a2b213dfa"
+    ],
+    "source_title": "Thirty-second Sunday in Ordinary Time",
+    "source": "https://bible.usccb.org/bible/readings/110727.cfm",
+    "second": "Hebrews 9:24-28",
+    "acclamation": "Matthew 5:3",
+    "psalm_response_pairs": 4,
+    "psalm_response_reference": "1b"
   }
 }
