@@ -2244,3 +2244,12 @@ test('December 30 2027 Christmas octave keeps exact weekday citations without bo
  for(const ref of ['1 John 2:12-17','Psalm 96:7-8a, 8b-9, 10','Luke 2:36-40','U.S. Lectionary 203','/readings/123027.cfm','no separate Alleluia citation is printed']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Luke 2:22-35|2439187818/);
 });
+
+test('February 15 2027 first Monday of Lent has exact offline citations',async()=>{
+ const date='2027-02-15';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Leviticus 19:1-2, 11-18','Psalm 19:8, 9, 10, 15','2 Corinthians 6:2b','Matthew 25:31-46','U.S. Lectionary 224','/readings/021527.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Matthew 6:7-15|Luke 5:27-32/);
+});
