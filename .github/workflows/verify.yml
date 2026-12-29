@@ -30,6 +30,8 @@ jobs:
         run: python3 -m unittest discover -s tests -p 'test_divineoffice_import.py'
       - name: Daily Mass podcast importer regression tests
         run: python3 -m unittest discover -s tests -p 'test_daily_readings_audio.py'
+      - name: Justice archive refresh regression tests
+        run: python3 -m unittest discover -s tests -p 'test_justice_refresh.py'
       - name: Daily import report regression tests
         run: python3 -m unittest discover -s tests -p 'test_readings_import_report.py'
       - name: Protected import publishing regression tests
