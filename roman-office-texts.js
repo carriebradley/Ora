@@ -120,6 +120,39 @@
     },
     "collect": "Father,\nthrough the obedience of Jesus,\nyour servant and your Son,\nyou raised a fallen world.\nFree us from sin\nand bring us the joy that lasts for ever.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\nGod, for ever and ever.\n— Amen."
   });
+  // Sundays 15–17: direct three-hour Liturgies.net witnesses and
+  // independently corroborated fixed Gospel antiphons. Older collects
+  // 15 and 16 match St Rose/CarmelPrays and historical ICEL references.
+  // For 17 the mirror has the revised Missal: use the original body
+  // in the 2010 Pray Tell comparison and CarmelPrays; the long ending
+  // is corroborated by the dated Divine Office Lauds/EP II witnesses.
+  const laterJulySundayPropers=Object.freeze({
+    "15": {
+      "antiphons": {
+        "ep1": "The seed is the word of God, the sower is Christ, all who listen to his words will live for ever.",
+        "mp": "The disciples went out and preached repentance. They anointed many sick people with oil and healed them.",
+        "ep2": "Teacher, what is the greatest commandment in the law? Jesus said to him: You shall love the Lord your God with your whole heart."
+      },
+      "collect": "God, our Father,\nyour light of truth guides us\nto the way of Christ.\nMay all who follow him\nreject what is contrary to the gospel.\nWe ask this through our Lord Jesus Christ, your Son\nwho lives and reigns with you and the Holy Spirit\nGod, for ever and ever.\n— Amen."
+    },
+    "16": {
+      "antiphons": {
+        "ep1": "The kingdom of heaven is like yeast which a woman took and kneaded into three measures of flour until all the dough had risen.",
+        "mp": "He saw the great crowd and had pity on them, for they were like sheep without a shepherd.",
+        "ep2": "Mary has chosen the better part, and it shall not be taken from her."
+      },
+      "collect": "Lord,\nbe merciful to your people.\nFill us with your gifts\nand make us always eager to serve you\nin faith, hope, and love.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\nGod, for ever and ever.\n— Amen."
+    },
+    "17": {
+      "antiphons": {
+        "ep1": "The kingdom of heaven is like a merchant in search of fine pearls: when he found one of great value, he sold everything he had and bought it.",
+        "mp": "When those men saw the signs Jesus performed, they said: Surely this is the prophet who is to come into the world.",
+        "ep2": "Ask and you will receive, seek and you will find, knock and the door will be opened to you."
+      },
+      "collect": "God our Father and protector,\nwithout you nothing is holy,\nnothing has value.\nGuide us to everlasting life\nby helping us to use wisely\nthe blessings you have given to the world.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\nGod, for ever and ever.\n— Amen.",
+      "collectSource": "https://praytellblog.com/index.php/2010/06/25/the-new-translation-under-the-microscope/"
+    }
+  });
   const days=['sun','mon','tue','wed','thu','fri','sat'];
   const record=id=>data.records[id]||null;
   function psalter(week,day,which,first=false){
@@ -416,6 +449,19 @@
           selected.collect=sunday14Proper.collect;
           selected.gospelAntiphonSource=source;
           selected.collectSource=source;
+        }
+      }
+      // Same scoped treatment for the three subsequent Sundays.
+      if(day.rank==='Sunday'&&day.temporal&&plan.dow===0){
+        const match=/^ord-w(15|16|17)-sun-(mp|ep1|ep2)$/.exec(id);
+        const hour=which==='L'?'mp':plan.first?'ep1':'ep2';
+        if(match&&match[2]===hour&&plan.pw===(Number(match[1])-1)%4+1){
+          const r=laterJulySundayPropers[match[1]];
+          const source='https://www.liturgies.net/Liturgies/Catholic/loh/week'+match[1]+'sunday'+hour+'.htm';
+          selected.gospelAntiphon=r.antiphons[hour];
+          selected.collect=r.collect;
+          selected.gospelAntiphonSource=source;
+          selected.collectSource=r.collectSource||source;
         }
       }
       // July 29, the obligatory memorial of all three saints. Under GILH
