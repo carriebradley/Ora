@@ -3469,3 +3469,79 @@ class FirstLentSundayCoverageTests(unittest.TestCase):
                     page.replace('Matthew 4:4b','Matthew 17:5')):
             rejected,_=plan(now,arch=saved,fetch=Fetcher({url:bad}),verified=PRODUCTION_VERIFIED)
             self.assertEqual(rejected['candidate'],saved)
+
+class GoodFridayCoverageTests(unittest.TestCase):
+    day = dt.date(2027,3,26)
+    title = 'Good Friday of the Lord’s Passion'
+    cal = {'title':'Good Friday of the Passion of the Lord','rank':'Triduum','season':'Paschal Triduum'}
+    appoint = [('Reading I','Isaiah 52:13—53:12'),('Responsorial Psalm','Psalm 31:2, 6, 12-13, 15-16, 17, 25'),
+               ('Reading II','Hebrews 4:14-16; 5:7-9'),('Verse Before the Gospel','Philippians 2:8-9'),
+               ('Gospel','John 18:1—19:42')]
+    note = 'Synthetic editorial guidance about proclaiming the Passion, not Scripture.'
+    bodies = [f'Synthetic appointed passage {i}. Full teaching and heading.' for i in range(5)]
+
+    def setup_case(self):
+        import hashlib
+        iso = str(self.day)
+        url = U.page_url(self.day)
+        digest = lambda body: hashlib.sha256(' '.join(body.split()).encode()).hexdigest()
+        row = dict(first='Isaiah 52:13-53:12',psalm=self.appoint[1][1],second=self.appoint[2][1],
+                   acclamation=self.appoint[3][1],gospel='John 18:1-19:42',source=url,source_title=self.title,
+                   mass_form='passion',passion_note_hash=digest(self.note),
+                   passion_body_hashes=list(map(digest,self.bodies)))
+        blocks = [f'<header class="content-header"><h3 class="name">{label}</h3><p class="address">{cite}</p></header><p>{body}</p>'
+                  for (label,cite),body in zip(self.appoint,self.bodies)]
+        note = f'<header class="content-header"><h3 class="name"> </h3><p class="address"> </p></header><p><em>{self.note}</em></p>'
+        blocks.insert(4,note)
+        page = (f'<html><head><title>{self.title} | USCCB</title><link rel="canonical" href="{url}"></head><body>'
+                f'<time datetime="{iso}">{iso}</time><div class="b-lectionary"><h2>{self.title}</h2><p>Lectionary: 40</p></div>'
+                f'<div class="b-verse">{"".join(blocks)}</div></body></html>')
+        return url,row,page,note
+
+    def test_dated_page_only_exact_five_passages_and_editorial_note(self):
+        iso = str(self.day)
+        url,row,page,note = self.setup_case()
+        verified={iso:row}
+        saved={iso:{'audio':'12345678','sections':[]},'2027-03-25':{'audio':'23456789','sections':[]}}
+        cal=lambda d:self.cal if d==self.day else None
+        report,fetch=plan(iso+'T12:00:00-04:00',arch=saved,fetch=Fetcher({url:page}),verified=verified,calendar=cal)
+        self.assertEqual(report['changed'],[iso],report['dates'])
+        self.assertEqual(fetch.urls,[url])
+        rec=report['candidate'][iso]
+        self.assertEqual(rec['audio'],saved[iso]['audio'])
+        self.assertEqual(report['candidate']['2027-03-25'],saved['2027-03-25'])
+        self.assertEqual([(s['label'],s['cite']) for s in rec['sections']],self.appoint)
+        self.assertEqual([s['text'] for s in rec['sections']],self.bodies)
+        self.assertEqual(rec['link'],url) # editorial guidance remains accessible on official page
+        repeat,fetch=plan(iso+'T12:00:00-04:00',arch=report['candidate'],fetch=Fetcher({}),verified=verified,calendar=cal)
+        self.assertEqual(repeat['candidate'],report['candidate'])
+        self.assertEqual(fetch.urls,[])
+        for bad in (page.replace(note,''), page.replace(self.note,'Unverified new editorial comment.'),
+                    page.replace(note,note+note),page.replace(self.title,'Other day'),
+                    page.replace(self.bodies[-1], 'Synthetic truncated Passion.'),
+                    page.replace('John 18:1—19:42','John 18:1—19:41')):
+            rejected,_=plan(iso+'T12:00:00-04:00',arch=saved,fetch=Fetcher({url:bad}),verified=verified,calendar=cal)
+            self.assertEqual(rejected['candidate'],saved)
+
+    def test_rss_complete_bodies_only_and_no_broad_special_form_enablement(self):
+        url,row,_,_=self.setup_case()
+        iso=str(self.day)
+        exp=U.expectation_for(self.day,self.cal,{iso:row},require_verified=True)
+        self.assertTrue(exp.supported,exp.reason)
+        sections=[dict(label=label,cite=cite,text=body) for (label,cite),body in zip(self.appoint,self.bodies)]
+        record=dict(title=self.title,link=url,sections=sections)
+        self.assertEqual(U.validate_record(record,self.day,exp,{}),[])
+        bad=copy.deepcopy(record)
+        bad['sections'][-1]['text']='Synthetic truncated Passion.'
+        self.assertTrue(U.validate_record(bad,self.day,exp,{}))
+        for badrow in (dict(row,mass_form='chrism'),dict(row,passion_note_hash=''),dict(row,passion_body_hashes=[]),
+                       dict(row,source_title='Wrong title'),dict(row,first='Isaiah 1:1'),dict(row,gospel_options=['John 1:1'])):
+            self.assertFalse(U.expectation_for(self.day,self.cal,{iso:badrow},require_verified=True).supported)
+        self.assertFalse(U.expectation_for(dt.date(2028,4,14),self.cal,{'2028-04-14':row},require_verified=True).supported)
+        self.assertFalse(U.expectation_for(self.day,dict(self.cal,rank='Weekday'),{iso:row},require_verified=True).supported)
+
+    def test_production_good_friday_pins(self):
+        exp=U.expectation_for(self.day,CALENDAR(self.day),PRODUCTION_VERIFIED,require_verified=True)
+        self.assertTrue(exp.supported,exp.reason)
+        self.assertEqual(exp.forms[exp.default].passion_note_hash,'2bdb8d75ec7dc551e8efc13c41c89d852394d7a321ad95bc3a9d3fc1f1dd1083')
+        self.assertEqual(exp.forms[exp.default].passion_body_hashes[-1],'f45aff6a3b377434a6625612913fa54553bb011a6e92de33eeba5bb5ebda3dc7')

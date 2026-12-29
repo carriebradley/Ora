@@ -1013,5 +1013,10 @@
     "title": "1st Sunday of Lent",
     "rank": "Sunday",
     "season": "Lent"
+  },
+  "2027-03-26": {
+    "title": "Good Friday of the Passion of the Lord",
+    "rank": "Triduum",
+    "season": "Paschal Triduum"
   }
 }

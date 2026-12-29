@@ -465,6 +465,8 @@ class FormSpec:
     second_options: tuple = ()  # separately witnessed, ordered second-reading alternatives
     combined_second_heading: str = ''  # exact independently witnessed combined citation
     combined_second_hashes: tuple = ()  # ordered normalized bodies
+    passion_note_hash: str = ''  # exact separately printed editorial guidance, not Scripture
+    passion_body_hashes: tuple = ()  # independently compared full five appointed bodies
 
 
 @dataclass
@@ -581,6 +583,44 @@ def _verified_christmas_default(exp: Expectation, row: dict) -> Expectation:
     return exp
 
 
+# Only the independently checked, single-form 2027 celebration. The publisher
+# prints one uncited editorial paragraph between the acclamation and Passion.
+# It is not an appointed reading; keep its provenance/hash and source link,
+# never append editorial prose to Scripture or accept an arbitrary extra block.
+_GOOD_FRIDAY_RECOVERY_DATE = '2027-03-26'
+_GOOD_FRIDAY_SOURCE_TITLE = 'Good Friday of the Lord’s Passion'
+
+
+def _verified_good_friday(exp: Expectation, row: dict) -> Expectation:
+    spec = GOOD_FRIDAY_FORM
+    keys = {R1: 'first', PS: 'psalm', R2: 'second', ACC: 'acclamation', GOS: 'gospel'}
+    allowed = set(keys.values()) | {'source', 'source_title', 'mass_form', 'form',
+                                     'passion_note_hash', 'passion_body_hashes'}
+    hashes = row.get('passion_body_hashes')
+    hexhash = lambda value: isinstance(value, str) and re.fullmatch(r'[0-9a-f]{64}', value)
+    if (exp.kind != 'good-friday' or exp.calendar.get('rank') != 'Triduum'
+            or exp.calendar.get('season') != 'Paschal Triduum' or set(row) - allowed
+            or row.get('mass_form') != 'passion' or row.get('form', 'default') != 'default'
+            or row.get('source') != page_url(exp.date)
+            or row.get('source_title') != _GOOD_FRIDAY_SOURCE_TITLE
+            or not hexhash(row.get('passion_note_hash')) or not isinstance(hashes, list)
+            or len(hashes) != len(TWO_READINGS) or not all(map(hexhash, hashes))
+            or len(set([*hashes, row['passion_note_hash']])) != len(TWO_READINGS)+1
+            or any(not isinstance(row.get(keys[r]), str) or
+                   cite_alts(row[keys[r]]) != cite_alts(citation)
+                   for r, citation in spec.pins.items())):
+        return _unsupported(exp.date, exp.calendar, 'verified_good_friday_witness_invalid')
+    exp.forms = {spec.key: FormSpec(spec.key, spec.label, spec.variants, spec.roles, spec.pins,
+                                    source_title=_GOOD_FRIDAY_SOURCE_TITLE,
+                                    passion_note_hash=row['passion_note_hash'],
+                                    passion_body_hashes=tuple(hashes))}
+    return exp
+
+
+def _body_hash(text):
+    return hashlib.sha256(' '.join(text.split()).encode('utf-8')).hexdigest() if isinstance(text, str) else ''
+
+
 def valid_combined_gospel_witness(heading, hashes, options, source_title):
     """A combined header is not a generic license to split any reading.
     Require two fully cited ordered Gospel options, a witnessed exact header
@@ -619,6 +659,10 @@ def _apply_verified(exp: Expectation, verified: dict) -> Expectation:
     row = verified.get(iso)
     if not exp.supported or not isinstance(row, dict):
         return exp
+    if iso == _GOOD_FRIDAY_RECOVERY_DATE:
+        return _verified_good_friday(exp, row)
+    if 'passion_note_hash' in row or 'passion_body_hashes' in row:
+        return _unsupported(exp.date, exp.calendar, 'verified_good_friday_date_mismatch')
     if iso in _CHRISTMAS_RECOVERY:
         return _verified_christmas_default(exp, row)
     if exp.kind not in _VERIFIABLE_KINDS:
@@ -705,7 +749,9 @@ def expectation_for(d: dt.date, cal: Optional[dict], verified: Optional[dict] = 
     special_verified = (christmas is not None and exp.kind == christmas[0] and
                         tuple(exp.forms) == (christmas[1].key,) and
                         isinstance((verified or {}).get(d.isoformat()), dict))
-    if require_verified and exp.supported and exp.kind not in _VERIFIABLE_KINDS and not special_verified:
+    passion_verified = (d.isoformat() == _GOOD_FRIDAY_RECOVERY_DATE and exp.kind == 'good-friday'
+                        and tuple(exp.forms) == ('passion',) and bool(exp.forms['passion'].passion_note_hash))
+    if require_verified and exp.supported and exp.kind not in _VERIFIABLE_KINDS and not (special_verified or passion_verified):
         return _unsupported(d, exp.calendar, 'unverified_date_pilot_mode')   # a row exists but cannot pin this kind of day
     return exp
 
@@ -929,6 +975,15 @@ def check_sections(sections, spec: FormSpec, known: Optional[dict] = None, *, da
                     bad.append('duplicate_gospel_option_text')
                 if any(re.search(r'^\s*or:?\s*$', b, re.I | re.M) for b in bodies):
                     bad.append('unseparated_gospel_option')
+    if spec.passion_body_hashes:
+        # This unusually long proclamation must not pass on citation + short
+        # excerpt alone. Exact normalized witnesses also protect against a
+        # stale or shortened RSS copy. A changed body requires new evidence.
+        if any(r not in seen or _body_hash(seen[r].get('text')) != expected or
+               seen[r].get('alternatives') or cite_alts(seen[r].get('cite', '')) != cite_alts(spec.pins[r])
+               or (r == ACC and seen[r].get('label', '').strip().casefold() == 'alleluia')
+               for r, expected in zip(spec.roles, spec.passion_body_hashes)):
+            bad.append('good_friday_appointed_body_mismatch')
     # RSS often omits the acclamation's citation. A text-bearing uncited
     # acclamation remains valid there; a conflicting citation never does.
     pin_bad = [r for r, c in spec.pins.items() if r in seen and
@@ -1116,6 +1171,15 @@ def validate_page(page: Page, final_url: str, target: dt.date, exp: Expectation,
         sections = [s for s in sections if s['group'] == idx[0]]
     if spec.source_title and clean_title(page).casefold() != spec.source_title.casefold():
         bad.append('verified_source_title_mismatch')
+    if spec.passion_note_hash:
+        # Preserve the exact editorial note's identity in the verified table
+        # and original page link, not in the five proclaimed passages.
+        note = sections[4] if len(sections) == 6 else {}
+        if (page.groups or note.get('label') != '' or note.get('cite') != ''
+                or note.get('alternatives') or _body_hash(note.get('text')) != spec.passion_note_hash):
+            bad.append('good_friday_editorial_note_mismatch')
+        else:
+            sections = sections[:4] + sections[5:]
     if spec.combined_gospel_heading:
         separated = separate_witnessed_combined_gospel(sections, spec)
         if separated is None:
