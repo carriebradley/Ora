@@ -37,8 +37,9 @@ test('imported calendar memorials use the verified Common Gospel antiphon, not a
  }
  for(const [m,d,h] of [[8,20,'L'],[8,20,'V']]){
   const date=L.D(2027,m,d),p=H.modernPsalmody(L,date,h,options),r=RT.select(L,p.d,h,options,p);
-  assert.equal(r?.gospelAntiphon,undefined);
-  assert.match(H.modern(L,date,h,options),/<li>(?:Benedictus|Magnificat) antiphon<\/li>/);
+  assert.match(r?.gospelAntiphon,/Bernard/);
+  assert.notEqual(r?.gospelAntiphon,RT.record(h==='L'?'1207-mp':'1207-ep2')?.gospelAntiphon);
+  assert.doesNotMatch(H.modern(L,date,h,options),/roman-office-coverage/);
  }
  // Saturday evening is the newly verified 21st Sunday, not Pius X.
  const saturday=L.D(2027,8,21),plan=H.modernPsalmody(L,saturday,'V',options);
