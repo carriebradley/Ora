@@ -148,6 +148,12 @@ def repeated_response_options(text: str, source_reference: str = '', require_ref
         # The first printed reference can touch the response or R. marker.
         # Accept only a numeric or explicitly pinned reference, never arbitrary wording.
         reference_pattern = re.escape(source_reference) if source_reference else r'\d+[a-z]?'
+        # A witnessed numeric reference may have typographic space just
+        # inside its parentheses (not within the reference itself). Apply
+        # this only to an explicit numeric pin; never strip response text
+        # or relax named/unpinned references.
+        if source_reference and re.fullmatch(r'\d+(?:[a-d]|ab|bc|cd)?', source_reference):
+            reference_pattern = r'\s*' + reference_pattern + r'\s*'
         numbered = (re.fullmatch(r'R\.\s*\(' + reference_pattern + r'\)\s*(\S.*)', lines[i-1], re.I)
                     if number == 0 else None)
         if number == 0 and source_reference and require_reference and not numbered:

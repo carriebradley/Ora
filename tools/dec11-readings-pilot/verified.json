@@ -1520,5 +1520,15 @@
     "acclamation_uncited": true,
     "source_title": "Feast of Saint Mary Magdalene",
     "source": "https://bible.usccb.org/bible/readings/072227.cfm"
+  },
+  "2027-11-03": {
+    "first": "Romans 13:8-10",
+    "psalm": "Psalm 112:1b-2, 4-5, 9",
+    "gospel": "Luke 14:25-33",
+    "acclamation": "1 Peter 4:14",
+    "source_title": "Wednesday of the Thirty-first Week of Ordinary Time",
+    "source": "https://bible.usccb.org/bible/readings/110327.cfm",
+    "psalm_response_pairs": 4,
+    "psalm_response_reference": "5a"
   }
 }

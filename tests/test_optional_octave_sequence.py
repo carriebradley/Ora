@@ -205,6 +205,61 @@ class SaturdayOctaveSequence(unittest.TestCase):
 
 
 class RepeatedPsalmResponse(unittest.TestCase):
+    def test_only_explicit_numeric_reference_allows_parenthetical_edge_space(self):
+        first='R. ( 5a) Synthetic primary response.'
+        primary='R. Synthetic primary response.'
+        other='R. Synthetic alternate response.'
+        body='\n'.join([first,'Or',other]+
+                       ['Synthetic stanza.',primary,'Or',other]*3)
+        self.assertTrue(U.repeated_response_options(body,'5a',True))
+        self.assertTrue(U.repeated_response_options(body.replace('( 5a)','(5a )'),'5a',True))
+        self.assertTrue(U.repeated_response_options(body.replace('( 5a)','( 5a )'),'5a',True))
+        self.assertFalse(U.repeated_response_options(body))
+        for wrong in ('( 5b)','( 5 a)','( 5a additional words)','( 5a,6)','( )','( 5a)(5a)'):
+            self.assertFalse(U.repeated_response_options(body.replace('( 5a)',wrong),'5a',True),wrong)
+        self.assertFalse(U.repeated_response_options(body.replace('Synthetic stanza.\nR. Synthetic primary','Synthetic stanza.\nR. Synthetic changed',1),'5a',True))
+        self.assertFalse(U.repeated_response_options(body.replace('( 5a)','( Mark 16:15)'),'Mark 16:15',True))
+        self.assertTrue(U.repeated_response_options(body.replace('( 5a)','(Mark 16:15)'),'Mark 16:15',True))
+
+    def test_november_three_numeric_psalm_reference_and_four_pairs(self):
+        from test_dated_page_schedule import plan, Fetcher, CALENDAR
+        iso='2027-11-03';neighbor='2027-11-04';day=dt.date.fromisoformat(iso)
+        url=U.page_url(day);title='Wednesday of the Thirty-first Week of Ordinary Time'
+        parts=[('Reading 1','Romans 13:8-10'),('Responsorial Psalm','Psalm 112:1b-2, 4-5, 9'),
+               ('Alleluia','1 Peter 4:14'),('Gospel','Luke 14:25-33')]
+        self.assertEqual(PRODUCTION_VERIFIED[iso]['psalm_response_pairs'],4)
+        self.assertEqual(PRODUCTION_VERIFIED[iso]['psalm_response_reference'],'5a')
+        self.assertEqual(CALENDAR(day)['rank'],'Weekday')
+        primary='R. Synthetic primary response.'
+        other='R. Synthetic alternate response.'
+        pair='<br>Or<br>'+other
+        body='R. ( 5a) Synthetic primary response.'+pair+('<br>Synthetic stanza.<br>'+primary+pair)*3
+        page=html(parts).replace(ISO,iso).replace(URL,url).replace(TITLE,title).replace('Synthetic passage 1.',body)
+        saved={iso:{'audio':'12345678','sections':[]},neighbor:{'audio':'23456789','sections':[]}}
+        now=iso+'T12:00:00-04:00'
+        report,fetch=plan(now,arch=saved,fetch=Fetcher({url:page}),verified=PRODUCTION_VERIFIED)
+        self.assertEqual(report['changed'],[iso],report['dates'])
+        self.assertEqual(fetch.urls,[url])
+        record=report['candidate'][iso]
+        self.assertEqual(record['audio'],saved[iso]['audio'])
+        self.assertEqual(report['candidate'][neighbor],saved[neighbor])
+        self.assertEqual(record['sections'][1]['text'],U.parse_page(page).sections[1]['text'])
+        self.assertIn('( 5a)',record['sections'][1]['text'])
+        self.assertEqual(record['sections'][1]['text'].splitlines().count('Or'),4)
+        repeat,fetch=plan(now,arch=report['candidate'],fetch=Fetcher({}),verified=PRODUCTION_VERIFIED)
+        self.assertEqual(repeat['candidate'],report['candidate'])
+        self.assertEqual(fetch.urls,[])
+        for bad in (page.replace('( 5a)','( 5b)'),page.replace('( 5a)','( 5 a)'),
+                    page.replace(pair,'',1),page.replace(other,'R. Wrong refrain.',1),
+                    page.replace('Psalm 112:1b-2, 4-5, 9','Psalm 111:1-3'),
+                    page.replace(title,'Wednesday of the Thirtieth Week of Ordinary Time'),
+                    page.replace('Synthetic passage 3.','Synthetic first gospel.<br>Or<br>Wrong gospel.')):
+            rejected,_=plan(now,arch=saved,fetch=Fetcher({url:bad}),verified=PRODUCTION_VERIFIED)
+            self.assertEqual(rejected['candidate'],saved)
+        exp=U.expectation_for(day,CALENDAR(day),PRODUCTION_VERIFIED,require_verified=True)
+        rss=copy.deepcopy(record);rss['sections'][1]['text']='Single authorized synthetic refrain.'
+        self.assertEqual(U.validate_record(rss,day,exp,{}),[])
+
     def test_verified_ordinary_weekday_repeated_response_options(self):
         from test_dated_page_schedule import plan, Fetcher
         date='2027-04-14';neighbor='2027-04-15';day=dt.date.fromisoformat(date)
