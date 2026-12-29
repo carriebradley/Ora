@@ -107,6 +107,19 @@
       "source": "https://www.ibreviary.com/m2/preghiere.php?id=767&tipo=Preghiera"
     }
   });
+  // Fourteenth Sunday, Vol. III pp. 447, 452. Each hour's proper
+  // antiphon and same older concluding prayer are witnessed by the
+  // three complete Liturgies.net offices; Lauds and EP II are also
+  // corroborated by CarmelPrays and St Rose's prayer booklet. The
+  // older collect is retained with the witnessed current doxology.
+  const sunday14Proper=Object.freeze({
+    "antiphons": {
+      "ep1": "My yoke is easy and my burden is light, says the Lord.",
+      "mp": "Many who heard the teaching of Jesus were astonished and said: Where did he get all this? Is he not the carpenter, the son of Mary?",
+      "ep2": "So great a harvest, and so few to gather it in; pray to the Lord of the harvest; beg him to send out laborers for his harvest."
+    },
+    "collect": "Father,\nthrough the obedience of Jesus,\nyour servant and your Son,\nyou raised a fallen world.\nFree us from sin\nand bring us the joy that lasts for ever.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\nGod, for ever and ever.\n— Amen."
+  });
   const days=['sun','mon','tue','wed','thu','fri','sat'];
   const record=id=>data.records[id]||null;
   function psalter(week,day,which,first=false){
@@ -393,6 +406,18 @@
       const selected={...base,id:base.source.split('/').filter(Boolean).at(-1)};
       if(plan.first||plan.dow===0||!day.temporal||day.rank==='Memorial'){delete selected.collect;delete selected.gospelAntiphon;}
       if(plan.festiveMorning||/^(?:Solemnity|Feast(?: of the Lord)?)$/.test(day.rank))return null;
+      // Fixed First Edition Sunday propers, not selected by Mass cycle.
+      if(day.rank==='Sunday'&&day.temporal&&plan.dow===0&&plan.pw===2&&
+        /^ord-w14-sun-(mp|ep1|ep2)$/.test(id)) {
+        const hour=which==='L'?'mp':plan.first?'ep1':'ep2';
+        if(id==='ord-w14-sun-'+hour){
+          const source='https://www.liturgies.net/Liturgies/Catholic/loh/week14sunday'+hour+'.htm';
+          selected.gospelAntiphon=sunday14Proper.antiphons[hour];
+          selected.collect=sunday14Proper.collect;
+          selected.gospelAntiphonSource=source;
+          selected.collectSource=source;
+        }
+      }
       // July 29, the obligatory memorial of all three saints. Under GILH
       // 235(a–c) the remaining weekday psalmody, reading, responsory, and
       // intercessions are permitted. Only the verified proper fields
