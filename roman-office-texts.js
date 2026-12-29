@@ -20,6 +20,18 @@
     magnificat:'My soul proclaims the greatness of the Lord,\nmy spirit rejoices in God my Savior\nfor he has looked with favor on his lowly servant.\nFrom this day all generations will call me blessed:\nthe Almighty has done great things for me,\nand holy is his Name.\n\nHe has mercy on those who fear him\nin every generation.\n\nHe has shown the strength of his arm,\nhe has scattered the proud in their conceit.\n\nHe has cast down the mighty from their thrones,\nand has lifted up the lowly.\n\nHe has filled the hungry with good things,\nand the rich he has sent away empty.\nHe has come to the help of his servant Israel\nfor he has remembered his promise of mercy,\nthe promise he made to our fathers,\nto Abraham and his children for ever.',
     nuncDimittis:'Lord, now you let your servant go in peace;\nyour word has been fulfilled:\n\nmy own eyes have seen the salvation\nwhich you have prepared in the sight of every people:\n\na light to reveal you to the nations\nand the glory of your people Israel.'
   });
+  // USCCB June 2024 approval; DDWDS September 30, 2024 confirmation,
+  // Prot. n. 431/24. These published additions are not the old St Martha
+  // Proper nor a general switch to the Second Edition. The two proper Gospel
+  // antiphons and the one concluding prayer are exact USCCB Hours text;
+  // the ordinary Amen response follows the prayer. No hymn is imported.
+  const marthaMaryLazarus=Object.freeze({
+    "source": "https://www.usccb.org/prayer-worship/liturgical-year/saints-martha-mary-and-lazarus",
+    "lauds": "With his eyes lifted up, Jesus cried out in a loud voice: Lazarus, come forth!",
+    "vespers": "Jesus loved Martha and her sister Mary and their brother Lazarus.",
+    "collect": "O God, whose Son\ncalled Lazarus back to life from the grave\nand was pleased to be a guest in the home of Martha,\ngrant us, we pray,\nthat, faithfully serving him in our brothers and sisters,\nwe, with Mary, may be found worthy to be nourished\nby the contemplation of his word.\nWho lives and reigns with you in the unity of the Holy Spirit,\nGod, for ever and ever.\n— Amen.",
+    "credit": "The English translation of Liturgical Texts for Saints Martha, Mary, and Lazarus © 2023 International Commission on English in the Liturgy Corporation. All rights reserved."
+  });
   const days=['sun','mon','tue','wed','thu','fri','sat'];
   const record=id=>data.records[id]||null;
   function psalter(week,day,which,first=false){
@@ -293,6 +305,20 @@
       const selected={...base,id:base.source.split('/').filter(Boolean).at(-1)};
       if(plan.first||plan.dow===0||!day.temporal||day.rank==='Memorial'){delete selected.collect;delete selected.gospelAntiphon;}
       if(plan.festiveMorning||/^(?:Solemnity|Feast(?: of the Lord)?)$/.test(day.rank))return null;
+      // July 29, the obligatory memorial of all three saints. Under GILH
+      // 235(a–c) the remaining weekday psalmody, reading, responsory, and
+      // intercessions are permitted. Only the verified proper fields
+      // override the current psalter. Sunday/First Vespers still win.
+      if(day.rank==='Memorial'&&day.title==='Saints Martha, Mary and Lazarus'&&!plan.first&&
+        ((id==='0729-mp'&&which==='L')||(id==='0729-ep2'&&which==='V'))){
+        selected.gospelAntiphon=which==='L'?marthaMaryLazarus.lauds:marthaMaryLazarus.vespers;
+        selected.collect=marthaMaryLazarus.collect;
+        selected.properSource=marthaMaryLazarus.source;
+        selected.gospelAntiphonSource=marthaMaryLazarus.source;
+        selected.collectSource=marthaMaryLazarus.source;
+        selected.properEdition='2024 confirmed supplement';
+        selected.supplementCopyright=marthaMaryLazarus.credit;
+      }
       // Vol IV Proper of Seasons 58 (Christian Prayer 622). The
       // Eighteenth Sunday Lauds witness repeats the bundled Easter
       // Week III Monday Benedictus antiphon without its Easter suffix.
@@ -627,6 +653,6 @@
     }).join('');
   }
   function html(text){return String(text||'').split(/\n\s*\n/).map(p=>'<p>'+p.split('\n').map(line=>/^—/.test(line)?'<span class="roman-response">'+esc(line)+'</span>':esc(line)).join('<br>')+'</p>').join('');}
-  function acknowledgment(){return '<p class="muted roman-office-credit" style="font-size:.7rem;line-height:1.45;margin-top:1.5rem">The English translation of The Liturgy of the Hours (Four Volumes) © 1974, International Commission on English in the Liturgy Corporation. All rights reserved.<br>Excerpts from the English translation of The Roman Missal © 2010, International Commission on English in the Liturgy Corporation. All rights reserved.<br>Liturgical Texts for the Memorial of the Blessed Virgin Mary, Mother of the Church © 2020, International Commission on English in the Liturgy Corporation. All rights reserved.<br>English translations of the Benedictus, Magnificat, Nunc Dimittis and Gloria Patri © 1998, International Consultation on English Texts (ICET), and used by permission. www.englishtexts.org</p>';}
+  function acknowledgment(){return '<p class="muted roman-office-credit" style="font-size:.7rem;line-height:1.45;margin-top:1.5rem">The English translation of The Liturgy of the Hours (Four Volumes) © 1974, International Commission on English in the Liturgy Corporation. All rights reserved.<br>Excerpts from the English translation of The Roman Missal © 2010, International Commission on English in the Liturgy Corporation. All rights reserved.<br>Liturgical Texts for the Memorial of the Blessed Virgin Mary, Mother of the Church © 2020, International Commission on English in the Liturgy Corporation. All rights reserved.<br>'+esc(marthaMaryLazarus.credit)+'<br>English translations of the Benedictus, Magnificat, Nunc Dimittis and Gloria Patri © 1998, International Consultation on English Texts (ICET), and used by permission. www.englishtexts.org</p>';}
   return {ordinary,record,psalter,select,properId,night,html,vr,acknowledgment,metadata:data.metadata};
 });
