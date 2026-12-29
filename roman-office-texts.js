@@ -461,6 +461,44 @@
   // Chrysostom and Jerome: 2010 bishops' booklet and Carthusian
   // Diurnal corroborate the older prayer bodies. The dated 2025
   // eBreviary Chrysostom Office witness prints the God ending.
+  // Vol IV Proper of Saints 1372/1375; actual dated Office confirms
+  // Sunday I Lauds and Common of Mary Vespers (Ephesians, not the
+  // mirror's Revelation canticle). Earlier collect directly witnessed
+  // in Servite prayer book p.46 and Carmel Prays Morning Prayer.
+  const nativityMaryProper=Object.freeze({
+  "collect": "Father of mercy,\ngive your people help and strength from heaven.\nThe birth of the Virgin Mary’s Son\nwas the dawn of our salvation.\nMay this celebration of her birthday bring us closer to lasting peace.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+  "collectSource": "https://secularservites.org/wp-content/uploads/2020/12/prayerbookossm.pdf#page=46",
+  "mp": {
+    "antiphons": [
+      "We commemorate the birth of the blessed Virgin Mary, a descendant of Abraham, born of the tribe of Judah and of David’s seed.",
+      "When the most holy Virgin was born, the whole world was made radiant; blessed is the branch and blessed is the stem which bore such holy fruit.",
+      "Let us joyfully celebrate the birth of blessed Mary so that she may intercede for us before Jesus Christ the Lord."
+    ],
+    "psalmodyRefs": [
+      "Psalm 63",
+      "Canticle – Daniel 3:57-88, 56",
+      "Psalm 149"
+    ],
+    "gospelAntiphon": "Your birth, O Virgin Mother of God, proclaims joy to the whole world, for from you arose the glorious Sun of Justice, Christ our God; he freed us from the age-old curse and filled us with holiness; he destroyed death and gave us eternal life.",
+    "source": "https://www.liturgies.net/saints/mary/nativity/morningprayer.htm",
+    "gospelAntiphonSource": "https://carmelprays.com/morning-prayer-for-feast-of-the-nativity-of-the-bvm"
+  },
+  "ep2": {
+    "antiphons": [
+      "The Virgin Mary came forth from the root of Jesse, and the Spirit of the Most High came to dwell in her heart.",
+      "Today we commemorate the birth of the Virgin Mary. God saw her beauty and visited her in her lowliness.",
+      "Blessed and worthy of our praise is the holy Virgin Mary, the Mother of God. We celebrate her birth, that she might intercede for us before the Lord."
+    ],
+    "psalmodyRefs": [
+      "Psalm 122",
+      "Psalm 127",
+      "Canticle – Ephesians 1:3-10"
+    ],
+    "gospelAntiphon": "Let us commemorate the illustrious birth of the glorious Virgin Mary, for the Lord has looked with favor on his lowly servant. He sent his angel to announce to her that she would conceive the Savior of the world.",
+    "source": "https://divineoffice.org/0908-ep2/?accessible=true&date=20250908",
+    "gospelAntiphonSource": "https://www.liturgies.net/saints/mary/nativity/eveningprayer.htm"
+  }
+});
   const septemberMemorialPropers=Object.freeze({
   "0903": {
     "title": "Saint Gregory the Great, Pope and Doctor",
@@ -837,12 +875,16 @@
     // September 8: the dated Nativity of Mary offices confirm the complete
     // Common responsories and the first permitted Evening Prayer intercession
     // form already bundled elsewhere. Do not borrow another feast's propers.
-    if(day.title==='Nativity of the Blessed Virgin Mary'&&(id==='0908-mp'||id==='0908-ep2')){
-      const morning=id==='0908-mp';
-      return {id,proper:true,
-        source:'https://www.liturgies.net/saints/mary/nativity/'+(morning?'morningprayer':'eveningprayer')+'.htm',
+    if(day.title==='Nativity of the Blessed Virgin Mary'&&day.rank==='Feast'&&!plan.first&&id==='0908-'+(which==='L'?'mp':'ep2')){
+      const morning=id==='0908-mp',form=nativityMaryProper[morning?'mp':'ep2'];
+      return {id,proper:true,source:form.source,
+        ...(matchesPsalmody(form.psalmodyRefs,plan.items)?{antiphons:form.antiphons,psalmodyRefs:form.psalmodyRefs,psalmodySource:form.source}:{}),
+        gospelAntiphon:form.gospelAntiphon,gospelAntiphonSource:form.gospelAntiphonSource,
+        collect:nativityMaryProper.collect,collectSource:nativityMaryProper.collectSource,
         responsory:record(morning?'1121-mp':'0531-ep2').responsory,
-        ...(!morning?{intercessions:record('1208-ep2').intercessions}:{})};
+        // Dated September 8 Lauds prints the identical Common petitions,
+        // with a full stop after “rising” rather than the Common's comma.
+        intercessions:morning?record('immaculate-heart-mp').intercessions.replace('announcing your rising,','announcing your rising.'):record('1208-ep2').intercessions};
     }
     // All Saints Lauds: Vol IV 1529 and two complete witnesses agree
     // with the already bundled Common responsory. Keep unique propers open.
