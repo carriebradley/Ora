@@ -12,9 +12,9 @@ test('Clare and Charles Lauds use the independently witnessed common Benedictus 
   assert.equal(o.gospelAntiphon,R.record(record).gospelAntiphon);
   assert.equal(o.gospelAntiphonSource,'https://divineoffice.org/'+source+'/');
   assert.deepEqual(o.antiphons,base.antiphons);assert.equal(o.responsory,base.responsory);
-  assert.equal(o.intercessions,base.intercessions);assert.ok(!o.collect);
-  const html=H.modern(L,d,'L',S),warn=html.match(/<details class="roman-office-coverage">([\s\S]*?)<\/details>/)[1];
-  assert.doesNotMatch(html,/data-ref=/);assert.deepEqual([...warn.matchAll(/<li>(.*?)<\/li>/g)].map(x=>x[1]),['Concluding prayer']);
+  assert.equal(o.intercessions,base.intercessions);if(md==='08-11')assert.ok(o.collect);else assert.ok(!o.collect);
+  const html=H.modern(L,d,'L',S),warn=html.match(/<details class="roman-office-coverage">([\s\S]*?)<\/details>/)?.[1];
+  assert.doesNotMatch(html,/data-ref=/);if(md==='08-11')assert.doesNotMatch(html,/roman-office-coverage/);else assert.deepEqual([...warn.matchAll(/<li>(.*?)<\/li>/g)].map(x=>x[1]),['Concluding prayer']);
  }
 });
 test('Named memorial correction never replaces another office or Sunday',()=>{

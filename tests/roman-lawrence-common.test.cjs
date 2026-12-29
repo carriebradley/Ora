@@ -9,10 +9,9 @@ test('Saint Lawrence retains his proper psalmody and readings while using the ve
  ['V','0810-ep2','1112-ep2','Magnificat antiphon','1 Peter 4:13-14']]){
    const p=selected(s,w);assert.equal(p.id,id);
    assert.equal(p.responsory,R.record(common).responsory);assert.equal(p.intercessions,R.record(common).intercessions);
-   for(const k of ['antiphons','gospelAntiphon','collect'])assert.equal(p[k],undefined,k);
+   assert.equal(p.antiphons.length,3);for(const k of ['gospelAntiphon','collect'])assert.ok(p[k],k);
    const html=H.modern(L,date(s),w,S);
-   const warning=html.match(/<details class="roman-office-coverage">([\s\S]*?)<\/details>/)[1];
-   assert.deepEqual([...warning.matchAll(/<li>(.*?)<\/li>/g)].map(x=>x[1]),['Psalm and canticle antiphons',gospel,'Concluding prayer']);
+   assert.doesNotMatch(html,/roman-office-coverage/);
    assert.ok(html.includes('Short reading · '+reading));
    assert.doesNotMatch(html,/Intercessions \(devotional\)|Short responsory \(traditional\)|data-ref=/);
  }

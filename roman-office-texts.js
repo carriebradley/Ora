@@ -449,6 +449,59 @@
     "collectSource": "https://test.ebreviary.com/ebreviary/usa2/ebusaprayer4dnav180.nsf/576f0c20d0d4344d852573f2000b9ba2/82a75caff57a16f8852577580077432a/%24FILE/0914_Office_Fri.pdf"
   }
 });
+  // Lawrence: Vol IV pp.1308–1309 quoted in NAAL Proceedings 2025
+  // p.109 n.42 and corroborated by a directly inspected 2021 Office
+  // booklet. Clare: directly witnessed older prayer corroborated by
+  // 2023 parish Vespers p.10; Bernard: August 2011 Office transcription
+  // and a second independent historical Office witness.
+  const augustSaintPropers=Object.freeze({
+  "0810": {
+    "title": "Saint Lawrence, Deacon and Martyr",
+    "collect": "Father,\nyou called Saint Lawrence to serve you by love\nand crowned his life with glorious martyrdom.\nHelp us to be like him\nin loving you and doing your work.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "source": "https://lirias.kuleuven.be/retrieve/5dce3c97-f779-444d-bc70-a1ac14b25a6e#page=13",
+    "mp": {
+      "antiphons": [
+        "My soul clings to you, my God, because I endured death by fire for your sake.",
+        "The Lord sent his angel to free me from the fire, and I escaped the flames unharmed.",
+        "Blessed Lawrence prayed: I thank you, Lord, for permitting me to enter the gates of your kingdom."
+      ],
+      "psalmodyRefs": [
+        "Psalm 63",
+        "Canticle – Daniel 3:57-88, 56",
+        "Psalm 149"
+      ],
+      "gospelAntiphon": "Do not be afraid, my son, for I am with you; if you should walk through the fire, the flames will not harm you, nor will the odor of burning cling to you.",
+      "source": "https://www.liturgies.net/saints/laurence/morningprayer.htm"
+    },
+    "ep2": {
+      "antiphons": [
+        "By his martyrdom Lawrence gave witness to our Lord Jesus Christ and gained the reward of heaven.",
+        "Blessed Lawrence cried out: I rejoice greatly because I have been considered worthy to be a sacrificial victim for Christ.",
+        "I thank you, Lord Jesus Christ, for permitting me to enter the gates of your kingdom."
+      ],
+      "psalmodyRefs": [
+        "Psalm 116",
+        "Psalm 116",
+        "Canticle – Revelation 4:11; 5:9, 10, 12"
+      ],
+      "gospelAntiphon": "Blessed Lawrence said: The night is not dark for me; all things shine as in the noonday light.",
+      "source": "https://www.liturgies.net/saints/laurence/eveningprayer"
+    }
+  },
+  "0811": {
+    "title": "Saint Clare, Virgin",
+    "collect": "God of mercy,\nyou inspired Saint Clare with the love of poverty.\nBy the help of her prayers\nmay we follow Christ in poverty of spirit\nand come to the joyful vision of your glory\nin the kingdom of heaven.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\nGod, for ever and ever.\n— Amen.",
+    "source": "https://www.stcharlesbklyn.org/wp-content/uploads/2023/08/Evening-Prayer_20230811.pdf#page=10"
+  },
+  "0820": {
+    "title": "Saint Bernard, Abbot and Doctor",
+    "collect": "Heavenly Father,\nSaint Bernard was filled with zeal for your house\nand was a radiant light in your Church.\nBy his prayers\nmay we be filled with this spirit of zeal\nand walk always as children of light.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "source": "https://mrmemitchell-badcatholic.blogspot.com/2011/08/",
+    "mp": "Blessed Bernard, your life, flooded by the splendor of the divine Word, illumines the Church with the light of true faith and doctrine.",
+    "ep2": "Bernard, eloquent doctor of the Church, friend of Christ the Bridegroom, eminent preacher of the Virgin Mother’s glory, at Clairvaux you became the illustrious shepherd of your followers.",
+    "antiphonSource": "https://www.liturgies.net/saints/bernard/readings.htm"
+  }
+});
   const days=['sun','mon','tue','wed','thu','fri','sat'];
   const record=id=>data.records[id]||null;
   function psalter(week,day,which,first=false){
@@ -613,13 +666,15 @@
         collectSource:plan.first?r.source:assumptionProper.mp.source};
     }
     // Aug 10: Vol IV Proper 1307/1309, Common of One Martyr 1731/1739.
-    // The dated witnesses both select the same common responsory and
-    // intercessions already in the Saint Josaphat records. Do not reuse his
-    // antiphons or collect: Lawrence has distinct propers.
-    if(day.title==='Saint Lawrence, Deacon and Martyr'&&(id==='0810-mp'||id==='0810-ep2')){
-      const morning=id==='0810-mp',common=record(morning?'1112-mp':'1112-ep2');
-      return {id,proper:true,
-        source:morning?'https://divineoffice.org/0810-mp-lawrence/?accessible=true&date=20260810':'https://divineoffice.org/0810-ep2-lawrence/',
+    // Saint Lawrence retains the verified One Martyr Common response
+    // and petitions; his own three psalmody antiphons and Gospel antiphon
+    // are selected only when all appointed psalms agree.
+    if(day.title==='Saint Lawrence, Deacon and Martyr'&&day.rank==='Feast'&&!plan.first&&
+       id==='0810-'+(which==='L'?'mp':'ep2')){
+      const morning=which==='L',common=record(morning?'1112-mp':'1112-ep2');
+      const r=augustSaintPropers['0810'],form=r[morning?'mp':'ep2'];
+      if(matchesPsalmody(form.psalmodyRefs,plan.items))return {...form,id,proper:true,
+        collect:r.collect,collectSource:r.source,
         responsory:common.responsory,intercessions:common.intercessions};
     }
     // St Thomas: Proper of Saints Vol III pp. 1518–1519 directs the
@@ -1005,6 +1060,19 @@
             selected.gospelAntiphonSource=r.source;
             selected.properEdition='1992 approved supplement';
             selected.supplementCopyright='English translation from The Liturgy of the Hours (Supplement, 1992), International Commission on English in the Liturgy Corporation. All rights reserved.';
+          }
+        }
+      }
+      const augustMatch=/^(0811|0820)-(mp|ep2)$/.exec(id);
+      if(day.rank==='Memorial'&&!plan.first&&augustMatch&&
+        augustMatch[2]===(which==='L'?'mp':'ep2')){
+        const r=augustSaintPropers[augustMatch[1]];
+        if(day.title===r.title){
+          selected.collect=r.collect;
+          selected.collectSource=r.source;
+          if(r[augustMatch[2]]){
+            selected.gospelAntiphon=r[augustMatch[2]];
+            selected.gospelAntiphonSource=r.antiphonSource;
           }
         }
       }
