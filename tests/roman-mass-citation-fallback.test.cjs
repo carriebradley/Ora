@@ -984,7 +984,13 @@ test('Offline Mass citations agree with every verified dated-page row from Decem
    if(row[key+'_options'])assert.deepEqual(got,row[key+'_options'].map(canonical),`${date} ${key} option order`);
    assert.ok(normalize(html).includes(normalize(dash(ref))),`${date} ${key} ${ref}`);
   }
-  if(row.acclamation_uncited)assert.ok(!r.reading.acclamation,`${date} uncited acclamation must not invent a citation`);
+  // This historical fallback deliberately displays the witnessed acclamation
+  // incipit rather than a Scripture citation. Preserve it; no other nonempty
+  // value is permitted for an uncited pin.
+  if(row.acclamation_uncited){
+   if(date==='2026-12-21')assert.equal(r.reading.acclamation,'O Emmanuel');
+   else assert.ok(!r.reading.acclamation,`${date} uncited acclamation must not invent a citation`);
+  }
  }
 });
 

@@ -147,6 +147,8 @@ class LateAdventRecoveryTests(unittest.TestCase):
                     # Real page structure without passage text; this day prints a separate Or block.
                     page = (Path(ROOT) / 'tests' / 'fixtures' / 'usccb-dated-page' /
                             '122126-citations.html').read_text(encoding='utf-8')
+                    # The trimmed fixture omits the head title; its witnessed h2 is exact.
+                    page = page.replace('<html><head>', '<html><head><title>Monday of the Fourth Week of Advent | USCCB</title>')
                 else:
                     labels = ('Reading 1', 'Responsorial Psalm', 'Reading 2', 'Alleluia', 'Gospel')
                     parts = ''.join(
@@ -3030,6 +3032,72 @@ class TrinityCoverage(unittest.TestCase):
                     page.replace(title,'Third Sunday of Advent')):
             rejected, _ = plan(now, arch=saved, fetch=Fetcher({url:bad}), verified=verified)
             self.assertEqual(rejected['candidate'], saved)
+
+
+class LateAdventRecurringFirstOptions(unittest.TestCase):
+    # The already published 2026-12-21 record and independent 2027-12-21
+    # dated source both witness these distinct first-reading options.
+    options = ['Song of Songs 2:8-14', 'Zephaniah 3:14-18a']
+    parts = [('Reading 1', options[0]), ('Responsorial Psalm', 'Psalm 33:2-3, 11-12, 20-21'),
+             ('Alleluia', ''), ('Gospel', 'Luke 1:39-45')]
+
+    def make(self, iso, title):
+        day = dt.date.fromisoformat(iso)
+        url = U.page_url(day)
+        def block(label, cite, body):
+            return (f'<header class="content-header"><h3 class="name">{label}</h3>'
+                    + (f'<p class="address"><a>{cite}</a></p>' if cite else '')
+                    + f'</header><p>{body}</p>')
+        html = (f'<html><head><title>{title} | USCCB</title><link rel="canonical" href="{url}"></head>'
+                f'<body><time datetime="{iso}">{iso}</time><h2>{title}</h2><div class="b-verse">'
+                + block(*self.parts[0], 'Synthetic primary passage.')
+                + block('Or', self.options[1], 'Synthetic separate alternative passage.')
+                + ''.join(block(label,cite,'Synthetic substantial passage '+str(i))
+                          for i,(label,cite) in enumerate(self.parts[1:]))
+                + '</div></body></html>')
+        return day,url,html
+
+    def test_historical_and_candidate_pins_can_coexist_without_false_wrong_day(self):
+        # Candidate only: no production pin for 2027 until the direct source
+        # passes a complete real-response replay against the corrected table.
+        historical = '2026-12-21'
+        future = '2027-12-21'
+        future_title = 'Tuesday of the Fourth Week of Advent'
+        candidate = dict(first=' or '.join(self.options), first_options=self.options,
+                         psalm=self.parts[1][1], gospel=self.parts[3][1],
+                         acclamation_uncited=True, source_title=future_title,
+                         source=U.page_url(dt.date.fromisoformat(future)))
+        rows = {**PRODUCTION_VERIFIED, future:candidate}
+        for iso,title in ((historical,'Monday of the Fourth Week of Advent'),(future,future_title)):
+            with self.subTest(iso=iso):
+                day,url,html = self.make(iso,title)
+                cal = {'title':title,'rank':'Weekday','season':'Advent'}
+                exp = U.expectation_for(day,cal,rows,require_verified=True)
+                initial = {iso:{'audio':'12345678','sections':[]},
+                           (day+dt.timedelta(days=1)).isoformat():{'audio':'87654321'}}
+                calls = []
+                def fetch(link):
+                    calls.append(link)
+                    return U.Fetched(url,200,html)
+                result = U.prepare_date(day,initial,{},fetch,lambda d:cal,verified=rows,require_verified=True)
+                self.assertTrue(result.accepted,result.reasons)
+                self.assertEqual(result.record['sections'][0]['alternatives'][0]['cite'],self.options[1])
+                self.assertEqual(result.record['audio'],'12345678')
+                repeat = U.prepare_date(day,result.archive,{},fetch,lambda d:cal,verified=rows,require_verified=True)
+                self.assertTrue(repeat.accepted,repeat.reasons)
+                self.assertEqual(repeat.source,'archive')
+                self.assertEqual(repeat.archive,result.archive)
+                self.assertEqual(calls,[url])
+                for invalid in (html.replace(self.options[1],'Genesis 1:1'),
+                                html.replace(title,'Wrong date title'),
+                                html.replace(iso,('2027-12-22' if iso==future else '2026-12-22')),
+                                html.replace('Synthetic separate alternative passage.','Synthetic primary passage.')):
+                    self.assertTrue(U.validate_page(U.parse_page(invalid),url,day,exp,{})[0])
+                # Valid single-option RSS remains permitted, with no mistaken cross-year collision.
+                rss = copy.deepcopy(result.record)
+                rss['sections'][0].update(rss['sections'][0].pop('alternatives')[0])
+                self.assertEqual(U.validate_record(rss,day,exp,{}),[])
+
 
 if __name__ == '__main__':
     unittest.main()
