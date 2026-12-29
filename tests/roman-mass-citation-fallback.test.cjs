@@ -2186,3 +2186,12 @@ test('December 17 late Advent weekday keeps exact citations and no invented Alle
  for(const ref of ['Genesis 49:2, 8-10','Psalm 72:1-2, 3-4ab, 7-8, 17','Matthew 1:1-17','U.S. Lectionary 193','/readings/121727.cfm','no separate Alleluia citation is printed']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Jeremiah 23:5-8|Matthew 1:18-25|Isaiah 45:6c-8/);
 });
+
+test('December 19 Fourth Sunday of Advent keeps all five Year C citations offline',async()=>{
+ const date='2027-12-19';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Micah 5:1-4a','Psalm 80:2-3, 15-16, 18-19','Hebrews 10:5-10','Luke 1:38','Luke 1:39-45','U.S. Lectionary 12','/readings/121927.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Genesis 49:2, 8-10|Matthew 1:1-17|Luke 1:26-38/);
+});
