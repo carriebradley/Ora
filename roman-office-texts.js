@@ -370,6 +370,85 @@
     "ep2": "By this we have come to know the meaning of God’s love: Christ laid down his life for us, and we should lay down our lives for others."
   }
 });
+  // August 6 (Vol IV 1287ff) and September 14 (1391, 1396).
+  // Older collects from the inspected 2012 eBreviary Office PDFs; the
+  // proper response and petitions are cross-checked against complete
+  // direct prayer witnesses, not their musical settings or revised collects.
+  // First Vespers when a feast falls on Sunday requires separate evidence.
+  const summerLordFeastPropers=Object.freeze({
+  "0806-ep2": {
+    "antiphons": [
+      "Jesus took Peter, James and his brother John and led them up a high mountain where they could be alone, and he was transfigured before them.",
+      "A bright cloud overshadowed them and suddenly a voice spoke from the cloud: This is my beloved Son in whom I am well pleased; listen to him.",
+      "As they came down from the mountain Jesus commanded them: Tell no one of the vision until the Son of Man has risen from the dead."
+    ],
+    "psalmodyRefs": [
+      "Psalm 110",
+      "Psalm 121",
+      "Canticle – 1 Timothy 3:16"
+    ],
+    "responsory": "Beauty and wealth surround him, alleluia, alleluia.\n— Beauty and wealth surround him, alleluia, alleluia.\nRichness and splendor adorn his holy place.\n— Alleluia, alleluia.\nGlory to the Father, and to the Son, and to the Holy Spirit,\n— Beauty and wealth surround him, alleluia, alleluia.",
+    "gospelAntiphon": "When they heard the voice from the cloud, the disciples fell on their faces, overcome with fear; Jesus came up to them, touched them and said: Stand up. Do not be afraid.",
+    "intercessions": "In the presence of his disciples our Savior was wonderfully transfigured on Mount Tabor. Let us pray to him with confidence:\n— Lord, in your light may we see light.\nO Christ, before your passion and death you revealed the resurrection to your disciples on Mount Tabor; we pray for your Church which labors amid the cares and anxieties of this world, that in its trials it may always be transfigured by the joy of your victory.\n— Lord, in your light may we see light.\nO Christ, you took Peter, James and John and led them up a high mountain by themselves; we pray for our pope and bishops, that they may inspire in your people the hope of being transfigured at the last day.\n— Lord, in your light may we see light.\nO Christ, upon the mountaintop you let the light of your face shine over Moses and Elijah, we ask your blessing upon the Jewish people; of old you called them to be your chosen nation.\n— Lord, in your light may we see light.\nO Christ, you gave light to the world when the glory of the Creator arose over you, we pray for men of good will that they may walk in your light.\n— Lord, in your light may we see light.\nO Christ, you will reform our lowly body and make it like your glorious one, we pray for our brothers and sisters who have died that they may share in your glory for ever.\n— Lord, in your light may we see light.",
+    "collect": "God our Father,\nin the transfigured glory of Christ your Son,\nyou strengthen our faith\nby confirming the witness of your prophets,\nand show us the splendor of your beloved sons and daughters.\nAs we listen to the voice of your Son,\nhelp us to become heirs to eternal life with him\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "source": "https://test.ebreviary.com/ebreviary/working/ebusaprayer4dviews180.nsf/0994bec781bc81e985257a49007d3a1a/917e7eb0cb80a6f88525775800774303/%24FILE/0806_Eve_Mon.pdf",
+    "collectSource": "https://test.ebreviary.com/ebreviary/working/ebusaprayer4dviews180.nsf/0994bec781bc81e985257a49007d3a1a/917e7eb0cb80a6f88525775800774303/%24FILE/0806_Eve_Mon.pdf"
+  },
+  "0806-mp": {
+    "antiphons": [
+      "Today the Lord Jesus Christ shone with splendor on the mountain, his face like the sun and his clothes white as snow.",
+      "Today the Lord was transfigured and the voice of the Father bore witness to him; Moses and Elijah appeared with him in glory and spoke with him about the death he was to undergo.",
+      "The law was given through Moses and prophecy through Elijah. Radiant in the divine majesty, they were seen speaking with the Lord."
+    ],
+    "psalmodyRefs": [
+      "Psalm 63",
+      "Canticle – Daniel 3:57-88, 56",
+      "Psalm 149"
+    ],
+    "responsory": "With glory and honor, Lord, you have crowned him.\n— With glory and honor, Lord, you have crowned him.\nYou set him over the works of your hands.\n— Lord, you have crowned him.\nGlory to the Father, and to the Son, and to the Holy Spirit,\n— With glory and honor, Lord, you have crowned him.",
+    "gospelAntiphon": "A voice spoke from the cloud: This is my beloved Son in whom I am well pleased; listen to him.",
+    "intercessions": "In the presence of his disciples our Savior was wonderfully transfigured on Mount Tabor. Let us pray to him with confidence:\n— Lord, in your light may we see light.\nFather of mercies, you glorified your heavenly Son and revealed yourself in the bright cloud, grant that we may listen in faith to the word of Christ.\n— Lord, in your light may we see light.\nO God, you have filled your chosen people with the bounty of your house; grant that we may always find the source of our life in the body of Christ.\n— Lord, in your light may we see light.\nO God, you have scattered the darkness with your light and have poured your light into our hearts so that we might look upon the radiant face of Jesus Christ, nourish in us the desire to contemplate your beloved Son.\n— Lord, in your light may we see light.\nO God, according to your plan, you have called us to holiness by your grace, which you have revealed in Jesus Christ. Through your Gospel show to all mankind the glorious splendor of unending life.\n— Lord, in your light may we see light.\nLoving Father, you have so loved us that we have been called to be sons of God; when Christ comes, grant that we may be like him.\n— Lord, in your light may we see light.",
+    "collect": "God our Father,\nin the transfigured glory of Christ your Son,\nyou strengthen our faith\nby confirming the witness of your prophets,\nand show us the splendor of your beloved sons and daughters.\nAs we listen to the voice of your Son,\nhelp us to become heirs to eternal life with him\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "source": "https://carmelprays.com/morningprayer-feast-of-the-transfiguration-of-the-lord",
+    "collectSource": "https://test.ebreviary.com/ebreviary/working/ebusaprayer4dviews180.nsf/0994bec781bc81e985257a49007d3a1a/917e7eb0cb80a6f88525775800774303/%24FILE/0806_Eve_Mon.pdf"
+  },
+  "0914-mp": {
+    "antiphons": [
+      "To destroy the power of hell Christ died upon the cross; clothed in strength and glory, he triumphed over death.",
+      "The Lord hung upon the cross to wash away our sins in his own blood. How splendid is that blessed cross.",
+      "How radiant is that precious cross which brought us our salvation. In the cross we are victorious, through the cross we shall reign, by the cross all evil is destroyed, alleluia."
+    ],
+    "psalmodyRefs": [
+      "Psalm 63",
+      "Canticle – Daniel 3:57-88, 56",
+      "Psalm 149"
+    ],
+    "responsory": "We adore you, O Christ, and we bless you.\n— We adore you, O Christ, and we bless you.\nBy your holy cross you have redeemed the world.\n— And we bless you.\nGlory to the Father, and to the Son, and to the Holy Spirit,\n— We adore you, O Christ, and we bless you.",
+    "gospelAntiphon": "We worship your cross, O Lord, and we praise and glorify your holy resurrection, for the wood of the cross has brought joy to the world.",
+    "intercessions": "Let us pray with confidence to Christ who endured the cross to redeem us.\n— Save us through your cross, O Lord.\nSon of God, you healed the people of Israel when they looked upon the bronze serpent, protect us this day from the deadly wound of sin.\n— Save us through your cross, O Lord.\nSon of Man, just as Moses raised up the serpent in the desert, so you were lifted up on the cross in the sight of all the nations, raise us up to share in the triumph of your cross.\n— Save us through your cross, O Lord.\nOnly-begotten Son of the Father, you were sent into the world so that those who believe in you might not perish, grant unending life to all who long to see you face to face.\n— Save us through your cross, O Lord.\nBeloved Son of the Father, you were not sent to judge the world but to save it, grant faith to our brothers and sisters and bring them on the last day to the joy of heaven.\n— Save us through your cross, O Lord.\nEternal Son of the Father, you came to cast fire on the earth and you longed to see its flame kindled in the hearts of all men, grant that through holiness of life we may come to share in the undying light of your glory.\n— Save us through your cross, O Lord.",
+    "collect": "God our Father,\nin obedience to you\nyour only Son accepted death on the cross\nfor the salvation of mankind.\nWe acknowledge the mystery of the cross on earth.\nMay we receive the gift of redemption in heaven.\nWe ask this through our Lord Jesus Christ,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "source": "https://www.liturgies.net/saints/holycross/morningprayer.htm",
+    "collectSource": "https://test.ebreviary.com/ebreviary/usa2/ebusaprayer4dnav180.nsf/576f0c20d0d4344d852573f2000b9ba2/82a75caff57a16f8852577580077432a/%24FILE/0914_Office_Fri.pdf"
+  },
+  "0914-ep2": {
+    "antiphons": [
+      "What a great work of charity! Death itself died when life was slain on the tree.",
+      "We worship your cross, O Lord, and we commemorate your glorious passion. You suffered for us; have mercy on us.",
+      "We adore you, O Christ, and we bless you, for by your holy cross you have redeemed the world."
+    ],
+    "psalmodyRefs": [
+      "Psalm 110",
+      "Psalm 116",
+      "Canticle – Revelation 4:11; 5:9, 10, 12"
+    ],
+    "responsory": "O glorious cross, on you the King of angels was victorious.\n— O glorious cross, on you the King of angels was victorious.\nAnd he has washed away our sins in his own blood.\n— On you the King of angels was victorious.\nGlory to the Father, and to the Son, and to the Holy Spirit,\n— O glorious cross, on you the King of angels was victorious.",
+    "gospelAntiphon": "O cross, you are the glorious sign of our victory. Through your power may we share in the triumph of Christ Jesus.",
+    "intercessions": "Let us pray with confidence to Christ who endured the cross to save us:\n— Lord, through your cross bring us to the glory of your kingdom.\nO Christ, you emptied yourself, taking the form of a servant and being made like us, grant that your people may follow the example of your humility.\n— Lord, through your cross bring us to the glory of your kingdom.\nO Christ, you humbled yourself and became obedient unto death, even death on a cross, grant that your servants may imitate your obedience and willing acceptance of trials.\n— Lord, through your cross bring us to the glory of your kingdom.\nO Christ, you were raised up by the Father and given the name that is above all other names, may your people, strengthened in the hope of a heavenly resurrection, persevere to the end.\n— Lord, through your cross bring us to the glory of your kingdom.\nO Christ, at your name every knee in heaven, on earth and under the earth will bend in adoration, pour out your love upon all men that they may join together in proclaiming your glory.\n— Lord, through your cross bring us to the glory of your kingdom.\nO Christ, every tongue shall confess that you are Lord to the glory of God the Father, welcome our brothers and sisters who have died into the unfailing joy of your kingdom.\n— Lord, through your cross bring us to the glory of your kingdom.",
+    "collect": "God our Father,\nin obedience to you\nyour only Son accepted death on the cross\nfor the salvation of mankind.\nWe acknowledge the mystery of the cross on earth.\nMay we receive the gift of redemption in heaven.\nWe ask this through our Lord Jesus Christ,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "source": "https://www.ibreviary.com/m2/preghiere.php?b=1&id=783&tipo=Preghiera",
+    "collectSource": "https://test.ebreviary.com/ebreviary/usa2/ebusaprayer4dnav180.nsf/576f0c20d0d4344d852573f2000b9ba2/82a75caff57a16f8852577580077432a/%24FILE/0914_Office_Fri.pdf"
+  }
+});
   const days=['sun','mon','tue','wed','thu','fri','sat'];
   const record=id=>data.records[id]||null;
   function psalter(week,day,which,first=false){
@@ -516,6 +595,13 @@
             gospelAntiphonSource:'https://divineoffice.org/0921-ep2/'
           }:{})};
       }
+    }
+    const lordFeast=summerLordFeastPropers[id];
+    if(lordFeast&&day.rank==='Feast of the Lord'&&!plan.first&&
+      ((day.title==='Transfiguration of the Lord'&&id.startsWith('0806-'))||
+       (day.title==='Exaltation of the Holy Cross'&&id.startsWith('0914-')))&&
+      id.endsWith(which==='L'?'-mp':'-ep2')&&matchesPsalmody(lordFeast.psalmodyRefs,plan.items)){
+      return {...lordFeast,id,proper:true};
     }
     // The solemnity's three distinct appointed offices.
     // No First/Second Vespers interchange or weekday psalmody substitution.
