@@ -15,7 +15,9 @@
     "first": "Numbers 24:2-7, 15-17a",
     "psalm": "Psalm 25:4-5ab, 6 and 7bc, 8-9",
     "gospel": "Matthew 21:23-27",
-    "source": "https://bible.usccb.org/bible/readings/121426.cfm"
+    "source": "https://bible.usccb.org/bible/readings/121426.cfm",
+    "acclamation": "Psalm 85:8",
+    "source_title": "Memorial of Saint John of the Cross, Priest and Doctor of the Church"
   },
   "2026-12-15": {
     "first": "Zephaniah 3:1-2, 9-13",
@@ -1480,5 +1482,13 @@
     "gospel": "John 20:24-29",
     "source_title": "Feast of Saint Thomas, Apostle",
     "source": "https://bible.usccb.org/bible/readings/070327.cfm"
+  },
+  "2027-12-13": {
+    "first": "Numbers 24:2-7, 15-17a",
+    "psalm": "Psalm 25:4-5ab, 6 and 7bc, 8-9",
+    "acclamation": "Psalm 85:8",
+    "gospel": "Matthew 21:23-27",
+    "source_title": "Memorial of Saint Lucy, Virgin and Martyr",
+    "source": "https://bible.usccb.org/bible/readings/121327.cfm"
   }
 }
