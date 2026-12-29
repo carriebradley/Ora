@@ -243,6 +243,48 @@
       }
     }
   });
+  // Ordinary Sundays 25–27: direct full mirror Offices corroborated by
+  // indexed Divine Office. For 25 use the exact CarmelPrays antiphons,
+  // avoiding mirror transcription errors; the historical collect has
+  // "come", not the CarmelPrays "reach" variant (dated Office agrees).
+  // For 26 the parish Vespers booklet confirms the older collect; for
+  // 27 the historical eBreviary confirms the old collect and EP II.
+  const autumnSundayPropers=Object.freeze({
+    "25": {
+      "antiphons": {
+        "ep1": "Go into my vineyard, and I will pay you a just wage.",
+        "mp": "The greatest among you will be your servant, says the Lord; for I will lift up in glory the man who humbles himself.",
+        "ep2": "No servant can obey two masters: you cannot serve God and the love of money at the same time."
+      },
+      "collect": "Father, guide us,\nas you guide creation according to your law of love.\nMay we love one another\nand come to perfection\nin the eternal life prepared for us.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+      "collectSource": "https://romansacristan.blogspot.com/2008/09/comparison-of-prayers-25th-sunday-per.html",
+      "antiphonSources": {
+        "ep1": "https://carmelprays.com/evening-prayer-i-for-the-twenty-fifth-sunday-of-ordinary-time-a",
+        "mp": "https://carmelprays.com/morning-prayer-for-the-twenty-fifth-sunday-in-ordinary-time-a",
+        "ep2": "https://carmelprays.com/evening-prayer-ii-for-the-twenty-fifth-sunday-of-ordinary-time-c"
+      }
+    },
+    "26": {
+      "antiphons": {
+        "ep1": "Not everyone who says: “Lord, Lord,” will enter the kingdom of heaven, but the one who does the will of my heavenly Father, alleluia.",
+        "mp": "Whoever gives you a cup of water in my name because you are a follower of Christ, shall not go unrewarded, says the Lord."
+      },
+      "collect": "Father, you show your almighty power\nin your mercy and forgiveness.\nContinue to fill us with your gifts of love.\nHelp us to hurry toward the eternal life you promise\nand come to share in the joys of your kingdom.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\nGod, for ever and ever.\n— Amen.",
+      "collectSource": "https://irp.cdn-website.com/a14b0919/files/uploaded/Vespers%20-%2026th%20Sunday%20in%20OT%2C%20Pss%20II.pdf#page=9",
+      "antiphonSources": {}
+    },
+    "27": {
+      "antiphons": {
+        "mp": "Let the little children come to me, for they are at home in my Father’s kingdom.",
+        "ep2": "Tell yourselves: We are useless servants, for we did only what we should have done."
+      },
+      "collect": "Father,\nyour love for us\nsurpasses all our hopes and desires.\nForgive our failings,\nkeep us in your peace\nand lead us in the way of salvation.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+      "collectSource": "https://irp-cdn.multiscreensite.com/a14b0919/files/uploaded/Vespers%201004_Eve_Sun.pdf#page=8",
+      "antiphonSources": {
+        "ep2": "https://irp-cdn.multiscreensite.com/a14b0919/files/uploaded/Vespers%201004_Eve_Sun.pdf"
+      }
+    }
+  });
   const days=['sun','mon','tue','wed','thu','fri','sat'];
   const record=id=>data.records[id]||null;
   function psalter(week,day,which,first=false){
@@ -649,6 +691,21 @@
       if(day.rank==='Sunday'&&id==='ord-w27-sun-ep1'&&which==='V'&&plan.first){
         selected.gospelAntiphon=record('lent-w02-fri-mp').gospelAntiphon;
         selected.gospelAntiphonSource='https://divineoffice.org/ord-w27-sun-ep1/';
+      }
+      // Retain the already verified 26 EP II and 27 EP I antiphons.
+      if(day.rank==='Sunday'&&day.temporal&&plan.dow===0){
+        const match=/^ord-w(25|26|27)-sun-(mp|ep1|ep2)$/.exec(id);
+        const hour=which==='L'?'mp':plan.first?'ep1':'ep2';
+        if(match&&match[2]===hour&&plan.pw===(Number(match[1])-1)%4+1){
+          const r=autumnSundayPropers[match[1]];
+          selected.collect=r.collect;
+          selected.collectSource=r.collectSource;
+          if(r.antiphons[hour]){
+            selected.gospelAntiphon=r.antiphons[hour];
+            selected.gospelAntiphonSource=r.antiphonSources[hour]||
+              'https://www.liturgies.net/Liturgies/Catholic/loh/week'+match[1]+'sunday'+hour+'.htm';
+          }
+        }
       }
       // Vol IV Proper of Seasons 437 (Christian Prayer 636).
       // Direct First Vespers witness and independent Liturgies.net

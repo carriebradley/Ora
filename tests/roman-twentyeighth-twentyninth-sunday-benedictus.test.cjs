@@ -17,6 +17,6 @@ test('Twenty-eighth and Twenty-ninth Sundays reuse the exact witnessed bundled B
 });
 test('Saturday and Sunday Vespers and neighboring Sunday remain untouched',()=>{
  for(const s of ['2027-10-09','2027-10-10','2027-10-16','2027-10-17'])assert.equal(selected(s,'V').gospelAntiphon,undefined,s);
- assert.equal(selected('2027-10-03','L').gospelAntiphon,undefined);
+ assert.notEqual(selected('2027-10-03','L').gospelAntiphon,selected('2027-10-10','L').gospelAntiphon);
  assert.equal(selected('2027-10-24','L').gospelAntiphon,undefined);
 });
