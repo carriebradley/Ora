@@ -2204,3 +2204,12 @@ test('December 21 late Advent lists both verified first-reading options without 
  for(const ref of ['Song of Songs 2:8-14 or Zephaniah 3:14-18a','Psalm 33:2-3, 11-12, 20-21','Luke 1:39-45','U.S. Lectionary 197','/readings/122127.cfm','no separate Alleluia citation is printed']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Isaiah 7:10-14|Luke 1:26-38|Luke 1:46-56/);
 });
+
+test('December 23 late Advent weekday keeps exact citations and no invented Alleluia citation offline',async()=>{
+ const date='2027-12-23';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Malachi 3:1-4, 23-24','Psalm 25:4-5ab, 8-9, 10 and 14','Luke 1:57-66','U.S. Lectionary 199','/readings/122327.cfm','no separate Alleluia citation is printed']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Luke 1:46-56|Luke 1:67-79|2439184740/);
+});

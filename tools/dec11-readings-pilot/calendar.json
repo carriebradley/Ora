@@ -938,5 +938,10 @@
     "title": "4th Sunday of Advent",
     "rank": "Sunday",
     "season": "Advent"
+  },
+  "2027-12-23": {
+    "title": "Thursday, December 23 — weekday of Advent",
+    "rank": "Weekday",
+    "season": "Advent"
   }
 }
