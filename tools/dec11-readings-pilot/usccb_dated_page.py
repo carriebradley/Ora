@@ -635,7 +635,8 @@ def _apply_verified(exp: Expectation, verified: dict) -> Expectation:
     psalm_response_pairs = row.get('psalm_response_pairs', 0)
     psalm_response_reference = row.get('psalm_response_reference', '')
     if (('combined_gospel_heading' in row or 'combined_gospel_hashes' in row) and
-            (first_options or optional_sequence or psalm_response_pairs or
+            (first_options or optional_sequence or
+             (psalm_response_pairs and not psalm_response_reference) or
              not valid_combined_gospel_witness(combined_gospel_heading, combined_gospel_hashes, gospel_options, source_title))):
         return _unsupported(exp.date, exp.calendar, 'verified_combined_gospel_witness_invalid')
     if (not isinstance(gospel_options, list) or
@@ -832,7 +833,9 @@ def check_sections(sections, spec: FormSpec, known: Optional[dict] = None, *, da
             # This date's witnessed choices are recurring refrains within
             # one psalm, not alternate readings. The RSS may use one refrain.
             markers = sum(is_or_marker(line) for line in t.splitlines())
-            if alternatives:
+            # A separately hash-witnessed combined Gospel has its own
+            # strict ordered option checks. No other role is exempted.
+            if alternatives and not (r == GOS and spec.combined_gospel_heading):
                 bad.append(f'unexpected_printed_option:{r}')
             if r == PS and dated_page and markers != spec.psalm_response_pairs:
                 bad.append('psalm_response_pair_count_mismatch')
