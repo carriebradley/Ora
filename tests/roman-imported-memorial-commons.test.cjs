@@ -33,11 +33,16 @@ test('imported calendar memorials use the verified Common Gospel antiphon, not a
   assert.doesNotMatch(html,/<li>(?:Benedictus|Magnificat) antiphon<\/li>/);
   assert.match(html,/<li>Concluding prayer<\/li>/);
  }
- for(const [m,d,h] of [[8,20,'L'],[8,20,'V'],[8,21,'V']]){
+ for(const [m,d,h] of [[8,20,'L'],[8,20,'V']]){
   const date=L.D(2027,m,d),p=H.modernPsalmody(L,date,h,options),r=RT.select(L,p.d,h,options,p);
   assert.equal(r?.gospelAntiphon,undefined);
   assert.match(H.modern(L,date,h,options),/<li>(?:Benedictus|Magnificat) antiphon<\/li>/);
  }
+ // Saturday evening is the newly verified 21st Sunday, not Pius X.
+ const saturday=L.D(2027,8,21),plan=H.modernPsalmody(L,saturday,'V',options);
+ assert.equal(RT.properId(L,plan.d,'V',options,plan.first),'ord-w21-sun-ep1');
+ assert.notEqual(RT.select(L,plan.d,'V',options,plan).gospelAntiphon,RT.record('1203-mp').gospelAntiphon);
+ assert.doesNotMatch(H.modern(L,saturday,'V',options),/roman-office-coverage/);
 });
 
 test('July 29 uses the confirmed 2024 Martha, Mary and Lazarus proper at the two retained Hours',()=>{

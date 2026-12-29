@@ -153,6 +153,51 @@
       "collectSource": "https://praytellblog.com/index.php/2010/06/25/the-new-translation-under-the-microscope/"
     }
   });
+  // August Sundays 18, 19 and 21: keep the already verified Lauds
+  // antiphons; fill only the missing Vespers refrains and older collects.
+  // 18: publisher's Volume IV sample p.53, three full mirror offices.
+  // 19: historical collect, CCBI and dated Office witnesses; correct
+  // mirror transcription errors in Vespers using the full lay Dominican
+  // booklet and corroborating indexed Office text.
+  // 21: 2012 eBreviary weekday collect and historical Vespers booklet;
+  // the full St Patrick antiphon matches the indexed Sunday EP II text.
+  const augustSundayPropers=Object.freeze({
+    "18": {
+      "antiphons": {
+        "ep1": "A great crowd gathered around Jesus, and they had nothing to eat. He called his disciples and said: I have compassion on all these people.",
+        "ep2": "Brothers, if you desire to be truly rich, set your heart on true riches."
+      },
+      "collect": "Father of everlasting goodness,\nour origin and guide,\nbe close to us\nand hear the prayers of all who praise you.\nForgive our sins and restore us to life.\nKeep us safe in your love.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+      "collectSource": "https://b2c-cbp-assets.s3.amazonaws.com/pdfs/9780899424040.pdf#page=5",
+      "antiphonSources": {
+        "ep1": "https://b2c-cbp-assets.s3.amazonaws.com/pdfs/9780899424040.pdf#page=5"
+      }
+    },
+    "19": {
+      "antiphons": {
+        "ep1": "Lord, bid me walk across the waters. Jesus reached out to take hold of Peter, and said: O man of little faith, why did you falter?",
+        "ep2": "Where your treasure is, there is your heart, says the Lord."
+      },
+      "collect": "Almighty and ever-living God,\nyour Spirit made us your children,\nconfident to call you Father.\nIncrease your Spirit within us\nand bring us to our promised inheritance.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+      "collectSource": "https://lectionarystudies.com/studyl/lsunday19b.html",
+      "antiphonSources": {
+        "ep1": "https://laydomhouston.org/wp-content/uploads/2018/06/pslam-tones-9jun2018.pdf",
+        "ep2": "https://divineoffice.org/ord-w19-sun-ep2/"
+      }
+    },
+    "21": {
+      "antiphons": {
+        "ep1": "You are Christ, the Son of the living God. Blessed are you, Simon, son of John.",
+        "ep2": "Many shall come from the east and the west, and they shall sit down with Abraham and Isaac and Jacob in the kingdom of heaven."
+      },
+      "collect": "Father,\nhelp us to seek the values\nthat will bring us lasting joy in this changing world.\nIn our desire for what you promise\nmake us one in mind and heart.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+      "collectSource": "https://test.ebreviary.com/ebreviary/usa2/ebusaprayer4dnav180.nsf/576f0c20d0d4344d852573f2000b9ba2/6e282f76cd73b6c7852577580077431d/%24FILE/0901_Office_Sat.pdf#page=9",
+      "antiphonSources": {
+        "ep1": "https://www.liturgies.net/Liturgies/Catholic/loh/week21sundayep1.htm",
+        "ep2": "https://www.liturgies.net/saints/patrick/readings.htm"
+      }
+    }
+  });
   const days=['sun','mon','tue','wed','thu','fri','sat'];
   const record=id=>data.records[id]||null;
   function psalter(week,day,which,first=false){
@@ -500,6 +545,21 @@
           .replace(/^Simon Peter said: /,'').replace('; and we believe','. We believe')
           .replace('you are the Christ','you are Christ');
         selected.gospelAntiphonSource='https://divineoffice.org/ord-w21-sun-mp/';
+      }
+      // Unlike the Lauds antiphons, these fields were still absent.
+      if(day.rank==='Sunday'&&day.temporal&&plan.dow===0){
+        const match=/^ord-w(18|19|21)-sun-(mp|ep1|ep2)$/.exec(id);
+        const hour=which==='L'?'mp':plan.first?'ep1':'ep2';
+        if(match&&match[2]===hour&&plan.pw===(Number(match[1])-1)%4+1){
+          const r=augustSundayPropers[match[1]];
+          selected.collect=r.collect;
+          selected.collectSource=r.collectSource;
+          if(hour!=='mp'){
+            selected.gospelAntiphon=r.antiphons[hour];
+            selected.gospelAntiphonSource=r.antiphonSources[hour]||
+              'https://www.liturgies.net/Liturgies/Catholic/loh/week'+match[1]+'sunday'+hour+'.htm';
+          }
+        }
       }
       // Vol IV Proper of Seasons 375 and 409 (Christian Prayer 634
       // and 635). Both direct Sunday offices and the dated October 2021
