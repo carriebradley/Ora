@@ -454,6 +454,38 @@
   // booklet. Clare: directly witnessed older prayer corroborated by
   // 2023 parish Vespers p.10; Bernard: August 2011 Office transcription
   // and a second independent historical Office witness.
+  // September memorials: historical First Edition concluding prayers.
+  // Gregory: directly inspected 2012 eBreviary p.9, with the two
+  // Proper antiphons corroborated by dated Office witnesses.
+  // Claver: 2024 pontifical Vespers at the UN (Archdiocese of New York).
+  // Chrysostom and Jerome: 2010 bishops' booklet and Carthusian
+  // Diurnal corroborate the older prayer bodies. The dated 2025
+  // eBreviary Chrysostom Office witness prints the God ending.
+  const septemberMemorialPropers=Object.freeze({
+  "0903": {
+    "title": "Saint Gregory the Great, Pope and Doctor",
+    "collect": "Father,\nyou guide your people with kindness\nand govern us with love.\nBy the prayers of Saint Gregory\ngive the spirit of wisdom\nto those you have called to lead your Church.\nMay the growth of your people in holiness\nbe the eternal joy of our shepherds.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "source": "https://test.ebreviary.com/ebreviary/working/ebusaprayer4dviews180.nsf/0994bec781bc81e985257a49007d3a1a/5f9ed3b4dc75e3bf852577580077431f/%24FILE/0903_Office_Mon.pdf#page=9",
+    "mp": "Gregory, an outstanding pastor of the Church, has left us a splendid example and rule of life, a guide for all who shepherd God's people.",
+    "ep2": "Gregory put into practice all that he preached so that he might be a living example of the spiritual message he proclaimed.",
+    "antiphonSource": "https://www.liturgies.net/saints/gregorythegreat/readings.htm"
+  },
+  "0909": {
+    "title": "Saint Peter Claver, Priest",
+    "collect": "God of mercy and love,\nyou offer all peoples the dignity of sharing in your life.\nBy the example and prayers of Saint Peter Claver,\nstrengthen us to overcome all racial hatreds\nand to love each other as brothers and sisters.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\nGod, for ever and ever.\n— Amen.",
+    "source": "https://thegoodnewsroom.org/un-secretary-general-archbishop-caccia-prays-for-peace-ahead-of-new-united-nations-session/"
+  },
+  "0913": {
+    "title": "Saint John Chrysostom, Bishop and Doctor",
+    "collect": "Father, the strength of all who trust in you,\nyou made John Chrysostom\nrenowned for his eloquence\nand heroic in his sufferings.\nMay we learn from his teaching\nand gain courage from his patient endurance.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\nGod, for ever and ever.\n— Amen.",
+    "source": "https://familyofsites.bishopsconference.org.uk/thepapalvisit/wp-content/uploads/sites/5/pdfmp3/pdfmp3/31ca6e4334c14e7682a3dd07da52d523.pdf#page=51"
+  },
+  "0930": {
+    "title": "Saint Jerome, Priest and Doctor",
+    "collect": "Father,\nyou gave Saint Jerome delight\nin his study of holy Scripture.\nMay your people find in your word\nthe food of salvation and the fountain of life.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "source": "https://familyofsites.bishopsconference.org.uk/thepapalvisit/wp-content/uploads/sites/5/pdfmp3/pdfmp3/31ca6e4334c14e7682a3dd07da52d523.pdf#page=436"
+  }
+});
   const augustSaintPropers=Object.freeze({
   // Monica: historical collect corroborated by Carthusian Diurnal pp325–326
   // and Deacon Kandra 2015. Augustine: 2012 eBreviary collect; the
@@ -1144,6 +1176,19 @@
             selected.gospelAntiphonSource=r.source;
             selected.properEdition='1992 approved supplement';
             selected.supplementCopyright='English translation from The Liturgy of the Hours (Supplement, 1992), International Commission on English in the Liturgy Corporation. All rights reserved.';
+          }
+        }
+      }
+      const septemberMatch=/^(0903|0909|0913|0930)-(mp|ep2)$/.exec(id);
+      if(day.rank==='Memorial'&&!plan.first&&septemberMatch&&
+        septemberMatch[2]===(which==='L'?'mp':'ep2')){
+        const r=septemberMemorialPropers[septemberMatch[1]];
+        if(day.title===r.title){
+          selected.collect=r.collect;
+          selected.collectSource=r.source;
+          if(r[septemberMatch[2]]){
+            selected.gospelAntiphon=r[septemberMatch[2]];
+            selected.gospelAntiphonSource=r.antiphonSource;
           }
         }
       }
