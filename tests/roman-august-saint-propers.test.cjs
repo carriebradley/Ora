@@ -3,6 +3,16 @@ const L=require('../calendar'),H=require('../hours'),RT=require('../roman-office
 L.setData(require('../data'));
 const hash=v=>require('node:crypto').createHash('sha256').update(JSON.stringify(v)).digest('hex');
 const exact={
+  "0827": {
+    "collect": "683db8bda79b44fcf85ebe2008449d3e0f22a48ba4463542a3b662b24b4c36f8",
+    "mp": {"gospelAntiphon": "6df377c952f66f6b2ebb54d37fca999c2176d4296cc301da418f2307398ae72c"},
+    "ep2": {"gospelAntiphon": "18b80635f5b6537b69eaf0408c74846fab6871f7e044ed3dd290c15a0dd1d53a"}
+  },
+  "0828": {
+    "collect": "c972e30e0c4811460a38329d12387c1f7641ff4f774fd4467660a1e0bf6e7416",
+    "mp": {"gospelAntiphon": "2ff4143a1ea9cf53e2f33e50e36834616e7e361b6f121bdd4a2f44b5d7246d18"},
+    "ep2": {"gospelAntiphon": "647fbe471c70b6a319edc490128531d6f1e485afeaf8258f23d724f96d72e3c3"}
+  },
   "0810": {
     "collect": "261780d317f11eb8af22551db84a3af34aabfa8349901a44765d947eeb674f97",
     "mp": {
