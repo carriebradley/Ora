@@ -462,6 +462,9 @@ class FormSpec:
     acclamation_uncited: bool = False  # explicit witness prints text without a Scripture citation
     combined_gospel_heading: str = ''  # exact independently witnessed combined citation
     combined_gospel_hashes: tuple = ()  # ordered normalized bodies, independently compared
+    second_options: tuple = ()  # separately witnessed, ordered second-reading alternatives
+    combined_second_heading: str = ''  # exact independently witnessed combined citation
+    combined_second_hashes: tuple = ()  # ordered normalized bodies
 
 
 @dataclass
@@ -629,6 +632,9 @@ def _apply_verified(exp: Expectation, verified: dict) -> Expectation:
     first_options = row.get('first_options', [])
     combined_gospel_heading = row.get('combined_gospel_heading', '')
     combined_gospel_hashes = row.get('combined_gospel_hashes', [])
+    second_options = row.get('second_options', [])
+    combined_second_heading = row.get('combined_second_heading', '')
+    combined_second_hashes = row.get('combined_second_hashes', [])
     acclamation_uncited = row.get('acclamation_uncited', False)
     source_title = row.get('source_title', '')
     optional_sequence = row.get('optional_sequence', '')
@@ -639,6 +645,15 @@ def _apply_verified(exp: Expectation, verified: dict) -> Expectation:
              (psalm_response_pairs and not psalm_response_reference) or
              not valid_combined_gospel_witness(combined_gospel_heading, combined_gospel_hashes, gospel_options, source_title))):
         return _unsupported(exp.date, exp.calendar, 'verified_combined_gospel_witness_invalid')
+    if any(k in row for k in ('second_options', 'combined_second_heading', 'combined_second_hashes')):
+        if (R2 not in base.roles or first_options or gospel_options or optional_sequence
+                or psalm_response_pairs or acclamation_uncited
+                or not isinstance(source_title, str)
+                or not valid_combined_gospel_witness(combined_second_heading, combined_second_hashes, second_options, source_title)
+                or not isinstance(row.get('second'), str)
+                or row['second'] != ' or '.join(second_options)
+                or len(cite_alts(row['second'])) != 2):
+            return _unsupported(exp.date, exp.calendar, 'verified_combined_second_witness_invalid')
     if (not isinstance(gospel_options, list) or
             (gospel_options and (len(gospel_options) < 2 or
              any(not isinstance(c, str) or len(cite_alts(c)) != 1 for c in gospel_options) or
@@ -665,7 +680,9 @@ def _apply_verified(exp: Expectation, verified: dict) -> Expectation:
     forms = {exp.default: FormSpec(base.key, base.label, base.variants, base.roles, verified_pins(row),
                                    base.words, 'caller-supplied verified table', tuple(gospel_options), source_title, optional_sequence, psalm_response_pairs, psalm_response_reference,
                                    first_options=tuple(first_options), acclamation_uncited=acclamation_uncited,
-                                   combined_gospel_heading=combined_gospel_heading, combined_gospel_hashes=tuple(combined_gospel_hashes))}
+                                   combined_gospel_heading=combined_gospel_heading, combined_gospel_hashes=tuple(combined_gospel_hashes),
+                                   second_options=tuple(second_options), combined_second_heading=combined_second_heading,
+                                   combined_second_hashes=tuple(combined_second_hashes))}
     mem = row.get('memorial')
     if isinstance(mem, dict) and mem.get('first') and mem.get('gospel'):
         forms['memorial'] = FormSpec('memorial', 'Memorial option (separate from the day\'s default readings)', ('',),
@@ -866,6 +883,30 @@ def check_sections(sections, spec: FormSpec, known: Optional[dict] = None, *, da
                     bad.append('duplicate_first_option_text')
                 if any(is_or_marker(line) for b in bodies for line in b.splitlines()):
                     bad.append('unseparated_first_option')
+        # The witnessed long/short second reading follows the same separation
+        # rule, but cannot opt into other alternative structures.
+        if spec.second_options:
+            if r != R2:
+                if alternatives:
+                    bad.append(f'unexpected_printed_option:{r}')
+                if any(is_or_marker(line) for line in t.splitlines()):
+                    bad.append(f'unseparated_option:{r}')
+            if r == R2:
+                expected = tuple(cite_alts(c) for c in spec.second_options)
+                refs = (cite_alts(s.get('cite', '')), *(
+                    cite_alts(a.get('cite', '')) for a in alternatives
+                    if isinstance(a, dict) and isinstance(a.get('cite'), str)))
+                if (dated_page or alternatives) and refs != expected:
+                    bad.append('second_options_mismatch')
+                elif not dated_page and not alternatives and refs[0] not in expected:
+                    bad.append('second_option_mismatch')
+                bodies = [t, *(a['text'] for a in alternatives
+                              if isinstance(a, dict) and isinstance(a.get('text'), str))]
+                normalized = [' '.join(b.split()) for b in bodies]
+                if len(set(normalized)) != len(normalized):
+                    bad.append('duplicate_second_option_text')
+                if any(is_or_marker(line) for b in bodies for line in b.splitlines()):
+                    bad.append('unseparated_second_option')
         # Explicitly witnessed option structures are date-scoped. A dated page
         # must contain all printed choices in order, not one flattened body.
         # The RSS feed may legitimately publish just either authorized Gospel.
@@ -999,18 +1040,23 @@ def dated_known_sets(spec: FormSpec, target: dt.date, sections: list, known: dic
 
 
 def separate_witnessed_combined_gospel(sections, spec):
+    return separate_witnessed_combined_options(sections, GOS, spec.combined_gospel_heading,
+                                              spec.combined_gospel_hashes, spec.gospel_options)
+
+
+def separate_witnessed_combined_options(sections, role, heading, expected_hashes, options):
     """Return a separated copy only for an exact witnessed pair of bodies.
     The hash gate is deliberately stronger than a citation/Or-marker check:
     any changed, swapped, merged or missing prose requires fresh evidence.
     RSS and previous archive records do not pass through this function.
     """
     matches = [i for i, section in enumerate(sections)
-               if classify_label(section.get('label')) == GOS]
+               if classify_label(section.get('label')) == role]
     if len(matches) != 1:
         return None
     idx = matches[0]
     section = sections[idx]
-    if section.get('cite') != spec.combined_gospel_heading or section.get('alternatives'):
+    if section.get('cite') != heading or section.get('alternatives'):
         return None
     lines = section.get('text', '').splitlines()
     markers = [i for i, line in enumerate(lines) if is_or_marker(line)]
@@ -1022,11 +1068,11 @@ def separate_witnessed_combined_gospel(sections, spec):
         return None
     hashes = tuple(hashlib.sha256(' '.join(body.split()).encode('utf-8')).hexdigest()
                    for body in bodies)
-    if hashes != spec.combined_gospel_hashes:
+    if hashes != expected_hashes:
         return None
     out = copy.deepcopy(sections)
-    out[idx].update(cite=spec.gospel_options[0], text=bodies[0],
-                    alternatives=[{'cite': spec.gospel_options[1], 'text': bodies[1]}])
+    out[idx].update(cite=options[0], text=bodies[0],
+                    alternatives=[{'cite': options[1], 'text': bodies[1]}])
     return out
 
 
@@ -1074,6 +1120,13 @@ def validate_page(page: Page, final_url: str, target: dt.date, exp: Expectation,
         separated = separate_witnessed_combined_gospel(sections, spec)
         if separated is None:
             bad.append('combined_gospel_witness_mismatch')
+        else:
+            sections = separated
+    if spec.combined_second_heading:
+        separated = separate_witnessed_combined_options(sections, R2, spec.combined_second_heading,
+                                                       spec.combined_second_hashes, spec.second_options)
+        if separated is None:
+            bad.append('combined_second_witness_mismatch')
         else:
             sections = separated
     known = dated_known_sets(spec, target, sections, exp.known) if not bad else exp.known
