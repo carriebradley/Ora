@@ -2362,3 +2362,20 @@ test('October 3 Sunday preserves distinct long and short Gospel choices',async()
  assert.match(rendered,/Synthetic longer Gospel\.[\s\S]*Mark 10:2-12[\s\S]*Synthetic shorter Gospel\./);
  assert.match(rendered,/12345678/);
 });
+
+test('July 11 Sunday preserves distinct long and short second readings',async()=>{
+ const date='2027-07-11';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const refs=['Amos 7:12-15','Psalm 85:9-10, 11-12, 13-14','Ephesians 1:3-14','Cf. Ephesians 1:17-18','Mark 6:7-13'];
+ const html=render(reading,date,false);
+ for(const ref of [...refs,'Ephesians 1:3-10','U.S. Lectionary 104','071127.cfm'])assert.ok(html.includes(ref),ref);
+ const full={audio:'12345678',sections:refs.map((cite,i)=>({label:['Reading 1','Responsorial Psalm','Reading 2','Alleluia','Gospel'][i],cite,text:i===2?'Synthetic longer second reading.':'Synthetic text'}))};
+ full.sections[2].alternatives=[{cite:'Ephesians 1:3-10',text:'Synthetic shorter second reading.'}];
+ const online=await exercise(null,{date,feed:{[date]:full},reject:true});
+ assert.equal(online.reading.full,full);
+ assert.equal(online.requests,0);
+ const rendered=render(online.reading,date,true);
+ assert.match(rendered,/Synthetic longer second reading\.[\s\S]*Ephesians 1:3-10[\s\S]*Synthetic shorter second reading\./);
+ assert.match(rendered,/12345678/);
+});

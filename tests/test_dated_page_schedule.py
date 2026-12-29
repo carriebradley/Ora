@@ -3334,3 +3334,88 @@ class CombinedGospelWitnessTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class CombinedSecondWitnessTests(unittest.TestCase):
+    day = '2027-07-11'
+    neighbor = '2027-07-12'
+    title = 'Fifteenth Sunday in Ordinary Time'
+    refs = ('Amos 7:12-15', 'Psalm 85:9-10, 11-12, 13-14', 'Cf. Ephesians 1:17-18', 'Mark 6:7-13')
+    options = ['Ephesians 1:3-14', 'Ephesians 1:3-10']
+    heading = 'Ephesians 1:3-14 or 1:3-10'
+    long = 'Synthetic longer second reading.\nIts distinct second line.'
+    short = 'Synthetic shorter second reading.\nIts own distinct second line.'
+
+    def setup_case(self):
+        import hashlib
+        url = U.page_url(dt.date.fromisoformat(self.day))
+        row = PRODUCTION_VERIFIED[self.day]
+        self.assertEqual(row['second_options'], self.options)
+        self.assertEqual(row['combined_second_heading'], self.heading)
+        self.assertEqual(row['combined_second_hashes'], [
+            '6340e3f566f03ec0773211717d9d18cce0384ba6a30f47e387148181393af9fa',
+            'f80ba3a4f2878720792b2e765b2629d24e9a2d64a0b7d8ea55a3f994fba3ebb8'])
+        test_row = dict(row, combined_second_hashes=[
+            hashlib.sha256(' '.join(body.split()).encode()).hexdigest()
+            for body in (self.long, self.short)])
+        verified = {k:v for k,v in PRODUCTION_VERIFIED.items() if k != self.neighbor}
+        verified[self.day] = test_row
+        def block(label,cite,body):
+            return (f'<header class="content-header"><h3 class="name">{label}</h3>'
+                    f'<p class="address"><a>{cite}</a></p></header>'+body)
+        blocks = block('Reading I',self.refs[0],'<p>Synthetic first reading.</p>')
+        blocks += block('Responsorial Psalm',self.refs[1],'<p>Synthetic psalm text.</p>')
+        blocks += block('Reading II',self.heading,'<p>'+self.long.replace('\n','<br>')+'</p><p>Or</p><p>'+self.short.replace('\n','<br>')+'</p>')
+        blocks += block('Alleluia',self.refs[2],'<p>Synthetic acclamation text.</p>')
+        blocks += block('Gospel',self.refs[3],'<p>Synthetic gospel text.</p>')
+        page = (f'<html><head><title>{self.title} | USCCB</title><link rel="canonical" href="{url}"></head>'
+                f'<body><time datetime="{self.day}">{self.day}</time><h2>{self.title}</h2><div class="b-verse"><div class="innerblock">{blocks}</div></div></body></html>')
+        saved = {self.day:dict(sections=[],audio='12345678'), self.neighbor:dict(sections=[],audio='23456789')}
+        return url, verified, page, saved
+
+    def test_exact_second_reading_options_import_and_retain_audio_neighbor(self):
+        url, verified, page, saved = self.setup_case()
+        now = self.day+'T12:00:00-04:00'
+        rep, fetch = plan(now,arch=saved,fetch=Fetcher({url:page}),verified=verified)
+        self.assertEqual(rep['changed'],[self.day],rep['dates'])
+        self.assertEqual(fetch.urls,[url])
+        rec=rep['candidate'][self.day]
+        self.assertEqual(rec['audio'],saved[self.day]['audio'])
+        self.assertEqual(rep['candidate'][self.neighbor],saved[self.neighbor])
+        self.assertEqual([s['cite'] for s in rec['sections']],list(self.refs[:2])+[self.options[0]]+list(self.refs[2:]))
+        self.assertEqual(rec['sections'][2]['text'],self.long)
+        self.assertEqual(rec['sections'][2]['alternatives'],[dict(cite=self.options[1],text=self.short)])
+        repeat,fetch=plan(now,arch=rep['candidate'],fetch=Fetcher({}),verified=verified)
+        self.assertEqual(repeat['candidate'],rep['candidate'])
+        self.assertEqual(fetch.urls,[])
+        for bad in (page.replace('<p>Or</p>','<p>And</p>'),
+                    page.replace('<p>Or</p>','<p>Or</p><p>Or</p>'),
+                    page.replace('Synthetic shorter second reading.','Changed shorter reading.'),
+                    page.replace(self.heading,'Ephesians 1:3-10 or 1:3-14'),
+                    page.replace(self.title,'Sixteenth Sunday in Ordinary Time'),
+                    page.replace(self.day,self.neighbor)):
+            rep,_=plan(now,arch=saved,fetch=Fetcher({url:bad}),verified=verified)
+            self.assertEqual(rep['candidate'],saved)
+        rep,_=plan(now,arch=saved,fetch=Fetcher({url:page}),verified=PRODUCTION_VERIFIED)
+        self.assertEqual(rep['candidate'],saved)
+
+    def test_rss_accepts_one_cited_option_never_flattened(self):
+        url,verified,page,saved=self.setup_case()
+        day=dt.date.fromisoformat(self.day)
+        exp=U.expectation_for(day,CALENDAR(day),verified,require_verified=True)
+        record=dict(link=url,sections=U.parse_page(page).sections)
+        self.assertTrue(U.validate_record(record,day,exp,saved))
+        for cite in self.options:
+            one=copy.deepcopy(record)
+            one['sections'][2]=dict(label='Reading II',cite=cite,text='Synthetic valid RSS passage.')
+            self.assertEqual(U.validate_record(one,day,exp,saved),[])
+            one['sections'][2]['text']+='\nOr\nSynthetic unwanted extra passage.'
+            self.assertTrue(U.validate_record(one,day,exp,saved))
+        for broken in (dict(combined_second_hashes=[]),
+                       dict(combined_second_hashes=['a'*64,'a'*64]),
+                       dict(combined_second_heading='Ephesians 1:3-14 or 1:3-9'),
+                       dict(second_options=list(reversed(self.options))),
+                       dict(gospel_options=['Mark 6:7-13','Mark 6:7-10']),
+                       dict(first_options=['Amos 7:12-15','Amos 7:12-14']),
+                       dict(psalm_response_pairs=4)):
+            invalid=dict(verified,**{self.day:dict(verified[self.day],**broken)})
+            self.assertFalse(U.expectation_for(day,CALENDAR(day),invalid,require_verified=True).supported)

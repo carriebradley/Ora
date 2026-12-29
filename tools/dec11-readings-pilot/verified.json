@@ -1586,5 +1586,23 @@
     "source": "https://bible.usccb.org/bible/readings/100327.cfm",
     "second": "Hebrews 2:9-11",
     "acclamation": "1 John 4:12"
+  },
+  "2027-07-11": {
+    "first": "Amos 7:12-15",
+    "psalm": "Psalm 85:9-10, 11-12, 13-14",
+    "second": "Ephesians 1:3-14 or Ephesians 1:3-10",
+    "second_options": [
+      "Ephesians 1:3-14",
+      "Ephesians 1:3-10"
+    ],
+    "gospel": "Mark 6:7-13",
+    "combined_second_heading": "Ephesians 1:3-14 or 1:3-10",
+    "combined_second_hashes": [
+      "6340e3f566f03ec0773211717d9d18cce0384ba6a30f47e387148181393af9fa",
+      "f80ba3a4f2878720792b2e765b2629d24e9a2d64a0b7d8ea55a3f994fba3ebb8"
+    ],
+    "source_title": "Fifteenth Sunday in Ordinary Time",
+    "source": "https://bible.usccb.org/bible/readings/071127.cfm",
+    "acclamation": "Cf. Ephesians 1:17-18"
   }
 }
