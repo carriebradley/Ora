@@ -1568,5 +1568,23 @@
     "acclamation": "Matthew 5:3",
     "psalm_response_pairs": 4,
     "psalm_response_reference": "1b"
+  },
+  "2027-10-03": {
+    "first": "Genesis 2:18-24",
+    "psalm": "Psalm 128:1-2, 3, 4-5, 6",
+    "gospel": "Mark 10:2-16 or Mark 10:2-12",
+    "gospel_options": [
+      "Mark 10:2-16",
+      "Mark 10:2-12"
+    ],
+    "combined_gospel_heading": "Mark 10:2-16 or 10:2-12",
+    "combined_gospel_hashes": [
+      "da6892c335f1df2e88abc86271cef04c75eae75ac60c81133dd7c99c50f6225c",
+      "5342368a55a6a38fb5da6b54ea8112e891a0600c68879c2c93e5b8c2f0ec4fd2"
+    ],
+    "source_title": "Twenty-seventh Sunday in Ordinary Time",
+    "source": "https://bible.usccb.org/bible/readings/100327.cfm",
+    "second": "Hebrews 2:9-11",
+    "acclamation": "1 John 4:12"
   }
 }
