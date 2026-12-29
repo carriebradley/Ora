@@ -283,7 +283,42 @@
       "antiphonSources": {
         "ep2": "https://irp-cdn.multiscreensite.com/a14b0919/files/uploaded/Vespers%201004_Eve_Sun.pdf"
       }
-    }
+    },
+      "28": {
+        "antiphons": {
+          "ep1": "A certain man held a banquet and invited many; when it was time for the banquet to begin, he sent his servant to call his guests, for now the feast was ready, alleluia.",
+          "ep2": "One of them, realizing that he had been cured, returned praising God in a loud voice, alleluia."
+        },
+        "collect": "Lord,\nour help and guide,\nmake your love the foundation of our lives.\nMay our love for you express itself\nin our eagerness to do good for others.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\nGod, for ever and ever.\n— Amen.",
+        "collectSource": "https://carmelprays.com/evening-prayer-i-for-the-twenty-eighth-sunday-of-ordinary-time-yeara",
+        "antiphonSources": {
+          "ep1": "https://carmelprays.com/evening-prayer-i-for-the-twenty-eighth-sunday-of-ordinary-time-yeara"
+        }
+      },
+      "29": {
+        "antiphons": {
+          "ep1": "Give to Caesar what belongs to Caesar, but to God what belongs to God, alleluia.",
+          "ep2": "When the Son of Man comes to earth, do you think he will find faith in men’s hearts?"
+        },
+        "collect": "Almighty and ever-living God,\nour source of power and inspiration,\ngive us strength and joy\nin serving you as followers of Christ,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+        "collectSource": "https://test.ebreviary.com/ebreviary/working/ebusaprayer4dviews180.nsf/0994bec781bc81e985257a49007d3a1a/705635060c408704852577580077434e/%24FILE/1020_Eve_Sat.pdf#page=8",
+        "antiphonSources": {
+          "ep1": "https://test.ebreviary.com/ebreviary/working/ebusaprayer4dviews180.nsf/0994bec781bc81e985257a49007d3a1a/705635060c408704852577580077434e/%24FILE/1020_Eve_Sat.pdf",
+          "ep2": "https://carmelprays.com/evening-prayer-ii-for-the-twenty-ninth-sunday-in-ordinary-time-a"
+        }
+      },
+      "30": {
+        "antiphons": {
+          "mp": "Son of David, have pity on me. What do you want me to do for you? Lord, restore my sight.",
+          "ep2": "The publican went home at peace with God, for everyone who exalts himself shall be humbled, and whoever humbles himself shall be exalted."
+        },
+        "collect": "Almighty and ever-living God,\nstrengthen our faith, hope, and love.\nMay we do with loving hearts\nwhat you ask of us\nand come to share the life you promise.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\nGod, for ever and ever.\n— Amen.",
+        "collectSource": "https://www.scs.edu/wp-content/uploads/2023/09/1029_Eve_Sun.pdf#page=9",
+        "antiphonSources": {
+          "mp": "https://divineoffice.org/ord-w30-sun-mp/?accessible=true&date=20251026",
+          "ep2": "https://www.liturgies.net/Liturgies/Catholic/loh/week30sundayep2.htm"
+        }
+      }
   });
   const days=['sun','mon','tue','wed','thu','fri','sat'];
   const record=id=>data.records[id]||null;
@@ -694,7 +729,7 @@
       }
       // Retain the already verified 26 EP II and 27 EP I antiphons.
       if(day.rank==='Sunday'&&day.temporal&&plan.dow===0){
-        const match=/^ord-w(25|26|27)-sun-(mp|ep1|ep2)$/.exec(id);
+        const match=/^ord-w(25|26|27|28|29|30)-sun-(mp|ep1|ep2)$/.exec(id);
         const hour=which==='L'?'mp':plan.first?'ep1':'ep2';
         if(match&&match[2]===hour&&plan.pw===(Number(match[1])-1)%4+1){
           const r=autumnSundayPropers[match[1]];

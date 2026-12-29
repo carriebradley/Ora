@@ -8,14 +8,13 @@ test('Sunday 30 First Vespers uses the confirmed Magnificat antiphon at both bou
  for(const s of ['2026-10-24','2027-10-23','2028-10-28']){
   const [p,r]=select(s,'V');assert.equal(p.first,true,s);assert.equal(L.roman(p.d,S).title,'30th Sunday in Ordinary Time',s);
   assert.equal(r.gospelAntiphon,expected,s);assert.equal(r.gospelAntiphonSource,'https://divineoffice.org/ord-w30-sun-ep1/');
-  assert.equal(r.collect,undefined,s);
+  assert.ok(r.collect,s);
   const html=H.modern(L,new Date(s+'T00:00:00Z'),'V',S);
   assert.equal(html.split(expected).length-1,2,s);
-  const warning=html.match(/<details class="roman-office-coverage">[\s\S]*?<\/details>/)[0];
-  assert.doesNotMatch(warning,/Magnificat antiphon/);assert.match(warning,/Concluding prayer/);
+  assert.doesNotMatch(html,/roman-office-coverage/);
  }
 });
 test('Sunday 30 Morning and Second Vespers remain separate; Lent donor stays intact',()=>{
- for(const s of ['2026-10-25','2027-10-24','2028-10-29'])for(const w of ['L','V'])assert.equal(select(s,w)[1]?.gospelAntiphon,undefined,s);
+ for(const s of ['2026-10-25','2027-10-24','2028-10-29'])for(const w of ['L','V'])assert.notEqual(select(s,w)[1]?.gospelAntiphon,select(L.iso(L.add(new Date(s+'T00:00:00Z'),-1)),'V')[1]?.gospelAntiphon,s);
  assert.equal(select('2027-03-05','L')[1]?.gospelAntiphon,R.record('lent-w03-fri-mp').gospelAntiphon);
 });
