@@ -2537,6 +2537,12 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            title='Friday of the Third Week of Advent',
                            week='Third',truncated_first='Genesis 49:2, 8-9')
 
+    def test_december_23_late_advent_weekday_uncited_acclamation_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-12-23','2027-12-24','Thursday',
+                           ['Malachi 3:1-4, 23-24','Psalm 25:4-5ab, 8-9, 10 and 14','','Luke 1:57-66'],
+                           title='Thursday of the Fourth Week of Advent',
+                           week='Fourth',truncated_first='Malachi 3:1-4')
+
     def check_weekday(self, date, neighbor, weekday, refs, week='Seventh', title=None, truncated_first=None):
         url = U.page_url(dt.date.fromisoformat(date))
         wrong_title = 'Friday of the Ninth Week in Ordinary Time' if title else ('Friday' if weekday=='Thursday' else 'Thursday')+' of the '+week+' Week in Ordinary Time'
