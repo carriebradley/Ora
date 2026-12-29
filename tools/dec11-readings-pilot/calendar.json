@@ -928,5 +928,10 @@
     "title": "Saturday of the 2nd Week of Advent",
     "rank": "Weekday",
     "season": "Advent"
+  },
+  "2027-12-17": {
+    "title": "Friday, December 17 — weekday of Advent",
+    "rank": "Weekday",
+    "season": "Advent"
   }
 }
