@@ -1675,6 +1675,12 @@
       acclamation: 'Luke 3:4, 6', gospel: 'Matthew 17:9a, 10-13',
       sourceNote: 'U.S. Lectionary 186 · dated readings.'
     }),
+    // USCCB dated readings, December 13, 2027, U.S. Lectionary no. 187.
+    '2027-12-13': Object.freeze({
+      first: 'Numbers 24:2-7, 15-17a', psalm: 'Psalm 25:4-5ab, 6 and 7bc, 8-9',
+      acclamation: 'Psalm 85:8', gospel: 'Matthew 21:23-27',
+      sourceNote: 'Memorial of Saint Lucy, Virgin and Martyr · U.S. Lectionary 187.'
+    }),
     // USCCB dated readings, December 17, 2027, U.S. Lectionary no. 193.
     '2027-12-17': Object.freeze({
       first: 'Genesis 49:2, 8-10', psalm: 'Psalm 72:1-2, 3-4ab, 7-8, 17',
@@ -4782,7 +4788,7 @@
   });
   // Check the published build, not the GitHub commit: Pages can lag behind.
   // A visible notice avoids interrupting someone halfway through a prayer.
-  const APP_BUILD = 'ora-v896';
+  const APP_BUILD = 'ora-v897';
   let updateShown = false;
   async function checkForPublishedUpdate() {
     if (document.visibilityState !== 'visible' || updateShown) return;

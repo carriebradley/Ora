@@ -2178,6 +2178,15 @@ test('December 11 Advent weekday keeps all four citations offline',async()=>{
 });
 
 
+test('December 13 Saint Lucy memorial keeps exact dated citations offline',async()=>{
+ const date='2027-12-13';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Numbers 24:2-7, 15-17a','Psalm 25:4-5ab, 6 and 7bc, 8-9','Psalm 85:8','Matthew 21:23-27','U.S. Lectionary 187','/readings/121327.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Sirach 48:1-4|Matthew 17:9a|Isaiah 45:6c-8/);
+});
+
 test('December 17 late Advent weekday keeps exact citations and no invented Alleluia citation offline',async()=>{
  const date='2027-12-17';
  const {reading,requests}=await exercise(null,{date,reject:true});

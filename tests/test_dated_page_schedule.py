@@ -337,8 +337,9 @@ class DecemberCoverageTests(unittest.TestCase):
                                for n, (label, cite) in enumerate(parts, 1))
                 outside = ('<div class="wr-block b-note"><a href="/memorial">Readings for the Optional '
                            'Memorial of Saint John of the Cross</a></div>') if day == 14 else ''
-                page = (f'<link rel="canonical" href="{url}"><time datetime="{iso}"></time>'
-                        f'<div class="wr-block b-lectionary"><h2>Advent readings test</h2></div>'
+                title = 'Memorial of Saint John of the Cross, Priest and Doctor of the Church' if day == 14 else 'Advent readings test'
+                page = (f'<title>{title} | USCCB</title><link rel="canonical" href="{url}"><time datetime="{iso}"></time>'
+                        f'<div class="wr-block b-lectionary"><h2>{title}</h2></div>'
                         f'<div class="wr-block b-verse">{body}</div>{outside}')
                 now = f'2026-12-{day-1:02}T23:00:00+00:00'
                 initial = {iso: {'link': url, 'sections': [], 'audio': '12345', 'audio_suffix': 'test'}}
@@ -348,6 +349,16 @@ class DecemberCoverageTests(unittest.TestCase):
                 self.assertEqual([(x['label'], x['cite']) for x in record['sections']], parts)
                 self.assertEqual((record['audio'], record['audio_suffix']), ('12345', 'test'))
                 self.assertNotIn('Memorial', record['sections'][-1]['text'])
+                if day == 14:
+                    # The complete historical pin must remain distinct by date and title
+                    # even when another year's four Scripture appointments are identical.
+                    for bad in (page.replace(title, 'Memorial of Saint Lucy, Virgin and Martyr'),
+                                page.replace('Psalm 85:8', 'John 1:1'),
+                                page.replace(iso, '2027-12-13')):
+                        rejected, _ = plan(now, arch=initial, fetch=Fetcher({url: bad}))
+                        self.assertEqual(rejected['candidate'], initial)
+                    repeat, _ = plan(now, arch=report['candidate'], fetch=Fetcher({}))
+                    self.assertEqual(repeat['candidate'], report['candidate'])
 
 
 class ChristmasOctaveCoverageTests(unittest.TestCase):
@@ -2615,6 +2626,11 @@ class MayOrdinaryWeekdayCoverage(unittest.TestCase):
                            ['Sirach 48:1-4, 9-11','Psalm 80:2ac and 3b, 15-16, 18-19','Luke 3:4, 6','Matthew 17:9a, 10-13'],
                            title='Saturday of the Second Week of Advent',
                            week='Second',truncated_first='Sirach 48:1-4')
+
+    def test_december_13_lucy_memorial_recovers_without_touching_neighbor(self):
+        self.check_weekday('2027-12-13','2027-12-14','Monday',
+                           ['Numbers 24:2-7, 15-17a','Psalm 25:4-5ab, 6 and 7bc, 8-9','Psalm 85:8','Matthew 21:23-27'],
+                           title='Memorial of Saint Lucy, Virgin and Martyr',truncated_first='Numbers 24:2-7')
 
     def test_december_17_late_advent_weekday_uncited_acclamation_recovers_without_touching_neighbor(self):
         self.check_weekday('2027-12-17','2027-12-18','Friday',
