@@ -304,5 +304,59 @@ class RepeatedAnnualAppointmentTests(unittest.TestCase):
         self.assertIn('wrong_day:'+self.historical+'#memorial', self.validate())
 
 
+    def test_validated_dated_page_keeps_archive_idempotent(self):
+        calls = []
+        def fetch(url):
+            calls.append(url)
+            return U.Fetched(url, 200, self.html)
+        original = {self.target.isoformat():{'sections':[], 'audio':'12345678'},
+                    '2027-12-14':{'sections':[], 'audio':'23456789'}}
+        calendar = lambda d: self.cal if d == self.target else None
+        result = U.prepare_date(self.target, original, {}, fetch, calendar, verified=self.verified, require_verified=True)
+        self.assertTrue(result.accepted, result.reasons)
+        self.assertEqual(result.source,'dated-page')
+        self.assertEqual(result.record['audio'],'12345678')
+        repeat = U.prepare_date(self.target, result.archive, {}, fetch, calendar, verified=self.verified, require_verified=True)
+        self.assertTrue(repeat.accepted, repeat.reasons)
+        self.assertEqual(repeat.source,'archive')
+        self.assertEqual(calls,[self.row['source']])
+        self.assertEqual(repeat.archive,result.archive)
+        self.assertEqual(repeat.archive['2027-12-14'],original['2027-12-14'])
+
+    def test_archive_requires_exact_verified_title_and_complete_pins(self):
+        exp = U.expectation_for(self.target, self.cal, self.verified, require_verified=True)
+        good = {'title':self.title, 'link':self.row['source'], 'sections':U.parse_page(self.html).sections}
+        self.assertEqual(U.validate_record(good,self.target,exp,{},stored_archive=True),[])
+        for title in ('Another day', ''):
+            self.assertIn('wrong_day:'+self.historical,U.validate_record({**good,'title':title},self.target,exp,{},stored_archive=True))
+        missing = {**good,'sections':[x for x in good['sections'] if U.classify_label(x['label']) != U.ACC]}
+        self.assertTrue(U.validate_record(missing,self.target,exp,{},stored_archive=True))
+        self.assertTrue(U.validate_record({**good,'link':self.older['source']},self.target,exp,{},stored_archive=True))
+        malformed = {**good,'sections':[dict(x) for x in good['sections']]}
+        malformed['sections'][0]['alternatives']=[{'cite':'Genesis 1:1','text':'Synthetic alternative passage.'}]
+        self.assertIn('wrong_day:'+self.historical,U.validate_record(malformed,self.target,exp,{},stored_archive=True))
+
+
+    def test_repeated_third_week_wednesday_uses_complete_pin_without_refetch(self):
+        day=dt.date(2027,12,15)
+        title='Wednesday of the Third Week of Advent'
+        row={'first':'Isaiah 45:6c-8, 18, 21c-25','psalm':'Psalm 85:9ab, 10, 11-12, 13-14',
+             'acclamation':'See Isaiah 40:9-10','gospel':'Luke 7:18b-23','source_title':title,'source':U.page_url(day)}
+        older={k:v for k,v in row.items() if k not in ('acclamation','source_title')}
+        older['source']=U.page_url(dt.date(2026,12,16))
+        rows={day.isoformat():row,'2026-12-16':older}
+        cal={'title':'Wednesday of the 3rd Week of Advent','rank':'Weekday','season':'Advent'}
+        sections=[{'label':label,'cite':row[key],'text':'Synthetic passage, sufficiently long for validation.'}
+                  for label,key in [('Reading 1','first'),('Responsorial Psalm','psalm'),('Alleluia','acclamation'),('Gospel','gospel')]]
+        record={'title':title,'link':row['source'],'sections':sections,'audio':'12345678'}
+        saved={day.isoformat():record,'2027-12-16':{'sections':[],'audio':'23456789'}}
+        fetch=MagicMock(side_effect=AssertionError('must not refetch'))
+        result=U.prepare_date(day,saved,{},fetch,lambda d:cal,verified=rows,require_verified=True)
+        self.assertTrue(result.accepted,result.reasons)
+        self.assertEqual(result.source,'archive')
+        self.assertEqual(result.archive,saved)
+        fetch.assert_not_called()
+
+
 if __name__ == '__main__':
     unittest.main()

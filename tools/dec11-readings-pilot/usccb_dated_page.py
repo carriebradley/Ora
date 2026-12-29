@@ -898,7 +898,7 @@ def validate_link(link: str, target: dt.date, spec: FormSpec, *, strict_https_ho
     return bad
 
 
-def validate_record(record, target: dt.date, exp: Expectation, archive: dict, *, form: Optional[str] = None) -> list:
+def validate_record(record, target: dt.date, exp: Expectation, archive: dict, *, form: Optional[str] = None, stored_archive: bool = False) -> list:
     """Validate a record that already has a link + sections (RSS item or stored archive entry)."""
     if not exp.supported:
         return [f'unsupported:{exp.reason}']
@@ -909,7 +909,18 @@ def validate_record(record, target: dt.date, exp: Expectation, archive: dict, *,
     bad = validate_link(link, target, spec, strict_https_host=False)
     if spec is _CHRISTMAS_DAY and link == page_url(target) and bad == ['url_form_mismatch:(none)']:
         bad = []  # a stored Day record from RSS still has to pass all citation and section checks
-    bad += check_sections(record.get('sections'), spec, exp.known)
+    # Once a dated page has been validated and stored, retain that complete
+    # record without requiring another request solely because an older year
+    # has the same three non-Alleluia pins. The record must carry the exact
+    # verified source title, target link and all four pins. RSS is unchanged.
+    known = exp.known
+    if (stored_archive and not bad and spec.source_title
+            and isinstance(record.get('title'), str)
+            and record['title'].casefold() == spec.source_title.casefold()
+            and isinstance(record.get('sections'), list)
+            and all(isinstance(section, dict) for section in record['sections'])):
+        known = dated_known_sets(spec, target, record['sections'], known)
+    bad += check_sections(record.get('sections'), spec, known, dated_page=known != exp.known)
     bad += neighbour_duplicates(record.get('sections'), target, archive)
     return bad
 
@@ -917,8 +928,8 @@ def validate_record(record, target: dt.date, exp: Expectation, archive: dict, *,
 def dated_known_sets(spec: FormSpec, target: dt.date, sections: list, known: dict) -> dict:
     """Ignore only a cross-year legacy default pin lacking the Alleluia cite.
 
-    The caller has already checked the target URL, in-page date and exact
-    source title. A fully pinned plain one-reading appointment can legitimately
+    The caller has checked the target URL and exact source title, plus
+    in-page date evidence for a new dated page. A fully pinned plain one-reading appointment can legitimately
     recur in another year. Retain every conflicting, same-year, memorial or
     special-form comparison, and do not change RSS or neighbour validation.
     """
@@ -929,6 +940,8 @@ def dated_known_sets(spec: FormSpec, target: dt.date, sections: list, known: dic
         return known
     seen = roles_of(sections)
     if (set(seen) != set(ONE_READING) or len(sections) != len(ONE_READING)
+            or any(section.get('alternatives') or not isinstance(section.get('text'), str)
+                   or any(is_or_marker(line) for line in section['text'].splitlines()) for section in sections)
             or any(cite_alts(seen[role].get('cite', '')) != cite_alts(pin)
                    for role, pin in spec.pins.items())):
         return known
@@ -1085,7 +1098,7 @@ def prepare_date(target: dt.date, archive: dict, rss_records: dict, fetch: Calla
         res.reasons += [f'rss:{b}' for b in bad]
     # 2. existing good text is never replaced by the page
     if existing is not None and primary:
-        bad = validate_record(existing, target, exp, archive)
+        bad = validate_record(existing, target, exp, archive, stored_archive=True)
         if not bad:
             return finish('archive', copy.deepcopy(existing), 'Existing record is complete and valid; page not used.')
         res.reasons += [f'archive:{b}' for b in bad]
