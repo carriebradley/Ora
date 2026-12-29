@@ -958,5 +958,10 @@
     "title": "Monday of the 1st Week of Lent",
     "rank": "Weekday",
     "season": "Lent"
+  },
+  "2027-04-05": {
+    "title": "Annunciation of the Lord",
+    "rank": "Solemnity",
+    "season": "Easter Time"
   }
 }
