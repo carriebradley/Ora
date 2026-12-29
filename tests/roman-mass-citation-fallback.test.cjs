@@ -2213,3 +2213,16 @@ test('December 23 late Advent weekday keeps exact citations and no invented Alle
  for(const ref of ['Malachi 3:1-4, 23-24','Psalm 25:4-5ab, 8-9, 10 and 14','Luke 1:57-66','U.S. Lectionary 199','/readings/122327.cfm','no separate Alleluia citation is printed']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Luke 1:46-56|Luke 1:67-79|2439184740/);
 });
+
+test('December 26 Holy Family Year C preserves all witnessed citations without borrowing 2026 alternatives',async()=>{
+ const date='2027-12-26';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Sirach 3:2-6, 12-14 or 1 Samuel 1:20-22, 24-28','Psalm 128:1-2, 3, 4-5. or Psalm 84:2-3, 5-6, 9-10.','Colossians 3:12-21 or Colossians 3:12-17 or 1 John 3:1-2, 21-24','Colossians 3:15a, 16a or Cf. Acts 16:14b','Luke 2:41-52','U.S. Lectionary 17','/readings/122627.cfm']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Genesis 15:1-6|Psalm 105:1-2|Luke 2:22-40|2439186168/);
+ const old=await exercise(null,{date:'2026-12-27',reject:true});
+ const oldHtml=render(old.reading,'2026-12-27',false);
+ assert.ok(oldHtml.includes('Genesis 15:1-6'));
+ assert.doesNotMatch(oldHtml,/Luke 2:41-52|1 Samuel 1:20-22/);
+});
