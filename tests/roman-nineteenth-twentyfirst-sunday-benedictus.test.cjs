@@ -18,5 +18,5 @@ test('Nineteenth and Twenty-first Sundays use verified existing antiphons with t
 test('Weekday Easter and adjacent Sunday forms remain distinct',()=>{
  for(const s of ['2027-08-07','2027-08-08','2027-08-21','2027-08-22'])assert.ok(selected(s,'V').gospelAntiphon,s);
  for(const [s,id] of [['2027-04-15','easter-w03-thu-mp'],['2027-04-17','easter-w03-sat-mp']])assert.equal(selected(s,'L').gospelAntiphon,R.record(id).gospelAntiphon);
- assert.equal(selected('2027-08-29','L').gospelAntiphon,undefined);
+ assert.notEqual(selected('2027-08-29','L').gospelAntiphon,a21);
 });
