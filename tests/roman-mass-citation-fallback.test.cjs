@@ -2176,3 +2176,13 @@ test('December 11 Advent weekday keeps all four citations offline',async()=>{
  for(const ref of ['Sirach 48:1-4, 9-11','Psalm 80:2ac and 3b, 15-16, 18-19','Luke 3:4, 6','Matthew 17:9a, 10-13','U.S. Lectionary 186','/readings/121127.cfm']) assert.ok(html.includes(ref),ref);
  assert.doesNotMatch(html,/Isaiah 41:13-20|Matthew 11:11-15|Luke 3:10-18/);
 });
+
+
+test('December 17 late Advent weekday keeps exact citations and no invented Alleluia citation offline',async()=>{
+ const date='2027-12-17';
+ const {reading,requests}=await exercise(null,{date,reject:true});
+ assert.equal(requests,0);
+ const html=render(reading,date,false);
+ for(const ref of ['Genesis 49:2, 8-10','Psalm 72:1-2, 3-4ab, 7-8, 17','Matthew 1:1-17','U.S. Lectionary 193','/readings/121727.cfm','no separate Alleluia citation is printed']) assert.ok(html.includes(ref),ref);
+ assert.doesNotMatch(html,/Jeremiah 23:5-8|Matthew 1:18-25|Isaiah 45:6c-8/);
+});
