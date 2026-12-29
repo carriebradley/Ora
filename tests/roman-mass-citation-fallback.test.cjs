@@ -57,10 +57,31 @@ test('Good Friday uses the five verified references when the dated feed is missi
  }
  assert.match(html,/readings\/032627\.cfm/);
  assert.match(html,/U.S. Lectionary 40/);
- const full={title:'Good Friday of the Lord’s Passion',sections:[{label:'Gospel',cite:'John 18:1-19:42',text:'Authorized local fixture only'}]};
+ const refs=['Isaiah 52:13—53:12','Psalm 31:2, 6, 12-13, 15-16, 17, 25',
+  'Hebrews 4:14-16; 5:7-9','Philippians 2:8-9','John 18:1—19:42'];
+ const labels=['Reading I','Responsorial Psalm','Reading II','Verse Before the Gospel','Gospel'];
+ const full={title:'Good Friday of the Lord’s Passion',audio:'12345678',sections:refs.map((cite,i)=>({label:labels[i],cite,text:'Synthetic appointed section '+i}))};
  const supplied=await exercise(null,{date,feed:{[date]:full}});
  assert.equal(supplied.reading.full,full);
  assert.equal(supplied.requests,0);
+ assert.match(render(supplied.reading,date,true),/12345678/);
+ const invalid=[
+  {...full,sections:[full.sections[4]]},
+  {...full,sections:full.sections.filter((_,i)=>i!==2)},
+  {...full,sections:full.sections.map((s,i)=>i===2?{...s,cite:'Hebrews 4:14-16'}:s)},
+  {...full,sections:full.sections.map((s,i)=>i===4?{...s,cite:'John 19:1-42'}:s)},
+  {...full,sections:full.sections.map((s,i)=>i===4?{...s,text:''}:s)},
+  {...full,sections:full.sections.map((s,i)=>i===3?{...s,label:'Alleluia'}:s)},
+  {...full,sections:[...full.sections.slice(0,4),{label:'',cite:'',text:'Unverified supplementary label'},full.sections[4]]}
+ ];
+ for(const record of invalid){
+  const refused=await exercise(null,{date,feed:{[date]:record}});
+  assert.equal(refused.reading.full,undefined,'unverified partial service must not hide the five references');
+  assert.equal(refused.requests,0);
+  assert.match(render(refused.reading,date,false),/Hebrews 4:14-16; 5:7-9/);
+ }
+ const audioOnly=await exercise(null,{date,feed:{[date]:{audio:'12345678',sections:[]}}});
+ assert.match(render(audioOnly.reading,date,true),/12345678/);
 });
 
 test('invalid or missing third-party Mass citations never produce an empty truthy reading',async()=>{
