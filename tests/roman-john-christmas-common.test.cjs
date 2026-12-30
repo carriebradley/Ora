@@ -7,11 +7,12 @@ test('Saint John uses his verified Christmas responsories without borrowing unre
   assert.equal(r.id,m?'1227-mp':'1227-ep2');
   assert.equal(r.responsory,R.record(m?'0222-mp':'xmas-second-sunday-ep2').responsory);
   assert.equal(O.properReading(L,p.d,w,S,p.first).ref,m?'Acts 4:19-20':'Romans 8:3-4');
-  assert.ok(!r.antiphons&&!r.gospelAntiphon&&!r.collect&&!r.intercessions);
+  assert.ok(r.antiphons&&r.gospelAntiphon&&r.collect);
+  assert.equal(!!r.intercessions,m);
   const html=H.modern(L,d,w,S);
   assert.doesNotMatch(html,/Short responsory \(traditional\)|data-ref=/);
-  const warn=html.match(/<details class="roman-office-coverage">([\s\S]*?)<\/details>/)[1];
-  assert.deepEqual([...warn.matchAll(/<li>(.*?)<\/li>/g)].map(x=>x[1]),['Psalm and canticle antiphons',m?'Benedictus antiphon':'Magnificat antiphon','Intercessions','Concluding prayer']);
+  const warn=html.match(/<details class="roman-office-coverage">([\s\S]*?)<\/details>/)?.[1]||'';
+  assert.deepEqual([...warn.matchAll(/<li>(.*?)<\/li>/g)].map(x=>x[1]),m?[]:['Intercessions']);
  }
 });
 test('Holy Family and neighboring Christmas days cannot inherit John responsories',()=>{

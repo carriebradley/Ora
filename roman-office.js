@@ -509,10 +509,11 @@
       if(which==='L')return martyrsLaudsReading;
       if(which==='V')return martyrsVespersReading;
     }
-    // December 13: Common of One Martyr short readings for the observed memorial.
+    // Lucy: retain the Common at Lauds; verified Week III Monday Vespers
+    // uses the seasonal weekday reading alongside the weekday petitions.
     if(!first&&day.title==='Saint Lucy, Virgin and Martyr'){
       if(which==='L')return martyrsLaudsReading;
-      if(which==='V')return martyrsVespersReading;
+      if(which==='V')return date.getUTCDay()===1?lateAdventReading('V',19):martyrsVespersReading;
     }
     if(day.title==='Assumption of the Blessed Virgin Mary')return assumptionReading(which,first);
     if(day.title==='All Saints'){

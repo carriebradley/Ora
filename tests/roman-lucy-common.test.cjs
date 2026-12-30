@@ -12,10 +12,10 @@ test('Saint Lucy Lauds retains weekday psalmody and verified Common of One Marty
   const source=p.pw===3&&p.dow===2?R.record('adv-w03-tue-mp'):R.psalter(p.pw,p.dow,'L',p.first);
   assert.deepEqual(o.antiphons,source.antiphons);
   assert.deepEqual(o.psalmodyRefs,source.psalmodyRefs);
-  assert.ok(!o.gospelAntiphon&&!o.collect);
-  const html=H.modern(L,d,'L',S),warn=html.match(/<details class="roman-office-coverage">([\s\S]*?)<\/details>/)[1];
+  assert.ok(o.gospelAntiphon&&o.collect);
+  const html=H.modern(L,d,'L',S),warn=html.match(/<details class="roman-office-coverage">([\s\S]*?)<\/details>/);
   assert.doesNotMatch(html,/data-ref=/);
-  assert.deepEqual([...warn.matchAll(/<li>(.*?)<\/li>/g)].map(x=>x[1]),['Benedictus antiphon','Concluding prayer']);
+  assert.equal(warn,null);
  }
 });
 test('Lucy morning Common never replaces Sunday, Vespers or other saints',()=>{

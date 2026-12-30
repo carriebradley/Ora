@@ -1425,13 +1425,24 @@
     // the weekday psalmody and Common of One Martyr. Complete responsory
     // and intercessions match the bundled Josaphat Common exactly.
     // Do not substitute the weekday's or another saint's unique propers.
-    if(day.title==='Saint Lucy, Virgin and Martyr'&&id==='1213-mp'&&which==='L'){
+    if(day.title==='Saint Lucy, Virgin and Martyr'&&!plan.first&&id==='1213-'+(which==='L'?'mp':'ep2')){
+      const collect="Lord,\ngive us courage through the prayers of Saint Lucy.\nAs we celebrate her entrance into eternal glory,\nwe ask to share her happiness in the life to come.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.";
+      const collectSource='https://diolc.org/wp-content/uploads/2019/05/50th-Anniversary_Material.pdf#page=24';
+      if(which==='V'){
+        const source='https://www.thebostonpilot.com/bcd/Bulletins/241208/30935_241208.pdf#page=4';
+        const mondaySource='https://www.ccmmp.com/en/divine-office/2026-12-14';
+        const monday=plan.pw===3&&plan.dow===1&&base?.antiphons?.length===3&&matchesPsalmody(base.psalmodyRefs,plan.items);
+        return {id,proper:true,source,collect,collectSource,
+          gospelAntiphon:'Lucy, bride of Christ, by your suffering you have gained the mastery of your soul. You have despised worldly values and now you are glorious among the angels. With your own blood you have triumphed over the enemy!',gospelAntiphonSource:source,
+          ...(monday?{antiphons:base.antiphons,psalmodyRefs:base.psalmodyRefs,psalmodySource:mondaySource,
+            responsory:record('adv-w01-tue-ep').responsory,responsorySource:mondaySource,
+            intercessions:earlyAdventPropers['adv-w01-mon-ep'].intercessions,intercessionsSource:mondaySource}:{} )};
+      }
       const common=record('1112-mp');
       // The Dec 13, 2025 witness directs the weekday Psalter (Vol I 911)
       // and prints all six Week II Saturday antiphon boundaries. The
-      // six possible weekday slots on Dec 13 also have independently
-      // checked pre-Dec 17 Advent witnesses. Only restore psalm antiphons;
-      // the saint-specific Benedictus and collect still need verification.
+      // six possible weekday slots on Dec 13 have independently checked
+      // pre-Dec 17 Advent witnesses; preserve all existing morning choices.
       const lucyPsalmody={
         '2-3':['ord-w02-wed-mp','https://divineoffice.org/adv-w02-wed-mp/'],
         '2-4':['ord-w02-thu-mp','https://www.liturgies.net/Liturgies/Catholic/loh/advent/week2thursdaymp.htm'],
@@ -1443,16 +1454,32 @@
       const weekday=lucyPsalmody&&record(lucyPsalmody[0]);
       const verified=weekday?.antiphons?.length===3&&matchesPsalmody(weekday.psalmodyRefs,plan.items);
       return {id,proper:true,source:'https://divineoffice.org/1213-mp/',
-        responsory:common.responsory,intercessions:common.intercessions,
+        responsory:common.responsory,intercessions:common.intercessions,collect,collectSource,
+        gospelAntiphon:'I am the Lord’s poor servant; to him alone, the living God, I have offered all in sacrifice; I have nothing else to give; I offer him myself.',
+        gospelAntiphonSource:'https://carmelitesistersocd.com/2026/sister-michelle-j26/',
         ...(verified?{antiphons:weekday.antiphons,psalmodyRefs:weekday.psalmodyRefs,psalmodySource:lucyPsalmody[1]}:{})};
     }
-    // December 27: John uses the verified apostolic morning responsory
-    // and Christmas evening responsory. The other proper fields are distinct.
-    if(day.title==='Saint John, Apostle and Evangelist'&&(id==='1227-mp'||id==='1227-ep2')){
+
+    // December 27: dated John Lauds, Christmas Vespers psalmody and
+    // the explicitly attested December 27 Magnificat. Keep the four
+    // morning petitions (not the fifth petition for the dead from EP).
+    if(day.title==='Saint John, Apostle and Evangelist'&&!plan.first&&(id==='1227-mp'||id==='1227-ep2')){
       const morning=id==='1227-mp';
-      return {id,proper:true,
-        source:'https://www.liturgies.net/Liturgies/Catholic/loh/christmas/john/'+(morning?'morning':'evening')+'prayer.htm',
-        responsory:record(morning?'0222-mp':'xmas-second-sunday-ep2').responsory};
+      const source=morning?'https://www.ccmmp.com/en/divine-office/2026-12-27':'https://www.liturgies.net/Liturgies/Catholic/loh/christmas/john/eveningprayer.htm';
+      const refs=morning?['Psalm 63','Canticle – Daniel 3:57-88, 56','Psalm 149']:record('1225-ep2').psalmodyRefs;
+      const antiphons=morning?[
+        'John, the apostle and evangelist, a virgin chosen by the Lord, was loved by the Lord above the others.',
+        'To the virgin John, Christ, dying on the cross, entrusted his virgin mother.',
+        'The disciple whom Jesus loved cried out: It is the Lord, alleluia.'
+      ]:record('1225-ep2').antiphons;
+      return {id,proper:true,source,
+        ...(matchesPsalmody(refs,plan.items)?{antiphons,psalmodyRefs:refs,psalmodySource:source}:{}),
+        collect:'God our Father,\nyou have revealed the mysteries of your Word through John the apostle.\nBy prayer and reflection may we come to understand the wisdom he taught.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.',
+        collectSource:'https://www.holyangelsnj.org/christmas-octave.html',
+        gospelAntiphon:morning?'The Word was made flesh and lived among us, and we have seen his glory.':'Virgin Mary, all that the prophets foretold of Christ has been fulfilled through you: as a virgin, you conceived, and after you gave birth, a virgin you remained.',
+        gospelAntiphonSource:morning?source:'https://www.cccb.ca/wp-content/uploads/2017/11/122-The-Christmas-Season.pdf#page=33',
+        responsory:record(morning?'0222-mp':'xmas-second-sunday-ep2').responsory,
+        ...(morning?{intercessions:record('1130-ep2').intercessions.split('\n\nYour Son sits at your right hand in heaven,')[0],intercessionsSource:source}:{})};
     }
     if(!base)return null;
     // Psalter responsories/intercessions are appointed in Ordinary Time.

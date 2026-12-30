@@ -394,7 +394,7 @@ test('Fourth Advent Sunday short readings follow the observed Hour rather than t
  }
 });
 
-test('Saint Lucy uses the Common of One Martyr short readings only where the memorial is observed',()=>{
+test('Saint Lucy uses the Common at Lauds and the verified Advent Monday short reading at Vespers where observed',()=>{
  const RO=require('../roman-office.js');
  for(const iso of ['2021-12-13','2025-12-13','2027-12-13']){
   const d=date(iso);
@@ -406,9 +406,9 @@ test('Saint Lucy uses the Common of One Martyr short readings only where the mem
   assert.ok(H.modern(L,d,'L',us).includes('2 Corinthians 1:3-5'));
   if(iso!=='2025-12-13'){
    const evening=RO.properReading(L,d,'V',us);
-   assert.equal(evening?.ref,'1 Peter 4:13-14');
+   assert.equal(evening?.ref,'Philippians 3:20b-21');
    assert.equal(evening.rights,'public-domain');
-   assert.ok(H.modern(L,d,'V',us).includes('1 Peter 4:13-14'));
+   assert.ok(H.modern(L,d,'V',us).includes('Philippians 3:20b-21'));
   }else{
    const ps=H.modernPsalmody(L,d,'V',us);
    assert.equal(L.iso(ps.d),'2025-12-14');assert.equal(ps.first,true);
@@ -473,7 +473,7 @@ test('Verified early Advent weekday readings cover both November and December wi
  }
  for(const [iso,hour,oldRef] of [
   ['2027-12-11','V',null],['2027-12-13','L','2 Corinthians 1:3-5'],
-  ['2027-12-13','V','1 Peter 4:13-14'],['2027-11-22','L',null]
+  ['2027-12-13','V','Philippians 3:20b-21'],['2027-11-22','L',null]
  ]){
   const ps=H.modernPsalmody(L,date(iso),hour,us);
   assert.equal(RO.properReading(L,ps.d,hour,us,ps.first)?.ref||null,oldRef,iso+hour);
