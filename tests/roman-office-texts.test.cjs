@@ -82,7 +82,7 @@ test('Morning and Evening Prayer identify missing appointed text without changin
  const {modern}=H;
  for (const [iso,which,antiphon] of [
   ['2027-07-22','L','Psalm and canticle antiphons'],
-  ['2027-11-02','V','Magnificat antiphon']
+  ['2027-11-22','V','Magnificat antiphon']
  ]){
   const html=modern(L,date(iso),which,us);
   const warning=html.match(/<details class="roman-office-coverage">([\s\S]+?)<\/details>/)?.[1];
