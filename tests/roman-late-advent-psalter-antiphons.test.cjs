@@ -9,15 +9,15 @@ test('late Advent weekday psalm antiphons follow verified week and weekday, inde
    const d=D('2027-12-'+dd),p=H.modernPsalmody(L,d,w,S),o=R.select(L,p.d,w,S,p),source=R.record(id);
    assert.deepEqual(o?.antiphons,source.antiphons,dd+w);
    assert.deepEqual(o.psalmodyRefs,source.psalmodyRefs);
-   assert.ok(!o.collect);
-   if(dd==='20')assert.ok(!o.gospelAntiphon,'weekday psalter must not supply date-specific Gospel antiphon');
+   assert.match(o.collectSource,/Notitiae-240-241-242-1986\.pdf#page=/);
+   if(dd==='20'&&w==='L')assert.notEqual(o.gospelAntiphon,source.gospelAntiphon,'weekday psalter must not supply date-specific Gospel antiphon');
    const h=H.modern(L,d,w,S),warnings=h.match(/<details class="roman-office-coverage">([\s\S]*?)<\/details>/)?.[1]||'';
    assert.doesNotMatch(warnings,/Psalm and canticle antiphons/);
    assert.doesNotMatch(h,/data-ref=/);
  }
 });
-test('late Advent psalter reuse excludes unverified Thursday, Sunday, December 24, and first vespers',()=>{
- for(const [dd,w] of [['18','V'],['19','L'],['19','V'],['23','L'],['23','V'],['24','L'],['24','V'],['16','L']]){
+test('late Advent psalter reuse excludes Sunday, December 24, and first vespers',()=>{
+ for(const [dd,w] of [['18','V'],['19','L'],['19','V'],['24','L'],['24','V'],['16','L']]){
   const d=D('2027-12-'+dd),p=H.modernPsalmody(L,d,w,S),o=R.select(L,p.d,w,S,p);
   assert.ok(!o?.psalmodySource,dd+w);
  }

@@ -2,16 +2,16 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const H=require('../hours.js'),L=require('../calendar.js'),R=require('../roman-office-texts.js');
 const S={epiphany:'sunday',ascension:'sunday',corpus:'sunday'};
 const cases=[
- ['2027-12-17','L','1217-adv-w03-thu-mp',['responsory','gospelAntiphon']],
- ['2027-12-17','V','1217-adv-w03-thu-ep2',['gospelAntiphon','intercessions']],
- ['2027-12-18','L','1218-adv-w03-fri-mp',['responsory','gospelAntiphon']],
+ ['2027-12-17','L','1217-adv-w03-thu-mp',['responsory','gospelAntiphon','intercessions']],
+ ['2027-12-17','V','1217-adv-w03-thu-ep2',['gospelAntiphon','intercessions','responsory']],
+ ['2027-12-18','L','1218-adv-w03-fri-mp',['responsory','gospelAntiphon','intercessions']],
  ['2027-12-21','L','1221-adv-w04-mon-mp',['responsory','gospelAntiphon','intercessions']],
  ['2027-12-21','V','1221-adv-w04-mon-ep',['responsory','gospelAntiphon','intercessions']],
- ['2027-12-22','L','1222-adv-w04-tue-mp',['responsory']],
+ ['2027-12-22','L','1222-adv-w04-tue-mp',['responsory','gospelAntiphon','intercessions']],
  ['2027-12-22','V','1222-adv-w04-tue-ep',['responsory','gospelAntiphon','intercessions']],
  ['2027-12-23','L','1223-adv-w04-wed-mp',['responsory','gospelAntiphon','intercessions']],
- ['2027-12-23','V','1223-w04-wed-ep',['responsory','gospelAntiphon']],
- ['2027-12-24','L','1224-adv-w04-thu-mp',['responsory','gospelAntiphon']],
+ ['2027-12-23','V','1223-w04-wed-ep',['responsory','gospelAntiphon','intercessions']],
+ ['2027-12-24','L','1224-adv-w04-thu-mp',['responsory','gospelAntiphon','intercessions']],
  ['2028-12-19','L','1219-adv-w03-sat-mp',['responsory','gospelAntiphon','intercessions']],
  ['2028-12-18','V','1218-adv-w03-fri-ep',['gospelAntiphon','intercessions']]
 ];
@@ -21,7 +21,9 @@ test('late Advent weekdays borrow only independently verified civil-date proper 
  for(const [s,w,src,fields] of cases){
    const p=selected(s,w),old=R.record(src);
    assert.ok(p,s+' '+w);
-   for(const field of ['responsory','gospelAntiphon','collect','intercessions'])assert.equal(p[field],fields.includes(field)?old[field]:undefined,s+' '+w+' '+field);
+   for(const field of ['responsory','gospelAntiphon','intercessions'])assert.equal(p[field],fields.includes(field)?old[field]:undefined,s+' '+w+' '+field);
+   if(!s.endsWith('-12-19')){assert.match(p.collectSource,/Notitiae-240-241-242-1986\.pdf#page=/);assert.ok(p.collect);}
+   else assert.equal(p.collect,undefined);
    for(const field of ['psalmPrayers','readingRef'])assert.equal(p[field],undefined,s+' '+w+' '+field);
    if(p.psalmodySource){
      assert.match(p.psalmodySource,/liturgies\.net\/.*advent\/psalms\/week[34]/);

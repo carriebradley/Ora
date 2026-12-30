@@ -22,7 +22,7 @@ test('December 24 weekday Lauds uses date-specific psalm antiphons without repla
  for(const iso of ['2025-12-24','2027-12-24','2029-12-24','2033-12-24']){
   const d=D(iso),p=H.modernPsalmody(L,d,'L',S),o=R.select(L,p.d,'L',S,p);
   assert.deepEqual(o?.antiphons,source.antiphons);
-  assert.ok(!o.psalmodyRefs&&!o.psalmPrayers&&!o.collect);
+  assert.ok(!o.psalmodyRefs&&!o.psalmPrayers);assert.match(o.collectSource,/Notitiae-240-241-242-1986\.pdf#page=151$/);
   const h=H.modern(L,d,'L',S);
   assert.doesNotMatch(h,/Psalm and canticle antiphons/);
   assert.doesNotMatch(h,/data-ref=/);
