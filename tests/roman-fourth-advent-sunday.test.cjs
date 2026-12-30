@@ -9,7 +9,7 @@ test('Fourth Sunday of Advent reuses only verified Sunday fields while keeping c
   assert.deepEqual(o.psalmodyRefs,source.psalmodyRefs);
   assert.equal(o.responsory,source.responsory);
   assert.equal(o.intercessions,source.intercessions);
-  assert.ok(!o.collect);
+  assert.ok(o.collect);
   assert.equal(o.gospelAntiphon,benedictus?R.record(benedictus).gospelAntiphon:undefined);
   const h=H.modern(L,d,w,S);
   assert.doesNotMatch(h,/data-ref=/);

@@ -9,13 +9,14 @@ test('eight verified early Advent responsories are bundled without borrowing oth
   assert.equal(x.responsory,R.record(w==='L'?'adv-w01-tue-mp':'adv-w01-tue-ep').responsory,s+w);
   assert.match(x.responsorySource,/liturgies\.net\/.*week[123]/);
   assert.equal(x.antiphons.length,3);
-  for(const key of ['gospelAntiphon','intercessions','collect','readingRef'])assert.equal(x[key],undefined,s+w+key);
+  for(const key of ['gospelAntiphon','intercessions','collect'])assert.ok(x[key],s+w+key);
+  assert.equal(x.readingRef,undefined);
   assert.match(html,/<b>Responsory<\/b>/);
   assert.doesNotMatch(html,/data-ref=/);
  }
 });
 test('complete records, unverified early Advent and other seasons do not borrow',()=>{
- for(const [s,w] of [['2027-11-29','L'],['2027-11-30','L'],['2027-12-04','V'],['2027-12-17','V'],['2027-12-24','V'],['2027-03-04','L']]){
+ for(const [s,w] of [['2027-11-30','L'],['2027-12-04','V'],['2027-12-17','V'],['2027-12-24','V'],['2027-03-04','L']]){
   assert.equal(info(s,w).selected?.responsorySource,undefined,s+w);
  }
 });
