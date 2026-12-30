@@ -1,5 +1,6 @@
 import json
 import os
+from pathlib import Path
 import subprocess
 import unittest
 from unittest.mock import patch
@@ -52,6 +53,22 @@ class ProtectedDailyImportTests(unittest.TestCase):
     def test_refuses_overlapping_pending_import(self):
         with self.assertRaisesRegex(ValueError, 'earlier daily import PR'):
             self.run_publish(['readings.json', '', '[{"headRefName":"ora-import/daily-11-1","url":"https://github.com/owner/repo/pull/2"}]'])
+
+    def test_daily_import_has_one_verify_trigger_before_merge(self):
+        # Every import PR still runs the full named Verify Ora and WebKit
+        # jobs. Only the duplicate push run on the generated branch is
+        # suppressed; main and normal development branches keep push CI.
+        workflows = Path(publisher.__file__).resolve().parent.parent / '.github/workflows'
+        verify = (workflows / 'verify.yml').read_text()
+        self.assertIn(
+            "on:\n  pull_request:\n  push:\n    branches-ignore: ['ora-import/daily-*']\n",
+            verify,
+        )
+        self.assertIn('jobs:\n  verify:', verify)
+        webkit = (workflows / 'verify-webkit.yml').read_text()
+        self.assertIn('on:\n  pull_request:\n  push:\n    branches: [main]', webkit)
+        self.assertIn('jobs:\n  webkit:', webkit)
+        self.assertEqual(publisher.REQUIRED_WORKFLOWS, ('verify.yml', 'verify-webkit.yml'))
 
     def test_refuses_stale_checkout(self):
         with self.assertRaisesRegex(ValueError, 'Main advanced'):
