@@ -88,14 +88,14 @@ const exact=
   }
 }
 ;
-test('verified late Advent weekday fallback contains all witnessed fields, with only December 20 Vespers intercessions still missing',()=>{
+test('verified late Advent weekday fallback contains all witnessed fields',()=>{
  for(const [key,fields] of Object.entries(exact)){
   const [dd,w]=key.split('-'),d=D('2027-12-'+dd),p=H.modernPsalmody(L,d,w,S),r=R.select(L,p.d,w,S,p);
   for(const [f,v] of Object.entries(fields))assert.equal(hash(r[f]),v,key+' '+f);
   assert.match(r.collectSource,/Notitiae-240-241-242-1986\.pdf#page=/);
   const h=H.modern(L,d,w,S);
   const gaps=[...(h.match(/<details class="roman-office-coverage">([\s\S]*?)<\/details>/)?.[1]||'').matchAll(/<li>(.*?)<\/li>/g)].map(x=>x[1]);
-  assert.deepEqual(gaps,key==='20-V'?['Intercessions']:[]);
+  assert.deepEqual(gaps,[]);
   assert.doesNotMatch(h,/data-ref=/);
  }
 });

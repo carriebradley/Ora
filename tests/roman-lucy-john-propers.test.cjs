@@ -43,7 +43,7 @@ test('verified Lucy and John forms retain exact fields and explicit uncertainty'
   const h=H.modern(L,d,w,S);
   assert.equal(h.includes('data-ref='),false);
   const gaps=[...(h.match(/<details class="roman-office-coverage">([\s\S]*?)<\/details>/)?.[1]||'').matchAll(/<li>(.*?)<\/li>/g)].map(x=>x[1]);
-  assert.deepEqual(gaps,key==='2027-12-27-V'?['Intercessions']:[]);
+  assert.deepEqual(gaps,[]);
  }
 });
 test('Lucy uses witnessed Week III Monday seasonal fields; John Lauds omits fifth Vespers petition',()=>{
@@ -57,5 +57,5 @@ test('Lucy uses witnessed Week III Monday seasonal fields; John Lauds omits fift
  assert.doesNotMatch(m.intercessions,/let the dead enter/);
  const ep=H.modernPsalmody(L,j,'V',S),v=R.select(L,ep.d,'V',S,ep);
  assert.deepEqual(v.antiphons,R.record('1225-ep2').antiphons);
- assert.equal(v.intercessions,undefined);
+ assert.match(v.intercessions,/give eternal peace to those who have died/);
 });
