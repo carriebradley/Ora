@@ -1,5 +1,5 @@
 # Ora Version 1 completion roadmap
-Updated: 29 December 2026
+Updated: 30 December 2026
 
 ## Objective
 Complete an accurate Roman-first Catholic prayer companion: **Roman Mass, daily Readings, Morning Prayer, Evening Prayer and Compline**. Preserve the other rites and the existing device-local prayer-book reader.
@@ -16,7 +16,47 @@ The Roman, Ukrainian Greek Catholic (Edmonton-first), Melkite Greek Catholic (Ne
 
 **Owner decision, December 7, 2026:** Roman Office of Readings and Daytime Prayer are removed from Ora's app interface, not relegated to another menu. The independent daily Readings tab and Roman Mass readings and audio stay. Ora treats Morning Prayer as the first Hour and starts it with the Invitatory verse. Under GILH 35 the Invitatory psalm and its antiphon may be omitted before Lauds. Historical source audits and unpublished prototypes remain available in Git history and documentation, but are not V1 requirements. Other rites are unchanged. The revised [Roman release gate](ORA-V1-ROMAN-FIDELITY-GATE.md) governs fidelity and source permission; installed-device acceptance is deferred pending a later owner decision, not recorded as passed.
 
-## Current coverage checkpoint — December 29, 2026, 01:30 Boston
+## Current release candidate checkpoint — December 30, 2026, 00:30 Boston
+
+**Production v934 is live and the tracked 2027 Roman Hours availability work is complete. Version 1 is not yet signed off.** The remaining release checks are a real-device acceptance pass and continued verification of daily readings. Calendar/source conflicts and Mass form limits remain explicitly identified, not filled by inference.
+
+| Gate | Verified evidence | State |
+| --- | --- | --- |
+| Current production | [PR #826](https://github.com/carriebradley/Ora/pull/826), exact main `ff4a0bdd017e07b45ff997bb1de7d6eefe30775b`. 13 deployed runtime/data files matched the tested checkout. | Passed |
+| Automated release checks | 978 Node + 409 Python tests (1,387), PWA version check; [Verify Ora](https://github.com/carriebradley/Ora/actions/runs/52684121661) and [Ora WebKit compatibility](https://github.com/carriebradley/Ora/actions/runs/52684121668) passed on resulting main, after passing on the exact PR head. | Passed |
+| Morning and Evening Prayer | All 6,080 rendered views (760 per each of eight transfer settings), December 17, 2026–December 31, 2027: zero named missing fields and zero network Scripture placeholders. | Availability passed |
+| Compline | All 3,040 rendered night forms over the same range and eight settings: required sections present, appointed plan's psalmody and antiphons, responsory or Triduum response, collect and Holy Saturday attendance rubric; no missing/network placeholders. | Structural audit passed |
+| Offline/update and private records | Protected browser checks, including delayed/partial readings deliveries, calendar rollover, interrupted updates, and reopening synthetic saved books and bookmarks. An independent narrow-phone Chromium smoke on the hash-matched checkout also verified Kateri and Vincent prayers, same-day readings retained byte-for-byte in displayed text after network disconnection, and the v934 cache. | Browser tests passed; installed phone deferred |
+| Daily Roman readings | December 30 has four complete sections and correct recording ID `2439187818` live before midnight; at 00:30 Boston the RSS, main, and Pages text fingerprints match. December 31 has its recording but no text in the feed/archive; January 1 is not yet available. | Today passed; continue monitoring |
+| iPhone Home Screen acceptance | [Owner-device checklist](ORA-V1-IPHONE-ACCEPTANCE.md); installed iOS storage, user books and bookmarks, offline behavior and large text cannot be certified from emulation. | Deferred, not passed |
+
+The successive source-backed Office corrections closed all 396 previously named fields in the per-profile audit, including the last 26 fields in v934. This is **availability and bounded-source evidence**, not an independently certified line-by-line comparison of every prayer, hymn, biblical translation, or possible alternative. The app continues to identify the historical English and Douay–Rheims material. Do not expand the retained Roman hours or infer the 2028 source coverage from this audit.
+
+The dated-page fallback calendar and verified appointment rows agree on 204 date keys, 21 in 2026 and 183 of 365 in 2027. This means 182 future calendar dates are not enabled for that fallback; it is **not** a count of absent future full texts in Ora. Current-day RSS delivery is separate. The source holds below remain relevant.
+
+| 2027 month | Verified fallback dates | Calendar dates |
+| --- | ---: | ---: |
+| January | 31 | 31 |
+| February | 15 | 28 |
+| March | 13 | 31 |
+| April | 12 | 30 |
+| May | 13 | 31 |
+| June | 15 | 30 |
+| July | 17 | 31 |
+| August | 14 | 31 |
+| September | 13 | 30 |
+| October | 15 | 31 |
+| November | 12 | 30 |
+| December | 13 | 31 |
+| **Total** | **183** | **365** |
+
+### Remaining release work
+
+1. Continue the independent daily RSS/main/Pages verification, using the existing protected importer only for a confirmed eligible missing date and never overwriting an already complete verified reading. The earlier seven-night reliability trial found four automatic and three manual recoveries; later successful automatic delivery does not prove that a future job can never be delayed. Preserve the source-specific warning where a dated source is denied or missing.
+2. Keep current calendar and rite selections, saved books, citations and audio separate. Fix a demonstrated defect or newly verified source gap rather than reopening denied pages or adding unrelated features. The December 24 Edmonton source conflict, certain special Roman Mass forms, and unverified Melkite appointments remain clearly scoped limitations. Alternate Christmas forms were deferred by owner decision.
+3. Complete the installed iPhone acceptance when the owner is ready. Do not clear storage, uninstall the app, or request private books. The real-device criterion is deferred, not passed; no automated count establishes that Version 1 has been accepted.
+
+## December 29, 2026, 01:30 Boston checkpoint (historical)
 
 - Production **v895** ([PR #777](https://github.com/carriebradley/Ora/pull/777), main `f118aa5728a0a359b842b3d9351a037e71845be1`) is verified live. The app, service worker, and eight unchanged runtime/data files match the tested checkout. **939 Node tests, 389 Python tests (1,328 total)** and the PWA version check passed. Verify Ora and WebKit passed on the exact PR head and resulting main; the subsequent import also succeeded.
 - The calendar and verified-reference files agree on **191 date keys**, including 21 in 2026 and 170 of 365 dates in 2027. The first chronological source sweep through December 2027 is finished; 195 dates remain outside the dated-page fallback. This is appointment and validated fallback coverage, not a count of published future reading texts or a release-completeness percentage.
