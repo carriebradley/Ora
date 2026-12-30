@@ -1,5 +1,8 @@
 name: Verify Ora
-on: [push, pull_request]
+on:
+  pull_request:
+  push:
+    branches-ignore: ['ora-import/daily-*']
 permissions:
   contents: read
   checks: write

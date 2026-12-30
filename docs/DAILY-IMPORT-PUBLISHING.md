@@ -2,6 +2,12 @@
 
 The scheduled `update-readings` job prepares only readings.json, office_audio.json and angelus.json. It opens a data-only pull request and requests ordinary squash auto-merge. The job waits up to seven minutes for the exact import head’s Verify Ora and WebKit pull-request runs. If both pass but auto-merge still leaves the PR open, it tries one ordinary protected squash merge pinned to that commit. It stops on a failed check, a changed head, a timeout, or an unconfirmed merge. The job report links the PR and distinguishes working files from a confirmed merge to main; Pages deployment is a separate check.
 
+## Avoid redundant import-branch verification
+
+On December 30, [scheduled import #830](https://github.com/carriebradley/Ora/pull/830) had both required PR workflow runs pass, but the same commit's duplicate [push Verify run](https://github.com/carriebradley/Ora/actions/runs/52722560920) failed the browser audit with aborted script requests and a timeout. Normal protection refused merge, and two later imports refused to replace the open PR. Rerunning the failed push job succeeded and the original auto-merge landed at 13:03 Boston. An independent 80-navigation saved Missal stress test did not reproduce the abort. This does not establish the underlying browser failure mechanism.
+
+The Verify Ora workflow now excludes only pushes to generated `ora-import/daily-*` branches from its redundant push trigger. It retains unfiltered pull-request verification, all original test steps and the `verify` job name. Main and all other development branches retain their push verification. WebKit remains unchanged. Both required PR workflows must pass for the exact import head and GitHub's ordinary branch protection must approve merge, as before. This is an event-trigger correction for future imports, not a way to clear or bypass any existing failed check. Confirm the next real scheduled import opens a PR, runs both required checks, and publishes only after they pass; if its checks are absent or pending, report the issue and do not bypass protection.
+
 ## Independent delivery check — December 30, 2026
 
 A review of every main-branch change to `readings.json` from December 23 through December 30 validated the first complete record for each Boston date against the current strict appointment rows. GitHub run metadata identifies the actual trigger, rather than inferring it from the generic import PR title. The times below are **merge times**, not a reconstruction of the exact first moment Pages served the text.
