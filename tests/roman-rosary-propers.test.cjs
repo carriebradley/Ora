@@ -13,10 +13,14 @@ test('Our Lady of the Rosary has its proper psalms, reading and confirmed common
    assert.equal(o.id,m?'1007-mp':'1007-ep2');
    assert.equal(o.responsory,R.record('0325-mp-annunciation').responsory);
    assert.equal(o.intercessions,R.record(m?'immaculate-heart-mp':'1208-ep2').intercessions);
-   assert.ok(!o.antiphons&&!o.gospelAntiphon&&!o.collect);
-   const html=H.modern(L,d,w,S),warn=html.match(/<details class="roman-office-coverage">([\s\S]*?)<\/details>/)[1];
+   const hash=v=>require('node:crypto').createHash('sha256').update(JSON.stringify(v)).digest('hex');
+   const exact={"mp": {"antiphons": "9b2f9483197b71e09df3a929aff62d6bdeef824b7fd5321861fd1f13cc8a0116", "gospelAntiphon": "a7d2ff7906b05e6f52b44dfdb1009ca91e8d04132ae9c5c03f330dcc508391a1"}, "ep2": {"antiphons": "d93219a3cbc2b0770bbede34ea21611b8debad4b4fd00b7d8a495c37897ddcb6", "gospelAntiphon": "36dfaee302fc0a31c37f001cb89735ace5d672f0a3a86d8bbea662469ba00a58"}};
+   assert.equal(hash(o.antiphons),exact[m?'mp':'ep2'].antiphons);
+   assert.equal(hash(o.gospelAntiphon),exact[m?'mp':'ep2'].gospelAntiphon);
+   assert.equal(hash(o.collect),'68eb72f84b1d2126f8d9e4c605d2012440af736cb5ea0ae68ba76d33ceeba244');
+   const html=H.modern(L,d,w,S);
    assert.doesNotMatch(html,/data-ref=/);
-   assert.deepEqual([...warn.matchAll(/<li>(.*?)<\/li>/g)].map(x=>x[1]),['Psalm and canticle antiphons',m?'Benedictus antiphon':'Magnificat antiphon','Concluding prayer']);
+   assert.doesNotMatch(html,/roman-office-coverage/);
    assert.match(html,m?/Sunday Psalter · Week I/:/Proper psalmody/);
   }
  }

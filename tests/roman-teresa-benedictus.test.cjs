@@ -7,9 +7,9 @@ test('Teresa of Jesus Lauds uses verified Common of Doctors Gospel antiphon',()=
   assert.equal(L.roman(d,S).title,'Saint Teresa of Jesus, Virgin and Doctor');
   assert.equal(o.gospelAntiphon,R.record('1207-mp').gospelAntiphon);
   assert.deepEqual(o.antiphons,base.antiphons);
-  assert.equal(o.responsory,base.responsory);assert.equal(o.intercessions,base.intercessions);assert.ok(!o.collect);
-  const html=H.modern(L,d,'L',S),warn=html.match(/<details class="roman-office-coverage">([\s\S]*?)<\/details>/)[1];
-  assert.doesNotMatch(html,/data-ref=/);assert.deepEqual([...warn.matchAll(/<li>(.*?)<\/li>/g)].map(x=>x[1]),['Concluding prayer']);
+  assert.equal(o.responsory,base.responsory);assert.equal(o.intercessions,base.intercessions);assert.ok(o.collect);
+  const html=H.modern(L,d,'L',S);
+  assert.doesNotMatch(html,/data-ref=/);assert.doesNotMatch(html,/roman-office-coverage/);
  }
 });
 test('Teresa correction never changes Sunday, Vespers, or the nearby memorial',()=>{
