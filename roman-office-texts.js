@@ -1175,7 +1175,152 @@
     const sunday=first||day===0;
     return record(`ord-w${String(sunday?week+4:week).padStart(2,'0')}-${sunday?'sun':days[day]}-${hour}`);
   }
+  // Dated First Edition Proper witnesses supplement missing fields only.
+  // Pius of Pietrelcina is a post-2002 memorial; use the current approved
+  // Missal collect in the Hours, as permitted by USCCB 2011 guidance.
+  // Never move a fixed-date Proper into a higher-ranking observance.
+  const finalVerifiedPropers=Object.freeze({
+  "0714-mp": {
+    "title": "Saint Kateri Tekakwitha, Virgin",
+    "rank": "Memorial",
+    "collect": "Lord God,\nyou called the virgin, Saint Kateri Tekakwitha,\nto shine among the Indian people\nas an example of innocence of life.\nThrough her intercession,\nmay all peoples of every tribe, tongue, and nation,\nhaving been gathered into your Church,\nproclaim your greatness\nin one song of praise.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://blackandindianmission.org/node/346"
+  },
+  "0714-ep2": {
+    "title": "Saint Kateri Tekakwitha, Virgin",
+    "rank": "Memorial",
+    "collect": "Lord God,\nyou called the virgin, Saint Kateri Tekakwitha,\nto shine among the Indian people\nas an example of innocence of life.\nThrough her intercession,\nmay all peoples of every tribe, tongue, and nation,\nhaving been gathered into your Church,\nproclaim your greatness\nin one song of praise.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://blackandindianmission.org/node/346"
+  },
+  "0726-mp": {
+    "title": "Saints Joachim and Anne, Parents of the Blessed Virgin Mary",
+    "rank": "Memorial",
+    "collect": "God of our fathers,\nyou gave Saints Joachim and Ann\nthe privilege of being the parents of Mary,\nthe mother of your incarnate Son.\nMay their prayers help us to attain\nthe salvation you have promised to your people.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://www.ibreviary.com/m2/breviario.php?date=2027-07-26&lang=en&s=lodi",
+    "gospelAntiphon": "Blessed be the Lord, the God of Israel; he has raised up for us a mighty savior, born of the house of his servant David.",
+    "gospelAntiphonSource": "https://www.ibreviary.com/m2/breviario.php?date=2027-07-26&lang=en&s=lodi"
+  },
+  "0726-ep2": {
+    "title": "Saints Joachim and Anne, Parents of the Blessed Virgin Mary",
+    "rank": "Memorial",
+    "collect": "God of our fathers,\nyou gave Saints Joachim and Ann\nthe privilege of being the parents of Mary,\nthe mother of your incarnate Son.\nMay their prayers help us to attain\nthe salvation you have promised to your people.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://www.ibreviary.com/m2/breviario.php?date=2027-07-26&lang=en&s=vespri",
+    "gospelAntiphon": "From the noble stem of Jesse a branch has sprung, and from this branch a beautiful flower, rich in scent, has blossomed.",
+    "gospelAntiphonSource": "https://www.ibreviary.com/m2/breviario.php?date=2027-07-26&lang=en&s=vespri"
+  },
+  "0731-mp": {
+    "title": "Saint Ignatius of Loyola, Priest",
+    "rank": "Memorial",
+    "collect": "Father,\nyou gave Saint Ignatius of Loyola to your Church\nto bring greater glory to your name.\nMay we follow his example on earth\nand share the crown of life in heaven.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://www.ibreviary.com/m2/breviario.php?date=2027-07-31&lang=en&s=lodi",
+    "gospelAntiphon": "Would that I might know Christ and the power of his resurrection and that I might share in his sufferings.",
+    "gospelAntiphonSource": "https://www.ibreviary.com/m2/breviario.php?date=2027-07-31&lang=en&s=lodi"
+  },
+  "0916-mp": {
+    "title": "Saints Cornelius, Pope, and Cyprian, Bishop, Martyrs",
+    "rank": "Memorial",
+    "collect": "God our Father,\nin Saints Cornelius and Cyprian\nyou have given your people an inspiring example\nof dedication to the pastoral ministry\nand constant witness to Christ in their suffering.\nMay their prayers and faith give us courage\nto work for the unity of your Church.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://liturgies.net/saints/corneliusandcyprian/corneliusandcyprian.htm",
+    "gospelAntiphon": "How precious the death of those who purchased eternal life by shedding their blood.",
+    "gospelAntiphonSource": "https://www.ibreviary.com/m2/breviario.php?date=2027-09-16&lang=en&s=lodi"
+  },
+  "0916-ep2": {
+    "title": "Saints Cornelius, Pope, and Cyprian, Bishop, Martyrs",
+    "rank": "Memorial",
+    "collect": "God our Father,\nin Saints Cornelius and Cyprian\nyou have given your people an inspiring example\nof dedication to the pastoral ministry\nand constant witness to Christ in their suffering.\nMay their prayers and faith give us courage\nto work for the unity of your Church.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://liturgies.net/saints/corneliusandcyprian/corneliusandcyprian.htm",
+    "gospelAntiphon": "O blessed Church, the blood of martyrs has made you glorious.",
+    "gospelAntiphonSource": "https://www.ibreviary.com/m2/breviario.php?date=2027-09-16&lang=en&s=vespri"
+  },
+  "0920-mp": {
+    "title": "Saints Andrew Kim Tae-gon, Paul Chong Ha-sang and Companions, Martyrs",
+    "rank": "Memorial",
+    "collect": "O God,\nyou have created all nations\nand you are their salvation.\nIn the land of Korea\nyour call to Catholic faith\nformed a people of adoption,\nwhose growth you nurtured\nby the blood of Andrew, Paul, and their companions.\nThrough their martyrdom and their intercession\ngrant us strength\nthat we too may remain faithful to your commandments even until death.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://test.ebreviary.com/ebreviary/usa2/ebusaprayer4dnav180.nsf/576f0c20d0d4344d852573f2000b9ba2/765fb88e12a126e78525775800774330/%24FILE/0920_Office_Thu.pdf#page=9"
+  },
+  "0920-ep2": {
+    "title": "Saints Andrew Kim Tae-gon, Paul Chong Ha-sang and Companions, Martyrs",
+    "rank": "Memorial",
+    "collect": "O God,\nyou have created all nations\nand you are their salvation.\nIn the land of Korea\nyour call to Catholic faith\nformed a people of adoption,\nwhose growth you nurtured\nby the blood of Andrew, Paul, and their companions.\nThrough their martyrdom and their intercession\ngrant us strength\nthat we too may remain faithful to your commandments even until death.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://test.ebreviary.com/ebreviary/usa2/ebusaprayer4dnav180.nsf/576f0c20d0d4344d852573f2000b9ba2/765fb88e12a126e78525775800774330/%24FILE/0920_Office_Thu.pdf#page=9"
+  },
+  "0921-mp": {
+    "title": "Saint Matthew, Apostle and Evangelist",
+    "rank": "Feast",
+    "collect": "God of mercy,\nyou chose a tax collector, Saint Matthew,\nto share the dignity of the apostles.\nBy his example and prayers\nhelp us to follow Christ\nand remain faithful in your service.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://familyofsites.bishopsconference.org.uk/thepapalvisit/wp-content/uploads/sites/5/pdfmp3/pdfmp3/31ca6e4334c14e7682a3dd07da52d523.pdf#page=332",
+    "gospelAntiphon": "The Lord saw a man named Matthew sitting at the tax collector’s office and said to him: Follow me. Matthew got up and followed him.",
+    "gospelAntiphonSource": "https://www.ibreviary.com/m2/breviario.php?date=2027-09-21&lang=en&s=lodi"
+  },
+  "0921-ep2": {
+    "title": "Saint Matthew, Apostle and Evangelist",
+    "rank": "Feast",
+    "collect": "God of mercy,\nyou chose a tax collector, Saint Matthew,\nto share the dignity of the apostles.\nBy his example and prayers\nhelp us to follow Christ\nand remain faithful in your service.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://familyofsites.bishopsconference.org.uk/thepapalvisit/wp-content/uploads/sites/5/pdfmp3/pdfmp3/31ca6e4334c14e7682a3dd07da52d523.pdf#page=332"
+  },
+  "0923-mp": {
+    "title": "Saint Pius of Pietrelcina, Priest",
+    "rank": "Memorial",
+    "collect": "Almighty ever-living God, who, by a singular grace,\ngave the Priest Saint Pius a share in the Cross of your Son\nand, by means of his ministry,\nrenewed the wonders of your mercy,\ngrant that through his intercession\nwe may be united constantly to the sufferings of Christ,\nand so brought happily to the glory of the resurrection.\nThrough our Lord Jesus Christ, your Son,\nwho lives and reigns with you in the unity of the Holy Spirit,\nGod, for ever and ever.\n— Amen.",
+    "collectSource": "https://www.usccb.org/resources/world-meeting-families-2015-congress-liturgies.pdf#page=26"
+  },
+  "0923-ep2": {
+    "title": "Saint Pius of Pietrelcina, Priest",
+    "rank": "Memorial",
+    "collect": "Almighty ever-living God, who, by a singular grace,\ngave the Priest Saint Pius a share in the Cross of your Son\nand, by means of his ministry,\nrenewed the wonders of your mercy,\ngrant that through his intercession\nwe may be united constantly to the sufferings of Christ,\nand so brought happily to the glory of the resurrection.\nThrough our Lord Jesus Christ, your Son,\nwho lives and reigns with you in the unity of the Holy Spirit,\nGod, for ever and ever.\n— Amen.",
+    "collectSource": "https://www.usccb.org/resources/world-meeting-families-2015-congress-liturgies.pdf#page=26"
+  },
+  "0927-mp": {
+    "title": "Saint Vincent de Paul, Priest",
+    "rank": "Memorial",
+    "collect": "God our Father,\nyou gave Vincent de Paul\nthe courage and holiness of an apostle\nfor the well-being of the poor\nand the formation of the clergy.\nHelp us to be zealous in continuing his work.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://familyofsites.bishopsconference.org.uk/thepapalvisit/wp-content/uploads/sites/5/pdfmp3/pdfmp3/31ca6e4334c14e7682a3dd07da52d523.pdf#page=402",
+    "gospelAntiphon": "Vincent consoled the sorrowful, defended the rights of orphans and generously aided widows.",
+    "gospelAntiphonSource": "https://www.ibreviary.com/m2/breviario.php?date=2027-09-27&lang=en&s=lodi"
+  },
+  "0927-ep2": {
+    "title": "Saint Vincent de Paul, Priest",
+    "rank": "Memorial",
+    "collect": "God our Father,\nyou gave Vincent de Paul\nthe courage and holiness of an apostle\nfor the well-being of the poor\nand the formation of the clergy.\nHelp us to be zealous in continuing his work.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://familyofsites.bishopsconference.org.uk/thepapalvisit/wp-content/uploads/sites/5/pdfmp3/pdfmp3/31ca6e4334c14e7682a3dd07da52d523.pdf#page=402",
+    "gospelAntiphon": "Whatever you do for the least of my brothers, you do for me.",
+    "gospelAntiphonSource": "https://www.ibreviary.com/m2/breviario.php?date=2027-09-27&lang=en&s=vespri"
+  },
+  "1004-ep2": {
+    "title": "Saint Francis of Assisi",
+    "rank": "Memorial",
+    "gospelAntiphon": "God forbid that I should boast except in the cross of our Lord Jesus Christ; for I bear the marks of Jesus on my body.",
+    "gospelAntiphonSource": "https://www.ibreviary.com/m2/breviario.php?date=2027-10-04&lang=en&s=vespri"
+  },
+  "1122-mp": {
+    "title": "Saint Cecilia, Virgin and Martyr",
+    "rank": "Memorial",
+    "collect": "Lord of mercy,\nbe close to those who call upon you.\nWith Saint Cecilia to help us\nhear and answer our prayers.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://test.ebreviary.com/ebreviary/usa2/ebusaprayer4dnav180.nsf/576f0c20d0d4344d852573f2000b9ba2/ed0717336378b749852577580077436f/%24FILE/1122_Office_Thu.pdf#page=9"
+  },
+  "1122-ep2": {
+    "title": "Saint Cecilia, Virgin and Martyr",
+    "rank": "Memorial",
+    "collect": "Lord of mercy,\nbe close to those who call upon you.\nWith Saint Cecilia to help us\nhear and answer our prayers.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://test.ebreviary.com/ebreviary/usa2/ebusaprayer4dnav180.nsf/576f0c20d0d4344d852573f2000b9ba2/ed0717336378b749852577580077436f/%24FILE/1122_Office_Thu.pdf#page=9"
+  }
+});
   function select(L,date,which,options,plan){
+    const selected=selectBase(L,date,which,options,plan);
+    if(!selected||plan.first)return selected;
+    const form=finalVerifiedPropers[properId(L,date,which,options,plan.first)];
+    const day=(L.romanOffice||L.roman)(date,options);
+    if(!form||day.title!==form.title||day.rank!==form.rank)return selected;
+    const result={...selected};
+    for(const field of ['collect','gospelAntiphon']){
+      if(!result[field]&&form[field]){
+        result[field]=form[field];
+        result[field+'Source']=form[field+'Source'];
+      }
+    }
+    return result;
+  }
+  function selectBase(L,date,which,options,plan){
     const day=(L.romanOffice||L.roman)(date,options),base=psalter(plan.pw,plan.dow,which,plan.first);
     const id=properId(L,date,which,options,plan.first);
     const proper=record(id);

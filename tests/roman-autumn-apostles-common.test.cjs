@@ -28,13 +28,12 @@ test('Matthew and Simon and Jude use verified apostolic common parts but never a
       assert.ok(html.includes('Short reading · '+ref));
       continue;
     }
-    assert.equal(p.collect,undefined);
+    assert.ok(p.collect);
     const matthewEvening=id==='0921'&&w==='V';
-    assert.equal(p.gospelAntiphon,matthewEvening?R.record('ord-w10-sun-ep1').gospelAntiphon:undefined);
+    assert.ok(p.gospelAntiphon);if(matthewEvening)assert.equal(p.gospelAntiphon,R.record('ord-w10-sun-ep1').gospelAntiphon);
     if(matthewEvening)assert.equal(p.gospelAntiphonSource,'https://divineoffice.org/0921-ep2/');
     const html=H.modern(L,date(s),w,S);
-    const warning=html.match(/<details class="roman-office-coverage">([\s\S]*?)<\/details>/)[1];
-    assert.deepEqual([...warning.matchAll(/<li>(.*?)<\/li>/g)].map(x=>x[1]),matthewEvening?['Concluding prayer']:[expected,'Concluding prayer']);
+    assert.doesNotMatch(html,/roman-office-coverage/);
     assert.ok(html.includes('Short reading · '+ref));
     assert.doesNotMatch(html,/Intercessions \(devotional\)|Short responsory \(traditional\)|data-ref=/);
   }
