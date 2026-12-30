@@ -749,6 +749,99 @@
   "ep2": "When all things are made new, and the Son of Man is enthroned in majesty, you will sit in judgment over the twelve tribes of Israel.",
   "ep2AntiphonSource": "https://www.liturgies.net/saints/bartholomew/eveningprayer.htm"
 });
+  // All Souls: Office of the Dead for Several People, Vol IV 1906/1919.
+  // Direct Office and independent full witnesses; older collect from Dayton Vespers.
+  const allSoulsProper=Object.freeze({
+  "mp": {
+    "psalmodyRefs": [
+      "Psalm 51",
+      "Isaiah 38",
+      "Psalm 146"
+    ],
+    "antiphons": [
+      "The bones that were crushed shall leap for joy before the Lord.",
+      "At the very threshold of death, rescue me, Lord.",
+      "I will praise my God all the days of my life."
+    ],
+    "responsory": "I will praise you, Lord, for you have rescued me.\n— I will praise you, Lord, for you have rescued me.\nYou turned my sorrow into joy,\n— for you have rescued me.\nGlory to the Father, and to the Son, and to the Holy Spirit,\n— I will praise you, Lord, for you have rescued me.",
+    "gospelAntiphon": "I am the Resurrection, I am the Life; to believe in me means life, in spite of death, and all who believe and live in me shall never die.",
+    "intercessions": "Let us pray to the all-powerful Father who raised Jesus from the dead and gives new life to our mortal bodies, and say to him:\n— Lord, give us new life in Christ.\nFather, through baptism we have been buried with your Son and have risen with him in his resurrection,\n— grant that we may walk in newness of life so that when we die, we may live with Christ for ever.\n— Lord, give us new life in Christ.\nProvident Father, you have given us the living bread that has come down from heaven and which should always be eaten worthily,\n— grant that we may eat this bread worthily and be raised up to eternal life on the last day.\n— Lord, give us new life in Christ.\nLord, you sent an angel to comfort your Son in his agony,\n— give us the hope of your consolation when death draws near.\n— Lord, give us new life in Christ.\nYou delivered the three youths from the fiery furnace,\n— free your faithful ones from the punishment they suffer for their sins.\n— Lord, give us new life in Christ.\nGod of the living and the dead, you raised Jesus from the dead,\n— raise up those who have died and grant that we may share eternal glory with them.\n— Lord, give us new life in Christ.",
+    "source": "https://divineoffice.org/1102-mp/"
+  },
+  "ep2": {
+    "psalmodyRefs": [
+      "Psalm 121",
+      "Psalm 130",
+      "Philippians 2"
+    ],
+    "antiphons": [
+      "The Lord will keep you from all evil. He will guard your soul.",
+      "If you kept a record of our sins, Lord, who could escape condemnation?",
+      "As the Father raises the dead and gives them life, so the Son gives life to whom he wills."
+    ],
+    "responsory": "In you, Lord, is our hope. We shall never hope in vain.\n— In you, Lord, is our hope. We shall never hope in vain.\nWe shall dance and rejoice in your mercy. We shall never hope in vain.\n— we shall never hope in vain.\nGlory to the Father, and to the Son, and to the Holy Spirit,\n— In you, Lord, is our hope. We shall never hope in vain.",
+    "gospelAntiphon": "All that the Father gives me will come to me, and whoever comes to me I shall not turn away.",
+    "intercessions": "We acknowledge Christ the Lord through whom we hope that our lowly bodies will be made like his in glory, and we say:\n— Lord, you are our life and resurrection.\nChrist, Son of the living God, who raised up Lazarus, your friend, from the dead,\n— raise up to life and glory the dead whom you have redeemed by your precious blood.\n— Lord, you are our life and resurrection.\nChrist, consoler of those who mourn, you dried the tears of the family of Lazarus, of the widow’s son, and the daughter of Jairus,\n— comfort those who mourn for the dead.\n— Lord, you are our life and resurrection.\nChrist, Savior, destroy the reign of sin in our earthly bodies, so that just as through sin we deserved punishment,\n— so through you we may gain eternal life.\n— Lord, you are our life and resurrection.\nChrist, Redeemer, look on those who have no hope because they do not know you,\n— may they receive faith in the resurrection and in the life of the world to come.\n— Lord, you are our life and resurrection.\nYou revealed yourself to the blind man who begged for the light of his eyes,\n— show your face to the dead who are still deprived of your light.\n— Lord, you are our life and resurrection.\nWhen at last our earthly home is dissolved,\n— give us a home, not of earthly making, but built of eternity in heaven.\n— Lord, you are our life and resurrection.",
+    "source": "https://divineoffice.org/1102-ep2-all-souls/"
+  },
+  "collect": "Merciful Father,\nhear our prayers and console us.\nAs we renew our faith in your Son,\nwhom you raised from the dead,\nstrengthen our hope that all our departed brothers and sisters\nwill share in his resurrection,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+  "collectSource": "https://daytonvespers.org/home/blog/7090607/all-souls-day"
+});
+  // Lateran: Common of Dedication, outside the dedicated church.
+  // eBreviary EP II confirms “our God” in antiphon 3.
+  const lateranProper=Object.freeze({
+  "mp": {
+    "psalmodyRefs": [
+      "Psalm 63",
+      "Daniel 3",
+      "Psalm 149"
+    ],
+    "antiphons": [
+      "My house will be called a house of prayer.",
+      "Blessed are you, O Lord, in your holy temple.",
+      "Praise the Lord in the assembly of his holy people."
+    ],
+    "responsory": "The Lord is great beyond all telling, he exceeds all praise.\n— The Lord is great beyond all telling, he exceeds all praise.\nIn the city of our God and on his holy mountain,\n— he exceeds all praise.\nGlory to the Father, and to the Son, and to the Holy Spirit,\n— The Lord is great beyond all telling, he exceeds all praise.",
+    "gospelAntiphon": "Zacchaeus, hurry down, I mean to stay with you today. He hurried down and welcomed Christ with joy, for this day salvation had come to his house.",
+    "intercessions": "We are the living stones, laid upon the cornerstone that is Christ. Let us pray to our all-powerful Father for his Son’s beloved Church, professing our faith in her as we say:\n— This is the house of God and the gate of heaven.\nFather, like the farmer, prune your vineyard, protect it and increase its yield,\n— until it extends before you throughout the world.\n— This is the house of God and the gate of heaven.\nEternal shepherd, protect and increase your flock,\n— that all the sheep may be gathered into one flock under your Son, the one shepherd.\n— This is the house of God and the gate of heaven.\nAll-powerful sower, plant the word in your field,\n— that it may yield a hundredfold for your eternal harvest.\n— This is the house of God and the gate of heaven.\nWise builder, sanctify your home and your family,\n— that the heavenly city, the new Jerusalem, your spouse, may appear before all as your glorious bride.\n— This is the house of God and the gate of heaven.",
+    "source": "https://www.ccmmp.com/en/divine-office/2026-11-09"
+  },
+  "ep2": {
+    "psalmodyRefs": [
+      "Psalm 46",
+      "Psalm 122",
+      "Revelation 19"
+    ],
+    "antiphons": [
+      "This is God’s dwelling place and he has made it holy; it will stand for ever firm.",
+      "Let us go up with rejoicing to the house of the Lord.",
+      "All you his saints, sing out the praises of our God."
+    ],
+    "responsory": "Blessed are they who dwell in your house, O Lord.\n— Blessed are they who dwell in your house, O Lord.\nThey will praise you for ever,\n— in your house, O Lord.\nGlory to the Father, and to the Son, and to the Holy Spirit,\n— Blessed are they who dwell in your house, O Lord.",
+    "gospelAntiphon": "This is God’s dwelling place and he has made it holy; here we call on his name, for Scripture says: There you will find me.",
+    "intercessions": "Our Savior laid down his life so that all God’s scattered children might be gathered together. In our need let us cry out:\n— Remember your Church, Lord.\nLord Jesus, you built your house upon a rock,\n— strengthen your Church with solid and lasting faith.\n— Remember your Church, Lord.\nLord Jesus, blood and water flowed from your side,\n— give new life to your Church through the sacraments of your new and unending covenant.\n— Remember your Church, Lord.\nLord Jesus, you are in the midst of those who gather in your name,\n— hear the prayers of your universal Church.\n— Remember your Church, Lord.\nLord Jesus, you prepare a dwelling-place in your Father’s house for all who love you,\n— help your Church to grow in divine love.\n— Remember your Church, Lord.\nLord Jesus, you never cast out anyone who comes to you,\n— open your Father’s house to all those who have died.\n— Remember your Church, Lord.",
+    "source": "https://www.ccmmp.com/en/divine-office/2026-11-09",
+    "psalmodySource": "https://www.ebreviary.com/ebreviary/usa2/ebusadedication2prayer.nsf/4c9e83add0dd24428525733c0060bc63/46d3151b5375406085256e0d006a3cc6/%24FILE/Dedication_Evening2_OrdinaryTime_d.pdf"
+  },
+  "collect": "God our Father,\nfrom living stones, your chosen people,\nyou built an eternal temple to your glory.\nIncrease the spiritual gifts you have given to your Church,\nso that your faithful people may continue to grow\ninto the new and eternal Jerusalem.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+  "collectSource": "https://www.liturgyoffice.org.uk/Resources/HCW/Hours/4-Growth.pdf#page=2"
+});
+  // November memorials: independently corroborated First Edition collects.
+  const novemberMemorialPropers=Object.freeze({
+  "1104": {
+    "title": "Saint Charles Borromeo, Bishop",
+    "collect": "Father,\nkeep in your people the spirit\nwhich filled Charles Borromeo.\nLet your Church be continually renewed\nand show the image of Christ to the world\nby being conformed to his likeness,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "source": "https://nunraw.blogspot.com/2015/11/saint-charles-borromeo-if-tiny-spark-of.html"
+  },
+  "1110": {
+    "title": "Saint Leo the Great, Pope and Doctor",
+    "collect": "God our Father,\nyou will never allow the power of hell\nto prevail against your Church,\nfounded on the rock of the Apostle Peter.\nLet the prayers of Pope Leo the Great\nkeep us faithful to your truth\nand secure in your peace.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "source": "https://scrc.org/experience/feast.php?view=304",
+    "mp": "Strengthened by Christ, blessed Peter has remained steadfast as a rock in his guidance of the Church.",
+    "ep2": "Day after day Peter proclaims to the whole Church: You are Christ, the Son of the living God.",
+    "antiphonSource": "https://www.liturgies.net/saints/leothegreat/readings.htm"
+  }
+});
   // All Saints, Vol IV 1514, 1529, 1533: dated full Office, iBreviary First Edition,
   // and independent full mirrors; use the historical concluding prayer.
   const allSaintsProper=Object.freeze({
@@ -1151,6 +1244,16 @@
         // with a full stop after “rising” rather than the Common's comma.
         intercessions:morning?record('immaculate-heart-mp').intercessions.replace('announcing your rising,','announcing your rising.'):record('1208-ep2').intercessions};
     }
+    // All Souls uses the Office of the Dead only when selected by the
+    // individual Office calendar. Lateran's Sunday First Vespers is separate.
+    if(!plan.first){
+      const hour=which==='L'?'mp':'ep2';
+      const feast=day.title==='Commemoration of All the Faithful Departed (All Souls)'&&day.rank==='Solemnity'&&id==='1102-'+hour
+        ?allSoulsProper:day.title==='Dedication of the Lateran Basilica'&&day.rank==='Feast of the Lord'&&id==='1109-'+hour?lateranProper:null;
+      if(feast&&matchesPsalmody(feast[hour].psalmodyRefs,plan.items)){
+        return {...feast[hour],id,proper:true,collect:feast.collect,collectSource:feast.collectSource};
+      }
+    }
     // All Saints: preserve the civil/effective date and distinct Office form.
     if(day.title==='All Saints'&&day.rank==='Solemnity'){
       const formKey=which==='L'?'mp':plan.first?'ep1':'ep2';
@@ -1489,6 +1592,19 @@
             selected.gospelAntiphonSource=r.source;
             selected.properEdition='1992 approved supplement';
             selected.supplementCopyright='English translation from The Liturgy of the Hours (Supplement, 1992), International Commission on English in the Liturgy Corporation. All rights reserved.';
+          }
+        }
+      }
+      const novemberMatch=/^(1104|1110)-(mp|ep2)$/.exec(id);
+      if(day.rank==='Memorial'&&!plan.first&&novemberMatch&&
+        novemberMatch[2]===(which==='L'?'mp':'ep2')){
+        const r=novemberMemorialPropers[novemberMatch[1]];
+        if(day.title===r.title){
+          selected.collect=r.collect;
+          selected.collectSource=r.source;
+          if(r[novemberMatch[2]]){
+            selected.gospelAntiphon=r[novemberMatch[2]];
+            selected.gospelAntiphonSource=r.antiphonSource;
           }
         }
       }
