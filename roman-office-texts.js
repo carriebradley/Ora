@@ -1049,6 +1049,48 @@
   "mp": "At daybreak, Cecilia cried out: Come, soldiers of Christ, cast off the works of darkness, and clothe yourselves in the armor of light.",
   "ep2": "Saint Cecilia kept the Gospel of Christ ever near her heart; day or night she never ceased praying and speaking with God."
 });
+  // First Edition date collects, with historic witnesses independent of the revised Missal.
+  const lateAdventCollects=Object.freeze({
+  "17": {
+    "collect": "Father, creator and redeemer of mankind,\nyou decreed, and your Word became man,\nborn of the Virgin Mary.\nMay we come to share the divinity of Christ,\nwho humbled himself to share our human nature,\nfor he lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://www.cultodivino.va/content/dam/cultodivino/rivista-notitiae/1980/notitiae-22-%281986%29/Notitiae-240-241-242-1986.pdf#page=104"
+  },
+  "18": {
+    "collect": "Father, you show the world the splendor of your glory\nin the coming of Christ born of the Virgin.\nGive to us true faith and love\nto celebrate the mystery of God made man.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://www.cultodivino.va/content/dam/cultodivino/rivista-notitiae/1980/notitiae-22-%281986%29/Notitiae-240-241-242-1986.pdf#page=118"
+  },
+  "20": {
+    "collect": "God of love and mercy,\nhelp us to follow the example of Mary,\nalways ready to do your will.\nAt the message of an angel she welcomed your eternal Son\nand, filled with the light of your Spirit,\nshe became the temple of your Word,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://www.cultodivino.va/content/dam/cultodivino/rivista-notitiae/1980/notitiae-22-%281986%29/Notitiae-240-241-242-1986.pdf#page=125"
+  },
+  "21": {
+    "collect": "Lord, hear the prayers of your people.\nMay we who celebrate the birth of your Son as man\nrejoice in the gift of eternal life when he comes in glory,\nfor he lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://www.cultodivino.va/content/dam/cultodivino/rivista-notitiae/1980/notitiae-22-%281986%29/Notitiae-240-241-242-1986.pdf#page=131"
+  },
+  "22": {
+    "collect": "God our Father,\nyou sent your Son\nto free mankind from the power of death.\nMay we who celebrate the coming of Christ as man\nshare more fully in his divine life,\nfor he lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://www.cultodivino.va/content/dam/cultodivino/rivista-notitiae/1980/notitiae-22-%281986%29/Notitiae-240-241-242-1986.pdf#page=138"
+  },
+  "23": {
+    "collect": "Father,\nwe contemplate the birth of your Son.\nHe was born of the Virgin Mary and came to live among us.\nMay we receive forgiveness and mercy\nthrough our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://www.cultodivino.va/content/dam/cultodivino/rivista-notitiae/1980/notitiae-22-%281986%29/Notitiae-240-241-242-1986.pdf#page=145"
+  },
+  "24": {
+    "collect": "Come, Lord Jesus, do not delay!\nGive new courage to your people who trust in your love.\nBy your coming, raise us to the joy of your kingdom,\nwhere you live and reign with the Father and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://www.cultodivino.va/content/dam/cultodivino/rivista-notitiae/1980/notitiae-22-%281986%29/Notitiae-240-241-242-1986.pdf#page=151"
+  }
+});
+  const december20Morning=Object.freeze({
+  "gospelAntiphon": "The angel Gabriel was sent to the Virgin Mary, who was engaged to be married to Joseph.",
+  "intercessions": "To Christ our Lord, the light of the world, let us cry out with joy:\nCome, Lord Jesus!\n\nDispel our darkness with the light of your presence,\n— and make us worthy of your gifts.\nCome, Lord Jesus!\n\nSave us, Lord our God,\n— that we may praise your holy name this day.\nCome, Lord Jesus!\n\nEnkindle in our hearts the flame of your love,\n— and make us long to be united with you.\nCome, Lord Jesus!\n\nYou bore our infirmity,\n— aid the sick and those who are to die this day.\nCome, Lord Jesus!",
+  "gospelAntiphonSource": "https://www.liturgies.net/Liturgies/Catholic/loh/advent/december20mp.htm",
+  "intercessionsSource": "https://www.liturgies.net/Liturgies/Catholic/loh/advent/december20mp.htm"
+});
+  const lateThursdayAntiphons=Object.freeze([
+  "To you, O Lord, I lift up my soul; come and rescue me, for you are my refuge and my strength.",
+  "Bless those, O Lord, who have waited for your coming; let your prophets be proved true.",
+  "Turn to us, O Lord, make haste to help your people."
+]);
   const days=['sun','mon','tue','wed','thu','fri','sat'];
   const record=id=>data.records[id]||null;
   function psalter(week,day,which,first=false){
@@ -1107,22 +1149,24 @@
     // weekday and prescribe subsequent fields by civil date. Independent
     // date-proper transcriptions corroborate only the fields listed below.
     // Never move weekday antiphons or readings, or mix with Sunday EP I/II.
-    // The existing collects may follow the revised Missal; leave them
-    // missing until the U.S. First Edition wording can be checked.
+    // Historic witnesses now substantiate the listed First Edition
+    // date collects; do not take revised Missal prayers from other records.
     if(day.temporal&&day.season==='Advent'&&!plan.first&&plan.dow!==0&&date.getUTCMonth()===11){
       const weekdayProper={
-        '17-mp':['1217-adv-w03-thu-mp','responsory','gospelAntiphon'],
-        '17-ep':['1217-adv-w03-thu-ep2','gospelAntiphon','intercessions'],
-        '18-mp':['1218-adv-w03-fri-mp','responsory','gospelAntiphon'],
+        '17-mp':['1217-adv-w03-thu-mp','responsory','gospelAntiphon','intercessions'],
+        '17-ep':['1217-adv-w03-thu-ep2','gospelAntiphon','intercessions','responsory'],
+        '18-mp':['1218-adv-w03-fri-mp','responsory','gospelAntiphon','intercessions'],
         '18-ep':['1218-adv-w03-fri-ep','gospelAntiphon','intercessions'],
         '19-mp':['1219-adv-w03-sat-mp','responsory','gospelAntiphon','intercessions'],
+        '20-mp':['1217-adv-w03-thu-mp','responsory'],
+        '20-ep':['1223-w04-wed-ep','responsory'],
         '21-mp':['1221-adv-w04-mon-mp','responsory','gospelAntiphon','intercessions'],
         '21-ep':['1221-adv-w04-mon-ep','responsory','gospelAntiphon','intercessions'],
-        '22-mp':['1222-adv-w04-tue-mp','responsory'],
+        '22-mp':['1222-adv-w04-tue-mp','responsory','gospelAntiphon','intercessions'],
         '22-ep':['1222-adv-w04-tue-ep','responsory','gospelAntiphon','intercessions'],
         '23-mp':['1223-adv-w04-wed-mp','responsory','gospelAntiphon','intercessions'],
-        '23-ep':['1223-w04-wed-ep','responsory','gospelAntiphon'],
-        '24-mp':['1224-adv-w04-thu-mp','responsory','gospelAntiphon']
+        '23-ep':['1223-w04-wed-ep','responsory','gospelAntiphon','intercessions'],
+        '24-mp':['1224-adv-w04-thu-mp','responsory','gospelAntiphon','intercessions']
       };
       const hour=which==='L'?'mp':'ep',dd=date.getUTCDate(),entry=weekdayProper[dd+'-'+hour];
       let selected=null;
@@ -1132,6 +1176,8 @@
           source:'https://www.liturgies.net/Liturgies/Catholic/loh/advent/december'+dd+hour+'.htm',
           ...Object.fromEntries(fields.map(field=>[field,sourceRecord[field]]))};
       }
+      if(selected&&dd===20&&which==='L')Object.assign(selected,december20Morning);
+      if(selected&&lateAdventCollects[dd])Object.assign(selected,lateAdventCollects[dd]);
       // Dec 17–23: the date Proper refers the psalm antiphons to the
       // relevant weekday Psalter (Vol I p. 358). Each listed Week III/IV
       // Advent witness prints all three existing antiphons twice, in the
@@ -1151,6 +1197,15 @@
         const psalmodySource='https://www.liturgies.net/Liturgies/Catholic/loh/advent/psalms/week'+plan.pw+fullDays[plan.dow]+hour+'.htm';
         selected={...(selected||{id,proper:true,source:psalmodySource}),psalmodySource,
           antiphons:weekdaySource.antiphons,psalmodyRefs:weekdaySource.psalmodyRefs};
+      }
+      // Week IV Thursday has different psalmody from Week III Thursday.
+      // The two late-Advent Thursday Psalter witnesses print the same
+      // three seasonal antiphons, with “be proved true” corroborated by
+      // the separate parish and Franciscan transcriptions.
+      if(dd>=17&&dd<=23&&plan.pw===4&&plan.dow===4&&base?.psalmodyRefs?.length===3&&matchesPsalmody(base.psalmodyRefs,plan.items)){
+        const psalmodySource='https://www.liturgies.net/Liturgies/Catholic/loh/advent/psalms/week4thursday'+hour+'.htm';
+        selected={...(selected||{id,proper:true,source:psalmodySource}),psalmodySource,
+          antiphons:lateThursdayAntiphons,psalmodyRefs:base.psalmodyRefs};
       }
       // December 24 is a separate date Proper: the rubric explicitly
       // retains the current weekday psalmody but prints its three own
