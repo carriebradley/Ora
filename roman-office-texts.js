@@ -971,6 +971,84 @@
     "gospelAntiphonSource": "https://lirias.kuleuven.be/retrieve/5dce3c97-f779-444d-bc70-a1ac14b25a6e#page=13"
   }
 });
+  // Pre-December 17 weekday propers: full independent hour witnesses,
+  // historical 2007 prayers and Notitiae 1986; Canadian bishops corroborate
+  // Week III Thursday distinct Gospel antiphons (mirror repeats Week I).
+  const earlyAdventPropers=Object.freeze({
+  "adv-w01-mon-mp": {
+    "gospelAntiphon": "Lift up your eyes, Jerusalem, and see the great power of your King; your Savior comes to set you free.",
+    "intercessions": "Christ the Lord, Son of the living God, light from light, leads us into the light and reveals his holiness. With confidence let us make our prayer:\n— Come, Lord Jesus.\nLight that never fades, dispel the mists about us,\n— awaken our faith from sleep.\n— Come, Lord Jesus.\nGuard us from all harm today,\n— may your glory fill us with joy.\n— Come, Lord Jesus.\nGive us unfailing gentleness at all times,\n— toward everyone we meet.\n— Come, Lord Jesus.\nCome to create a new earth for us,\n— where there will be justice and peace.\n— Come, Lord Jesus.",
+    "source": "https://divineoffice.org/adv-w01-mon-mp/",
+    "responsory": "Your light will come, Jerusalem; the Lord will dawn on you in radiant beauty.\n— Your light will come, Jerusalem; the Lord will dawn on you in radiant beauty.\nYou will see his glory within you;\n— the Lord will dawn on you in radiant beauty.\nGlory to the Father, and to the Son, and to the Holy Spirit,\n— Your light will come, Jerusalem; the Lord will dawn on you in radiant beauty.",
+    "collect": "Lord our God, help us to prepare\nfor the coming of Christ your Son.\nMay he find us waiting, eager in joyful prayer.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://www.cultodivino.va/content/dam/cultodivino/rivista-notitiae/1980/notitiae-22-%281986%29/Notitiae-240-241-242-1986.pdf#page=61"
+  },
+  "adv-w01-mon-ep": {
+    "gospelAntiphon": "The angel of the Lord brought God’s message to Mary, and she conceived by the power of the Holy Spirit, alleluia.",
+    "intercessions": "We cry to the Lord, who will come to bring us salvation.\n— Come, Lord, and save us.\nLord Jesus Christ, our God, Savior of all,\n— come swiftly and save us.\n— Come, Lord, and save us.\nLord, by your coming into this world,\n— free us from the sin of the world.\n— Come, Lord, and save us.\nYou came from the Father,\n— show us the path that leads to him.\n— Come, Lord, and save us.\nYou were conceived by the Holy Spirit,\n— by your word renew the same spirit in our hearts.\n— Come, Lord, and save us.\nYou became incarnate from the Virgin Mary,\n— free our bodies from corruption.\n— Come, Lord, and save us.\nLord, be mindful of all men,\n— who from the beginning of time have placed their trust in you\n— Come, Lord, and save us.",
+    "source": "https://divineoffice.org/adv-w01-mon-ep/",
+    "collect": "Lord our God, help us to prepare\nfor the coming of Christ your Son.\nMay he find us waiting, eager in joyful prayer.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://www.cultodivino.va/content/dam/cultodivino/rivista-notitiae/1980/notitiae-22-%281986%29/Notitiae-240-241-242-1986.pdf#page=61"
+  },
+  "adv-w01-thu-mp": {
+    "gospelAntiphon": "I shall wait for my Lord and Savior and point him out when he is near, alleluia.",
+    "intercessions": "Christ is the wisdom and power of God, and his delight is to be with the children of men. With confidence let us pray:\n— Draw near to us, Lord.\nLord Jesus Christ, you have called us to your glorious kingdom,\n— make us walk worthily, pleasing God in all we do.\n— Draw near to us, Lord.\nYou who stand unknown among us,\n— reveal yourself to men and women.\n— Draw near to us, Lord.\nYou are nearer to us than we to ourselves,\n— strengthen our faith and our hope of salvation.\n— Draw near to us, Lord.\nYou are the source of holiness,\n— keep us holy and without sin now and until the day of your coming.\n— Draw near to us, Lord.",
+    "source": "https://divineoffice.org/adv-w01-thu-mp/",
+    "collect": "Father, we need your help.\nFree us from sin and bring us to life.\nSupport us by your power.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://www.cultodivino.va/content/dam/cultodivino/rivista-notitiae/1980/notitiae-22-%281986%29/Notitiae-240-241-242-1986.pdf#page=83"
+  },
+  "adv-w01-thu-ep": {
+    "gospelAntiphon": "Blessed are you among women, and blessed is the fruit of your womb.",
+    "intercessions": "To Christ, the great light promised by the prophets to those who live in the shadow of death, let us raise our voices in prayer:\n— Come, Lord Jesus.\nWord of God, in the beginning you created all things and in the fullness of time assumed our nature,\n— come and deliver us from death.\n— Come, Lord Jesus.\nTrue light, shining on mankind,\n— come and dispel our darkness.\n— Come, Lord Jesus.\nOnly-begotten Son, dwelling in the Father’s heart,\n— come and tell us of God’s loving kindness.\n— Come, Lord Jesus.\nChrist Jesus, you come among us as the Son of Man,\n— transform those who know you into the sons of God.\n— Come, Lord Jesus.\nYou welcome all who call upon you in need,\n— bring into your wedding feast those who beg at the door.\n— Come, Lord Jesus.",
+    "source": "https://divineoffice.org/adv-w01-thu-ep/",
+    "collect": "Father, we need your help.\nFree us from sin and bring us to life.\nSupport us by your power.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://www.cultodivino.va/content/dam/cultodivino/rivista-notitiae/1980/notitiae-22-%281986%29/Notitiae-240-241-242-1986.pdf#page=83"
+  },
+  "adv-w02-mon-mp": {
+    "gospelAntiphon": "The Lord proclaims: Repent, the kingdom of God is upon you, alleluia.",
+    "intercessions": "To Christ our Redeemer, who will come again to free from the power of death all those who return to him, let us humbly pray:\n— Come, Lord Jesus!\nAs we proclaim your coming, Lord,\n— cleanse our hearts of every vain desire.\n— Come, Lord Jesus!\nLord, may the Church which you founded,\n— proclaim your greatness to all peoples.\n— Come, Lord Jesus!\nYour law is a light to our eyes,\n— let it protect those who trust in you.\n— Come, Lord Jesus!\nYou allow the joys of your coming to be foretold to us by your Church,\n— may we receive you with eager devotion.\n— Come, Lord Jesus!",
+    "source": "https://divineoffice.org/adv-w02-mon-mp/",
+    "gospelAntiphonSource": "https://www.cccb.ca/wp-content/uploads/2017/11/146-Advent.pdf#page=29",
+    "collect": "Lord, free us from our sins and make us whole.\nHear our prayer, and prepare us to celebrate\nthe incarnation of your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://www.cultodivino.va/content/dam/cultodivino/rivista-notitiae/1980/notitiae-22-%281986%29/Notitiae-240-241-242-1986.pdf#page=63"
+  },
+  "adv-w02-mon-ep": {
+    "gospelAntiphon": "See, your King comes, the master of the earth; he will shatter the yoke of our slavery.",
+    "intercessions": "To Christ our Lord, judge of the living and the dead, let us cry out with faith:\n— Come, Lord Jesus!\nLord, may the world know your justice which the heavens proclaim,\n— may your glory fill the earth.\n— Come, Lord Jesus!\nFor us you took upon yourself the weakness of man,\n— protect us with the strength of your own divine life.\n— Come, Lord Jesus!\nCome to those imprisoned in the darkness of ignorance,\n— show them the radiance of your own divine light.\n— Come, Lord Jesus!\nIn your humility as a man, you took away our sin,\n— now in your glory grant us true happiness.\n— Come, Lord Jesus!\nWhen you come in glory to judge us,\n— gather the dead into your kingdom.\n— Come, Lord Jesus!",
+    "source": "https://divineoffice.org/adv-w02-mon-ep/",
+    "collect": "Lord, free us from our sins and make us whole.\nHear our prayer, and prepare us to celebrate\nthe incarnation of your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://www.cultodivino.va/content/dam/cultodivino/rivista-notitiae/1980/notitiae-22-%281986%29/Notitiae-240-241-242-1986.pdf#page=63"
+  },
+  "adv-w02-sat-mp": {
+    "gospelAntiphon": "The Lord will set up his standard in the sight of all nations, and gather to himself the dispersed of Israel.",
+    "intercessions": "To Jesus Christ, our Redeemer, who will come again in glory with great power, let us make our humble prayer:\n— Come, Lord Jesus!\nLord Jesus, you will come with great power,\n— look on our lowliness and make us worthy of your gifts.\n— Come, Lord Jesus!\nYou came to be the good news for mankind,\n— may we always proclaim your saving work.\n— Come, Lord Jesus!\nYou are worthy of praises, for you have life and rule all things,\n— help us to wait in joyful hope for the coming of your glory.\n— Come, Lord Jesus!\nWe long for the grace of your coming,\n— console us with the gift of your own divine life.\n— Come, Lord Jesus!",
+    "source": "https://divineoffice.org/adv-w02-sat-mp/",
+    "collect": "Lord, let your glory dawn to take away our darkness.\nMay we be revealed as the children of light\nat the coming of your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://www.cultodivino.va/content/dam/cultodivino/rivista-notitiae/1980/notitiae-22-%281986%29/Notitiae-240-241-242-1986.pdf#page=99"
+  },
+  "adv-w03-thu-mp": {
+    "gospelAntiphon": "Arise, arise, Lord; show us your power and might.",
+    "intercessions": "Christ is the wisdom and power of God, and his delight is to be with the children of men. With confidence let us pray:\n— Draw near to us, Lord.\nLord Jesus Christ, you have called us to your glorious kingdom,\nmake us walk worthily, pleasing God in all we do.\n— Draw near to us, Lord.\nYou who stand unknown among us,\nreveal yourself to men and women.\n— Draw near to us, Lord.\nYou are nearer to us than we to ourselves,\nstrengthen our faith and our hope of salvation.\n— Draw near to us, Lord.\nYou are the source of holiness,\nkeep us holy and without sin now and until the day of your coming.\n— Draw near to us, Lord.",
+    "source": "https://divineoffice.org/adv-w03-thu-mp/",
+    "gospelAntiphonSource": "https://www.cccb.ca/wp-content/uploads/2017/11/146-Advent.pdf#page=39",
+    "collect": "Lord, our sins bring us unhappiness.\nHear our prayer for courage and strength.\nMay the coming of your Son bring us the joy of salvation.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://www.cultodivino.va/content/dam/cultodivino/rivista-notitiae/1980/notitiae-22-%281986%29/Notitiae-240-241-242-1986.pdf#page=87"
+  },
+  "adv-w03-thu-ep": {
+    "gospelAntiphon": "All you who love Jerusalem, rejoice with her for ever.",
+    "intercessions": "To Christ, the great light promised by the prophets to those who live in the shadow of death, let us raise our voices in prayer:\n— Come, Lord Jesus.\nWord of God, in the beginning you created all things and in the fullness of time assumed our nature,\n— come and deliver us from death.\n— Come, Lord Jesus.\nTrue light, shining on mankind,\n— come and dispel our darkness.\n— Come, Lord Jesus.\nOnly-begotten Son, dwelling in the Father’s heart,\n— come and tell us of God’s loving kindness.\n— Come, Lord Jesus.\nChrist Jesus, you come among us as the Son of Man,\n— transform those who know you into the sons of God.\n— Come, Lord Jesus.\nYou welcome all who call upon you in need,\n— bring into your wedding feast those who beg at the door.\n— Come, Lord Jesus.",
+    "source": "https://www.liturgies.net/Liturgies/Catholic/loh/advent/week3thursdayep.htm",
+    "gospelAntiphonSource": "https://www.cccb.ca/wp-content/uploads/2017/11/146-Advent.pdf#page=39",
+    "collect": "Lord, our sins bring us unhappiness.\nHear our prayer for courage and strength.\nMay the coming of your Son bring us the joy of salvation.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://www.cultodivino.va/content/dam/cultodivino/rivista-notitiae/1980/notitiae-22-%281986%29/Notitiae-240-241-242-1986.pdf#page=87"
+  }
+});
+  const fourthAdventCollect="Lord, fill our hearts with your love,\nand as you revealed to us by an angel\nthe coming of your Son as man,\nso lead us through his suffering and death\nto the glory of his resurrection,\nfor he lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.";
+  const fourthAdventCollectSource="https://www.cultodivino.va/content/dam/cultodivino/rivista-notitiae/1980/notitiae-22-%281986%29/Notitiae-240-241-242-1986.pdf#page=55";
+  const ceciliaAntiphons=Object.freeze({
+  "mp": "At daybreak, Cecilia cried out: Come, soldiers of Christ, cast off the works of darkness, and clothe yourselves in the armor of light.",
+  "ep2": "Saint Cecilia kept the Gospel of Christ ever near her heart; day or night she never ceased praying and speaking with God."
+});
   const days=['sun','mon','tue','wed','thu','fri','sat'];
   const record=id=>data.records[id]||null;
   function psalter(week,day,which,first=false){
@@ -1021,6 +1099,7 @@
           source:'https://www.liturgies.net/Liturgies/Catholic/loh/advent/week4sunday'+hour+'.htm',
           antiphons:sunday.antiphons,psalmodyRefs:sunday.psalmodyRefs,
           responsory:sunday.responsory,intercessions:sunday.intercessions,
+          collect:fourthAdventCollect,collectSource:fourthAdventCollectSource,
           ...(benedictus?{gospelAntiphon:benedictus.gospelAntiphon}:{})};
       }
     }
@@ -1595,6 +1674,14 @@
           }
         }
       }
+      // Cecilia's distinct proper antiphons; retain weekday psalmody and
+      // the existing common fields. The old collect is not yet corroborated.
+      if(day.title==='Saint Cecilia, Virgin and Martyr'&&day.rank==='Memorial'&&!plan.first&&
+        id==='1122-'+(which==='L'?'mp':'ep2')){
+        const hour=which==='L'?'mp':'ep2';
+        selected.gospelAntiphon=ceciliaAntiphons[hour];
+        selected.gospelAntiphonSource='https://divineoffice.org/'+id+'/';
+      }
       const novemberMatch=/^(1104|1110)-(mp|ep2)$/.exec(id);
       if(day.rank==='Memorial'&&!plan.first&&novemberMatch&&
         novemberMatch[2]===(which==='L'?'mp':'ep2')){
@@ -1671,6 +1758,14 @@
         if(day.season==='Advent'&&earlyAdventResponse[id]){
           weekday.responsory=record(which==='L'?'adv-w01-tue-mp':'adv-w01-tue-ep').responsory;
           weekday.responsorySource='https://www.liturgies.net/Liturgies/Catholic/loh/advent/'+earlyAdventResponse[id]+'.htm';
+        }
+        if(day.season==='Advent'&&earlyAdventPropers[id]){
+          const r=earlyAdventPropers[id];
+          Object.assign(weekday,{gospelAntiphon:r.gospelAntiphon,
+            gospelAntiphonSource:r.gospelAntiphonSource||r.source,intercessions:r.intercessions,
+            intercessionsSource:r.source,collect:r.collect,collectSource:r.collectSource});
+          if(r.responsory)weekday.responsory=r.responsory;
+          if(r.responsory)weekday.responsorySource=r.source;
         }
         return weekday;
       }
