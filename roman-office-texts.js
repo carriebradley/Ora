@@ -749,6 +749,65 @@
   "ep2": "When all things are made new, and the Son of Man is enthroned in majesty, you will sit in judgment over the twelve tribes of Israel.",
   "ep2AntiphonSource": "https://www.liturgies.net/saints/bartholomew/eveningprayer.htm"
 });
+  // All Saints, Vol IV 1514, 1529, 1533: dated full Office, iBreviary First Edition,
+  // and independent full mirrors; use the historical concluding prayer.
+  const allSaintsProper=Object.freeze({
+  "ep1": {
+    "psalmodyRefs": [
+      "Psalm 113",
+      "Psalm 147",
+      "Revelation 19"
+    ],
+    "antiphons": [
+      "Eternal light will shine upon your saints, O Lord, and they will live for ever, alleluia.",
+      "Jerusalem, city of God, you will rejoice in your children, for they shall all be blessed and gathered together with the Lord, alleluia.",
+      "Before the throne of God and the Lamb the saints will sing a new song; their voices will resound throughout the earth, alleluia."
+    ],
+    "responsory": "The just shall rejoice in the presence of the Lord.\n— The just shall rejoice in the presence of the Lord.\nThey shall sing for joy\n— in the presence of the Lord.\nGlory to the Father, and to the Son, and to the Holy Spirit,\n— The just shall rejoice in the presence of the Lord.",
+    "gospelAntiphon": "The glorious company of apostles praises you, the noble fellowship of prophets praises you, the white-robed army of martyrs praises you, all the saints together sing your glory, O Holy Trinity, one God.",
+    "intercessions": "God is the reward of all the saints. Let us joyfully call upon him:\n— Lord, save your people.\nO God, through your Son Jesus Christ you built your Church on the foundation of the apostles,\n— keep their teaching secure among your faithful people.\n— Lord, save your people.\nYou made the martyrs powerful witnesses even to the point of giving up their lives,\n— help all Christians to give faithful witness to your Son.\n— Lord, save your people.\nYou gave holy virgins the gift of imitating the virginity of Christ,\n— may those consecrated to virginity be steadfast witnesses to the coming of your kingdom.\n— Lord, save your people.\nYour saints now see you face to face,\n— keep alive in our hearts the hope of coming at last into your presence.\n— Lord, save your people.\nBring all who have died into the company of heaven with Mary, Joseph and all your saints,\n— and give us also a place in the unending fellowship of your Kingdom.\n— Lord, save your people.",
+    "source": "https://www.ccmmp.com/en/divine-office/2026-10-31"
+  },
+  "mp": {
+    "psalmodyRefs": [
+      "Psalm 63",
+      "Daniel 3",
+      "Psalm 149"
+    ],
+    "antiphons": [
+      "The saints find their home in the kingdom of heaven; their life is eternal peace, alleluia.",
+      "Saints of the Lord, sing praise to the Lord for ever.",
+      "Sing a hymn of praise in honor of the saints, the children of Israel whom God has chosen as his own; celebrate the glory of all his holy ones."
+    ],
+    "responsory": "Let the just rejoice and sing for joy in the Lord.\n— Let the just rejoice and sing for joy in the Lord.\nDelight in his love, you pure of heart,\n— and sing for joy in the Lord.\nGlory to the Father, and to the Son, and to the Holy Spirit,\n— Let the just rejoice and sing for joy in the Lord.",
+    "gospelAntiphon": "The saints will shine like the sun in the kingdom of their Father, alleluia.",
+    "intercessions": "God is the reward of all the saints. Let us joyfully call upon him:\n— Lord, save your people.\nO God, source of all that is holy, you have let your holiness shine in many marvelous ways through the lives of your saints,\n— help us to celebrate your greatness in them.\n— Lord, save your people.\nThe lives of your saints have given testimony to your Son, Jesus Christ,\n— through their example may we draw closer to him.\n— Lord, save your people.\nKing of heaven, through your saints you have given us the courage to follow after your Son,\n— help us to imitate the example of the saints who show us the way to Christ.\n— Lord, save your people.\nFather, in the eucharistic sacrifice you unite us more fully with those who now live in your kingdom,\n— by our frequent sharing in the body and blood of your Son bring us to the company of the eternal banquet.\n— Lord, save your people.",
+    "source": "https://www.ccmmp.com/en/divine-office/2026-11-01"
+  },
+  "ep2": {
+    "psalmodyRefs": [
+      "Psalm 110",
+      "Psalm 116",
+      "Revelation 4"
+    ],
+    "antiphons": [
+      "I saw a vast crowd of countless numbers from every nation, standing before the throne.",
+      "God tried them and found them worthy of himself; they shall receive a crown of glory from the Lord.",
+      "By your own blood, Lord, you brought us back to God; from every tribe and tongue, and people and nation, you made us a kingdom for our God."
+    ],
+    "responsory": "Let the saints rejoice in the Lord.\n— Let the saints rejoice in the Lord.\nGod has chosen you as his own;\n— rejoice in the Lord.\nGlory to the Father, and to the Son, and to the Holy Spirit,\n— Let the saints rejoice in the Lord.",
+    "gospelAntiphon": "How glorious is that kingdom where all the saints rejoice with Christ; clothed in white robes, they follow the Lamb wherever he goes.",
+    "intercessions": "God is the reward of all the saints. Let us joyfully call upon him:\n— Lord, save your people.\nO God, through your Son Jesus Christ you built your Church on the foundation of the apostles,\n— keep their teaching secure among your faithful people.\n— Lord, save your people.\nYou made the martyrs powerful witnesses even to the point of giving up their lives,\n— help all Christians to give faithful witness to your Son.\n— Lord, save your people.\nYou gave holy virgins the gift of imitating the virginity of Christ,\n— may those consecrated to virginity be steadfast witnesses to the coming of your kingdom.\n— Lord, save your people.\nYour saints now see you face to face,\n— keep alive in our hearts the hope of coming at last into your presence.\n— Lord, save your people.\nBring all who have died into the company of heaven with Mary, Joseph and all your saints,\n— and give us also a place in the unending fellowship of your Kingdom.\n— Lord, save your people.",
+    "source": "https://www.ccmmp.com/en/divine-office/2026-11-01"
+  },
+  "collect": "Father, all-powerful and ever-living God,\ntoday we rejoice in the holy men and women\nof every time and place.\nMay their prayers bring us your forgiveness and love.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+  "collectSource": "https://romansacristan.blogspot.com/2006/10/comparison-of-prayers-solemnity-of-all.html"
+});
+  // Simon and Jude: both Common Gospel antiphons are independently witnessed.
+  const simonJudeProper=Object.freeze({
+  "collect": "Father,\nyou revealed yourself to us\nthrough the preaching of your apostles Simon and Jude.\nBy their prayers, give your Church continued growth\nand increase the number of those who believe in you.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\nGod, for ever and ever.\n— Amen.",
+  "collectSource": "https://www.liturgies.net/saints/simonandjude/simonandjude.htm"
+});
   // Vol IV 1554–1556: both proper psalm sets and Gospel antiphons,
   // with the First Edition collect (NAAL Proceedings 2025 p.109 n.42).
   // The two full Office mirrors and the indexed Divine Office records
@@ -986,6 +1045,12 @@
               gospelAntiphon:bartholomewProper[morning?'mp':'ep2'],
               gospelAntiphonSource:morning?bartholomewProper.collectSource:bartholomewProper.ep2AntiphonSource
             }:{}),
+          ...(day.title==='Saints Simon and Jude, Apostles'&&day.rank==='Feast'&&!plan.first&&
+            id==='1028-'+(which==='L'?'mp':'ep2')?{
+              collect:simonJudeProper.collect,collectSource:simonJudeProper.collectSource,
+              gospelAntiphon:bartholomewProper[morning?'mp':'ep2'],
+              gospelAntiphonSource:'https://www.liturgies.net/saints/simonandjude/'+(morning?'morning':'evening')+'prayer.htm'
+            }:{}),
           // Matthew EP: Vol IV Proper 1344; the dated 2026 witness
           // repeats the same antiphon as the bundled Tenth Sunday EP I,
           // apart from comma punctuation. Spanish Proper p.1106 confirms
@@ -1086,11 +1151,15 @@
         // with a full stop after “rising” rather than the Common's comma.
         intercessions:morning?record('immaculate-heart-mp').intercessions.replace('announcing your rising,','announcing your rising.'):record('1208-ep2').intercessions};
     }
-    // All Saints Lauds: Vol IV 1529 and two complete witnesses agree
-    // with the already bundled Common responsory. Keep unique propers open.
-    if(day.title==='All Saints'&&id==='1101-mp'&&which==='L'){
-      return {id,proper:true,source:'https://www.liturgies.net/saints/allsaints/morningprayer.htm',
-        responsory:record('1124-ep2').responsory};
+    // All Saints: preserve the civil/effective date and distinct Office form.
+    if(day.title==='All Saints'&&day.rank==='Solemnity'){
+      const formKey=which==='L'?'mp':plan.first?'ep1':'ep2';
+      const form=allSaintsProper[formKey];
+      if(id==='1101-'+formKey&&matchesPsalmody(form.psalmodyRefs,plan.items)){
+        return {...form,id,proper:true,collect:allSaintsProper.collect,
+          collectSource:allSaintsProper.collectSource,
+          responsory:which==='L'?record('1124-ep2').responsory:form.responsory};
+      }
     }
     // Oct 7: the dated Office has the appointed proper antiphons.
     // Preserve the already verified Common response and petitions.
