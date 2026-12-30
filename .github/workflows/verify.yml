@@ -40,6 +40,8 @@ jobs:
         run: python3 -m unittest discover -s tests -p 'test_usccb_dated_page.py'
       - name: Verified dated-page schedule regression tests
         run: python3 -m unittest discover -s tests -p 'test_dated_page_schedule.py'
+      - name: Independent read-only readings recovery observer tests
+        run: python3 -m unittest discover -s tools/ora-recovery-observer -p 'test_*.py'
       - name: Melkite importer regression tests
         run: |
           python3 -m pip install python-docx
