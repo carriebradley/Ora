@@ -103,10 +103,7 @@ test('Early Advent, Advent IV and Cecilia use the verified First Edition fields 
   const w=key.slice(-1),d=D(key.slice(0,10)),p=H.modernPsalmody(L,d,w,S),r=R.select(L,p.d,w,S,p),h=H.modern(L,d,w,S);
   assert.ok(r,key);
   for(const [f,value] of Object.entries(hashes))assert.equal(hash(r[f]),value,key+' '+f);
-  if(key.startsWith('2027-11-22')){
-   assert.equal(r.collect,undefined);
-   assert.deepEqual([...h.match(/<details class="roman-office-coverage">([\s\S]*?)<\/details>/)[1].matchAll(/<li>(.*?)<\/li>/g)].map(x=>x[1]),['Concluding prayer']);
-  }else assert.doesNotMatch(h,/roman-office-coverage/);
+  assert.doesNotMatch(h,/roman-office-coverage/);
   assert.doesNotMatch(h,/data-ref=/);
  }
 });

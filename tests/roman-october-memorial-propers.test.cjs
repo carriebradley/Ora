@@ -34,7 +34,7 @@ test('October saints use verified First Edition collects and proper Gospel antip
   seen++;assert.equal(hash(r.collect),exact[md].collect,id);
   for(const [k,v]of Object.entries(exact[md][form]||{}))assert.equal(hash(r[k]),v,id+'/'+k);
   for(const k of ['antiphons','responsory','intercessions','psalmodyRefs','readingRef'])assert.deepEqual(r[k],b[k],k);
-  if(md==='1004'&&hour==='V')assert.match(H.modern(L,d,hour,opt),/Magnificat antiphon/);else assert.doesNotMatch(H.modern(L,d,hour,opt),/roman-office-coverage/);
+  assert.doesNotMatch(H.modern(L,d,hour,opt),/roman-office-coverage/);
  }
  assert.ok(seen>=12);
 });
