@@ -19,6 +19,15 @@ test('Matthew and Simon and Jude use verified apostolic common parts but never a
   }
   for(const [w,p,expected,ref] of [['L',mp,'Benedictus antiphon','Ephesians 2:19-22'],['V',ep,'Magnificat antiphon','Ephesians 4:11-13']]){
     if(w==='V'&&anticipatesSunday)continue;
+    if(id==='1028'){
+      const hash=v=>require('node:crypto').createHash('sha256').update(JSON.stringify(v)).digest('hex');
+      assert.equal(hash(p.collect),'ecde2bf8d98ddae602d262a311b7d6a5e8024aded4b985268d6d87f19492642f');
+      assert.equal(hash(p.gospelAntiphon),w==='L'?'8ef4a840ac66e8f833005236ab7b13555b5466f3938679b0a69a320018daa13f':'51e13eee2a69a70d17417e0c47399d404062c1dc9fe2d855f2104164e27af5b7');
+      const html=H.modern(L,date(s),w,S);
+      assert.doesNotMatch(html,/roman-office-coverage|data-ref=/);
+      assert.ok(html.includes('Short reading · '+ref));
+      continue;
+    }
     assert.equal(p.collect,undefined);
     const matthewEvening=id==='0921'&&w==='V';
     assert.equal(p.gospelAntiphon,matthewEvening?R.record('ord-w10-sun-ep1').gospelAntiphon:undefined);
