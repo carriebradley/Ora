@@ -470,6 +470,43 @@
   // responsories and Common petitions. The older concluding prayer is
   // witnessed in USCCB's Rite of May Crowning §61 and the historical
   // September 15 collect; the 2026 Office transcript confirms its use.
+  // Archangels: both appointed forms corroborated by the full proper and historical eBreviary collect.
+  const archangelsProper=Object.freeze({
+  "collect": "God our Father,\nin a wonderful wayyou guide the work of angels and men.\nMay those who serve you constantly in heaven\nkeep our lives safe from all harm on earth.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+  "collectSource": "https://test.ebreviary.com/ebreviary/usa2/ebusaprayer4dnav180.nsf/576f0c20d0d4344d852573f2000b9ba2/05f921cf034226398525775800774339/%24FILE/0929_Office_Sat.pdf#page=11",
+  "mp": {
+    "antiphons": [
+      "Let us join the angels in praising the Lord, as the cherubim and seraphim sing: Holy, holy, holy.",
+      "Angels of the Lord, sing praise to the Lord for ever.",
+      "All the angels in heaven praise you, O Lord, and with one voice they say: To you we owe our hymn of praise, O God."
+    ],
+    "psalmodyRefs": [
+      "Psalm 63",
+      "Canticle – Daniel 3:57-88, 56",
+      "Psalm 149"
+    ],
+    "gospelAntiphon": "Truly I say to you: You will see the heavens open up, and the angels of God ascending and descending upon the Son of Man.",
+    "responsory": "An angel stood by the altar.\n— An angel stood by the altar.\nAnd held a golden censer\n— by the altar.\nGlory to the Father, and to the Son, and to the Holy Spirit,\n— An angel stood by the altar.",
+    "intercessions": "With one voice the choirs of angels sing their unceasing praise of the Lord. Let us join in their worship as we proclaim:\n— Angels of the Lord, bless the Lord.\nYou commanded your angels to guard us in all our ways, keep us from sin as you lead us in your path this day.\n— Angels of the Lord, bless the Lord.\nFather, the angels stand for ever before your face, nourish in us a never-failing hope of coming at last into your presence.\n— Angels of the Lord, bless the Lord.\nYour children will be like the angels in heaven, grant us chastity in both mind and body.\n— Angels of the Lord, bless the Lord.\nSend Michael, the prince of the heavenly hosts, to the aid of your people, may he defend them against Satan and his angels on the day of battle.\n— Angels of the Lord, bless the Lord.",
+    "source": "https://divineoffice.org/0929-mp/"
+  },
+  "ep2": {
+    "antiphons": [
+      "Your majesty is praised above the heavens, O King of the angels.",
+      "In the company of the angels I will sing psalms to you, my God.",
+      "I saw the lamb, which appeared to have been slain, standing in the center of the throne, and I heard the sound of angelic choirs around the throne."
+    ],
+    "psalmodyRefs": [
+      "Psalm 8",
+      "Psalm 138",
+      "Canticle – Colossians 1:12-20"
+    ],
+    "gospelAntiphon": "The angel Gabriel spoke to Mary and said: You will conceive and bear a son, and you shall name him Jesus.",
+    "responsory": "Clouds of incense rose in the presence of the Lord.\n— Clouds of incense rose in the presence of the Lord.\nFrom the hand of the angel incense rose\n— in the presence of the Lord.\nGlory to the Father, and to the Son, and to the Holy Spirit,\n— Clouds of incense rose in the presence of the Lord.",
+    "intercessions": "The angels carry out God’s will. Let us pray that we too may listen carefully for his voice and hear his call, as we say:\n— We beg you, hear us.\nThat our prayers may rise like a pleasant fragrance before you, through the hands of your angels.\n— We beg you, hear us.\nThat our prayers may be brought to your altar on high, through the hands of your angels.\n— We beg you, hear us.\nThat we may proclaim glory to God in the highest and peace to his people on earth, with the multitude of the heavenly armies.\n— We beg you, hear us.\nThat the angels may receive us at the end of our days, and lead us home to paradise.\n— We beg you, hear us.\nThat the holy standard-bearer, Michael, may bring into the light of your presence, the souls of those who have died.\n— We beg you, hear us.",
+    "source": "https://divineoffice.org/0929-ep2/?accessible=true&date=20250929"
+  }
+});
   const ladySorrowsProper=Object.freeze({
   "collect": "Father,\nas your Son was raised on the cross,\nhis mother Mary stood by him, sharing his sufferings.\nMay your Church be united with Christ\nin his suffering and death\nand so come to share in his rising to new life,\nwhere he lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
   "collectSource": "https://www.guerincatholic.org/wp-content/uploads/2020/05/Rite-of-May-Crowning-USCCB.pdf#page=4",
@@ -792,6 +829,13 @@
         selected.antiphons=record('1224-adv-w04-thu-mp').antiphons;
       }
       if(selected)return selected;
+    }
+    if(day.title==='Saints Michael, Gabriel and Raphael, Archangels'){
+      const form=archangelsProper[which==='L'?'mp':'ep2'];
+      if(day.rank==='Feast'&&!plan.first&&id==='0929-'+(which==='L'?'mp':'ep2')&&matchesPsalmody(form.psalmodyRefs,plan.items)){
+        return {...form,id,proper:true,collect:archangelsProper.collect,collectSource:archangelsProper.collectSource};
+      }
+      return null;
     }
     // Guardian Angels has its own proper texts at both Hours; never silently reuse weekday text.
     if(day.title==='Guardian Angels')return null;
