@@ -85,6 +85,55 @@ class Observe(unittest.TestCase):
         self.assertEqual(rows[tomorrow]['pages'].audio_id, '2')
         self.assertIsNone(rows[tomorrow]['rss'].audio_id)
 
+    def test_unpinned_diagnostic_never_supplies_strict_fingerprint(self):
+        exp = expectations(DAY, ({}, {}))
+        self.assertFalse(exp.supported)
+        for body, rss in ((archive(record()), False), (feed(record()), True)):
+            obs = measure(body, DAY, exp, rss=rss)
+            self.assertIsNone(obs.fingerprint)
+            self.assertEqual(obs.appointment_basis, 'unpinned')
+            self.assertEqual(obs.structural_fingerprint, fingerprint(record()))
+        absent = measure(archive(dict(sections=[], audio='1')), DAY, exp)
+        self.assertEqual(absent.structural_fingerprint, '')
+        self.assertIsNone(absent.fingerprint)
+        self.assertEqual(absent.audio_id,'1')
+
+    def test_unpinned_wrong_date_host_partial_or_placeholder_not_a_match(self):
+        exp = expectations(DAY, ({}, {}))
+        for changed in (URL.replace('1216','1215'),URL.replace('bible.usccb.org','example.org'),URL.replace('.cfm','-Vigil.cfm')):
+            item=record();item['link']=changed
+            obs=measure(archive(item),DAY,exp)
+            self.assertIsNone(obs.structural_fingerprint,changed)
+            self.assertIsNone(obs.fingerprint)
+        for mode in ('partial','placeholder','bare-alleluia'):
+            item=record()
+            if mode=='partial': item['sections'].pop()
+            elif mode=='placeholder': item['sections'][-1]['text']='Text not available'
+            else: item['sections'][2]['text']='Alleluia'
+            obs=measure(archive(item),DAY,exp)
+            self.assertIsNone(obs.structural_fingerprint,mode)
+            self.assertIsNone(obs.fingerprint,mode)
+
+    def test_strict_source_does_not_accept_text_not_available_or_placeholder_alternative(self):
+        exp=expectations(DAY)
+        item=record();item['sections'][-1]['text']='Text not available'
+        obs=measure(archive(item),DAY,exp)
+        self.assertEqual(obs.fingerprint,'')
+        self.assertIn('placeholder_text:gospel',obs.evidence)
+        item=record();item['sections'][0]['alternatives']=[{'cite':'Isaiah 2:1','text':'Loading readings'}]
+        obs=measure(archive(item),DAY,exp)
+        self.assertIsNone(obs.fingerprint)
+        self.assertTrue(any(e.startswith('malformed_alternative:') for e in obs.evidence))
+
+    def test_unpinned_sunday_without_second_reading_is_not_standard_match(self):
+        sunday=date(2027,2,7)
+        exp=expectations(sunday, ({}, {}))
+        item=record();item['link']='https://bible.usccb.org/bible/readings/020727.cfm'
+        obs=measure(json.dumps({sunday.isoformat():item}).encode(),sunday,exp)
+        self.assertIsNone(obs.fingerprint)
+        self.assertIsNone(obs.structural_fingerprint)
+        self.assertIn('Sunday second reading not present',obs.evidence)
+
     def test_partial_unknown_and_wrong_date_are_distinct(self):
         exp = expectations(DAY)
         self.assertEqual(measure(archive({'sections': [], 'audio':'1'}), DAY, exp).fingerprint, '')

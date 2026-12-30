@@ -28,6 +28,10 @@ class Observation:
     evidence: tuple[str, ...]
     text_sections: int | None = None
     audio_id: str | None = None
+    # Unpinned dates get a separate availability-only signal. Never put it
+    # in the strict fingerprint consumed by the recovery gate.
+    structural_fingerprint: str | None = None
+    appointment_basis: str = 'strict'
 
 
 def get_once(url):
@@ -91,10 +95,41 @@ def dated_feed_records(body, day):
     return records
 
 
+def unpinned_record(record, day, archive, count, audio, reason):
+    """Observe standard dated slots only, without certifying appointments.
+
+    This is not eligible for a recovery dispatch, even when all three
+    sources agree. An unknown/special Mass form must stay unconfirmed.
+    """
+    basis = 'unpinned'
+    evidence = ('no strict appointment: ' + reason,)
+    if not count:
+        return Observation(None, evidence + ('no reading text',), count, audio,
+                           structural_fingerprint='', appointment_basis=basis)
+    if not fetch_readings.complete_default_slots(record):
+        return Observation(None, evidence + ('standard slots incomplete or unsupported',),
+                           count, audio, appointment_basis=basis)
+    sections = record['sections']
+    roles = tuple(dated.classify_label(s['label']) for s in sections)
+    # Sunday must at least include a second reading. A four-slot weekday
+    # may still be a special solemnity; its exact appointments are unknown.
+    if day.weekday() == 6 and dated.R2 not in roles:
+        return Observation(None, evidence + ('Sunday second reading not present',),
+                           count, audio, appointment_basis=basis)
+    spec = dated.FormSpec('diagnostic-only', 'Unpinned standard slots', ('',), roles)
+    errors = dated.validate_link(record.get('link', ''), day, spec, strict_https_host=True)
+    errors += dated.check_sections(sections, spec)
+    errors += dated.neighbour_duplicates(sections, day, archive)
+    if errors:
+        return Observation(None, evidence + tuple(errors), count, audio,
+                           appointment_basis=basis)
+    return Observation(None, evidence + ('same-date standard slots only; exact appointments unverified',),
+                       count, audio, structural_fingerprint=fingerprint(record),
+                       appointment_basis=basis)
+
+
 def measure(body, day, expectation, *, rss=False):
     try:
-        if not expectation.supported:
-            return Observation(None, ('no strict appointment: ' + expectation.reason,))
         archive = fetch_readings.parse(body)[0] if rss else json.loads(body)
         if not isinstance(archive, dict):
             raise ValueError('archive is not a date map')
@@ -115,6 +150,10 @@ def measure(body, day, expectation, *, rss=False):
         count = fetch_readings.passages_with_text(record) if record else 0
         audio = record.get('audio') if record else None
         audio = str(audio) if isinstance(audio, (int, str)) and str(audio).isdigit() else None
+        if not expectation.supported:
+            if expectation.reason == 'unverified_date_pilot_mode':
+                return unpinned_record(record, day, archive, count, audio, expectation.reason)
+            return Observation(None, ('no strict appointment: ' + expectation.reason,), count, audio)
         if not count:
             return Observation('', ('no reading text',), count, audio)
         errors = dated.validate_record(record, day, expectation, archive)

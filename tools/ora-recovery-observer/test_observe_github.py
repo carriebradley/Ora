@@ -167,6 +167,45 @@ class ObserverTests(unittest.TestCase):
             return r(url)
         self.assertEqual(shadow(NOW,blocked_pin)[0],'EVIDENCE_UNAVAILABLE')
 
+    def test_unpinned_ordinary_date_read_only_diagnostics_never_dispatch(self):
+        r=Replay()
+        def unpinned(url):
+            if urlsplit(url).path.endswith(('/calendar.json','/verified.json')):
+                data=json.loads(r(url));data.pop(NOW.date().isoformat(),None)
+                return json.dumps(data).encode()
+            return r(url)
+        outcome,_,texts=shadow(NOW,unpinned)
+        self.assertEqual(outcome,'UNPINNED_TEXT_NOT_LIVE')
+        self.assertTrue(all(t.fingerprint is None for t in texts.values()))
+        r.live=True
+        outcome,_,texts=shadow(NOW,unpinned)
+        self.assertEqual(outcome,'UNPINNED_RSS_MATCH')
+        self.assertTrue(all(t.fingerprint is None for t in texts.values()))
+        def page_lag(url):
+            if 'github.io' in url and urlsplit(url).path.endswith('/readings.json'):
+                return archive(dict(sections=[],audio='1'))
+            return unpinned(url)
+        self.assertEqual(shadow(NOW,page_lag)[0],'UNPINNED_PAGES_LAG')
+        def differing_rss(url):
+            if urlsplit(url).path.endswith('/readings.rss'):
+                item=record();item['sections'][-1]['text']+=' Different but full specimen.'
+                return feed(item)
+            return unpinned(url)
+        self.assertEqual(shadow(NOW,differing_rss)[0],'UNPINNED_TEXT_DISAGREEMENT')
+
+    def test_unpinned_rss_absence_is_not_strict_confirmation(self):
+        r=Replay();r.live=True
+        def missing_rss(url):
+            path=urlsplit(url).path
+            if path.endswith(('/calendar.json','/verified.json')):
+                data=json.loads(r(url));data.pop(NOW.date().isoformat(),None)
+                return json.dumps(data).encode()
+            if path.endswith('/readings.rss'):
+                item=record();item['link']=item['link'].replace('1216','1217')
+                return feed(item)
+            return r(url)
+        self.assertEqual(shadow(NOW,missing_rss)[0],'UNPINNED_LIVE_WITHOUT_RSS_CONFIRMATION')
+
     def test_protection_unknown_blocks_only_the_candidate(self):
         r = Replay()
         for status in (False, None):

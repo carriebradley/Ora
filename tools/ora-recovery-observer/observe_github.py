@@ -159,6 +159,23 @@ def inspect(now, fetch=get):
     return GitHub(*(main or (None, None)), open_prs, active_runs, finished_attempts, tuple(sorted(errors)))
 
 
+def unpinned_status(texts):
+    """Report only observations from the separate structural signal."""
+    rows = [texts.get(name) for name in ('main', 'pages', 'rss')]
+    if any(row is None or row.appointment_basis != 'unpinned' for row in rows):
+        return None
+    main, pages, rss = (row.structural_fingerprint for row in rows)
+    if pages == '':
+        return 'UNPINNED_PAGES_LAG' if main else 'UNPINNED_TEXT_NOT_LIVE'
+    if main and pages and rss and main == pages == rss:
+        return 'UNPINNED_RSS_MATCH'
+    if main and pages and main == pages and rss == '':
+        return 'UNPINNED_LIVE_WITHOUT_RSS_CONFIRMATION'
+    if main and pages and rss and not (main == pages == rss):
+        return 'UNPINNED_TEXT_DISAGREEMENT'
+    return None
+
+
 def shadow(now, fetch=get):
     if now.utcoffset() is None:
         raise ValueError('shadow observation requires a timezone')
@@ -177,7 +194,12 @@ def shadow(now, fetch=get):
     snapshot = Snapshot(target, target, target if fp('rss') else None, fp('main'), fp('pages'), fp('rss'),
                         flag(gh.open_prs), flag(gh.active_runs), flag(gh.finished_attempts),
                         local.time() >= time(1,20), protected=gh.protected)
-    return decide(snapshot).value, gh, texts
+    decision = decide(snapshot).value
+    # Never allow an unpinned observation to return a strict green outcome
+    # or a dispatch candidate. Only label a same-date diagnostic.
+    if not expired and decision == 'EVIDENCE_UNAVAILABLE':
+        decision = unpinned_status(texts) or decision
+    return decision, gh, texts
 
 
 if __name__ == '__main__':
