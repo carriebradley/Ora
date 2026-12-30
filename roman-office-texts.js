@@ -472,7 +472,7 @@
   // September 15 collect; the 2026 Office transcript confirms its use.
   // Archangels: both appointed forms corroborated by the full proper and historical eBreviary collect.
   const archangelsProper=Object.freeze({
-  "collect": "God our Father,\nin a wonderful wayyou guide the work of angels and men.\nMay those who serve you constantly in heaven\nkeep our lives safe from all harm on earth.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+  "collect": "God our Father,\nin a wonderful way you guide the work of angels and men.\nMay those who serve you constantly in heaven\nkeep our lives safe from all harm on earth.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
   "collectSource": "https://test.ebreviary.com/ebreviary/usa2/ebusaprayer4dnav180.nsf/576f0c20d0d4344d852573f2000b9ba2/05f921cf034226398525775800774339/%24FILE/0929_Office_Sat.pdf#page=11",
   "mp": {
     "antiphons": [
@@ -505,6 +505,42 @@
     "responsory": "Clouds of incense rose in the presence of the Lord.\n— Clouds of incense rose in the presence of the Lord.\nFrom the hand of the angel incense rose\n— in the presence of the Lord.\nGlory to the Father, and to the Son, and to the Holy Spirit,\n— Clouds of incense rose in the presence of the Lord.",
     "intercessions": "The angels carry out God’s will. Let us pray that we too may listen carefully for his voice and hear his call, as we say:\n— We beg you, hear us.\nThat our prayers may rise like a pleasant fragrance before you, through the hands of your angels.\n— We beg you, hear us.\nThat our prayers may be brought to your altar on high, through the hands of your angels.\n— We beg you, hear us.\nThat we may proclaim glory to God in the highest and peace to his people on earth, with the multitude of the heavenly armies.\n— We beg you, hear us.\nThat the angels may receive us at the end of our days, and lead us home to paradise.\n— We beg you, hear us.\nThat the holy standard-bearer, Michael, may bring into the light of your presence, the souls of those who have died.\n— We beg you, hear us.",
     "source": "https://divineoffice.org/0929-ep2/?accessible=true&date=20250929"
+  }
+});
+  // Guardian Angels: observed proper psalmody and distinct prayer forms.
+  const guardianAngelsProper=Object.freeze({
+  "collect": "God our Father,\nin your loving providence\nyou send your holy angels to watch over us.\nHear our prayers,\ndefend us always by their protection\nand let us share your life with them for ever.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+  "collectSource": "https://www.ibreviary.com/m2/preghiere.php?id=220&tipo=Preghiera",
+  "mp": {
+    "antiphons": [
+      "The Lord will send his angel to accompany you and to guide you safely on your way.",
+      "Blessed be God who sent his angels to rescue his faithful servants.",
+      "Praise the Lord, all you heavenly hosts of angels."
+    ],
+    "psalmodyRefs": [
+      "Psalm 63",
+      "Canticle – Daniel 3:57-88, 56",
+      "Psalm 149"
+    ],
+    "gospelAntiphon": "They are all ministering spirits, sent to care for those on the way to salvation.",
+    "responsory": "In the presence of the angels, I will sing to you, my God.\n— In the presence of the angels, I will sing to you, my God.\nI will praise your name.\n— I will sing to you, my God.\nGlory to the Father, and to the Son, and to the Holy Spirit,\n— In the presence of the angels, I will sing to you, my God.",
+    "source": "https://divineoffice.org/1002-mp/"
+  },
+  "ep2": {
+    "antiphons": [
+      "The angel of the Lord encamps around those who fear him, to rescue them.",
+      "Our God is a living God, for his angel has protected me.",
+      "Glorify the God of heaven, sing praise to him before all living creatures, for he has shown you such great mercy."
+    ],
+    "psalmodyRefs": [
+      "Psalm 34",
+      "Psalm 34",
+      "Canticle – Revelation 11:17-18; 12:10b-12a"
+    ],
+    "gospelAntiphon": "The angels will always see the face of my heavenly Father.",
+    "responsory": "God gave his angels charge over you.\n— God gave his angels charge over you.\nTo protect you in all your ways.\n— God gave his angels charge over you.\nGlory to the Father, and to the Son, and to the Holy Spirit,\n— God gave his angels charge over you.",
+    "intercessions": "The angels carry out God’s will. Let us pray that we too may listen carefully for his voice and hear his call, as we say:\n— With the angels we sing of your glory.\nO God, you made your angels messengers of your marvelous works, help us to proclaim your wonderful deeds to all men.\n— With the angels we sing of your glory.\nThe angels unceasingly proclaim that you are holy and exalted, may your people on earth join their voices to the angelic song of praise.\n— With the angels we sing of your glory.\nYou commanded your angels to watch over your servants in all their ways, guide those who are traveling and bring them home safely in joy and in peace.\n— With the angels we sing of your glory.\nYou gave the angels the mission of announcing peace to men, inspire counsels of peace in the hearts of leaders and peoples of all nations.\n— With the angels we sing of your glory.\nWhen you send forth the angels to gather together your chosen people from every corner of the earth, do not let them pass over any of your children, but bring them all to the unending gladness of your kingdom.\n— With the angels we sing of your glory.",
+    "source": "https://divineoffice.org/1002-ep2/"
   }
 });
   const ladySorrowsProper=Object.freeze({
@@ -838,7 +874,14 @@
       return null;
     }
     // Guardian Angels has its own proper texts at both Hours; never silently reuse weekday text.
-    if(day.title==='Guardian Angels')return null;
+    if(day.title==='Guardian Angels'){
+      const morning=which==='L',form=guardianAngelsProper[morning?'mp':'ep2'];
+      if(day.rank==='Memorial'&&!plan.first&&id==='1002-'+(morning?'mp':'ep2')&&matchesPsalmody(form.psalmodyRefs,plan.items)){
+        return {...form,id,proper:true,collect:guardianAngelsProper.collect,collectSource:guardianAngelsProper.collectSource,
+          ...(morning?{intercessions:archangelsProper.mp.intercessions}:{})};
+      }
+      return null;
+    }
     // Observed Our Lady of Sorrows memorial: distinct proper psalmody,
     // never weekday substitution. The Common intercessions are verified
     // by the actual Office plus independent full mirror; retain the

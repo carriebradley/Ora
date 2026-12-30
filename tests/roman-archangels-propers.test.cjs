@@ -7,7 +7,7 @@ const exact={
     "gospelAntiphon": "de6e1b0f2b48dccefedcb70c25ad19f533cdc57613512f1831f4c4cad56da650",
     "responsory": "eb2a005a0956688a568cea7fc76b09cdcac461c4d1da5f14f3b0420621ece529",
     "intercessions": "319841f62022dfa71f91f4592fd04fb890d66053e5f2dc8c4184b422f0bb004c",
-    "collect": "e3b0e29f24bd3d5a515c1ca9da3e3f0c49ed6ab0fb4eb5e49a8b34ed8d7ad736",
+    "collect": "1a280603a4ddea83894b7096e9c07c9fdd7f8d20541ce7dd07cfc27b9599b7e7",
     "psalmodyRefs": "3933090889143577501088e3a692457da83558c29f818ca8f68399b5cc0ae26d"
   },
   "V": {
@@ -15,7 +15,7 @@ const exact={
     "gospelAntiphon": "7102ac9cbd3783539bf036007445bce215bb8b4e7be4848e6c55fce1a8533e7d",
     "responsory": "2a470599b6f214bc2c0ffb389d97cb02823f23d22e4585368dbb1e6ec1b2f88b",
     "intercessions": "935f50121737e3d48318504b832fed3e3efe057ddcda648220d934400bb3a191",
-    "collect": "e3b0e29f24bd3d5a515c1ca9da3e3f0c49ed6ab0fb4eb5e49a8b34ed8d7ad736",
+    "collect": "1a280603a4ddea83894b7096e9c07c9fdd7f8d20541ce7dd07cfc27b9599b7e7",
     "psalmodyRefs": "225d5074dcb303cdf46f07bf1e161d53ae620ac1c1cf5ef1c9ec1504628272c3"
   }
 };
