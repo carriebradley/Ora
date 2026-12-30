@@ -1014,5 +1014,39 @@
 "u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-ord-thu-np.w2-w4.mp3?prayer=NightPrayer&date=20270107&episode=202701079",
 "t": "Night Prayer"
 }
+},
+"2027-01-08": {
+"Invitatory": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-ip-epiphany.melinda-vince.friday.mp3?prayer=Invitatory&date=20270108&episode=202701081",
+"t": "Invitatory"
+},
+"OfficeOfReadings": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-xmas-after-epiphany-fri-or.2025.mp3?prayer=OfficeOfReadings&date=20270108&episode=202701082",
+"t": "Office of Readings"
+},
+"MorningPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-xmas-after-epiphany-fri-mp.2025.mp3?prayer=MorningPrayer&date=20270108&episode=202701083",
+"t": "Morning Prayer"
+},
+"MidmorningPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-xmas-after-epiphany-fri-dp1.mp3?prayer=MidmorningPrayer&date=20270108&episode=202701084",
+"t": "Midmorning Prayer"
+},
+"MiddayPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-xmas-after-epiphany-fri-dp2.mp3?prayer=MiddayPrayer&date=20270108&episode=202701085",
+"t": "Midday Prayer"
+},
+"MidafternoonPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-xmas-after-epiphany-fri-dp3.mp3?prayer=MidafternoonPrayer&date=20270108&episode=202701086",
+"t": "Midafternoon Prayer"
+},
+"EveningPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-xmas-after-epiphany-fri-ep2.2025.mp3?prayer=EveningPrayer&date=20270108&episode=202701087",
+"t": "Evening Prayer"
+},
+"NightPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-ord-fri-np.w2-w4.mp3?prayer=NightPrayer&date=20270108&episode=202701088",
+"t": "Night Prayer"
+}
 }
 }
