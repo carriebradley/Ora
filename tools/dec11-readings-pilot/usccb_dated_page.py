@@ -200,7 +200,7 @@ _WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday',
 _MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august',
            'september', 'october', 'november', 'december']
 _DATE_TEXT = re.compile(r'\b(' + '|'.join(_MONTHS) + r')\s+(\d{1,2}),?\s+(\d{4})\b', re.I)
-_PLACEHOLDER = re.compile(r'(not yet available|coming soon|no readings|to be announced|placeholder|lorem ipsum)', re.I)
+_PLACEHOLDER = re.compile(r'(not yet available|coming soon|no readings|to be announced|placeholder|lorem ipsum|text not available|(?:reading|scripture) text unavailable|loading readings)', re.I)
 
 
 # ---------------------------------------------------------------- page parser
@@ -873,7 +873,8 @@ def check_sections(sections, spec: FormSpec, known: Optional[dict] = None, *, da
                 continue
             ref, body = alt.get('cite'), alt.get('text')
             if (not isinstance(ref, str) or not ref.strip() or not isinstance(body, str)
-                    or len(re.sub(r'\s+', '', body)) < MIN_TEXT_CHARS):
+                    or len(re.sub(r'\s+', '', body)) < MIN_TEXT_CHARS
+                    or (len(body) < PLACEHOLDER_MAX_CHARS and _PLACEHOLDER.search(body))):
                 bad.append(f'malformed_alternative:{r}')
         # The July 11, 2027 dated page joins long/short second-reading
         # forms in one paragraph sequence with a combined citation. A
