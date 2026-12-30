@@ -611,6 +611,26 @@
     "gospelAntiphonSource": "https://www.liturgies.net/saints/mary/nativity/eveningprayer.htm"
   }
 });
+  // First Edition October memorials: 2012 eBreviary and 2011 Office witness.
+  // Francis EP Gospel antiphon awaits an independent witness.
+  const octoberMemorialPropers=Object.freeze({
+  "1001": {
+    "title": "Saint Therese of the Child Jesus, Virgin and Doctor",
+    "collect": "God our Father,\nyou have promised your kingdom\nto those who are willing to become like little children.\nHelp us to follow the way of Saint Theresa with confidence\nso that by her prayers\nwe may come to know your eternal glory.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "source": "https://test.ebreviary.com/ebreviary/usa2/ebusaprayer4dnav180.nsf/576f0c20d0d4344d852573f2000b9ba2/29c7b2b4f728d10a852577580077433b/%24FILE/1001__Morn_Mon.pdf#page=11",
+    "mp": "Truly I say to you, unless you change your lives and become like little children, you will not enter the kingdom of heaven.",
+    "ep2": "Rejoice and be glad, for your names are written in heaven.",
+    "mpSource": "https://divineoffice.org/1001-mp/",
+    "ep2Source": "https://www.liturgies.net/saints/thereselisieux/readings.htm"
+  },
+  "1004": {
+    "title": "Saint Francis of Assisi",
+    "collect": "Father,\nyou helped Saint Francis to reflect the image of Christ\nthrough a life of poverty and humility.\nMay we follow your Son\nby walking in the footsteps of Francis of Assisi,\nand by imitating his joyful love.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "source": "https://imaginemdei.blogspot.com/2011/10/st-francis-of-assisi.html?m=0",
+    "mp": "Francis left this earth a poor and lowly man; he enters heaven rich in God's favor, greeted with songs of rejoicing.",
+    "mpSource": "https://divineoffice.org/1004-mp/"
+  }
+});
   const septemberMemorialPropers=Object.freeze({
   "0903": {
     "title": "Saint Gregory the Great, Pope and Doctor",
@@ -1355,6 +1375,19 @@
             selected.gospelAntiphonSource=r.source;
             selected.properEdition='1992 approved supplement';
             selected.supplementCopyright='English translation from The Liturgy of the Hours (Supplement, 1992), International Commission on English in the Liturgy Corporation. All rights reserved.';
+          }
+        }
+      }
+      const octoberMatch=/^(1001|1004)-(mp|ep2)$/.exec(id);
+      if(day.rank==='Memorial'&&!plan.first&&octoberMatch&&
+        octoberMatch[2]===(which==='L'?'mp':'ep2')){
+        const r=octoberMemorialPropers[octoberMatch[1]];
+        if(day.title===r.title){
+          selected.collect=r.collect;
+          selected.collectSource=r.source;
+          if(r[octoberMatch[2]]){
+            selected.gospelAntiphon=r[octoberMatch[2]];
+            selected.gospelAntiphonSource=r[octoberMatch[2]+'Source'];
           }
         }
       }
