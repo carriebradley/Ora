@@ -17,6 +17,12 @@ const exact={
     "mp": {
       "gospelAntiphon": "a58bfadc10d88fed8ed350d52fbbf6966f15a8f13266b1b962979496862522bb"
     }
+  },
+  "1015": {
+    "collect": "836c22f25b9dcf5d4eafccfed1b144f8bd8e985ac8e9e93e6f51ab4cd0b6a2ed"
+  },
+  "1019": {
+    "collect": "0199de9ac112a1d58948183882e8267d0118a131f15309eb7033c5ddd624f804"
   }
 };
 test('October saints use verified First Edition collects and proper Gospel antiphons without altering neighboring offices',()=>{

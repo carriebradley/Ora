@@ -629,6 +629,16 @@
     "source": "https://imaginemdei.blogspot.com/2011/10/st-francis-of-assisi.html?m=0",
     "mp": "Francis left this earth a poor and lowly man; he enters heaven rich in God's favor, greeted with songs of rejoicing.",
     "mpSource": "https://divineoffice.org/1004-mp/"
+  },
+  "1015": {
+    "title": "Saint Teresa of Jesus, Virgin and Doctor",
+    "collect": "Father,\nby your Spirit you raised up Saint Teresa of Avila\nto show your Church the way to perfection.\nMay her inspired teaching\nawaken in us a longing for true holiness.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "source": "https://test.ebreviary.com/ebreviary/usa2/ebusaprayer4dnav180.nsf/576f0c20d0d4344d852573f2000b9ba2/52dac9d0ed984f2a8525775800774349/%24FILE/1015__Morn_Mon.pdf#page=11"
+  },
+  "1019": {
+    "title": "Saints John de Brébeuf and Isaac Jogues, Priests, and Companions, Martyrs",
+    "collect": "Father,\nyou consecrated the first beginnings\nof the faith in North America\nby the preaching and martyrdom\nof Saints John and Isaac and their companions.\nBy the help of their prayers\nmay the Christian faith continue to grow\nthroughout the world.\nWe ask this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "source": "https://test.ebreviary.com/ebreviary/working/ebusaprayer4dviews180.nsf/0994bec781bc81e985257a49007d3a1a/8ff0ed83e3696ddc852577580077434d/%24FILE/1019_Office_Fri.pdf#page=10"
   }
 });
   const septemberMemorialPropers=Object.freeze({
@@ -743,6 +753,39 @@
   // with the First Edition collect (NAAL Proceedings 2025 p.109 n.42).
   // The two full Office mirrors and the indexed Divine Office records
   // independently corroborate the appointed antiphon boundaries.
+  // Rosary proper: named dated Office, 2022 parish Vespers, Servite historical collect.
+  const rosaryProper=Object.freeze({
+  "collect": "Lord,\nfill our hearts with your love,\nand as you revealed to us by an angel\nthe coming of your Son as man,\nso lead us through his suffering and death\nto the glory of his resurrection,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+  "collectSource": "https://secularservites.org/wp-content/uploads/2020/12/prayerbookossm.pdf#page=47",
+  "mp": {
+    "psalmodyRefs": [
+      "Psalm 63",
+      "Daniel 3",
+      "Psalm 149"
+    ],
+    "antiphons": [
+      "Mary gave birth to Jesus, who is called the Christ.",
+      "Holy Mother, on the cross Christ entrusted us to you as your children. Today we join with you in praising him.",
+      "The Virgin Mary, crowned with a diadem of twelve stars, is exalted above the choirs of angels."
+    ],
+    "gospelAntiphon": "Holy and immaculate Virgin Mary, you are the glorious Queen of the world; may all who celebrate your feast day know the help of your prayers.",
+    "source": "https://divineoffice.org/1007-mp/"
+  },
+  "ep2": {
+    "psalmodyRefs": [
+      "Psalm 122",
+      "Psalm 127",
+      "Ephesians 1"
+    ],
+    "antiphons": [
+      "The angel Gabriel brought God's message to Mary, and she conceived by the power of the Holy Spirit.",
+      "His mother stood beside the cross.",
+      "Rejoice, O Virgin Mother; Christ has risen from the dead, alleluia."
+    ],
+    "gospelAntiphon": "Mary heard the word of God and cherished it in her heart.",
+    "source": "https://divineoffice.org/1007-ep2/"
+  }
+});
   const martinProper=Object.freeze({
   "collect": "Father,\nby his life and death Martin of Tours offered you worship and praise.\nRenew in our hearts the power of your love,\nso that neither death nor life may separate us from you.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
   "collectSource": "https://lirias.kuleuven.be/retrieve/5dce3c97-f779-444d-bc70-a1ac14b25a6e#page=13",
@@ -1049,12 +1092,14 @@
       return {id,proper:true,source:'https://www.liturgies.net/saints/allsaints/morningprayer.htm',
         responsory:record('1124-ep2').responsory};
     }
-    // Oct 7: both dated witnesses confirm the full response and first
-    // permitted BVM intercession forms already present in the bundle.
-    // The feast's other proper texts have not been matched.
-    if(day.title==='Our Lady of the Rosary'&&(id==='1007-mp'||id==='1007-ep2')){
-      const morning=id==='1007-mp';
-      return {id,proper:true,source:'https://www.liturgies.net/saints/mary/rosary/'+(morning?'morningprayer':'eveningprayer')+'.htm',
+    // Oct 7: the dated Office has the appointed proper antiphons.
+    // Preserve the already verified Common response and petitions.
+    if(day.title==='Our Lady of the Rosary'&&day.rank==='Memorial'&&!plan.first&&id==='1007-'+(which==='L'?'mp':'ep2')){
+      const morning=which==='L',form=rosaryProper[morning?'mp':'ep2'];
+      return {id,proper:true,source:form.source,
+        ...(matchesPsalmody(form.psalmodyRefs,plan.items)?{antiphons:form.antiphons,psalmodyRefs:form.psalmodyRefs,psalmodySource:form.source}:{}),
+        gospelAntiphon:form.gospelAntiphon,gospelAntiphonSource:form.source,
+        collect:rosaryProper.collect,collectSource:rosaryProper.collectSource,
         responsory:record('0325-mp-annunciation').responsory,
         intercessions:record(morning?'immaculate-heart-mp':'1208-ep2').intercessions};
     }
@@ -1378,7 +1423,7 @@
           }
         }
       }
-      const octoberMatch=/^(1001|1004)-(mp|ep2)$/.exec(id);
+      const octoberMatch=/^(1001|1004|1015|1019)-(mp|ep2)$/.exec(id);
       if(day.rank==='Memorial'&&!plan.first&&octoberMatch&&
         octoberMatch[2]===(which==='L'?'mp':'ep2')){
         const r=octoberMemorialPropers[octoberMatch[1]];
