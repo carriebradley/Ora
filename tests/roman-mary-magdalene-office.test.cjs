@@ -17,7 +17,7 @@ test('Saint Mary Magdalene keeps festive Lauds and uses her appointed Vespers ps
   const html=H.modern(L,d,which,opts);
   assert.ok(html.includes('Short reading · '+ref));
   assert.doesNotMatch(html,/Short reading \(traditional chapter\)/);
-  assert.match(html,/roman-office-coverage/);
+  assert.doesNotMatch(html,/roman-office-coverage/);
  }
 });
 

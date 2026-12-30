@@ -1091,6 +1091,83 @@
   "Bless those, O Lord, who have waited for your coming; let your prophets be proved true.",
   "Turn to us, O Lord, make haste to help your people."
 ]);
+  // Verified proper fields from dated First Edition witnesses; never use the modern Mass alternatives.
+  const evangelistAndMagdaleneProper=Object.freeze({
+  "0722-mp": {
+    "source": "https://www.ibreviary.com/m2/breviario.php?date=2027-07-22&lang=en&s=lodi",
+    "antiphons": [
+      "Very early in the morning after the sabbath, Mary Magdalene came to the tomb, just as the sun was rising.",
+      "My heart burns within me; I long to see my Lord; I look for him, but I cannot find where they have put him, alleluia.",
+      "While Mary was weeping she bent down to look into the tomb; she saw two angels seated there, clothed in white, alleluia."
+    ],
+    "psalmodyRefs": [
+      "Psalm 63",
+      "Canticle – Daniel 3:57-88, 56",
+      "Psalm 149"
+    ],
+    "responsory": "Mary, do not weep; the Lord is risen from the dead.\n— Mary, do not weep; the Lord is risen from the dead.\n\nGo to my brothers and say to them\n— the Lord is risen from the dead.\n\nGlory to the Father, and to the Son, and to the Holy Spirit.\n— Mary, do not weep; the Lord is risen from the dead.",
+    "gospelAntiphon": "When Jesus had risen from the dead on the morning after the sabbath, he appeared first to Mary Magdalene, from whom he had cast out seven devils.",
+    "intercessions": "My brothers, with all the holy women, let us profess our faith in our Savior and call upon him:\nCome, Lord Jesus.\n\nLord Jesus, you forgave the sinful woman because she loved much,\n— forgive us who have sinned much.\nCome, Lord Jesus.\n\nLord Jesus, the holy women ministered to your needs during your journeys,\n— help us to follow your footsteps.\nCome, Lord Jesus.\n\nLord Jesus, master, Mary listened to your words while Martha served your needs,\n— help us to serve you with love and devotion.\nCome, Lord Jesus.\n\nLord Jesus, you call everyone who does your will your brother, sister, and mother,\n— help us to do what is pleasing to you in word and action.\nCome, Lord Jesus.",
+    "collect": "Father,\nyour Son first entrusted to Mary Magdalene\nthe joyful news of his resurrection.\nBy her prayers and example\nmay we proclaim Christ as our living Lord\nand one day see him in glory,\nfor he lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://www.cccb.ca/wp-content/uploads/2017/11/141-Liturgies-in-the-Home.pdf#page=55"
+  },
+  "0722-ep2": {
+    "source": "https://www.ibreviary.com/m2/breviario.php?date=2027-07-22&lang=en&s=vespri",
+    "antiphons": [
+      "Jesus said to Mary: Woman, why are you weeping? Whom do you seek?",
+      "They have taken my Lord away, and I do not know where they have put him.",
+      "Jesus said: Mary. She turned to him and said: Rabboni, which means teacher."
+    ],
+    "psalmodyRefs": [
+      "Psalm 122",
+      "Psalm 127",
+      "Canticle – Ephesians 1:3-10"
+    ],
+    "responsory": "Mary, do not weep; the Lord is risen from the dead.\n— Mary, do not weep; the Lord is risen from the dead.\n\nGo to my brothers and say to them:\n— The Lord is risen from the dead.\n\nGlory to the Father, and to the Son, and to the Holy Spirit.\n— Mary, do not weep; the Lord is risen from the dead.",
+    "gospelAntiphon": "Mary ran and told the disciples that she had seen the Lord, alleluia.",
+    "intercessions": "Through the intercession of holy women let us pray for the Church in these words:\nBe mindful of your Church, Lord.\n\nThrough all the women martyrs who conquered bodily death by their courage,\n— strengthen your Church in the hour of trial.\nBe mindful of your Church, Lord.\n\nThrough married women who have advanced in grace by holy matrimony,\n— make the apostolic mission of your Church fruitful.\nBe mindful of your Church, Lord.\n\nThrough widows who eased their loneliness and sanctified it by prayer and hospitality,\n— help your Church reveal the mystery of your love to the world.\nBe mindful of your Church, Lord.\n\nThrough mothers who have borne children for the kingdom of God and the human community,\n— help your Church bring all men to a rebirth in life and salvation.\nBe mindful of your Church, Lord.\n\nThrough all your holy women who have been worthy to contemplate the light of your countenance,\n— let the deceased members of your Church exult in that same vision for ever.\nBe mindful of your Church, Lord.",
+    "collect": "Father,\nyour Son first entrusted to Mary Magdalene\nthe joyful news of his resurrection.\nBy her prayers and example\nmay we proclaim Christ as our living Lord\nand one day see him in glory,\nfor he lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://www.cccb.ca/wp-content/uploads/2017/11/141-Liturgies-in-the-Home.pdf#page=55"
+  },
+  "1018-mp": {
+    "source": "https://www.ibreviary.com/m2/breviario.php?date=2027-10-18&lang=en&s=lodi",
+    "antiphons": [
+      "The holy evangelists searched the wisdom of past ages. Through their gospels they confirmed the words of the prophets.",
+      "Through the Gospel God called us to believe in the truth and to share the glory of our Lord Jesus Christ.",
+      "Many will praise their wisdom; it shall be remembered for ever."
+    ],
+    "psalmodyRefs": [
+      "Psalm 63",
+      "Canticle – Daniel 3:57-88, 56",
+      "Psalm 149"
+    ],
+    "responsory": "They proclaimed the Lord’s praises, told of his power to save.\n— They proclaimed the Lord’s praises, told of his power to save.\n\nAnd of the wonders he had worked.\n— They told of his power to save.\n\nGlory to the Father, and to the Son, and to the Holy Spirit.\n— They proclaimed the Lord’s praises, told of his power to save.",
+    "gospelAntiphon": "Saint Luke gave us the gospel message and proclaimed Christ as the dawn from on high.",
+    "intercessions": "Let us sing a song of praise to our Savior, who destroyed the power of death and made clear the path to life and immortality through the Gospel; and let us petition him in humble supplication:\nStrengthen your Church in faith and love.\n\nYou gave guidance to your Church through her holy and distinguished teachers,\n— may Christians rejoice always in the splendid legacy given to your Church.\nStrengthen your Church in faith and love.\n\nWhen their holy pastors prayed to you, as Moses had done, you forgave the sins of the people,\n— through the intercession of these holy pastors continue to purify and sanctify your Church.\nStrengthen your Church in faith and love.\n\nYou anointed your holy ones in the midst of their brothers and sisters and called the Holy Spirit down upon them,\n— fill all the leaders of your people with the Holy Spirit.\nStrengthen your Church in faith and love.\n\nYou yourself are the sole possession of your holy pastors,\n— grant that those you have redeemed with your blood may remain always in you.\nStrengthen your Church in faith and love.",
+    "collect": "Father,\nyou chose Luke the evangelist to reveal\nby preaching and writing\nthe mystery of your love for the poor.\nUnite in heart and spirit\nall who glory in your name,\nand let all nations come to see your salvation.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://www.ibreviary.com/m2/breviario.php?date=2027-10-18&lang=en&s=lodi"
+  },
+  "1018-ep2": {
+    "source": "https://www.ibreviary.com/m2/breviario.php?date=2027-10-18&lang=en&s=vespri",
+    "antiphons": [
+      "My life is at the service of the Gospel; God has given me this gift of his grace.",
+      "I do all this for the sake of the Gospel, in order to share in its rewards.",
+      "This grace has been given to me: to proclaim to the nations the infinite riches of Christ."
+    ],
+    "psalmodyRefs": [
+      "Psalm 116",
+      "Psalm 126",
+      "Canticle – Ephesians 1:3-10"
+    ],
+    "responsory": "Tell all the nations how glorious God is.\n— Tell all the nations how glorious God is.\n\nMake known his wonders to every people.\n— How glorious God is.\n\nGlory to the Father, and to the Son, and to the Holy Spirit.\n— Tell all the nations how glorious God is.",
+    "gospelAntiphon": "The holy evangelist Luke is worthy of praise in the Church, for he has proclaimed the tender compassion of Christ.",
+    "intercessions": "Our God is the Father of light. Through the good news of his Son he has called us to believe in the truth. Let us pray now for his holy people as we say:\nLord, remember your Church.\n\nFather, you raised your Son, our Good Shepherd, from the dead,\n— make us his witnesses to the ends of the earth.\nLord, remember your Church.\n\nYou sent your Son into the world to bring good news to the poor,\n— give us courage to bring that good news to all peoples.\nLord, remember your Church.\n\nYou sent your Son to sow the word of life,\n— help us to sow his word and to reap its harvest with joy.\nLord, remember your Church.\n\nYou sent your Son to make the world one through his blood,\n— may all of us work together for this unity.\nLord, remember your Church.\n\nYou set your Son at your right hand in the heavens,\n— open the gates of your kingdom to those who have died.\nLord, remember your Church.",
+    "collect": "Father,\nyou chose Luke the evangelist to reveal\nby preaching and writing\nthe mystery of your love for the poor.\nUnite in heart and spirit\nall who glory in your name,\nand let all nations come to see your salvation.\nGrant this through our Lord Jesus Christ, your Son,\nwho lives and reigns with you and the Holy Spirit,\none God, for ever and ever.\n— Amen.",
+    "collectSource": "https://www.ibreviary.com/m2/breviario.php?date=2027-10-18&lang=en&s=vespri"
+  }
+});
+  const johnEveningPetitions="Dear friends, let us humbly pray to God the Father who so loved us that he sent us his Son:\nMay the favor of your Son be with us, Lord.\n\nGod of love, Father of our Lord Jesus Christ, you had mercy on those walking in darkness,\n— receive the prayers we offer for the salvation of all people.\nMay the favor of your Son be with us, Lord.\n\nLord, remember your Church spread over the entire world,\n— bless your Christian people and give them peace.\nMay the favor of your Son be with us, Lord.\n\nYou are the Father of all people; graciously grant peace to all, direct the eyes of all to your Son,\n— and pour forth the spirit of peace on those who rule them.\nMay the favor of your Son be with us, Lord.\n\nYou announced peace on earth at the coming of your Son,\n— give eternal peace to those who have died.\nMay the favor of your Son be with us, Lord.";
+  const december20EveningPetitions="To Christ, our Lord and Redeemer, who will appear openly on the last day, let us joyfully pray:\nCome, Lord Jesus!\n\nOur Redeemer and Lord, by your birth as a man you freed us from the yoke of the law,\n— complete in us the works of your loving kindness.\nCome, Lord Jesus!\n\nFrom us you took whatever served your divinity,\n— give us whatever we need to serve you.\nCome, Lord Jesus!\n\nGrant the desire we ask of you today,\n— inflame our hearts with the fire of your love.\nCome, Lord Jesus!\n\nOn earth we live with you by faith,\n— in glory may we rejoice with you.\nCome, Lord Jesus!\n\nSteep the souls of the faithful departed,\n— in the dew of your loving kindness.\nCome, Lord Jesus!";
   const days=['sun','mon','tue','wed','thu','fri','sat'];
   const record=id=>data.records[id]||null;
   function psalter(week,day,which,first=false){
@@ -1177,6 +1254,7 @@
           ...Object.fromEntries(fields.map(field=>[field,sourceRecord[field]]))};
       }
       if(selected&&dd===20&&which==='L')Object.assign(selected,december20Morning);
+      if(selected&&dd===20&&which==='V')Object.assign(selected,{intercessions:december20EveningPetitions,intercessionsSource:'https://www.ibreviary.com/m2/breviario.php?date=2027-12-20&lang=en&s=vespri'});
       if(selected&&lateAdventCollects[dd])Object.assign(selected,lateAdventCollects[dd]);
       // Dec 17–23: the date Proper refers the psalm antiphons to the
       // relevant weekday Psalter (Vol I p. 358). Each listed Week III/IV
@@ -1460,6 +1538,11 @@
         ...(verified?{antiphons:weekday.antiphons,psalmodyRefs:weekday.psalmodyRefs,psalmodySource:lucyPsalmody[1]}:{})};
     }
 
+    // Fixed feasts: date-specific antiphons and the witnessed Common fields.
+    if(!plan.first&&day.rank==='Feast'&&((day.title==='Saint Mary Magdalene'&&/^0722-/.test(id))||(day.title==='Saint Luke, Evangelist'&&/^1018-/.test(id)))){
+      const form=evangelistAndMagdaleneProper[id];
+      if(form&&matchesPsalmody(form.psalmodyRefs,plan.items))return {...form,id,proper:true};
+    }
     // December 27: dated John Lauds, Christmas Vespers psalmody and
     // the explicitly attested December 27 Magnificat. Keep the four
     // morning petitions (not the fifth petition for the dead from EP).
@@ -1479,7 +1562,7 @@
         gospelAntiphon:morning?'The Word was made flesh and lived among us, and we have seen his glory.':'Virgin Mary, all that the prophets foretold of Christ has been fulfilled through you: as a virgin, you conceived, and after you gave birth, a virgin you remained.',
         gospelAntiphonSource:morning?source:'https://www.cccb.ca/wp-content/uploads/2017/11/122-The-Christmas-Season.pdf#page=33',
         responsory:record(morning?'0222-mp':'xmas-second-sunday-ep2').responsory,
-        ...(morning?{intercessions:record('1130-ep2').intercessions.split('\n\nYour Son sits at your right hand in heaven,')[0],intercessionsSource:source}:{})};
+        ...(morning?{intercessions:record('1130-ep2').intercessions.split('\n\nYour Son sits at your right hand in heaven,')[0],intercessionsSource:source}:{intercessions:johnEveningPetitions,intercessionsSource:'https://www.stcharlesbklyn.org/wp-content/uploads/2024/12/Evening-Prayer_20241227.pdf#page=10'})};
     }
     if(!base)return null;
     // Psalter responsories/intercessions are appointed in Ordinary Time.
