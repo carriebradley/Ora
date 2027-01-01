@@ -1014,5 +1014,39 @@
 "u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-ord-sun-np1.mp3?prayer=NightPrayer&date=20270109&episode=202701098",
 "t": "Night Prayer I"
 }
+},
+"2027-01-10": {
+"Invitatory": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-ip-baptism-of-the-lord.mp3?prayer=Invitatory&date=20270110&episode=202701102",
+"t": "Invitatory"
+},
+"OfficeOfReadings": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-xmas-baptism-of-the-lord-or.mp3?prayer=OfficeOfReadings&date=20270110&episode=202701103",
+"t": "Office of Readings – Feast"
+},
+"MorningPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-xmas-baptism-of-the-lord-mp.mp3?prayer=MorningPrayer&date=20270110&episode=202701104",
+"t": "Morning Prayer – Feast"
+},
+"MidmorningPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-xmas-baptism-of-the-lord-dp1.2027.mp3?prayer=MidmorningPrayer&date=20270110&episode=202701105",
+"t": "Midmorning Prayer – Feast"
+},
+"MiddayPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-xmas-baptism-of-the-lord-dp2.2027.mp3?prayer=MiddayPrayer&date=20270110&episode=202701106",
+"t": "Midday Prayer – Feast"
+},
+"MidafternoonPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-xmas-baptism-of-the-lord-dp3.2024.mp3?prayer=MidafternoonPrayer&date=20270110&episode=202701107",
+"t": "Midafternoon Prayer – Feast"
+},
+"EveningPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-xmas-baptism-of-the-lord-ep2.mp3?prayer=EveningPrayer&date=20270110&episode=202701108",
+"t": "Evening Prayer II – Feast"
+},
+"NightPrayer": {
+"u": "https://media.blubrry.com/divineoffice/traffic.libsyn.com/divineoffice/divine-ord-sun-np2.w1-w3.mp3?prayer=NightPrayer&date=20270110&episode=202701109",
+"t": "Night Prayer II"
+}
 }
 }
